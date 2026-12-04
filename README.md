@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**19 jeux** : Morpion · Puissance 4 · Othello · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**25 jeux** : Morpion · Puissance 4 · Othello · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -20,6 +20,12 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
 | 🐹 Tape-taupe | 1–4 | oui | Chacun sa grille, mêmes apparitions pour tous, 40 s |
+| 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s |
+| ➗ Duel de calcul | 1–4 | oui | 3 niveaux (CP → tables et divisions) |
+| 🎨 Bataille de peinture | 1–4 | oui | Couvrir le plus de surface, bombes de peinture |
+| 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
+| 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
+| ⛳ Mini-golf | 1–4 | oui | 6 trous, tir façon lance-pierre |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |

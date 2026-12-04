@@ -299,3 +299,21 @@ function turnStatus(s, v, extra) {
   return who + (extra ? ' ' + extra : '');
 }
 function canPlay(s, v, p) { return !s.over && v.me.includes(p) && !s.players[p].bot; }
+
+/* Mise en page « party » : boutons des joueurs en haut (retournés) et en bas, jeu au milieu */
+function partyLayout(humans, center, control, topOf) {
+  const top = U.h('div.py-row.top'), bot = U.h('div.py-row.bottom');
+  humans.forEach((p, k) => {
+    const isTop = topOf ? topOf(p, k) : (humans.length > 1 && k % 2 === 1);
+    (isTop ? top : bot).append(control(p));
+  });
+  return U.h('div.party', null, top.childNodes.length ? top : null, U.h('div.party-mid', null, center), bot.childNodes.length ? bot : null);
+}
+/* Bouton de joueur (tap rapide) */
+function partyBtn(s, p, label, onTap, extraCls) {
+  const pl = s.players[p];
+  const b = U.h('button.bz-btn.py-btn' + (extraCls ? '.' + extraCls : ''), { style: { '--pc': pl.color } },
+    U.h('span.bz-av', null, pl.avatar), U.h('span.bz-nm', null, label || pl.name));
+  U.tap(b, onTap);
+  return b;
+}

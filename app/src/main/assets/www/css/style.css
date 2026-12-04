@@ -493,3 +493,48 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .mmd-pal button:disabled { opacity: .25; }
 .mmd-help { color: var(--muted); font-weight: 700; margin: 0; font-size: 13px; }
 .mm-best { font-size: 13px; opacity: .8; }
+
+/* ---------- Mise en page party ---------- */
+.party { display: flex; flex-direction: column; gap: 8px; width: 100%; flex: 1 !important; align-self: stretch; min-height: 0; }
+.py-row { display: flex; gap: 8px; flex: none; }
+.py-row.top { transform: rotate(180deg); }
+.py-row > * { flex: 1; min-width: 0; }
+.party-mid { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.py-btn { min-height: 92px; height: 13vh; border-radius: 22px; }
+.py-btn .bz-av { font-size: 32px; } .py-btn .bz-nm { font-size: 16px; }
+.py-btn.off { filter: grayscale(.9) brightness(.55); }
+.py-cv { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; touch-action: none; border-radius: 16px; box-shadow: 0 10px 30px #0007; }
+.py-timer { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 2; font-weight: 1000; background: #0007; padding: 3px 12px; border-radius: 99px; pointer-events: none; }
+
+/* ---------- Tir à la corde ---------- */
+.cd-rope { position: relative; width: min(60vw, 260px); height: 100%; min-height: 200px; border-radius: 22px; overflow: hidden; background: #ffffff10; }
+.cd-rope.flip { transform: rotate(180deg); }
+.cd-zone { position: absolute; left: 0; right: 0; height: 10%; background: color-mix(in srgb, var(--pc) 55%, transparent); }
+.cd-zone.t { top: 0; border-bottom: 4px dashed #fff8; } .cd-zone.b { bottom: 0; border-top: 4px dashed #fff8; }
+.cd-line { position: absolute; left: 10%; right: 10%; top: 50%; height: 4px; background: #fff; opacity: .5; }
+.cd-cord { position: absolute; left: 50%; top: 0; bottom: 0; width: 16px; transform: translateX(-50%); background: repeating-linear-gradient(170deg, #c68642 0 8px, #8d5524 8px 14px); border-radius: 8px; }
+.cd-knot { position: absolute; left: 50%; transform: translate(-50%, -50%); font-size: 46px; transition: top .08s linear; filter: drop-shadow(0 3px 4px #0007); }
+
+/* ---------- Duel de calcul ---------- */
+.ca-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; border-radius: 22px; background: color-mix(in srgb, var(--pc) 22%, transparent); }
+.ca-box.big { width: min(94vw, 460px); padding: 18px; gap: 14px; }
+.ca-q { font-size: 30px; font-weight: 1000; letter-spacing: 1px; }
+.ca-box.big .ca-q { font-size: 46px; }
+.ca-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.ca-c { min-height: 54px; border-radius: 16px; background: var(--pc); font-size: 24px; font-weight: 1000; box-shadow: inset 0 -5px 0 #0004; touch-action: none; }
+.ca-box.big .ca-c { min-height: 86px; font-size: 34px; }
+.ca-c:disabled { filter: grayscale(.6) brightness(.7); }
+.ca-c.ok { background: #2dc653; filter: none; animation: pulse .6s 2; }
+.ca-c.ko { background: #6a040f; }
+.ca-msg { min-height: 22px; font-weight: 800; font-size: 15px; }
+.ca-mid { font-size: 34px; font-weight: 1000; }
+.party .ca-box { width: 100%; }
+
+/* ---------- Peinture / toupies / hockey / golf ---------- */
+.pa-mid { position: relative; width: min(94vw, 56vh); aspect-ratio: 1; }
+.party .pa-mid { width: min(94vw, 48vh); }
+.py-pad { justify-content: center; }
+.hk-mid { position: relative; width: 100%; flex: 1 !important; align-self: stretch; min-height: 0; }
+.hk-cv { box-shadow: 0 0 0 6px #3a86ff, 0 12px 30px #0007; }
+.gf-mid { position: relative; width: 100%; flex: 1 !important; align-self: stretch; min-height: 0; }
+.gf-cv { box-shadow: 0 0 0 5px #6b4423, 0 12px 30px #0007; }
