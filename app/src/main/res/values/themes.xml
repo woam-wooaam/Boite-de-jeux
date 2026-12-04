@@ -4,6 +4,5 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorPrimary">@color/bg</item>
         <item name="android:colorAccent">#FFBE0B</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

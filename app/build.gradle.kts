@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "fr.boiteajeux.app"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 35
         versionCode = buildNumber
         versionName = "1.0.$buildNumber"

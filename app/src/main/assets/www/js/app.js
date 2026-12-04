@@ -121,6 +121,11 @@ function home() {
       U.h('span.mi', null, '🚪'), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'Même réseau WiFi que l\'hôte'))),
     U.h('div.mini-list', null, GAME_ORDER.map(id => U.h('span', { title: GAMES[id].name }, GAMES[id].emoji))));
 
+  // WebView trop ancienne (Android 7 non mis à jour) : prévenir
+  let modern = true;
+  try { modern = CSS.supports('aspect-ratio', '1') && CSS.supports('color', 'color-mix(in srgb, red 50%, blue)'); } catch (e) { modern = false; }
+  if (!modern) s.insertBefore(U.h('div.note', null, '⚠️ L\'affichage de ton téléphone est ancien : mets à jour « Android System WebView » (ou Chrome) depuis le Play Store pour que tous les jeux s\'affichent bien.'), s.querySelector('.profile'));
+
   const ver = Updater.version();
   if (ver) {
     s.insertBefore(U.h('button.up-banner' + (Updater.info ? '' : '.hidden'), { onclick: () => Updater.open() },

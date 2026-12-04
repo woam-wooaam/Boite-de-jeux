@@ -12,7 +12,6 @@ import java.net.Socket;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -210,7 +209,7 @@ public class GameServer {
         String wsKey = headers.get("sec-websocket-key");
         if (wsKey == null) { s.close(); return; }
         MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
-        String accept = Base64.getEncoder().encodeToString(sha1.digest((wsKey.trim() + WS_GUID).getBytes(StandardCharsets.ISO_8859_1)));
+        String accept = base64(sha1.digest((wsKey.trim() + WS_GUID).getBytes(StandardCharsets.ISO_8859_1)));
         OutputStream out = s.getOutputStream();
         out.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
         out.flush();
@@ -250,6 +249,20 @@ public class GameServer {
                 if (h != null) h.send("L" + c.id);
             }
         }
+    }
+
+    /** Base64 standard (java.util.Base64 n'existe qu'à partir d'Android 8). */
+    static String base64(byte[] in) {
+        final char[] T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".toCharArray();
+        StringBuilder sb = new StringBuilder((in.length + 2) / 3 * 4);
+        for (int i = 0; i < in.length; i += 3) {
+            int b0 = in[i] & 0xff, b1 = i + 1 < in.length ? in[i + 1] & 0xff : 0, b2 = i + 2 < in.length ? in[i + 2] & 0xff : 0;
+            int n = (b0 << 16) | (b1 << 8) | b2;
+            sb.append(T[(n >> 18) & 63]).append(T[(n >> 12) & 63]);
+            sb.append(i + 1 < in.length ? T[(n >> 6) & 63] : '=');
+            sb.append(i + 2 < in.length ? T[n & 63] : '=');
+        }
+        return sb.toString();
     }
 
     private void fromHost(String msg) {

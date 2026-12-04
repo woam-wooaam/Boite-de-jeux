@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**15 jeux** : Morpion · Puissance 4 · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Snake · Points et carrés · Memory · Yams · Colorama · Dames · Dames chinoises · Petits chevaux · Serpents & échelles
+**19 jeux** : Morpion · Puissance 4 · Othello · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -15,6 +15,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 |---|---|---|---|
 | ❌ Morpion | 2–4 | oui | 3×3 à 2 joueurs, plateau plus grand (4 alignés) à 3–4 |
 | 🔴 Puissance 4 | 2–4 | oui | Grille plus grande à 3–4 joueurs |
+| ⚪ Othello | 2 | oui | Robot en 3 niveaux |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
@@ -22,10 +23,13 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
+| 🔤 Pendu | 1–4 | oui | 150 mots en 6 catégories, ou mot secret choisi par les joueurs |
+| 🔮 Mastermind | 1–4 | oui | Même code pour tous, chacun son tour : le premier qui trouve gagne |
 | 🎲 Yams | 1–4 | oui | 13 tours, feuille de score complète |
 | 🃏 Colorama | 2–4 | oui | Jeu de cartes de couleurs façon Uno, cartes cachées |
 | ⚫ Dames | 2 | oui | Règles internationales (10×10 ou 8×8) |
 | ⭐ Dames chinoises | 2–4 | oui | Étoile de 121 trous, sauts en chaîne |
+| 🟫 Halma | 2–4 | oui | Damier 16×16, camps de 19 (2 joueurs) ou 13 pions |
 | 🐴 Petits chevaux | 2–4 | oui | 1, 2 ou 4 chevaux à ramener |
 | 🪜 Serpents & échelles | 2–4 | oui | |
 
@@ -82,6 +86,11 @@ Android n'installe une mise à jour que si elle est signée avec **la même clé
 Sans ces secrets, le build fonctionne mais **aucune release n'est publiée**. Garde une copie de la clé : si elle est perdue,
 il faudra désinstaller l'app pour installer les versions suivantes.
 
+## Compatibilité
+
+Android **7.0 et plus récent**. Les jeux s'affichent dans le WebView du système : sur un vieux téléphone,
+mets à jour « Android System WebView » (ou Chrome) depuis le Play Store. L'app affiche un avertissement si c'est nécessaire.
+
 ## Architecture
 
 ```
@@ -101,4 +110,4 @@ app/src/main/
 - Port réseau : **47777** (TCP). Service mDNS : `_boiteajeux._tcp`.
 - Ajouter un jeu : créer `js/games/monjeu.js` avec `registerGame({ id, name, init, act, render, ... })` et l'ajouter dans `index.html`.
 
-minSdk 26 (Android 8.0) · targetSdk 35 · Java 17 · AGP 8.7.3 · Gradle 8.14.3
+minSdk 24 (Android 7.0) · targetSdk 35 · Java 17 · AGP 8.7.3 · Gradle 8.14.3

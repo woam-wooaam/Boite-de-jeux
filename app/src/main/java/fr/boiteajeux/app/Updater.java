@@ -102,7 +102,7 @@ public class Updater {
         if (busy) return;
         final String url = apkUrl;
         if (url == null) { state("error", "Vérifie d'abord les mises à jour."); return; }
-        if (!act.getPackageManager().canRequestPackageInstalls()) {
+        if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
             state("permission", "Autorise « Boîte à Jeux » à installer des applis, reviens puis appuie à nouveau sur Mettre à jour.");
             act.runOnUiThread(() -> {
                 try {
@@ -196,6 +196,8 @@ public class Updater {
             state("error", "Installation annulée.");
         } else {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            if (Build.VERSION.SDK_INT < 26 && status == PackageInstaller.STATUS_FAILURE_BLOCKED)
+                msg = "active « Sources inconnues » dans Réglages ▸ Sécurité, puis réessaie.";
             if (status == PackageInstaller.STATUS_FAILURE_CONFLICT || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE)
                 msg = "signature différente : désinstalle l'ancienne version une fois, puis installe la nouvelle depuis GitHub.";
             state("error", "Échec de l'installation : " + (msg != null ? msg : "erreur " + status));
