@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**25 jeux** : Morpion · Puissance 4 · Othello · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**27 jeux** : Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -16,6 +16,8 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | ❌ Morpion | 2–4 | oui | 3×3 à 2 joueurs, plateau plus grand (4 alignés) à 3–4 |
 | 🔴 Puissance 4 | 2–4 | oui | Grille plus grande à 3–4 joueurs |
 | ⚪ Othello | 2 | oui | Robot en 3 niveaux |
+| 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
+| 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée, 100 questions |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |

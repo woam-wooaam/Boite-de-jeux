@@ -562,3 +562,40 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .draw-card .dn { font-size: 24px; font-weight: 1000; text-align: center; padding: 0 10px; text-shadow: 0 2px 0 #0004; }
 .draw-card.won { animation: popin .5s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 0 0 6px #fff, 0 0 60px var(--gc), 0 10px 0 #0004; }
 .draw-pool { display: flex; gap: 8px; font-size: 26px; flex-wrap: wrap; justify-content: center; opacity: .8; }
+
+/* ---------- Pointillo ---------- */
+.po-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--rows), 1fr); gap: 4px; width: min(94vw, 56vh, 520px); aspect-ratio: 1; padding: 6px; border-radius: 16px; background: #ffffff0c; }
+.po-cell { border-radius: 10px; background: #ffffff08; position: relative; container-type: inline-size; }
+.po-cell.can { background: #2dc65333; box-shadow: inset 0 0 0 2px #2dc653aa; cursor: pointer; animation: blink 1.4s infinite; }
+.po-cell.can:has(.po-card) { animation: none; }
+.po-cell.can .po-card { box-shadow: 0 0 0 3px #2dc653, 0 3px 0 #0005; }
+.po-cell.last .po-card { animation: popin .35s cubic-bezier(.3, 1.6, .5, 1); box-shadow: 0 0 0 3px #fff, 0 3px 0 #0005; }
+.po-cell.win .po-card { animation: pulse .8s infinite; box-shadow: 0 0 0 4px #ffbe0b, 0 0 20px #ffbe0b; }
+.po-card { position: absolute; inset: 0; border-radius: 10px; background: #1b1240; box-shadow: 0 3px 0 #0005; display: grid; place-items: center; }
+.po-pips { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); width: 78%; height: 78%; }
+.po-pips i { border-radius: 50%; margin: 16%; }
+.po-pips i.on { background: var(--cc); box-shadow: 0 0 4px var(--cc); }
+.po-hand { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.po-who { display: flex; flex-direction: column; font-weight: 900; font-size: 16px; text-align: right; }
+.po-who small { color: var(--muted); font-weight: 700; font-size: 12px; }
+.po-card.big { position: relative; inset: auto; width: 84px; height: 84px; border-radius: 14px; box-shadow: 0 0 0 3px var(--cc), 0 6px 14px #0007; }
+
+/* ---------- T'exagères ---------- */
+.ex-q { width: min(94vw, 520px); background: #fff; color: #2b1d5c; border-radius: 20px; padding: 16px 18px; font-size: 20px; font-weight: 900; line-height: 1.3; box-shadow: 0 6px 0 #0004; display: flex; gap: 10px; align-items: flex-start; }
+.ex-qi { font-size: 26px; }
+.ex-bids { width: min(94vw, 520px); display: flex; flex-direction: column; gap: 6px; margin: 12px 0; max-height: 26vh; overflow: auto; }
+.ex-bid { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-radius: 12px; background: #ffffff12; border-left: 5px solid var(--pc); font-weight: 800; }
+.ex-bid.last { background: color-mix(in srgb, var(--pc) 30%, transparent); font-size: 18px; }
+.ex-empty { color: var(--muted); font-weight: 700; text-align: center; }
+.ex-pad { display: flex; flex-direction: column; gap: 10px; align-items: stretch; width: min(94vw, 420px); }
+.ex-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ex-steps button { padding: 10px 0; border-radius: 12px; background: #ffffff1f; font-weight: 900; }
+.ex-in { width: 100%; text-align: center; font: inherit; font-size: 30px; font-weight: 1000; padding: 10px; border-radius: 16px; border: 2px solid #ffffff33; background: #ffffff14; color: #fff; outline: none; }
+.ex-in:focus { border-color: var(--accent); }
+.ex-pad .btn.big { min-width: 0; }
+.ex-callbtn { background: linear-gradient(180deg, #ff6b6b, #e63946); color: #fff; box-shadow: 0 5px 0 #9d1c27, 0 8px 18px #0005; }
+.ex-reveal { width: min(94vw, 460px); display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; background: #ffffff12; border-radius: 22px; padding: 16px; animation: popin .4s; }
+.ex-call { font-weight: 900; font-size: 18px; }
+.ex-ans { font-size: 22px; } .ex-ans b { font-size: 34px; color: #ffbe0b; }
+.ex-det { color: var(--muted); font-weight: 700; }
+.ex-verdict { margin-top: 6px; padding: 10px 14px; border-radius: 14px; background: color-mix(in srgb, var(--pc) 35%, transparent); font-weight: 900; font-size: 17px; }
