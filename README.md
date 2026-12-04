@@ -46,7 +46,9 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 1. Tous les téléphones sont sur **le même WiFi** (ou sur le partage de connexion du téléphone hôte).
 2. L'hôte : **Créer un salon WiFi** → donne un nom → **Ouvrir le salon**.
 3. Les autres : **Rejoindre un salon** → le salon apparaît tout seul dans la liste. Sinon, saisis l'adresse IP affichée chez l'hôte.
-4. L'hôte choisit le jeu, peut ajouter des robots, puis **Lancer**.
+4. **Chacun vote** pour le jeu de son choix (les avatars s'affichent sur les jeux choisis).
+5. L'hôte lance le **🎲 Tirage au sort** : une roulette s'affiche sur tous les téléphones et désigne le jeu (un vote = un ticket, un jeu choisi par plusieurs a plus de chances).
+6. L'hôte peut ajouter des robots, régler les options puis **Lancer**. Les votes sont remis à zéro à chaque partie.
 
 Bonus : un appareil **sans l'application** (iPhone, tablette, ordinateur) peut aussi jouer : il suffit d'ouvrir dans son navigateur l'adresse `http://IP-de-l-hôte:47777` affichée dans le salon.
 

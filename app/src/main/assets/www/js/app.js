@@ -153,12 +153,14 @@ function stopAll() {
 }
 
 /* ======================= CHOIX DU JEU (un appareil) ======================= */
-function gameCard(id, onclick, selected) {
-  const g = GAMES[id];
+function gameCard(id, onclick, selected, extra) {
+  const g = GAMES[id], x = extra || {};
   const seats = '1–' + g.seats.max;
-  return U.h('button.game-card' + (selected ? '.sel' : ''), { style: { '--gc': g.color }, onclick },
+  return U.h('button.game-card' + (selected ? '.sel' : '') + (x.chosen ? '.chosen' : '') + (x.disabled ? '.off' : ''), { style: { '--gc': g.color }, onclick, disabled: x.disabled },
     U.h('span.ge', null, g.emoji), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
-    U.h('span.gp', null, '👤 ' + seats));
+    U.h('span.gp', null, x.disabled ? '✋ ' + g.seats.max + ' max' : '👤 ' + seats),
+    x.voters && x.voters.length ? U.h('span.gv', null, x.voters.map(v => U.h('i', { style: { '--pc': v.color } }, v.avatar))) : null,
+    x.chosen ? U.h('span.gch', null, '🎯') : null);
 }
 
 function pickGame() {
@@ -282,7 +284,7 @@ function createRoom() {
 
 function startHosting(room, r) {
   const L = App.lobby = {
-    room, ip: r.ip, port: r.port, inGame: false, gameId: Store.get('lobbyGame', 'morpion'), opts: {},
+    room, ip: r.ip, port: r.port, inGame: false, gameId: GAMES[Store.get('lobbyGame', '')] ? Store.get('lobbyGame', '') : 'morpion', opts: {},
     players: [{ cid: 0, name: App.profile.name, avatar: App.profile.avatar, bot: false }],
     gamePlayers: null,
   };
@@ -319,6 +321,12 @@ function startHosting(room, r) {
           net.send(cid, { t: 'start', gameId: L.gameId, cids: L.gamePlayers.map(p => p.cid) });
           net.send(cid, { t: 'state', s: App.session.state });
         } else renderHostLobby();
+      } else if (m.t === 'vote') {
+        const pl = L.players.find(p => p.cid === cid);
+        if (!pl || (m.gameId && !GAMES[m.gameId])) return;
+        pl.vote = m.gameId || undefined;
+        hostBroadcastLobby();
+        if (!L.inGame) renderHostLobby();
       } else if (m.t === 'act') {
         if (!L.inGame || !App.session) return;
         const gi = L.gamePlayers.findIndex(p => p.cid === cid);
@@ -330,10 +338,10 @@ function startHosting(room, r) {
 
 function hostBroadcastLobby() {
   const L = App.lobby; if (!L || !App.net) return;
-  App.net.sendAll({ t: 'lobby', room: L.room, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot })) });
+  App.net.sendAll({ t: 'lobby', room: L.room, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
-function lobbyView(s, L, isHost, myCid) {
+function lobbyView(s, L, isHost, myCid, onVote) {
   const g = GAMES[L.gameId];
   const humans = L.players.filter(p => !p.bot).length;
   s.append(U.h('div.room-card', null,
@@ -361,12 +369,26 @@ function lobbyView(s, L, isHost, myCid) {
     }, '+ Ajouter un robot'));
   }
 
-  s.append(U.h('h3', null, isHost ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'));
+  // Chacun vote pour un jeu, puis l'hôte lance le tirage au sort
+  const colored = L.players.map((p, i) => Object.assign({}, p, { color: PCOLORS[i] }));
+  const votes = {};
+  colored.forEach(p => { if (p.vote) (votes[p.vote] = votes[p.vote] || []).push(p); });
+  const me = L.players.find(p => p.cid === myCid && !p.bot);
+  const myVote = me && me.vote;
+  const nVotes = L.players.filter(p => !p.bot && p.vote).length;
+  s.append(U.h('h3', null, '🗳️ Votes (' + nVotes + '/' + humans + ')'));
+  s.append(U.h('p.vote-help', null, myVote ? 'Tu as voté pour ' + GAMES[myVote].emoji + ' ' + GAMES[myVote].name + '. Touche un autre jeu pour changer.' : '👉 Touche le jeu auquel tu veux jouer'));
+  if (L.drawn && GAMES[L.drawn]) s.append(U.h('div.draw-banner', null, '🎉 Le sort a choisi : ', U.h('b', null, GAMES[L.drawn].emoji + ' ' + GAMES[L.drawn].name)));
+  s.append(U.h('div.game-grid.compact', null, GAME_ORDER.map(id => {
+    const ok = humans <= GAMES[id].seats.max;
+    return gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
+  })));
   if (isHost) {
-    s.append(U.h('div.game-grid.compact', null, GAME_ORDER.map(id => gameCard(id, () => { L.gameId = id; L.opts = {}; Store.set('lobbyGame', id); Sfx.play('tap'); hostBroadcastLobby(); renderHostLobby(); }, id === L.gameId))));
-  } else {
-    s.append(U.h('div.game-grid.compact', null, gameCard(L.gameId, () => { }, true)));
+    const pool = L.players.filter(p => !p.bot && p.vote && humans <= GAMES[p.vote].seats.max).map(p => p.vote);
+    s.append(U.h('button.btn.big.alt.draw-btn', { disabled: !pool.length, onclick: hostDraw },
+      '🎲 Tirage au sort' + (pool.length ? ' (' + new Set(pool).size + ' jeu' + (new Set(pool).size > 1 ? 'x' : '') + ')' : '')));
   }
+  s.append(U.h('h3', null, (isHost ? '⚙️ Réglages : ' : 'Jeu : ') + g.emoji + ' ' + g.name));
   const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); }, !isHost);
   if (ob) s.append(ob);
 
@@ -380,7 +402,7 @@ function lobbyView(s, L, isHost, myCid) {
   if (isHost) {
     s.append(U.h('button.btn.big.play', { disabled: humans > g.seats.max, onclick: hostStartGame }, '▶ Lancer ' + g.name));
   } else {
-    s.append(U.h('div.waiting', null, U.h('span.dots', null, '⏳'), ' En attente que l\'hôte lance la partie…'));
+    s.append(U.h('div.waiting', null, U.h('span.dots', null, '⏳'), myVote ? ' L\'hôte va lancer le tirage au sort…' : ' Vote pour un jeu !'));
   }
 }
 
@@ -390,7 +412,63 @@ function renderHostLobby() {
   const leave = async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
   const s = screen('lobby', leave);
   s.append(header('Salon', leave));
-  lobbyView(s, L, true, 0);
+  lobbyView(s, L, true, 0, (id) => {
+    L.players[0].vote = id || undefined;
+    if (id && !L.drawn) { L.gameId = id; L.opts = {}; Store.set('lobbyGame', id); }
+    hostBroadcastLobby(); renderHostLobby();
+  });
+}
+
+/* Tirage au sort parmi les votes (un vote = un billet) */
+function hostDraw() {
+  const L = App.lobby; if (!L) return;
+  const humans = L.players.filter(p => !p.bot).length;
+  const pool = L.players.filter(p => !p.bot && p.vote && GAMES[p.vote] && humans <= GAMES[p.vote].seats.max).map(p => p.vote);
+  if (!pool.length) return toast('Personne n\'a encore voté');
+  const result = U.choice(pool);
+  L.drawn = result; L.gameId = result; L.opts = {};
+  const uniq = [...new Set(pool)];
+  App.net.sendAll({ t: 'draw', pool: uniq, result });
+  hostBroadcastLobby(); renderHostLobby();
+  showDraw(uniq, result);
+}
+
+function showDraw(pool, result) {
+  document.querySelectorAll('.draw-modal').forEach(m => m.remove());
+  const card = U.h('div.draw-card');
+  const title = U.h('div.draw-title', null, '🎲 Tirage au sort…');
+  const m = U.h('div.modal.draw-modal', { onclick: () => { if (m._done) m.remove(); } }, title, card,
+    U.h('div.draw-pool', null, pool.map(id => U.h('span', null, GAMES[id] ? GAMES[id].emoji : '?'))));
+  document.body.append(m);
+  const order = [];
+  const list = pool.length > 1 ? pool : pool.concat(pool);
+  const steps = 18 + U.rnd(list.length);
+  let k = U.rnd(list.length);
+  for (let i = 0; i < steps; i++) { order.push(list[k % list.length]); k++; }
+  order.push(result);
+  let i = 0;
+  const show = (id, final) => {
+    const g = GAMES[id]; if (!g) return;
+    card.innerHTML = '';
+    card.style.setProperty('--gc', g.color);
+    card.append(U.h('span.de', null, g.emoji), U.h('span.dn', null, g.name));
+    card.classList.toggle('won', !!final);
+  };
+  const next = () => {
+    if (!m.isConnected) return;
+    const final = i === order.length - 1;
+    show(order[i], final);
+    Sfx.play(final ? 'win' : 'tap');
+    if (final) {
+      title.textContent = '🎉 On joue à…';
+      confetti(m, true); m._done = true;
+      setTimeout(() => m.remove(), 2600);
+      return;
+    }
+    i++;
+    setTimeout(next, 55 + Math.pow(i / order.length, 3) * 420);
+  };
+  next();
 }
 
 function hostStartGame() {
@@ -401,6 +479,7 @@ function hostStartGame() {
   let k = 0;
   while (ps.length < g.seats.min) ps.push({ cid: null, name: BOT_NAMES[k++] || 'Robot', avatar: '🤖', bot: true });
   L.gamePlayers = ps; L.inGame = true;
+  L.players.forEach(p => { delete p.vote; }); L.drawn = null;
   hostBroadcastLobby();
   App.net.sendAll({ t: 'start', gameId: L.gameId, cids: ps.map(p => p.cid) });
   Sfx.play('go');
@@ -482,8 +561,10 @@ function connectTo(addr, roomName) {
           C.view = null; App.view = null;
           const sc = screen('lobby', leave);
           sc.append(header('Salon', leave));
-          lobbyView(sc, m, false, C.cid);
+          lobbyView(sc, m, false, C.cid, (id) => net.send({ t: 'vote', gameId: id }));
         }
+      } else if (m.t === 'draw') {
+        showDraw(m.pool || [], m.result);
       } else if (m.t === 'start') {
         C.gameId = m.gameId; C.cids = m.cids;
         const idx = m.cids.indexOf(C.cid);
