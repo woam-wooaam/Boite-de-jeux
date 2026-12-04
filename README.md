@@ -44,9 +44,8 @@ Si un joueur quitte la partie, un robot le remplace.
 4. Pour obtenir un fichier APK : **Build ▸ Build App Bundle(s) / APK(s) ▸ Build APK(s)** → `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### Option 2 — GitHub, sans rien installer
-1. Crée un dépôt GitHub et envoie-y ce dossier.
-2. L'action **Construire l'APK** (`.github/workflows/build-apk.yml`) se lance toute seule.
-3. Dans l'onglet **Actions** → dernière exécution → télécharge l'artefact **BoiteAJeux-apk**.
+À chaque envoi sur `main`, l'action **Construire l'APK** compile l'application et la publie dans
+**Releases ▸ latest** : ouvre cette page sur ton téléphone et télécharge `BoiteAJeux.apk`.
 
 ### Option 3 — ligne de commande
 ```bash
