@@ -1,0 +1,301 @@
+/* La Boîte à Jeux — noyau : utilitaires, sons, moteur de partie, vue de jeu */
+'use strict';
+
+const GAMES = {};          // registre des jeux : GAMES[id] = module
+const GAME_ORDER = [];
+function registerGame(g) { GAMES[g.id] = g; GAME_ORDER.push(g.id); }
+
+const PCOLORS = ['#ff4d6d', '#3a86ff', '#ffbe0b', '#2ec4b6'];
+const PCOLOR_NAMES = ['Rouge', 'Bleu', 'Jaune', 'Vert'];
+const AVATARS = ['🦊', '🐼', '🐸', '🐯', '🐵', '🐨', '🦁', '🐷', '🐰', '🐙', '🦄', '🐲', '🐻', '🐧', '🦉', '🐶'];
+const BOT_NAMES = ['Robotin', 'Bip-Bip', 'Zorglub', 'Gizmo'];
+
+const U = {
+  rnd: n => Math.floor(Math.random() * n),
+  choice: a => a[Math.floor(Math.random() * a.length)],
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+  range: n => Array.from({ length: n }, (_, i) => i),
+  clamp: (v, a, b) => Math.max(a, Math.min(b, v)),
+  esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+  // h('div.cls#id', {onclick, style, ...}, ...enfants)
+  h(sel, props, ...kids) {
+    const m = sel.match(/^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i);
+    const el = document.createElement((m && m[1]) || 'div');
+    if (m && m[2]) m[2].replace(/([.#])([\w-]+)/g, (_, t, v) => { if (t === '.') el.classList.add(v); else el.id = v; });
+    if (props) for (const k in props) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'style' && typeof v === 'object') { for (const sk in v) { if (sk.startsWith('--')) el.style.setProperty(sk, v[sk]); else el.style[sk] = v[sk]; } }
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'class') el.className += ' ' + v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) { if (kid == null || kid === false) continue; el.append(kid instanceof Node ? kid : document.createTextNode(kid)); }
+    return el;
+  },
+  svg(tag, attrs, ...kids) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs || {}) { const v = attrs[k]; if (v == null) continue; if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v); }
+    for (const kid of kids.flat()) if (kid) el.append(kid);
+    return el;
+  },
+  // clic rapide (pointerdown) pour les jeux de réflexe
+  tap(el, fn) { el.addEventListener('pointerdown', e => { e.preventDefault(); fn(e); }); return el; },
+  fmtTime(ms) { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+};
+
+/* ---------- Réglages persistés ---------- */
+const Store = {
+  get(k, d) { try { const v = localStorage.getItem('bj_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('bj_' + k, JSON.stringify(v)); } catch (e) { } },
+};
+
+/* ---------- Pont Android (absent dans un navigateur) ---------- */
+const Bridge = window.AndroidBridge || null;
+function vibrate(ms) {
+  if (!Store.get('vibe', true)) return;
+  try { if (Bridge && Bridge.vibrate) Bridge.vibrate(ms); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { }
+}
+
+/* ---------- Sons synthétisés (aucun fichier) ---------- */
+const Sfx = {
+  ctx: null,
+  ensure() {
+    if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, d, type = 'sine', vol = 0.15, delay = 0, slide = 0) {
+    const c = this.ensure(); if (!c) return;
+    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+  },
+  play(name) {
+    if (!Store.get('sound', true)) return;
+    const T = (...a) => this.tone(...a);
+    switch (name) {
+      case 'tap': T(660, 0.06, 'triangle', 0.12); break;
+      case 'move': T(440, 0.08, 'triangle', 0.12); break;
+      case 'good': T(660, 0.1, 'triangle'); T(990, 0.15, 'triangle', 0.15, 0.08); break;
+      case 'bad': T(200, 0.25, 'sawtooth', 0.08, 0, -80); vibrate(120); break;
+      case 'win': [523, 659, 784, 1046].forEach((f, i) => T(f, 0.22, 'triangle', 0.15, i * 0.12)); vibrate(200); break;
+      case 'lose': [400, 330, 260].forEach((f, i) => T(f, 0.25, 'sine', 0.12, i * 0.15)); break;
+      case 'eat': T(880, 0.07, 'square', 0.06, 0, 300); break;
+      case 'dice': for (let i = 0; i < 5; i++) T(300 + U.rnd(400), 0.04, 'square', 0.05, i * 0.05); break;
+      case 'boom': T(120, 0.4, 'sawtooth', 0.15, 0, -90); vibrate(150); break;
+      case 'splash': T(900, 0.2, 'sine', 0.06, 0, -600); break;
+      case 'flip': T(520, 0.05, 'triangle', 0.08); break;
+      case 'up': [400, 500, 600, 800].forEach((f, i) => T(f, 0.1, 'triangle', 0.12, i * 0.06)); break;
+      case 'down': T(700, 0.5, 'sine', 0.12, 0, -550); break;
+      case 'crown': T(784, 0.12, 'triangle'); T(1175, 0.2, 'triangle', 0.15, 0.1); break;
+      case 'count': T(520, 0.12, 'square', 0.08); break;
+      case 'go': T(1040, 0.25, 'square', 0.08); break;
+    }
+  },
+};
+
+/* ---------- Toast ---------- */
+function toast(msg, ms = 2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* Ajoute un effet sonore à l'état (joué chez tout le monde) */
+function fx(s, name) { (s.fx || (s.fx = [])).push(name); }
+function pname(s, p) { const pl = s.players[p]; return pl ? pl.avatar + ' ' + pl.name : '?'; }
+
+/* =========================================================
+   Session : fait tourner une partie (appareil unique ou hôte)
+   ========================================================= */
+class Session {
+  constructor(gameId, players, opts, onEmit) {
+    this.game = GAMES[gameId]; this.gameId = gameId;
+    this.players = players.map((p, i) => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: PCOLORS[i] }));
+    this.opts = opts || {}; this.onEmit = onEmit; this.botAt = {};
+  }
+  start() {
+    this.stop();
+    this.state = this.game.init(JSON.parse(JSON.stringify(this.players)), this.opts, Date.now());
+    this.state.players = this.state.players || JSON.parse(JSON.stringify(this.players));
+    this.state.fx = this.state.fx || [];
+    this.botAt = {};
+    this.gameNo = (this.gameNo || 0) + 1; this.state.gameNo = this.gameNo;
+    this.emit();
+    this.timer = setInterval(() => this.tick(), 50);
+  }
+  stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
+  act(p, a) {
+    const s = this.state; if (!s || p == null || p < 0) return;
+    if (s.over && !(a && a.force)) return;
+    let ok = false;
+    try { ok = this.game.act(s, p, a, Date.now()); } catch (e) { console.error(e); }
+    if (ok) this.emit();
+  }
+  setBot(p, bot) { if (this.state && this.state.players[p]) { this.state.players[p].bot = bot; this.emit(); } }
+  tick() {
+    const s = this.state; if (!s) return;
+    const now = Date.now(); let ch = false;
+    if (this.game.tick && !s.over) { try { ch = this.game.tick(s, now) || ch; } catch (e) { console.error(e); } }
+    if (!s.over && this.game.waiting && this.game.bot) {
+      const want = this.game.waiting(s) || [];
+      for (const p of want) {
+        if (!s.players[p] || !s.players[p].bot) { delete this.botAt[p]; continue; }
+        if (!this.botAt[p]) this.botAt[p] = now + (this.game.botDelay || 700) + U.rnd(400);
+        else if (now >= this.botAt[p]) {
+          delete this.botAt[p];
+          let a = null; try { a = this.game.bot(s, p, now); } catch (e) { console.error(e); }
+          if (a) { try { ch = this.game.act(s, p, a, now) || ch; } catch (e) { console.error(e); } }
+        }
+      }
+    }
+    if (ch) this.emit();
+  }
+  emit() {
+    const s = this.state;
+    s.now = Date.now(); s.seq = (s.seq || 0) + 1;
+    if (this.onEmit) this.onEmit(s);
+    s.fx = [];
+  }
+}
+
+/* =========================================================
+   GameView : affiche une partie (local, hôte ou invité)
+   ========================================================= */
+class GameView {
+  /* cfg: { gameId, me: [indices locaux] | 'humans', mono, canRestart, onAct(p,a), onRestart(), onQuit(), onLobby() } */
+  constructor(root, cfg) {
+    this.cfg = cfg; this.game = GAMES[cfg.gameId]; this.shownFor = -1; this.clockOff = 0;
+    root.innerHTML = '';
+    this.el = U.h('div.game-screen');
+    this.head = U.h('div.game-head');
+    this.chips = U.h('div.chips');
+    this.status = U.h('div.status');
+    this.body = U.h('div.game-body.g-' + cfg.gameId);
+    this.cover = U.h('div.cover.hidden');
+    this.overlay = U.h('div.overlay.hidden');
+    const quit = U.h('button.icon-btn', { onclick: () => cfg.onQuit(), title: 'Quitter' }, '✕');
+    const help = U.h('button.icon-btn', { onclick: () => this.showHelp(), title: 'Règles' }, '?');
+    this.head.append(quit, U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), help);
+    this.el.append(this.head, this.chips, this.status, this.body, this.cover, this.overlay);
+    root.append(this.el);
+  }
+  now() { return Date.now() + this.clockOff; }
+  showHelp() {
+    const g = this.game;
+    const box = U.h('div.modal', null,
+      U.h('h2', null, g.emoji + ' ' + g.name),
+      U.h('div.rules', { html: g.rules }),
+      U.h('button.btn.big', { onclick: () => box.remove() }, 'Compris !'));
+    this.el.append(box);
+  }
+  me(s) {
+    const m = this.cfg.me;
+    if (m === 'humans') return s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
+    return m;
+  }
+  update(s) {
+    this.state = s;
+    if (s.now) this.clockOff = s.now - Date.now();
+    if (s.fx && s.fx.length && s.seq !== this.lastFxSeq) { this.lastFxSeq = s.seq; s.fx.forEach(n => Sfx.play(n)); }
+    const g = this.game;
+    let me = this.me(s);
+    // Information cachée sur un seul appareil : on passe le téléphone
+    if (this.cfg.mono && g.privateFor && me.length > 1 && !s.over) {
+      const pf = g.privateFor(s);
+      if (pf >= 0) {
+        me = [pf];
+        if (pf !== this.shownFor) {
+          this.coverFor(s, pf);
+          me = [];
+        }
+      }
+    }
+    this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans' };
+    // en-tête joueurs
+    const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
+    this.chips.innerHTML = '';
+    s.players.forEach((p, i) => {
+      const sc = g.score ? g.score(s, i) : null;
+      const chip = U.h('div.chip' + (active.includes(i) && !s.over ? '.active' : '') + (p.out ? '.out' : ''), { style: { '--pc': p.color } },
+        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.bot ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
+        sc != null ? U.h('span.sc', null, String(sc)) : null);
+      this.chips.append(chip);
+    });
+    const st = g.status ? g.status(s, this.view) : (s.turn != null ? 'Au tour de ' + pname(s, s.turn) : '');
+    this.status.innerHTML = st || '';
+    this.status.style.display = st ? '' : 'none';
+    if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
+    if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; }
+  }
+  coverFor(s, p) {
+    const pl = s.players[p];
+    this.cover.innerHTML = '';
+    this.cover.style.setProperty('--pc', pl.color);
+    this.cover.append(
+      U.h('div.cover-av', null, pl.avatar),
+      U.h('div.cover-txt', null, 'Passe l\'appareil à'),
+      U.h('div.cover-name', null, pl.name),
+      U.h('div.cover-sub', null, 'Les autres, ne regardez pas ! 🙈'),
+      U.h('button.btn.big', { onclick: () => { this.shownFor = p; this.cover.classList.add('hidden'); Sfx.play('tap'); this.update(this.state); } }, 'C\'est moi, ' + pl.name + ' !'));
+    this.cover.classList.remove('hidden');
+  }
+  showOver(s) {
+    if (this.overSeq === s.gameNo) return;
+    this.overSeq = s.gameNo;
+    const w = s.winners || [];
+    const me = this.me(s);
+    let title, emoji;
+    if (s.draw || !w.length) { title = s.draw ? 'Égalité !' : 'Partie terminée'; emoji = '🤝'; }
+    else {
+      title = w.map(i => s.players[i].name).join(' & ') + (w.length > 1 ? ' gagnent !' : ' gagne !');
+      emoji = (!this.cfg.mono && me.length && !w.includes(me[0])) ? '😅' : '🏆';
+    }
+    const win = w.length && (this.cfg.mono ? w.some(i => !s.players[i].bot) : w.includes(me[0]));
+    Sfx.play(win ? 'win' : 'lose');
+    this.overlay.innerHTML = '';
+    const btns = U.h('div.over-btns');
+    if (this.cfg.canRestart) btns.append(U.h('button.btn.big', { onclick: () => { this.overlay.classList.add('hidden'); this.cfg.onRestart(); } }, '🔄 Rejouer'));
+    if (this.cfg.onLobby) btns.append(U.h('button.btn.big.alt', { onclick: () => this.cfg.onLobby() }, this.cfg.mono ? '⚙️ Changer' : '🏠 Salon'));
+    btns.append(U.h('button.btn.big.ghost', { onclick: () => this.cfg.onQuit(true) }, 'Menu'));
+    if (!this.cfg.canRestart) btns.prepend(U.h('div.wait-host', null, 'En attente de l\'hôte…'));
+    const ranking = (this.game.score) ? U.h('div.ranking', null,
+      s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
+        .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name), U.h('b', null, String(o.sc))))) : null;
+    this.overlay.append(U.h('div.over-box', null,
+      U.h('div.over-emoji', null, emoji), U.h('h2', null, title),
+      s.msg ? U.h('p.over-msg', { html: s.msg }) : null,
+      ranking, btns));
+    // petit délai pour voir le dernier coup
+    setTimeout(() => { if (this.state && this.state.over) this.overlay.classList.remove('hidden'); }, s.overDelay || 900);
+    confetti(this.el, win);
+  }
+}
+
+function confetti(root, big) {
+  if (!big) return;
+  const box = U.h('div.confetti');
+  for (let i = 0; i < 40; i++) {
+    box.append(U.h('i', { style: { left: U.rnd(100) + '%', background: U.choice(PCOLORS), animationDelay: (Math.random() * 0.8) + 's', animationDuration: (1.6 + Math.random()) + 's' } }));
+  }
+  root.append(box); setTimeout(() => box.remove(), 3200);
+}
+
+/* Bouton tour suivant/aide commun : grille de cases responsive */
+function fitBoard(el, cols, rows, maxW = 560) {
+  el.style.setProperty('--cols', cols); el.style.setProperty('--rows', rows || cols);
+  el.style.maxWidth = maxW + 'px';
+}
+
+function turnStatus(s, v, extra) {
+  if (s.over) return '';
+  const p = s.turn, pl = s.players[p];
+  const who = (v.me.includes(p) && !v.local) ? '👉 <b>À toi de jouer !</b>' : 'Au tour de <b style="color:' + pl.color + '">' + U.esc(pl.avatar + ' ' + pl.name) + '</b>' + (pl.bot ? ' 🤖' : '');
+  return who + (extra ? ' ' + extra : '');
+}
+function canPlay(s, v, p) { return !s.over && v.me.includes(p) && !s.players[p].bot; }

@@ -1,0 +1,447 @@
+/* La Boîte à Jeux — écrans : accueil, choix du jeu, salon WiFi, partie */
+'use strict';
+
+const App = {
+  root: document.getElementById('app'),
+  back: null,              // action du bouton retour Android
+  session: null, view: null, net: null, lobby: null, client: null,
+  profile: { name: Store.get('name', ''), avatar: Store.get('avatar', U.choice(AVATARS)) },
+};
+
+window.__back = function () {
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  if (App.back) { App.back(); return true; }
+  return false;
+};
+
+function screen(cls, back) {
+  App.root.innerHTML = '';
+  App.back = back || null;
+  const s = U.h('div.screen.' + cls);
+  App.root.append(s);
+  App.root.scrollTop = 0;
+  return s;
+}
+
+function ask(msg, yes = 'Oui', no = 'Annuler') {
+  return new Promise(res => {
+    const m = U.h('div.modal', null,
+      U.h('p.ask', null, msg),
+      U.h('div.row', null,
+        U.h('button.btn.ghost', { onclick: () => { m.remove(); res(false); } }, no),
+        U.h('button.btn', { onclick: () => { m.remove(); res(true); } }, yes)));
+    document.body.append(m);
+  });
+}
+
+function saveProfile() { Store.set('name', App.profile.name); Store.set('avatar', App.profile.avatar); }
+
+function avatarPicker(current, cb) {
+  const m = U.h('div.modal', null, U.h('h2', null, 'Choisis ton avatar'),
+    U.h('div.av-grid', null, AVATARS.map(a => U.h('button.av-btn' + (a === current ? '.sel' : ''), { onclick: () => { m.remove(); cb(a); Sfx.play('tap'); } }, a))));
+  document.body.append(m);
+}
+
+function header(title, onBack) {
+  return U.h('div.top', null,
+    onBack ? U.h('button.icon-btn', { onclick: onBack }, '←') : U.h('span'),
+    U.h('h1', null, title), U.h('span'));
+}
+
+/* ======================= ACCUEIL ======================= */
+function home() {
+  stopAll();
+  const s = screen('home');
+  const nameIn = U.h('input.name-in', { value: App.profile.name, placeholder: 'Ton prénom', maxlength: 14 });
+  nameIn.addEventListener('input', () => { App.profile.name = nameIn.value.trim(); saveProfile(); });
+  const avBtn = U.h('button.av-big', { onclick: () => avatarPicker(App.profile.avatar, a => { App.profile.avatar = a; avBtn.textContent = a; saveProfile(); }) }, App.profile.avatar);
+  const needName = () => { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); nameIn.value = App.profile.name; saveProfile(); } };
+
+  const snd = Store.get('sound', true);
+  const sndBtn = U.h('button.icon-btn.small', { onclick: () => { const v = !Store.get('sound', true); Store.set('sound', v); sndBtn.textContent = v ? '🔊' : '🔇'; } }, snd ? '🔊' : '🔇');
+
+  s.append(
+    U.h('div.logo', null,
+      U.h('div.logo-dice', null, '🎲'),
+      U.h('div.logo-t', null, 'La Boîte', U.h('br'), 'à Jeux'),
+      U.h('div.logo-sub', null, GAME_ORDER.length + ' jeux · 1 à 4 joueurs')),
+    U.h('div.profile', null, avBtn, nameIn, sndBtn),
+    U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
+      U.h('span.mi', null, '📱'), U.h('span', null, U.h('b', null, 'Jouer sur cet appareil'), U.h('small', null, 'Seul contre robots ou à plusieurs'))),
+    U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); createRoom(); } },
+      U.h('span.mi', null, '📡'), U.h('span', null, U.h('b', null, 'Créer un salon WiFi'), U.h('small', null, 'Chacun joue sur son téléphone'))),
+    U.h('button.menu-btn.c3', { onclick: () => { needName(); Sfx.play('tap'); joinRoom(); } },
+      U.h('span.mi', null, '🚪'), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'Même réseau WiFi que l\'hôte'))),
+    U.h('div.mini-list', null, GAME_ORDER.map(id => U.h('span', { title: GAMES[id].name }, GAMES[id].emoji))));
+
+  // Page servie par un hôte (invité sans l'app) : on propose directement de rejoindre
+  if (!Bridge && location.protocol.startsWith('http') && String(location.port) === String(NET_PORT)) {
+    s.insertBefore(U.h('button.menu-btn.c4', { onclick: () => { needName(); connectTo(location.host); } },
+      U.h('span.mi', null, '⚡'), U.h('span', null, U.h('b', null, 'Rejoindre ce salon'), U.h('small', null, location.host))), s.querySelector('.menu-btn'));
+  }
+}
+
+function stopAll() {
+  if (App.session) { App.session.stop(); App.session = null; }
+  App.view = null;
+  if (App.net) { App.net.close(); App.net = null; }
+  if (App.client) { App.client.close(); App.client = null; }
+  if (App.lobby && Bridge && Bridge.stopHost) { try { Bridge.stopHost(); } catch (e) { } }
+  App.lobby = null;
+  Discovery.stop();
+}
+
+/* ======================= CHOIX DU JEU (un appareil) ======================= */
+function gameCard(id, onclick, selected) {
+  const g = GAMES[id];
+  const seats = '1–' + g.seats.max;
+  return U.h('button.game-card' + (selected ? '.sel' : ''), { style: { '--gc': g.color }, onclick },
+    U.h('span.ge', null, g.emoji), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
+    U.h('span.gp', null, '👤 ' + seats));
+}
+
+function pickGame() {
+  stopAll();
+  const s = screen('pick', home);
+  s.append(header('Choisis un jeu', home),
+    U.h('div.game-grid', null, GAME_ORDER.map(id => gameCard(id, () => { Sfx.play('tap'); setupLocal(id); }))));
+}
+
+function optionsBlock(g, opts, onChange, readOnly) {
+  if (!g.options || !g.options.length) return null;
+  return U.h('div.opts', null, g.options.map(o => {
+    if (opts[o.key] == null) opts[o.key] = o.def;
+    return U.h('div.opt', null, U.h('label', null, o.label),
+      U.h('div.seg', null, o.choices.map(([v, l]) =>
+        U.h('button.seg-b' + (opts[o.key] === v ? '.on' : ''), { disabled: readOnly && opts[o.key] !== v, onclick: () => { if (readOnly) return; opts[o.key] = v; Sfx.play('tap'); onChange(); } }, l))));
+  }));
+}
+
+function setupLocal(id) {
+  const g = GAMES[id];
+  const saved = Store.get('setup_' + id, null);
+  const st = saved || { humans: 1, bots: Math.max(0, g.seats.min - 1), opts: {} };
+  const names = Store.get('localNames', []);
+  const avs = Store.get('localAvatars', []);
+  names[0] = App.profile.name; avs[0] = App.profile.avatar;
+  for (let i = 1; i < 4; i++) { if (!names[i]) names[i] = 'Joueur ' + (i + 1); if (!avs[i]) avs[i] = AVATARS[(AVATARS.indexOf(avs[0]) + i * 3) % AVATARS.length]; }
+
+  const fix = () => {
+    st.humans = U.clamp(st.humans, 1, g.seats.max);
+    st.bots = U.clamp(st.bots, 0, g.seats.max - st.humans);
+    if (st.humans + st.bots < g.seats.min) st.bots = g.seats.min - st.humans;
+  };
+  fix();
+  const s = screen('setup', pickGame);
+  const draw = () => {
+    fix();
+    s.innerHTML = '';
+    s.append(header(g.emoji + ' ' + g.name, pickGame));
+    s.append(U.h('p.tagline', null, g.tag));
+    s.append(U.h('div.opt', null, U.h('label', null, '👤 Joueurs humains'),
+      U.h('div.seg', null, U.range(4).map(i => U.h('button.seg-b' + (st.humans === i + 1 ? '.on' : ''), {
+        disabled: i + 1 > g.seats.max, onclick: () => { st.humans = i + 1; Sfx.play('tap'); draw(); }
+      }, String(i + 1))))));
+    const maxBots = g.seats.max - st.humans;
+    s.append(U.h('div.opt', null, U.h('label', null, '🤖 Robots'),
+      U.h('div.seg', null, U.range(4).map(i => U.h('button.seg-b' + (st.bots === i ? '.on' : ''), {
+        disabled: i > maxBots || st.humans + i < g.seats.min, onclick: () => { st.bots = i; Sfx.play('tap'); draw(); }
+      }, String(i))))));
+    if (g.seats.max < 4) s.append(U.h('p.note', null, 'Ce jeu se joue à ' + g.seats.max + ' maximum.'));
+    const plist = U.h('div.plist');
+    for (let i = 0; i < st.humans; i++) {
+      const inp = U.h('input', { value: names[i], maxlength: 14 });
+      inp.addEventListener('input', () => { names[i] = inp.value; if (i === 0) { App.profile.name = inp.value; saveProfile(); } });
+      const ab = U.h('button.av-small', { onclick: () => avatarPicker(avs[i], a => { avs[i] = a; ab.textContent = a; if (i === 0) { App.profile.avatar = a; saveProfile(); } }) }, avs[i]);
+      plist.append(U.h('div.prow', { style: { '--pc': PCOLORS[i] } }, ab, inp));
+    }
+    for (let i = 0; i < st.bots; i++) {
+      const k = st.humans + i;
+      plist.append(U.h('div.prow.bot', { style: { '--pc': PCOLORS[k] } }, U.h('span.av-small', null, '🤖'), U.h('span.bn', null, BOT_NAMES[i])));
+    }
+    s.append(plist);
+    const ob = optionsBlock(g, st.opts, draw);
+    if (ob) s.append(ob);
+    s.append(U.h('button.btn.big.play', {
+      onclick: () => {
+        Store.set('setup_' + id, st); Store.set('localNames', names); Store.set('localAvatars', avs);
+        const players = [];
+        for (let i = 0; i < st.humans; i++) players.push({ name: (names[i] || 'Joueur ' + (i + 1)).trim() || 'Joueur ' + (i + 1), avatar: avs[i], bot: false });
+        for (let i = 0; i < st.bots; i++) players.push({ name: BOT_NAMES[i], avatar: '🤖', bot: true });
+        Sfx.play('go');
+        playLocal(id, players, st.opts);
+      }
+    }, '▶ Jouer !'));
+  };
+  draw();
+}
+
+function playLocal(id, players, opts) {
+  stopAll();
+  screen('play');
+  const back = async () => { if (await ask('Quitter la partie ?', 'Quitter')) { stopAll(); setupLocal(id); } };
+  App.back = back;
+  const view = new GameView(App.root.firstChild, {
+    gameId: id, me: 'humans', mono: true, canRestart: true,
+    onAct: (p, a) => App.session && App.session.act(p, a),
+    onRestart: () => { view.shownFor = -1; App.session.start(); },
+    onQuit: (force) => force ? (stopAll(), home()) : back(),
+    onLobby: () => { stopAll(); setupLocal(id); },
+  });
+  App.view = view;
+  App.session = new Session(id, players, opts, s => view.update(s));
+  App.session.start();
+}
+
+/* ======================= SALON : HÔTE ======================= */
+function createRoom() {
+  stopAll();
+  const s = screen('create', home);
+  s.append(header('Créer un salon', home));
+  if (!Bridge || !Bridge.startHost) {
+    s.append(U.h('div.info-box', null,
+      U.h('p', null, '📡 La création de salon WiFi fonctionne dans l\'application Android.'),
+      U.h('p', null, 'Depuis un navigateur, tu peux rejoindre un salon créé par un téléphone : ouvre l\'adresse affichée par l\'hôte.')));
+    return;
+  }
+  const inp = U.h('input.name-in', { value: Store.get('roomName', 'Salon de ' + App.profile.name), maxlength: 24 });
+  s.append(U.h('div.info-box', null,
+    U.h('p', null, 'Tous les joueurs doivent être sur le même WiFi (ou sur le partage de connexion de ton téléphone).'),
+    U.h('label.lbl', null, 'Nom du salon'), inp,
+    U.h('button.btn.big', {
+      onclick: () => {
+        const name = inp.value.trim() || 'Salon';
+        Store.set('roomName', name);
+        let r; try { r = JSON.parse(Bridge.startHost(name)); } catch (e) { r = { ok: false, err: String(e) }; }
+        if (!r.ok) { toast('Impossible de créer le salon : ' + (r.err || '')); return; }
+        startHosting(name, r);
+      }
+    }, '📡 Ouvrir le salon')));
+}
+
+function startHosting(room, r) {
+  const L = App.lobby = {
+    room, ip: r.ip, port: r.port, inGame: false, gameId: Store.get('lobbyGame', 'morpion'), opts: {},
+    players: [{ cid: 0, name: App.profile.name, avatar: App.profile.avatar, bot: false }],
+    gamePlayers: null,
+  };
+  const net = App.net = new HostNet(r.port, r.key, {
+    onOpen: () => renderHostLobby(),
+    onClose: (was) => { if (App.lobby === L) { toast(was ? 'Salon fermé' : 'Le serveur du salon ne répond pas'); App.lobby = null; home(); } },
+    onJoin: () => { },
+    onLeave: (cid) => {
+      const i = L.players.findIndex(p => p.cid === cid);
+      if (i < 0) return;
+      const who = L.players[i];
+      L.players.splice(i, 1);
+      toast(who.avatar + ' ' + who.name + ' est parti');
+      if (L.inGame && App.session) {
+        const gi = L.gamePlayers.findIndex(p => p.cid === cid);
+        if (gi >= 0) { App.session.setBot(gi, true); }
+      }
+      hostBroadcastLobby();
+      if (!L.inGame) renderHostLobby();
+    },
+    onMsg: (cid, m) => {
+      if (m.t === 'hello') {
+        if (L.players.some(p => p.cid === cid)) return;
+        const humans = L.players.filter(p => !p.bot).length;
+        if (humans >= 4) { net.send(cid, { t: 'full' }); setTimeout(() => net.kick(cid), 300); return; }
+        // un robot laisse sa place si besoin
+        if (L.players.length >= 4) { const bi = L.players.map(p => p.bot).lastIndexOf(true); if (bi >= 0) L.players.splice(bi, 1); }
+        L.players.push({ cid, name: String(m.name || 'Invité').slice(0, 14), avatar: AVATARS.includes(m.avatar) ? m.avatar : '🙂', bot: false });
+        net.send(cid, { t: 'welcome', cid });
+        toast((m.avatar || '') + ' ' + (m.name || 'Invité') + ' a rejoint le salon');
+        Sfx.play('good');
+        hostBroadcastLobby();
+        if (L.inGame && App.session) {
+          net.send(cid, { t: 'start', gameId: L.gameId, cids: L.gamePlayers.map(p => p.cid) });
+          net.send(cid, { t: 'state', s: App.session.state });
+        } else renderHostLobby();
+      } else if (m.t === 'act') {
+        if (!L.inGame || !App.session) return;
+        const gi = L.gamePlayers.findIndex(p => p.cid === cid);
+        if (gi >= 0) App.session.act(gi, m.a);
+      }
+    },
+  });
+}
+
+function hostBroadcastLobby() {
+  const L = App.lobby; if (!L || !App.net) return;
+  App.net.sendAll({ t: 'lobby', room: L.room, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot })) });
+}
+
+function lobbyView(s, L, isHost, myCid) {
+  const g = GAMES[L.gameId];
+  const humans = L.players.filter(p => !p.bot).length;
+  s.append(U.h('div.room-card', null,
+    U.h('div.room-name', null, '📡 ' + L.room),
+    isHost ? U.h('div.room-ip', null,
+      U.h('div', null, 'Sur les autres téléphones : app ▸ ', U.h('b', null, 'Rejoindre un salon')),
+      U.h('div', null, 'Adresse : ', U.h('b.sel-txt', null, L.ip)),
+      U.h('div.small', null, 'Sans l\'app (navigateur) : ', U.h('b.sel-txt', null, 'http://' + L.ip + ':' + L.port))) : null));
+
+  const plist = U.h('div.plist');
+  L.players.forEach((p, i) => {
+    plist.append(U.h('div.prow' + (p.bot ? '.bot' : ''), { style: { '--pc': PCOLORS[i] } },
+      U.h('span.av-small', null, p.avatar), U.h('span.bn', null, p.name + (p.cid === 0 && !p.bot ? ' 👑' : '') + (p.cid === myCid ? ' (moi)' : '')),
+      isHost && p.bot ? U.h('button.x', { onclick: () => { L.players.splice(i, 1); hostBroadcastLobby(); renderHostLobby(); } }, '✕') : null));
+  });
+  for (let i = L.players.length; i < 4; i++) plist.append(U.h('div.prow.empty', null, U.h('span.av-small', null, '·'), U.h('span.bn', null, 'Place libre')));
+  s.append(U.h('h3', null, 'Joueurs (' + L.players.length + '/4)'), plist);
+  if (isHost && L.players.length < 4) {
+    s.append(U.h('button.btn.alt.small-btn', {
+      onclick: () => {
+        const used = L.players.filter(p => p.bot).map(p => p.name);
+        L.players.push({ cid: null, name: BOT_NAMES.find(n => !used.includes(n)) || 'Robot', avatar: '🤖', bot: true });
+        Sfx.play('tap'); hostBroadcastLobby(); renderHostLobby();
+      }
+    }, '+ Ajouter un robot'));
+  }
+
+  s.append(U.h('h3', null, isHost ? 'Choisis le jeu' : 'Jeu choisi par l\'hôte'));
+  if (isHost) {
+    s.append(U.h('div.game-grid.compact', null, GAME_ORDER.map(id => gameCard(id, () => { L.gameId = id; L.opts = {}; Store.set('lobbyGame', id); Sfx.play('tap'); hostBroadcastLobby(); renderHostLobby(); }, id === L.gameId))));
+  } else {
+    s.append(U.h('div.game-grid.compact', null, gameCard(L.gameId, () => { }, true)));
+  }
+  const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); }, !isHost);
+  if (ob) s.append(ob);
+
+  const total = L.players.length;
+  let warn = '';
+  if (humans > g.seats.max) warn = g.name + ' se joue à ' + g.seats.max + ' maximum : trop de joueurs dans le salon.';
+  else if (total > g.seats.max) warn = 'Trop de robots pour ce jeu (' + g.seats.max + ' max) : des robots seront retirés.';
+  else if (total < g.seats.min) warn = (g.seats.min - total) + ' robot(s) seront ajoutés (minimum ' + g.seats.min + ' joueurs).';
+  if (warn) s.append(U.h('p.note', null, warn));
+
+  if (isHost) {
+    s.append(U.h('button.btn.big.play', { disabled: humans > g.seats.max, onclick: hostStartGame }, '▶ Lancer ' + g.name));
+  } else {
+    s.append(U.h('div.waiting', null, U.h('span.dots', null, '⏳'), ' En attente que l\'hôte lance la partie…'));
+  }
+}
+
+function renderHostLobby() {
+  const L = App.lobby; if (!L) return;
+  App.session && App.session.stop(); App.session = null; App.view = null;
+  const leave = async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
+  const s = screen('lobby', leave);
+  s.append(header('Salon', leave));
+  lobbyView(s, L, true, 0);
+}
+
+function hostStartGame() {
+  const L = App.lobby, g = GAMES[L.gameId];
+  let ps = L.players.slice();
+  // ajuster les robots au nombre de places du jeu
+  while (ps.length > g.seats.max) { const bi = ps.map(p => p.bot).lastIndexOf(true); if (bi < 0) break; ps.splice(bi, 1); }
+  let k = 0;
+  while (ps.length < g.seats.min) ps.push({ cid: null, name: BOT_NAMES[k++] || 'Robot', avatar: '🤖', bot: true });
+  L.gamePlayers = ps; L.inGame = true;
+  hostBroadcastLobby();
+  App.net.sendAll({ t: 'start', gameId: L.gameId, cids: ps.map(p => p.cid) });
+  Sfx.play('go');
+  screen('play');
+  const quit = async (force) => {
+    if (force || await ask('Arrêter la partie et revenir au salon ?', 'Oui')) backToLobby();
+  };
+  App.back = () => quit(false);
+  const view = new GameView(App.root.firstChild, {
+    gameId: L.gameId, me: [0], mono: false, canRestart: true,
+    onAct: (p, a) => App.session && App.session.act(p, a),
+    onRestart: () => App.session.start(),
+    onQuit: quit, onLobby: backToLobby,
+  });
+  App.view = view;
+  App.session = new Session(L.gameId, ps, L.opts, st => { view.update(st); App.net && App.net.sendAll({ t: 'state', s: st }); });
+  App.session.start();
+}
+
+function backToLobby() {
+  const L = App.lobby; if (!L) return home();
+  if (App.session) App.session.stop();
+  App.session = null; L.inGame = false;
+  hostBroadcastLobby();
+  renderHostLobby();
+}
+
+/* ======================= SALON : INVITÉ ======================= */
+function joinRoom() {
+  stopAll();
+  const s = screen('join', home);
+  s.append(header('Rejoindre', home));
+  const list = U.h('div.room-list', null, U.h('div.searching', null, U.h('span.spin', null, '📡'), ' Recherche des salons sur le WiFi…'));
+  s.append(list);
+  const draw = (rooms) => {
+    list.innerHTML = '';
+    if (!rooms.length) list.append(U.h('div.searching', null, U.h('span.spin', null, '📡'), ' Recherche des salons sur le WiFi…'));
+    rooms.forEach(r => list.append(U.h('button.room-btn', { onclick: () => connectTo(r.host + ':' + r.port, r.name) },
+      U.h('span.mi', null, '🎮'), U.h('span', null, U.h('b', null, r.name), U.h('small', null, r.host)))));
+  };
+  if (Bridge && Bridge.startDiscovery) Discovery.start(draw);
+  else list.innerHTML = '<div class="searching">La recherche automatique fonctionne dans l\'app Android. Saisis l\'adresse affichée par l\'hôte.</div>';
+
+  const ipIn = U.h('input.name-in', { placeholder: 'ex : 192.168.1.23', value: Store.get('lastIp', ''), inputmode: 'decimal' });
+  s.append(U.h('div.info-box', null,
+    U.h('label.lbl', null, 'Ou saisis l\'adresse affichée chez l\'hôte'), ipIn,
+    U.h('button.btn.big', {
+      onclick: () => {
+        let a = ipIn.value.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        if (!a) return toast('Saisis une adresse');
+        Store.set('lastIp', a);
+        if (!/:\d+$/.test(a)) a += ':' + NET_PORT;
+        connectTo(a);
+      }
+    }, 'Se connecter')));
+}
+
+function connectTo(addr, roomName) {
+  Discovery.stop();
+  const s = screen('connecting', joinRoom);
+  s.append(U.h('div.searching.big', null, U.h('span.spin', null, '🔌'), U.h('div', null, 'Connexion à ' + (roomName || addr) + '…')));
+  const C = { cid: null, lobby: null, view: null, gameId: null, cids: null };
+  let finished = false;
+  const leave = async () => { if (await ask('Quitter le salon ?', 'Quitter')) { finished = true; stopAll(); home(); } };
+  const net = App.client = new ClientNet(addr, {
+    onOpen: () => net.send({ t: 'hello', name: App.profile.name, avatar: App.profile.avatar }),
+    onClose: (was) => {
+      if (finished || App.client !== net) return;
+      App.client = null;
+      toast(was ? 'Déconnecté du salon' : 'Connexion impossible. Vérifie le WiFi et l\'adresse.', 3500);
+      was ? home() : joinRoom();
+    },
+    onMsg: (m) => {
+      if (m.t === 'welcome') C.cid = m.cid;
+      else if (m.t === 'full') { finished = true; toast('Salon complet (4 joueurs max)'); stopAll(); joinRoom(); }
+      else if (m.t === 'lobby') {
+        C.lobby = m;
+        if (!m.inGame || !C.view) {
+          C.view = null; App.view = null;
+          const sc = screen('lobby', leave);
+          sc.append(header('Salon', leave));
+          lobbyView(sc, m, false, C.cid);
+        }
+      } else if (m.t === 'start') {
+        C.gameId = m.gameId; C.cids = m.cids;
+        const idx = m.cids.indexOf(C.cid);
+        screen('play', leave);
+        C.view = App.view = new GameView(App.root.firstChild, {
+          gameId: m.gameId, me: idx >= 0 ? [idx] : [], mono: false, canRestart: false,
+          onAct: (p, a) => net.send({ t: 'act', a }),
+          onQuit: (force) => force ? (finished = true, stopAll(), home()) : leave(),
+          onLobby: null,
+        });
+        if (idx < 0) toast('Partie en cours : tu regardes en spectateur 👀');
+      } else if (m.t === 'state') {
+        if (C.view) C.view.update(m.s);
+      }
+    },
+  });
+}
+
+/* ======================= DÉMARRAGE ======================= */
+document.addEventListener('pointerdown', () => Sfx.ensure(), { once: true });
+document.addEventListener('contextmenu', e => e.preventDefault());
+home();
