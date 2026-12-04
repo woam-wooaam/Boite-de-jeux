@@ -119,7 +119,7 @@
       root.innerHTML = '';
       const now = v.now();
       const humans = v.me.filter(i => !s.players[i].bot);
-      const centerCard = cardEl(s.center, { cls: 'center' + (s.last ? ' k' + (s.last.k % 2) : ''), hl: s.last && s.last.sym });
+      const centerCard = cardEl(s.center, { cls: 'center' + (s.last ? '.k' + (s.last.k % 2) : ''), hl: s.last && s.last.sym });
       if (s.cd > 0) root.append(U.h('div.db-count', null, String(s.cd)));
       if (humans.length <= 1) {
         const me = humans[0];
@@ -127,7 +127,7 @@
         wrap.append(U.h('div.db-lab', null, 'Carte du milieu'), centerCard);
         if (me != null) {
           const frozen = s.frozen[me] > now;
-          const mine = cardEl(s.hands[me], { cls: 'mine' + (frozen ? ' frozen' : ''), onTap: sym => v.send(me, { sym }) });
+          const mine = cardEl(s.hands[me], { cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(me, { sym }) });
           wrap.append(U.h('div.db-lab', null, 'Ta carte — touche le symbole commun !'), mine);
           if (frozen) wrap.append(U.h('div.db-frz', null, '🥶 Raté ! Attends…'));
         }
@@ -141,7 +141,7 @@
         const flip = humans.length === 2 ? k === 0 : k < 2;
         const z = U.h('div.db-zone' + (flip ? '.flip' : ''), { style: { '--pc': s.players[p].color } },
           U.h('div.db-zname', null, s.players[p].avatar + ' ' + s.players[p].name + ' · ' + s.scores[p]),
-          cardEl(s.hands[p], { cls: 'mine' + (frozen ? ' frozen' : ''), onTap: sym => v.send(p, { sym }) }));
+          cardEl(s.hands[p], { cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(p, { sym }) }));
         if (frozen) z.append(U.h('div.db-frz', null, '🥶'));
         zones.append(z);
       });

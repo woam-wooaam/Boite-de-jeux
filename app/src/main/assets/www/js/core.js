@@ -19,6 +19,7 @@ const U = {
   esc: s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   // h('div.cls#id', {onclick, style, ...}, ...enfants)
   h(sel, props, ...kids) {
+    sel = String(sel).trim().replace(/\s+/g, '.'); // 'a b' = classes a et b
     const m = sel.match(/^([a-z0-9]+)?((?:[.#][\w-]+)*)$/i);
     const el = document.createElement((m && m[1]) || 'div');
     if (m && m[2]) m[2].replace(/([.#])([\w-]+)/g, (_, t, v) => { if (t === '.') el.classList.add(v); else el.id = v; });
