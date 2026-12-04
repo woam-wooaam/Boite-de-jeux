@@ -41,7 +41,7 @@
       { key: 'lvl', label: 'Code', choices: [['1', '4 couleurs différentes'], ['2', '4 avec doubles'], ['3', '5 parmi 8']], def: '1' },
       { key: 'bot', label: 'Robots', choices: [['1', 'Distraits'], ['2', 'Logiques']], def: '1' },
     ],
-    rules: '<p>Un code secret de couleurs est caché. Propose une combinaison puis appuie sur <b>Valider</b>.</p><p>Indices : <b>●</b> = bonne couleur <b>bien placée</b> · <b>○</b> = bonne couleur <b>mal placée</b>.</p><p>Tu as 10 essais. À plusieurs, tout le monde cherche le même code chacun son tour : le premier qui trouve gagne ! Sur un seul téléphone, on se passe l\'appareil pour garder ses indices secrets.</p>',
+    rules: '<p>Un code secret de couleurs est caché. Propose une combinaison puis appuie sur <b>Valider</b>.</p><p>Indices à droite de chaque ligne :<br><span class="mmd-key"><i class="bk"></i></span> <b>vert</b> = bonne couleur <b>bien placée</b><br><span class="mmd-key"><i class="wh"></i></span> <b>blanc</b> = bonne couleur <b>mal placée</b><br><span class="mmd-key"><i></i></span> vide = couleur absente.</p><p>L\'ordre des indices ne dit pas quelle couleur est concernée.</p><p>Tu as 10 essais. À plusieurs, tout le monde cherche le même code chacun son tour : le premier qui trouve gagne ! Sur un seul téléphone, on se passe l\'appareil pour garder ses indices secrets.</p>',
     init(players, o) {
       const L = LVL[o.lvl] || LVL['1'];
       const firstHuman = players.findIndex(p => !p.bot);
@@ -88,7 +88,7 @@
       // les autres joueurs
       if (s.players.length > 1) root.append(U.h('div.cl-opps', null, s.players.map((p, i) => i === me ? null :
         U.h('div.cl-opp' + (i === s.turn ? '.cur' : ''), { style: { '--pc': p.color } }, U.h('span', null, p.avatar), U.h('b', null, s.guesses[i].length + ' essai(s)'),
-          s.guesses[i].length ? U.h('span.mm-best', null, '● ' + Math.max(...s.guesses[i].map(x => x.b))) : null))));
+          s.guesses[i].length ? U.h('span.mm-best', null, '🟢 ' + Math.max(...s.guesses[i].map(x => x.b))) : null))));
       if (me < 0) return;
       const board = U.h('div.mmd-board');
       const rows = s.guesses[me];
@@ -120,7 +120,7 @@
         root.append(pal, U.h('div.row', null,
           U.h('button.btn.ghost', { onclick: () => { root._cur = []; this.render(root, s, v); } }, '↺ Effacer'),
           U.h('button.btn', { disabled: !full, onclick: () => { const g = cur.slice(0, L.holes); root._cur = []; v.send(me, { guess: g }); } }, '✅ Valider')));
-        root.append(U.h('p.mmd-help', null, '● bien placé · ○ mal placé'));
+        root.append(U.h('p.mmd-help', null, U.h('span.mmd-key', null, U.h('i.bk')), ' bien placée  ', U.h('span.mmd-key', null, U.h('i.wh')), ' mal placée'));
       }
     },
   });
