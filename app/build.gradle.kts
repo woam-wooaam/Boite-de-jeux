@@ -2,6 +2,13 @@ plugins {
     id("com.android.application")
 }
 
+// Numéro de version : fourni par GitHub Actions (-PversionCode=<numéro du build>), 1 en local.
+val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+// Dépôt GitHub où l'app cherche ses mises à jour (releases publiques).
+val updateRepo = (project.findProperty("updateRepo") as String?) ?: "woam-wooaam/Boite-de-jeux"
+// Clé de signature fixe (indispensable pour que les mises à jour s'installent par-dessus).
+val keystoreFile = System.getenv("KEYSTORE_FILE")
+
 android {
     namespace = "fr.boiteajeux.app"
     compileSdk = 35
@@ -10,16 +17,31 @@ android {
         applicationId = "fr.boiteajeux.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    signingConfigs {
+        create("release") {
+            if (keystoreFile != null) {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS") ?: "boiteajeux"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signé avec la clé de debug pour pouvoir l'installer directement.
-            // Pour le Play Store, crée ta propre clé (Build > Generate Signed Bundle / APK).
-            signingConfig = signingConfigs.getByName("debug")
+            // Sans clé (build local), on signe avec la clé de debug pour pouvoir tester.
+            signingConfig = if (keystoreFile != null) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 

@@ -44,8 +44,9 @@ Si un joueur quitte la partie, un robot le remplace.
 4. Pour obtenir un fichier APK : **Build ▸ Build App Bundle(s) / APK(s) ▸ Build APK(s)** → `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### Option 2 — GitHub, sans rien installer
-À chaque envoi sur `main`, l'action **Construire l'APK** compile l'application et la publie dans
-**Releases ▸ latest** : ouvre cette page sur ton téléphone et télécharge `BoiteAJeux.apk`.
+À chaque envoi sur `main`, l'action **Construire l'APK** compile l'application et publie une release **v1.0.N**
+(N = numéro du build). Lien permanent vers la dernière version :
+https://github.com/woam-wooaam/Boite-de-jeux/releases/latest/download/BoiteAJeux.apk
 
 ### Option 3 — ligne de commande
 ```bash
@@ -53,6 +54,26 @@ Si un joueur quitte la partie, un robot le remplace.
 ```
 
 Installation sur le téléphone : copie l'APK et ouvre-le (autorise « installer des applis inconnues »).
+
+## Mises à jour automatiques
+
+L'application vérifie au démarrage la dernière release du dépôt GitHub (API publique, **le dépôt doit être public**).
+Si une version plus récente existe : bandeau « 🎁 Nouvelle version disponible » → téléchargement → Android demande
+de confirmer l'installation. Bouton « Vérifier les mises à jour » en bas de l'accueil.
+
+Pour publier une mise à jour : modifie le code, envoie-le sur `main`. C'est tout.
+
+### Clé de signature (à faire une seule fois)
+Android n'installe une mise à jour que si elle est signée avec **la même clé**. La clé est stockée dans deux secrets du dépôt
+(*Settings ▸ Secrets and variables ▸ Actions*) :
+
+| Secret | Contenu |
+|---|---|
+| `KEYSTORE_B64` | le fichier `.jks` encodé en base64 (`base64 -w0 boiteajeux-release.jks`) |
+| `KEYSTORE_PASSWORD` | le mot de passe de la clé (alias : `boiteajeux`) |
+
+Sans ces secrets, le build fonctionne mais **aucune release n'est publiée**. Garde une copie de la clé : si elle est perdue,
+il faudra désinstaller l'app pour installer les versions suivantes.
 
 ## Architecture
 

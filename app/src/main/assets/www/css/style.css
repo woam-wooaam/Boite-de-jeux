@@ -314,3 +314,15 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 @media (min-width: 700px) {
   .game-grid:not(.compact) { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ---------- Mises à jour ---------- */
+.up-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 12px 16px; margin-bottom: 14px; border-radius: 16px; background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #2b1300; font-weight: 800; box-shadow: 0 5px 0 #0004; animation: popin .4s; }
+.up-banner b { background: #fff; padding: 6px 12px; border-radius: 99px; white-space: nowrap; }
+.version { text-align: center; color: var(--muted); font-size: 13px; font-weight: 700; margin-top: 22px; }
+.link { color: #fff; text-decoration: underline; font-weight: 800; font-size: 13px; padding: 8px 2px; }
+.up-cur { margin: 0; color: var(--muted); font-weight: 700; }
+.up-notes { max-width: 420px; max-height: 30vh; overflow: auto; white-space: pre-wrap; text-align: left; background: #ffffff10; padding: 10px 14px; border-radius: 14px; font-weight: 600; font-size: 14px; }
+.up-bar { width: min(320px, 80vw); height: 12px; border-radius: 99px; background: #ffffff1a; overflow: hidden; display: none; }
+.up-bar.on { display: block; }
+.up-bar i { display: block; height: 100%; width: 3%; background: linear-gradient(90deg, #3fd17a, #7ee8fa); transition: width .2s; }
+.up-msg { margin: 0; min-height: 1.2em; font-weight: 700; }

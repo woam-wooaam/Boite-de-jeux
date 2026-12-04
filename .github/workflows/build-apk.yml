@@ -10,30 +10,52 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
+
       # Le SDK Android est déjà installé sur les machines ubuntu-latest de GitHub
       - name: Licences SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      # Clé de signature (secrets du dépôt). Toujours la même clé, sinon les mises à jour ne s'installent pas.
+      - name: Clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets KEYSTORE_B64 / KEYSTORE_PASSWORD absents : APK signé avec une clé de test, aucune release publiée."
+          fi
+
       - name: Compiler
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
-          cp app/build/outputs/apk/debug/app-debug.apk BoiteAJeux.apk
+          ./gradlew assembleRelease --no-daemon --stacktrace -PversionCode=$VERSION_CODE -PupdateRepo=${{ github.repository }}
+          cp app/build/outputs/apk/release/app-release.apk BoiteAJeux.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: BoiteAJeux-apk
           path: BoiteAJeux.apk
-      # Publie l'APK dans « Releases » (lien de téléchargement direct, pratique sur téléphone)
+
+      # Chaque build de main devient une release v1.0.N : l'app la détecte et propose la mise à jour.
       - name: Publier la release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.SIGNED == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest BoiteAJeux.apk --title "La Boîte à Jeux (dernière version)" \
-            --notes "APK construit automatiquement depuis le commit ${GITHUB_SHA::7}. Télécharge BoiteAJeux.apk sur ton téléphone et ouvre-le pour l'installer."
+          git log -1 --pretty=%B > notes.txt
+          gh release delete latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create "v1.0.$VERSION_CODE" BoiteAJeux.apk --latest \
+            --title "La Boîte à Jeux 1.0.$VERSION_CODE" --notes-file notes.txt

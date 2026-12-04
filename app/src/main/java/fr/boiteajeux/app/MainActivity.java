@@ -3,6 +3,7 @@ package fr.boiteajeux.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -37,6 +38,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private GameServer server;
     private NsdHelper nsd;
+    private Updater updater;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -48,6 +50,7 @@ public class MainActivity extends Activity {
         w.setNavigationBarColor(Color.parseColor("#1b1240"));
 
         nsd = new NsdHelper(this);
+        updater = new Updater(this, this::js);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#2b1d5c"));
@@ -80,6 +83,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         web.loadUrl("file:///android_asset/www/index.html");
         hideBars();
+        updater.onIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        updater.onIntent(intent);
     }
 
     private void hideBars() {
@@ -179,6 +189,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopHost() {
             stopHosting();
+        }
+
+        @JavascriptInterface
+        public String getVersion() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            updater.check();
+        }
+
+        @JavascriptInterface
+        public void downloadUpdate() {
+            updater.downloadAndInstall();
         }
 
         @JavascriptInterface

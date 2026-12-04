@@ -48,6 +48,53 @@ function header(title, onBack) {
     U.h('h1', null, title), U.h('span'));
 }
 
+/* ======================= MISES À JOUR (GitHub) ======================= */
+const Updater = {
+  info: null, manual: false, modal: null, checked: false,
+  version() { try { return Bridge && Bridge.getVersion ? Bridge.getVersion() : null; } catch (e) { return null; } },
+  check(manual) {
+    if (!Bridge || !Bridge.checkUpdate) return;
+    this.manual = manual; this.checked = true;
+    if (manual) toast('Recherche de mise à jour…');
+    Bridge.checkUpdate();
+  },
+  open() {
+    const r = this.info; if (!r) return;
+    document.querySelectorAll('.modal').forEach(m => m.remove());
+    const bar = U.h('div.up-bar', null, U.h('i'));
+    const msg = U.h('p.up-msg');
+    const go = U.h('button.btn.big', { onclick: () => { go.disabled = true; bar.classList.add('on'); msg.textContent = 'Téléchargement…'; Bridge.downloadUpdate(); } }, '⬇️ Mettre à jour');
+    const m = this.modal = U.h('div.modal', null,
+      U.h('div.over-emoji', null, '🎁'),
+      U.h('h2', null, 'Version ' + r.latest + ' disponible'),
+      U.h('p.up-cur', null, 'Tu as la version ' + r.current + (r.size ? ' · ' + (r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' Mo' : Math.round(r.size / 1024) + ' Ko') : '')),
+      r.notes ? U.h('div.up-notes', { text: r.notes }) : null,
+      bar, msg, go,
+      U.h('button.btn.ghost', { onclick: () => { m.remove(); this.modal = null; } }, 'Plus tard'));
+    m._go = go; m._bar = bar; m._msg = msg;
+    document.body.append(m);
+  },
+};
+window.__onUpdate = (json) => {
+  let r; try { r = JSON.parse(json); } catch (e) { return; }
+  if (r.error) { if (Updater.manual) toast('Mise à jour : ' + r.error, 3500); return; }
+  if (r.available) { Updater.info = r; const b = document.querySelector('.up-banner'); if (b) b.classList.remove('hidden'); if (Updater.manual) Updater.open(); }
+  else if (Updater.manual) toast('Tu as la dernière version (' + r.current + ') ✅');
+};
+window.__onUpdateProgress = (pct) => {
+  const m = Updater.modal; if (!m) return;
+  m._bar.firstChild.style.width = Math.max(3, pct) + '%';
+  m._msg.textContent = 'Téléchargement… ' + (pct >= 0 ? pct + ' %' : '');
+};
+window.__onUpdateState = (json) => {
+  let r; try { r = JSON.parse(json); } catch (e) { return; }
+  const m = Updater.modal;
+  if (!m) { toast(r.msg, 4000); return; }
+  m._msg.textContent = r.msg;
+  if (r.state === 'error' || r.state === 'permission') { m._go.disabled = false; m._bar.classList.remove('on'); }
+  if (r.state === 'installing') m._bar.firstChild.style.width = '100%';
+};
+
 /* ======================= ACCUEIL ======================= */
 function home() {
   stopAll();
@@ -73,6 +120,15 @@ function home() {
     U.h('button.menu-btn.c3', { onclick: () => { needName(); Sfx.play('tap'); joinRoom(); } },
       U.h('span.mi', null, '🚪'), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'Même réseau WiFi que l\'hôte'))),
     U.h('div.mini-list', null, GAME_ORDER.map(id => U.h('span', { title: GAMES[id].name }, GAMES[id].emoji))));
+
+  const ver = Updater.version();
+  if (ver) {
+    s.insertBefore(U.h('button.up-banner' + (Updater.info ? '' : '.hidden'), { onclick: () => Updater.open() },
+      '🎁 Nouvelle version disponible !', U.h('b', null, 'Mettre à jour')), s.querySelector('.profile'));
+    s.append(U.h('div.version', null, 'Version ' + ver + ' · ',
+      U.h('button.link', { onclick: () => Updater.check(true) }, 'Vérifier les mises à jour')));
+    if (!Updater.checked) setTimeout(() => Updater.check(false), 800);
+  }
 
   // Page servie par un hôte (invité sans l'app) : on propose directement de rejoindre
   if (!Bridge && location.protocol.startsWith('http') && String(location.port) === String(NET_PORT)) {
