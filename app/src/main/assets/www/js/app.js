@@ -64,13 +64,15 @@ const Updater = {
     const bar = U.h('div.up-bar', null, U.h('i'));
     const msg = U.h('p.up-msg');
     const go = U.h('button.btn.big', { onclick: () => { go.disabled = true; bar.classList.add('on'); msg.textContent = 'Téléchargement…'; Bridge.downloadUpdate(); } }, '⬇️ Mettre à jour');
-    const m = this.modal = U.h('div.modal', null,
-      U.h('div.over-emoji', null, '🎁'),
+    // notes de version lisibles : sans les lignes techniques
+    const notes = String(r.notes || '').split('\n').filter(l => !/^\s*(Co-Authored-By|Claude-Session|Signed-off-by)\s*:/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const m = this.modal = U.h('div.modal.up-modal', null, U.h('div.up-box', null,
+      U.h('div.up-gift', null, '🎁'),
       U.h('h2', null, 'Version ' + r.latest + ' disponible'),
       U.h('p.up-cur', null, 'Tu as la version ' + r.current + (r.size ? ' · ' + (r.size >= 1048576 ? (r.size / 1048576).toFixed(1) + ' Mo' : Math.round(r.size / 1024) + ' Ko') : '')),
-      r.notes ? U.h('div.up-notes', { text: r.notes }) : null,
+      notes ? U.h('div.up-notes', { text: notes }) : null,
       bar, msg, go,
-      U.h('button.btn.ghost', { onclick: () => { m.remove(); this.modal = null; } }, 'Plus tard'));
+      U.h('button.btn.ghost', { onclick: () => { m.remove(); this.modal = null; } }, 'Plus tard')));
     m._go = go; m._bar = bar; m._msg = msg;
     document.body.append(m);
   },

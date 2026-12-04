@@ -55,7 +55,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git log -1 --pretty=%B > notes.txt
+          # notes de version = message du commit, sans les lignes techniques
+          git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by):' > notes.txt
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
           gh release create "v1.0.$VERSION_CODE" BoiteAJeux.apk --latest \
             --title "La Boîte à Jeux 1.0.$VERSION_CODE" --notes-file notes.txt
