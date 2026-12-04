@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**8 jeux** : Morpion · Bataille navale · Dobble · Snake · Points et carrés · Memory · Dames · Serpents & échelles
+**15 jeux** : Morpion · Puissance 4 · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Snake · Points et carrés · Memory · Yams · Colorama · Dames · Dames chinoises · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -14,12 +14,19 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | Jeu | Joueurs | Robots | Remarques |
 |---|---|---|---|
 | ❌ Morpion | 2–4 | oui | 3×3 à 2 joueurs, plateau plus grand (4 alignés) à 3–4 |
+| 🔴 Puissance 4 | 2–4 | oui | Grille plus grande à 3–4 joueurs |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
+| ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
+| 🐹 Tape-taupe | 1–4 | oui | Chacun sa grille, mêmes apparitions pour tous, 40 s |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
+| 🎲 Yams | 1–4 | oui | 13 tours, feuille de score complète |
+| 🃏 Colorama | 2–4 | oui | Jeu de cartes de couleurs façon Uno, cartes cachées |
 | ⚫ Dames | 2 | oui | Règles internationales (10×10 ou 8×8) |
+| ⭐ Dames chinoises | 2–4 | oui | Étoile de 121 trous, sauts en chaîne |
+| 🐴 Petits chevaux | 2–4 | oui | 1, 2 ou 4 chevaux à ramener |
 | 🪜 Serpents & échelles | 2–4 | oui | |
 
 « 1 joueur » = toi contre un ou plusieurs robots (pour les jeux qui se jouent à au moins 2).
