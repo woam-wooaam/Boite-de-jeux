@@ -629,3 +629,8 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .tr-hand .tr-card { width: calc(min(96vw, 560px) / 10 - 4px); min-width: 30px; }
 .tr-hand .tr-card .tr-n { font-size: 20px; }
 .tr-hand .tr-card.out { transform: translateY(-8px); box-shadow: 0 0 0 3px #ffbe0b, 0 6px 10px #0006; }
+
+/* ---------- Gravity Run ---------- */
+.gr-mid { position: relative; width: 100%; flex: 1 !important; align-self: stretch; min-height: 180px; touch-action: none; }
+.gr-cv { box-shadow: 0 0 0 3px #9d4edd, 0 0 30px #7b2ff788; }
+.gr-hint { text-align: center; color: var(--muted); font-weight: 800; margin-top: 8px; }
