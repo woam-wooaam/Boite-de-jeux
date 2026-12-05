@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**29 jeux** : Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**31 jeux** : Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -28,6 +28,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap ; vue verticale en portrait |
+| 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked, en équipe : couper, cuire, dresser, servir les commandes |
 | ⛳ Mini-golf | 1–4 | oui | 6 trous, tir façon lance-pierre |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
@@ -40,6 +41,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | ⚫ Dames | 2 | oui | Règles internationales (10×10 ou 8×8) |
 | ⭐ Dames chinoises | 2–4 | oui | Étoile de 121 trous, sauts en chaîne |
 | 🟫 Halma | 2–4 | oui | Damier 16×16, camps de 19 (2 joueurs) ou 13 pions |
+| 🧱 Quoridor | 2–4 | oui | Murs et course vers le bord opposé ; plateau tourné vers ton objectif |
 | 🐴 Petits chevaux | 2–4 | oui | 1, 2 ou 4 chevaux à ramener |
 | 🪜 Serpents & échelles | 2–4 | oui | |
 

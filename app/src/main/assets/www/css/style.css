@@ -634,3 +634,38 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .gr-mid { position: relative; width: 100%; flex: 1 !important; align-self: stretch; min-height: 180px; touch-action: none; }
 .gr-cv { box-shadow: 0 0 0 3px #9d4edd, 0 0 30px #7b2ff788; }
 .gr-hint { text-align: center; color: var(--muted); font-weight: 800; margin-top: 8px; }
+
+/* ---------- Quoridor ---------- */
+.qd-wrap { width: min(96vw, 58vh, 560px); }
+.qd-svg { width: 100%; height: auto; display: block; }
+.qd-cell { cursor: pointer; }
+.qd-cell.can { animation: blink 1.2s infinite; }
+.qd-modes { width: min(96vw, 420px); margin-top: 10px; }
+.qd-help { font-weight: 800; color: var(--muted); align-self: center; }
+
+/* ---------- Chefs en folie ---------- */
+.g-cuisine { justify-content: flex-start; }
+.ck-orders { display: flex; gap: 6px; width: 100%; max-width: 640px; min-height: 64px; overflow-x: auto; padding-bottom: 4px; }
+.ck-o { position: relative; flex: none; min-width: 108px; padding: 6px 8px 10px; border-radius: 12px; background: #fff; color: #2b1d5c; font-weight: 900; overflow: hidden; animation: popin .3s; }
+.ck-on { font-size: 12px; white-space: nowrap; }
+.ck-oi { font-size: 22px; letter-spacing: 2px; }
+.ck-ot { position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--f, 1) * 100%); background: #2dc653; transition: width .2s linear; }
+.ck-o.late .ck-ot { background: #ff4d6d; }
+.ck-o.late { animation: wiggle .8s infinite; }
+.ck-mid { position: relative; width: 100%; flex: 1; min-height: 160px; display: flex; align-items: center; justify-content: center; }
+.ck-cv { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 8px 24px #0007; }
+.ck-pads { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; max-width: 640px; margin-top: 8px; }
+.ck-pads.n2, .ck-pads.n3, .ck-pads.n4 { grid-template-columns: 1fr 1fr; }
+.ck-pad { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 18px; background: color-mix(in srgb, var(--pc) 25%, transparent); border: 2px solid var(--pc); }
+.ck-cross { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(2, 40px); gap: 4px; }
+.ck-pads.n1 .ck-cross { grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(2, 54px); }
+.ck-ar { border-radius: 12px; background: #ffffff2a; font-size: 18px; box-shadow: 0 3px 0 #0004; touch-action: none; }
+.ck-ar.on { background: var(--pc); transform: translateY(2px); box-shadow: none; }
+.ck-ar.U { grid-column: 2; grid-row: 1; } .ck-ar.L { grid-column: 1; grid-row: 2; } .ck-ar.D { grid-column: 2; grid-row: 2; } .ck-ar.R { grid-column: 3; grid-row: 2; }
+.ck-act { width: 70px; height: 70px; border-radius: 50%; background: var(--pc); font-size: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 -5px 0 #0004, 0 4px 10px #0005; touch-action: none; }
+.ck-act span { font-size: 16px; line-height: 1; }
+.ck-pads.n1 .ck-act { width: 96px; height: 96px; font-size: 36px; }
+.ck-act:active { transform: scale(.93); }
+.ck-pads.n2 .ck-pad, .ck-pads.n3 .ck-pad, .ck-pads.n4 .ck-pad { padding: 5px 6px; gap: 4px; min-width: 0; }
+.ck-pads.n2 .ck-cross, .ck-pads.n3 .ck-cross, .ck-pads.n4 .ck-cross { grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(2, 32px); gap: 3px; }
+.ck-pads.n2 .ck-act, .ck-pads.n3 .ck-act, .ck-pads.n4 .ck-act { width: 52px; height: 52px; font-size: 20px; }
