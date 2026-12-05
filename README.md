@@ -17,7 +17,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🔴 Puissance 4 | 2–4 | oui | Grille plus grande à 3–4 joueurs |
 | ⚪ Othello | 2 | oui | Robot en 3 niveaux |
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
-| 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée, 100 questions |
+| 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 125 questions difficiles (années, distances, records…) + 100 faciles pour les enfants |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
