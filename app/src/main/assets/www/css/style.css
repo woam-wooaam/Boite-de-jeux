@@ -645,13 +645,19 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 
 /* ---------- Chefs en folie ---------- */
 .g-cuisine { justify-content: flex-start; }
-.ck-orders { display: flex; gap: 6px; width: 100%; max-width: 640px; min-height: 64px; overflow-x: auto; padding-bottom: 4px; }
-.ck-o { position: relative; flex: none; min-width: 108px; padding: 6px 8px 10px; border-radius: 12px; background: #fff; color: #2b1d5c; font-weight: 900; overflow: hidden; animation: popin .3s; }
-.ck-on { font-size: 12px; white-space: nowrap; }
-.ck-oi { font-size: 22px; letter-spacing: 2px; }
-.ck-ot { position: absolute; left: 0; bottom: 0; height: 5px; width: calc(var(--f, 1) * 100%); background: #2dc653; transition: width .2s linear; }
+.ck-orders { display: flex; gap: 6px; width: 100%; min-height: 0; }
+.ck-o { position: relative; flex: 1 1 0; min-width: 0; max-width: 170px; padding: 4px 6px 4px; border-radius: 12px; background: #fff; color: #2b1d5c; font-weight: 900; overflow: hidden; animation: popin .3s; box-shadow: 0 3px 0 #0003; display: flex; flex-direction: column; gap: 2px; }
+.ck-oh { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ck-oe { font-size: 24px; line-height: 1; flex: none; }
+.ck-on { font-size: 12px; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ck-oi { display: flex; gap: 3px; flex-wrap: wrap; }
+.ck-ing { position: relative; font-size: 20px; line-height: 1; padding: 3px 4px; border-radius: 8px; background: #f1eafc; }
+.ck-ing i { position: absolute; right: -3px; bottom: -4px; font-size: 11px; font-style: normal; font-weight: 1000; }
+.ck-ob { height: 7px; border-radius: 4px; background: #0001; overflow: hidden; margin-top: 2px; }
+.ck-ot { height: 100%; width: calc(var(--f, 1) * 100%); background: #2dc653; transition: width .2s linear; border-radius: 4px; }
+.ck-o.mid .ck-ot { background: #ff9f1c; }
 .ck-o.late .ck-ot { background: #ff4d6d; }
-.ck-o.late { animation: wiggle .8s infinite; }
+.ck-o.late { animation: wiggle .8s infinite; background: #ffe3e8; }
 .ck-mid { position: relative; width: 100%; flex: 1 1 0; min-height: 120px; }
 .ck-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 12px; box-shadow: 0 8px 24px #0007; }
 .ck2-hud { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 760px; }
@@ -696,13 +702,30 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .ck2-center { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .ck2-side { display: none; }
 .g-cuisine.land .ck2-pads, .g-cuisine.land .ck2-tip { display: none; }
-.g-cuisine.land .ck2-side { display: flex; flex-direction: column; gap: 8px; width: 27%; max-width: 280px; flex: none; }
-.g-cuisine.land .ck2-side > .ck2-joy { flex: 1; height: auto; border: 2px solid var(--pc); }
-.g-cuisine.land .ck2-side > .ck2-btns { flex: 1; align-content: center; justify-content: center; grid-template-columns: auto auto; gap: 12px; }
-.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.grab { width: 96px; height: 96px; }
-.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.grab span { font-size: 42px; }
-.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.use { width: 80px; height: 80px; }
-.g-cuisine.land .ck2-side .ck2-pad { flex: 1; flex-direction: column; min-height: 0; }
+.ck2-screen.ck2-land .game-head { position: absolute; top: var(--safe-t); left: 0; right: 0; padding: 6px 8px; z-index: 6; pointer-events: none; }
+.ck2-screen.ck2-land .game-title { visibility: hidden; }
+.ck2-screen.ck2-land .icon-btn { pointer-events: auto; width: 36px; height: 36px; font-size: 16px; border-radius: 11px; }
+.g-cuisine.land { padding: 4px 6px 6px; }
+.g-cuisine.land .ck2-row { gap: 6px; }
+.g-cuisine.land .ck2-center { gap: 4px; }
+.g-cuisine.land .ck2-side { display: flex; flex-direction: column; gap: 6px; width: 17%; min-width: 108px; max-width: 190px; flex: none; padding-top: 40px; }
+.g-cuisine.land .ck2-side > .ck2-joy { flex: 1; height: auto; min-width: 0; border: 2px solid var(--pc); }
+.g-cuisine.land .ck2-side > .ck2-btns { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.g-cuisine.land .ck2-side > .ck2-btns .ck2-av { display: none; }
+.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.grab { width: 88px; height: 88px; }
+.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.grab span { font-size: 40px; }
+.g-cuisine.land .ck2-side > .ck2-btns .ck2-b.use { width: 72px; height: 72px; }
+.g-cuisine.land .ck2-hud { max-width: none; }
+.g-cuisine.land .ck2-sc { flex-direction: row; align-items: center; gap: 6px; }
+.g-cuisine.land .ck2-sc { flex-direction: column; }
+.g-cuisine.land .ck2-sc b { font-size: 17px; }
+.g-cuisine.land .ck2-side .ck2-pad { flex: 1; flex-direction: column; min-height: 0; padding: 4px; gap: 4px; }
+.g-cuisine.land .ck2-side .ck2-pad .ck2-b { width: 44px; height: 44px; }
+.g-cuisine.land .ck2-side .ck2-pad .ck2-b span { font-size: 22px; }
+.g-cuisine.land .ck2-side .ck2-pad .ck2-b small { display: none; }
+.g-cuisine.land .ck2-side .ck2-pad .ck2-b.grab { width: 52px; height: 52px; }
+.g-cuisine.land .ck2-side .ck2-pad .ck2-b.dash { width: 36px; height: 36px; }
+.g-cuisine.land.ck2-n2 .ck2-side, .g-cuisine.land.ck2-n3 .ck2-side, .g-cuisine.land.ck2-n4 .ck2-side { width: 19%; min-width: 140px; }
 .g-cuisine.land .ck2-side .ck2-pad .ck2-joy { flex: 1; height: auto; min-height: 60px; }
 .g-cuisine.land .ck2-side .ck2-pad .ck2-btns { display: flex; justify-content: space-around; }
 .g-cuisine.land .ck2-side .ck2-pad .ck2-av { display: none; }
@@ -715,3 +738,9 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .ck2-turn { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12px; opacity: .7; pointer-events: none; }
 .g-cuisine.land .ck2-turn { display: none; }
 .ck2-tip { font-size: 12px; opacity: .75; margin-top: 4px; text-align: center; }
+.g-cuisine:not(.land) .ck2-hud { flex-wrap: wrap; }
+.g-cuisine:not(.land) .ck2-sc { order: -1; width: 100%; flex-direction: row; justify-content: space-between; align-items: center; }
+.g-cuisine:not(.land) .ck-oh { flex-direction: column; align-items: flex-start; gap: 1px; }
+.g-cuisine:not(.land) .ck-on { font-size: 10.5px; }
+.g-cuisine:not(.land) .ck-ing { font-size: 16px; padding: 2px 3px; }
+.g-cuisine:not(.land) .ck2-joy { height: 130px; }

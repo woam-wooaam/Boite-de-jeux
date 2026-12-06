@@ -110,6 +110,7 @@
       const arrange = () => {
         const L = innerWidth > innerHeight && innerHeight < 640;
         if (root._land === L) return; root._land = L; root.classList.toggle('land', L);
+        if (root.parentElement) root.parentElement.classList.toggle('ck2-land', L);
         pe.forEach((e, j) => {
           if (!L) { e.pad.append(e.zone, e.btns); pads.append(e.pad); }
           else if (pe.length === 1) { sideL.append(e.zone); sideR.append(e.btns); }
@@ -242,7 +243,7 @@
         root._orders.querySelectorAll('.ck-o').forEach(el => {
           const o = st.orders.find(x => x.id === +el.dataset.id); if (!o) return;
           const f = U.clamp((o.until - now) / (o.until - o.at), 0, 1);
-          el.style.setProperty('--f', f); el.classList.toggle('late', f < 0.25);
+          el.style.setProperty('--f', f); el.classList.toggle('late', f < 0.25); el.classList.toggle('mid', f >= 0.25 && f < 0.5);
         });
         root._raf = requestAnimationFrame(loop);
       };
@@ -254,10 +255,15 @@
       root._sig = sig; root._orders.innerHTML = '';
       s.orders.forEach(o => {
         const rec = K.RECIPES[o.k];
+        const ing = rec.items.map(k => {
+          if (k.startsWith('soupe')) { const n = k.split('_')[1]; return U.h('span.ck-ing', null, K.EMO[n][0], U.h('i', null, '×3')); }
+          const n = k.replace(/\d+$/, ''), st = +k.slice(-1) || 0;
+          return U.h('span.ck-ing', null, K.EMO[n][0], st === 1 ? U.h('i', null, '🔪') : st === 2 ? U.h('i', null, '🔥') : null);
+        });
         root._orders.append(U.h('div.ck-o', { 'data-id': o.id },
-          U.h('div.ck-on', null, rec.emo + ' ' + rec.name),
-          U.h('div.ck-oi', null, rec.items.map(k => { if (k.startsWith('soupe')) { const n = k.split('_')[1]; return '3×' + K.EMO[n][0]; } const n = k.replace(/\d+$/, ''), st = +k.slice(-1) || 0; return (K.EMO[n][st] || K.EMO[n][0]) + (st === 1 ? '✂' : ''); }).join(' ')),
-          U.h('div.ck-ot')));
+          U.h('div.ck-oh', null, U.h('span.ck-oe', null, rec.emo), U.h('span.ck-on', null, rec.name)),
+          U.h('div.ck-oi', null, ing),
+          U.h('div.ck-ob', null, U.h('div.ck-ot'))));
       });
     }
     root._msg.textContent = s.msg || '';
