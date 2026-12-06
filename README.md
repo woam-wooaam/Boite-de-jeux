@@ -28,7 +28,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap ; vue verticale en portrait |
-| 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked, en équipe : couper, cuire, dresser, servir les commandes |
+| 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked, en équipe : joystick, 3 cuisines (Bistrot, Restaurant avec soupes et vaisselle, Cuisine coupée), feux à éteindre, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 6 trous, tir façon lance-pierre |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |

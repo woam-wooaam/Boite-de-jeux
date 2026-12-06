@@ -14,7 +14,13 @@ window.__back = function () {
   return false;
 };
 
+function setOrientation(mode) {
+  try { if (window.AndroidBridge && AndroidBridge.setOrientation) AndroidBridge.setOrientation(mode); } catch (e) { }
+}
+window.setOrientation = setOrientation;
+
 function screen(cls, back) {
+  setOrientation('portrait');
   App.root.innerHTML = '';
   App.back = back || null;
   const s = U.h('div.screen.' + cls);

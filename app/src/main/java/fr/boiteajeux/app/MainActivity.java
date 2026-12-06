@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -233,6 +234,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopDiscovery() {
             nsd.stopDiscovery();
+        }
+
+        @JavascriptInterface
+        public void setOrientation(String mode) {
+            final int o = "landscape".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+            runOnUiThread(() -> { if (getRequestedOrientation() != o) setRequestedOrientation(o); });
         }
 
         @JavascriptInterface
