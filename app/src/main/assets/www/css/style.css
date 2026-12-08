@@ -758,3 +758,37 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .turn-toast.go { animation: toastIn 1.5s ease forwards; }
 .tt-av { width: 52px; height: 52px; border-radius: 50%; background: #fff3; display: grid; place-items: center; font-size: 34px; }
 @keyframes toastIn { 0% { transform: translate(-50%, -50%) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(.95); opacity: 0; } }
+
+/* Joystick commun */
+.joy { position: relative; flex: 1; min-width: 90px; height: 130px; border-radius: 16px; background: #0003; border: 2px solid var(--pc); touch-action: none; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.joy-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 28px; opacity: .35; pointer-events: none; }
+.joy.on .joy-hint { opacity: 0; }
+.joy-base, .joy-knob { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+.joy-base { width: 88px; height: 88px; border: 3px solid #ffffff55; background: #ffffff10; }
+.joy-knob { width: 46px; height: 46px; background: var(--pc); box-shadow: 0 4px 10px #0007, inset 0 -4px 0 #0004; }
+.joy.on .joy-base, .joy.on .joy-knob { opacity: 1; }
+/* Bataille de peinture v2 */
+.pa-screen .chips { display: none; }
+.g-peinture .pa-mid { width: min(94vw, 56vh); }
+.g-peinture .party .pa-mid { width: min(94vw, 42vh); }
+.pa-cv { touch-action: none; }
+.pa-bar { display: flex; width: min(94vw, 56vh); height: 24px; border-radius: 99px; overflow: hidden; background: #ffffff18; margin-bottom: 6px; flex: none; box-shadow: inset 0 0 0 2px #ffffff22; }
+.pa-seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #0008; white-space: nowrap; overflow: hidden; transition: flex-grow .3s; min-width: 0; }
+.pa-seg.blank { background: transparent; }
+.pa-pad { display: flex; align-items: stretch; gap: 8px; width: min(94vw, 460px); margin-top: 8px; padding: 6px; border-radius: 20px; background: #ffffff12; flex: none; }
+.party .pa-pad { width: auto; margin: 0; flex: 1; }
+.pa-pad .joy { height: 120px; }
+.party .pa-pad .joy { height: 100px; min-width: 70px; }
+.pa-side { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pa-av { font-size: 22px; line-height: 1; }
+.pa-shoot { position: relative; width: 86px; height: 86px; border-radius: 50%; background: var(--pc); display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 -5px 0 #0004, 0 4px 10px #0005; touch-action: none; -webkit-user-select: none; user-select: none; overflow: hidden; }
+.pa-shoot span { font-size: 32px; line-height: 1; }
+.pa-shoot small { font-size: 10px; font-weight: 900; }
+.pa-shoot.on { transform: scale(.92); }
+.pa-shoot.empty { filter: grayscale(.8) brightness(.7); }
+.pa-ink { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 6px; border-radius: 3px; background: #0005; overflow: hidden; }
+.pa-ink i { display: block; height: 100%; background: #fff; width: 100%; }
+.party .pa-shoot { width: 64px; height: 64px; }
+.party .pa-shoot span { font-size: 24px; }
+.party .pa-shoot small { display: none; }
+.party .pa-av { font-size: 18px; }

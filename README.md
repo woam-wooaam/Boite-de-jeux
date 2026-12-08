@@ -24,7 +24,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🐹 Tape-taupe | 1–4 | oui | Chacun sa grille, mêmes apparitions pour tous, 40 s |
 | 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s |
 | ➗ Duel de calcul | 1–4 | oui | 3 niveaux (CP → tables et divisions) |
-| 🎨 Bataille de peinture | 1–4 | oui | Couvrir le plus de surface, bombes de peinture |
+| 🎨 Bataille de peinture | 1–4 | oui | Joystick, tirs de peinture qui étourdissent, encre à recharger, 3 arènes avec obstacles, bonus 💣⭐⚡ |
 | 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap ; vue verticale en portrait |

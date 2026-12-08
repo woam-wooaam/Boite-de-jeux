@@ -330,6 +330,51 @@ function turnStatus(s, v, extra) {
 }
 function canPlay(s, v, p) { return !s.over && v.me.includes(p) && !s.players[p].bot; }
 
+/* Joystick flottant : apparaît sous le doigt. onVec([x,y]) reçoit un vecteur de longueur ≤ 1 (envoi limité ~30/s).
+   flip : la manette est tournée de 180° (joueur assis en face). */
+function makeJoystick(color, onVec, flip) {
+  const zone = U.h('div.joy', { style: { '--pc': color } }), base = U.h('div.joy-base'), knob = U.h('div.joy-knob');
+  zone.append(U.h('span.joy-hint', null, '🕹️'), base, knob);
+  let id = null, ox = 0, oy = 0, last = [0, 0], lastSent = 0, timer = null;
+  const R = 44;
+  const push = (x, y, force) => {
+    const now = performance.now();
+    if (!force && Math.hypot(x - last[0], y - last[1]) < 0.06 && now - lastSent < 250) return;
+    if (!force && now - lastSent < 33) { clearTimeout(timer); timer = setTimeout(() => push(x, y, true), 34); return; }
+    last = [x, y]; lastSent = now;
+    const k = flip ? -1 : 1;
+    onVec([Math.round(x * k * 100) / 100, Math.round(y * k * 100) / 100]);
+  };
+  const local = e => {
+    const r = zone.getBoundingClientRect();
+    let x = e.clientX - r.left, y = e.clientY - r.top;
+    if (flip) { x = r.width - x; y = r.height - y; }
+    return [x, y, r.width, r.height];
+  };
+  const place = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+  const move = e => {
+    if (e.pointerId !== id) return;
+    const [lx, ly] = local(e);
+    let dx = lx - ox, dy = ly - oy; const d = Math.hypot(dx, dy);
+    if (d > R) { dx *= R / d; dy *= R / d; }
+    place(knob, ox + dx, oy + dy);
+    let x = dx / R, y = dy / R; if (Math.hypot(x, y) < 0.15) { x = 0; y = 0; }
+    push(x, y);
+  };
+  zone.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (id != null) return;
+    id = e.pointerId; try { zone.setPointerCapture(id); } catch (er) { }
+    const [lx, ly, w, h] = local(e);
+    ox = U.clamp(lx, Math.min(R, w / 2), Math.max(w - R, w / 2)); oy = U.clamp(ly, Math.min(R, h / 2), Math.max(h - R, h / 2));
+    place(base, ox, oy); place(knob, ox, oy); zone.classList.add('on');
+    move(e);
+  });
+  const end = e => { if (e.pointerId !== id) return; id = null; zone.classList.remove('on'); clearTimeout(timer); push(0, 0, true); };
+  zone.addEventListener('pointermove', move);
+  zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
+  return zone;
+}
+
 /* Mise en page « party » : boutons des joueurs en haut (retournés) et en bas, jeu au milieu */
 function partyLayout(humans, center, control, topOf) {
   const top = U.h('div.py-row.top'), bot = U.h('div.py-row.bottom');
