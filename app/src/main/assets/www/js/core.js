@@ -91,6 +91,7 @@ const Sfx = {
       case 'boom': T(120, 0.4, 'sawtooth', 0.15, 0, -90); vibrate(150); break;
       case 'splash': T(900, 0.2, 'sine', 0.06, 0, -600); break;
       case 'flip': T(520, 0.05, 'triangle', 0.08); break;
+      case 'turn': T(587, 0.09, 'triangle', 0.14); T(880, 0.16, 'triangle', 0.14, 0.09); vibrate(60); break;
       case 'up': [400, 500, 600, 800].forEach((f, i) => T(f, 0.1, 'triangle', 0.12, i * 0.06)); break;
       case 'down': T(700, 0.5, 'sine', 0.12, 0, -550); break;
       case 'crown': T(784, 0.12, 'triangle'); T(1175, 0.2, 'triangle', 0.15, 0.1); break;
@@ -183,7 +184,8 @@ class GameView {
     const quit = U.h('button.icon-btn', { onclick: () => cfg.onQuit(), title: 'Quitter' }, '✕');
     const help = U.h('button.icon-btn', { onclick: () => this.showHelp(), title: 'Règles' }, '?');
     this.head.append(quit, U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), help);
-    this.el.append(this.head, this.chips, this.status, this.body, this.cover, this.overlay);
+    this.toast = U.h('div.turn-toast.hidden');
+    this.el.append(this.head, this.chips, this.status, this.body, this.toast, this.cover, this.overlay);
     root.append(this.el);
   }
   now() { return Date.now() + this.clockOff; }
@@ -231,8 +233,35 @@ class GameView {
     const st = g.status ? g.status(s, this.view) : (s.turn != null ? 'Au tour de ' + pname(s, s.turn) : '');
     this.status.innerHTML = st || '';
     this.status.style.display = st ? '' : 'none';
+    this.turnCue(s, active, me);
     if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
     if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; }
+  }
+  /* Bien montrer à qui c'est le tour : cadre lumineux, bandeau coloré et message « À toi ! » */
+  turnCue(s, active, me) {
+    const alive = s.players.filter(p => !p.out).length;
+    const turnBased = !s.over && active.length > 0 && active.length < alive;
+    const mine = turnBased ? active.filter(i => me.includes(i) && !s.players[i].bot) : [];
+    const humans = s.players.filter(p => !p.bot).length;
+    const solo = !this.view.local || humans <= 1;          // un seul humain sur cet appareil
+    const pc = mine.length ? s.players[mine[0]].color : '';
+    this.el.classList.toggle('my-turn', mine.length > 0);
+    this.status.classList.toggle('mine', mine.length > 0);
+    if (pc) { this.el.style.setProperty('--tc', pc); }
+    const key = mine.length ? s.gameNo + '|' + mine.join(',') : '';
+    if (key === this.turnKey) return;
+    const first = this.turnKey === undefined; this.turnKey = key;
+    if (!key || !this.cover.classList.contains('hidden')) return;
+    // pas de message si c'est le même joueur humain qui enchaîne en local à plusieurs (le passe-téléphone s'en charge)
+    if (this.cfg.mono && this.game.privateFor && humans > 1) return;
+    const pl = s.players[mine[0]];
+    this.toast.innerHTML = '';
+    this.toast.style.setProperty('--tc', pl.color);
+    this.toast.append(U.h('div.tt-av', null, pl.avatar),
+      U.h('div.tt-txt', null, solo ? (first ? 'À toi de commencer !' : 'À toi de jouer !') : 'Au tour de ' + pl.name));
+    this.toast.classList.remove('hidden', 'go'); void this.toast.offsetWidth; this.toast.classList.add('go');
+    clearTimeout(this.toastT); this.toastT = setTimeout(() => this.toast.classList.add('hidden'), 1500);
+    Sfx.play('turn');
   }
   coverFor(s, p) {
     const pl = s.players[p];
@@ -296,7 +325,7 @@ function fitBoard(el, cols, rows, maxW = 560) {
 function turnStatus(s, v, extra) {
   if (s.over) return '';
   const p = s.turn, pl = s.players[p];
-  const who = (v.me.includes(p) && !v.local) ? '👉 <b>À toi de jouer !</b>' : 'Au tour de <b style="color:' + pl.color + '">' + U.esc(pl.avatar + ' ' + pl.name) + '</b>' + (pl.bot ? ' 🤖' : '');
+  const who = (v.me.includes(p) && !pl.bot && (!v.local || v.me.length === 1)) ? '👉 <b>À toi de jouer !</b>' : 'Au tour de <b style="color:' + pl.color + '">' + U.esc(pl.avatar + ' ' + pl.name) + '</b>' + (pl.bot ? ' 🤖' : '');
   return who + (extra ? ' ' + extra : '');
 }
 function canPlay(s, v, p) { return !s.over && v.me.includes(p) && !s.players[p].bot; }
