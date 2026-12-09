@@ -23,6 +23,7 @@ const ICONS = (function () {
     points: '<circle cx="5" cy="5" r="1" fill="I"/><circle cx="12" cy="5" r="1" fill="I"/><circle cx="19" cy="5" r="1" fill="I"/><circle cx="5" cy="12" r="1" fill="I"/><circle cx="12" cy="12" r="1" fill="I"/><circle cx="19" cy="12" r="1" fill="I"/><circle cx="5" cy="19" r="1" fill="I"/><circle cx="12" cy="19" r="1" fill="I"/><circle cx="19" cy="19" r="1" fill="I"/><path d="M5 5h7v7H5z" stroke="R" fill="P"/><path d="M12 12h7M19 12v7"/>',
     memory: '<rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-8 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(8 16 12)" stroke="R"/><path d="M15 10.5a1.6 1.6 0 1 1 1.8 1.6V13.5" stroke="R"/>',
     pendu: '<path d="M3 21h10M6 21V3h9v3"/><circle cx="15" cy="8.5" r="2.2" stroke="R"/><path d="M15 11v5M15 13l-2 2M15 13l2 2M15 16l-2 3M15 16l2 3" stroke="R"/>',
+    mots: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="L2"/><path d="M6 6l6 6 6-6M12 12l0 6" stroke="R" stroke-width="2.4"/><circle cx="6" cy="6" r="1.4" fill="R" stroke="R"/>',
     exagere: '<path d="M4 5h16v10H11l-5 4v-4H4z"/><path d="M10 8v3" stroke="R" stroke-width="2.4"/><circle cx="10" cy="13" r=".6" fill="R" stroke="R"/><path d="M14 8.5a1.6 1.6 0 1 1 1.6 1.6v1" stroke="G"/>',
     mastermind: '<rect x="3" y="8" width="18" height="8" rx="2"/><circle cx="7" cy="12" r="1.6" stroke="R"/><circle cx="11" cy="12" r="1.6" fill="Y"/><circle cx="15" cy="12" r="1.6" stroke="G"/><circle cx="19" cy="12" r=".9" fill="I"/><path d="M6 5h2M10 5h2M14 5h2" stroke="G"/>',
     yams: '<rect x="3" y="7" width="10" height="10" rx="2" transform="rotate(-10 8 12)"/><rect x="12" y="9" width="9" height="9" rx="2" transform="rotate(12 16.5 13.5)" stroke="R"/><circle cx="6" cy="10" r=".9" fill="I"/><circle cx="10" cy="14" r=".9" fill="I"/><circle cx="8" cy="12" r=".9" fill="I"/><circle cx="15" cy="12" r=".9" fill="R"/><circle cx="18" cy="15.5" r=".9" fill="R"/>',
@@ -47,9 +48,9 @@ const ICONS = (function () {
   function el(id, size) { const s = document.createElement('span'); s.className = 'gicon'; s.innerHTML = svg(id, size); return s; }
   // familles de jeux pour les filtres
   const CAT = {
-    reflexion: ['morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
+    reflexion: ['mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
     rapide: ['dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
-    fete: ['exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
+    fete: ['mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };
 })();

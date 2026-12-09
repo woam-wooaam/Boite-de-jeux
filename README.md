@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**31 jeux** : Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**32 jeux** : Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -33,6 +33,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
+| 🔠 Chasse aux mots | 1–4 | oui | Façon Boggle : relie les lettres voisines, dictionnaire français de 315 000 mots (hors ligne) |
 | 🔤 Pendu | 1–4 | oui | 150 mots en 6 catégories, ou mot secret choisi par les joueurs |
 | 🔮 Mastermind | 1–4 | oui | Même code pour tous, chacun son tour : le premier qui trouve gagne |
 | 🎲 Yams | 1–4 | oui | 13 tours, feuille de score complète |
@@ -125,3 +126,8 @@ app/src/main/
 - Ajouter un jeu : créer `js/games/monjeu.js` avec `registerGame({ id, name, init, act, render, ... })` et l'ajouter dans `index.html`.
 
 minSdk 24 (Android 7.0) · targetSdk 35 · Java 17 · AGP 8.7.3 · Gradle 8.14.3
+
+
+### Crédits
+- Dictionnaire de « Chasse aux mots » : [an-array-of-french-words](https://github.com/words/an-array-of-french-words) (licence MIT, © Zeke Sikelianos)
+- Polices des menus : Caveat et Patrick Hand (SIL Open Font License, fichiers de licence dans `www/fonts/`)

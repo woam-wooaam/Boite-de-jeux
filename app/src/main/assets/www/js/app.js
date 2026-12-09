@@ -226,6 +226,7 @@ function optionsBlock(g, opts, onChange, readOnly) {
 }
 
 function setupLocal(id) {
+  if (id === 'mots' && window.loadMots) window.loadMots();   // dictionnaire chargé à l'avance
   const g = GAMES[id];
   const saved = Store.get('setup_' + id, null);
   const st = saved || { humans: 1, bots: Math.max(0, g.seats.min - 1), opts: {} };
@@ -297,7 +298,7 @@ function playLocal(id, players, opts) {
     onLobby: () => { stopAll(); setupLocal(id); },
   });
   App.view = view;
-  App.session = new Session(id, players, opts, s => view.update(s));
+  App.session = new Session(id, players, Object.assign({ $local: true }, opts), s => view.update(s));
   App.session.start();
 }
 
@@ -687,3 +688,5 @@ function connectTo(addr, roomName) {
 document.addEventListener('pointerdown', () => Sfx.ensure(), { once: true });
 document.addEventListener('contextmenu', e => e.preventDefault());
 home();
+// dans l'appli (souvent hôte d'un salon) : on prépare le dictionnaire de « Chasse aux mots » en arrière-plan
+if (Bridge) setTimeout(() => { if (window.loadMots) window.loadMots(); }, 3000);
