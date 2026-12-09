@@ -364,11 +364,14 @@ function hostJoinInfo(L) {
       U.h('b.sel-txt', null, url),
       others.length ? U.h('div.small', null, 'Si ça ne marche pas, essaie : ', others.map(ip => 'http://' + ip + ':' + L.port).join(' · ')) : null)));
   const help = U.h('details.join-help', null, U.h('summary', null, '📶 Partage de connexion : ça ne se connecte pas ?'),
+    U.h('p', null, '✅ Le plus simple : ', U.h('b', null, 'laisse les données mobiles allumées sur CE téléphone'), ' (l\'hôte). Le point d\'accès a alors internet et tous les invités, iPhone compris, trouvent le salon. La partie elle-même ne consomme presque rien.'),
+    U.h('p', null, 'Sinon, sur chaque téléphone invité :'),
     U.h('ol', null,
-      U.h('li', null, 'Les invités se connectent au point d\'accès de ce téléphone (réglages WiFi).'),
-      U.h('li', null, U.h('b', null, 'Sur le téléphone de l\'invité, coupe les données mobiles'), ' : comme le point d\'accès n\'a pas internet, Android envoie sinon la connexion vers la 4G/5G et ne trouve pas le salon. (Avec l\'appli, c\'est géré automatiquement.)'),
-      U.h('li', null, 'Si Android demande « Ce réseau n\'a pas accès à internet », réponds ', U.h('b', null, 'Rester connecté'), '.'),
-      U.h('li', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.')));
+      U.h('li', null, 'Se connecter au point d\'accès de ce téléphone (réglages WiFi).'),
+      U.h('li', null, U.h('b', null, 'Couper les données mobiles'), ' (Android : volet rapide ▸ Données mobiles · iPhone : Réglages ▸ Données cellulaires). Sans internet sur le WiFi, le téléphone cherche sinon le salon en 4G/5G. Avec l\'appli Android, c\'est géré tout seul.'),
+      U.h('li', null, 'Si le téléphone dit « pas d\'accès à internet », choisir ', U.h('b', null, 'Rester connecté'), '.'),
+      U.h('li', null, 'Sur iPhone, utiliser ', U.h('b', null, 'Safari'), '. Avec Chrome ou Firefox : Réglages ▸ Confidentialité et sécurité ▸ Réseau local ▸ autoriser le navigateur.')),
+    U.h('p', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.'));
   return U.h('div', null, box, help);
 }
 
@@ -565,6 +568,21 @@ function joinRoom() {
     }, 'Se connecter')));
 }
 
+/* Invité navigateur : la connexion a échoué → conseils selon le téléphone */
+function webJoinFailed(addr) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const s = screen('join-fail', home);
+  s.append(header('Connexion impossible', home));
+  s.append(U.h('div.info-box.join-help', null,
+    U.h('p', null, 'Le salon ', U.h('b', null, addr), ' ne répond pas.'),
+    U.h('ol', null,
+      U.h('li', null, 'Vérifie que l\'appli est ouverte sur le téléphone de l\'hôte, sur l\'écran du salon.'),
+      U.h('li', null, 'Vérifie que tu es connecté au même WiFi, ou au point d\'accès de l\'hôte.'),
+      U.h('li', null, 'Point d\'accès sans internet : ', U.h('b', null, ios ? 'coupe les données cellulaires (Réglages ▸ Données cellulaires)' : 'coupe les données mobiles'), ', ou demande à l\'hôte d\'allumer ses données mobiles.'),
+      ios ? U.h('li', null, 'Utilise Safari. Avec Chrome ou Firefox : Réglages ▸ Confidentialité et sécurité ▸ Réseau local ▸ autoriser le navigateur.') : null),
+    U.h('button.btn.big', { onclick: () => connectTo(addr) }, '🔄 Réessayer')));
+}
+
 function connectTo(addr, roomName) {
   Discovery.stop();
   try { if (Bridge && Bridge.useWifi) Bridge.useWifi(true); } catch (e) { }
@@ -578,8 +596,10 @@ function connectTo(addr, roomName) {
     onClose: (was) => {
       if (finished || App.client !== net) return;
       App.client = null;
-      toast(was ? 'Déconnecté du salon' : 'Connexion impossible. Vérifie que tu es sur le même WiFi (ou le point d\'accès de l\'hôte) et que l\'appli est ouverte chez l\'hôte.', 5000);
-      was ? home() : joinRoom();
+      if (was) { toast('Déconnecté du salon', 3500); home(); return; }
+      if (!Bridge) { webJoinFailed(addr); return; }
+      toast('Connexion impossible. Vérifie que tu es sur le même WiFi (ou le point d\'accès de l\'hôte) et que l\'appli est ouverte chez l\'hôte.', 5000);
+      joinRoom();
     },
     onMsg: (m) => {
       if (m.t === 'welcome') C.cid = m.cid;

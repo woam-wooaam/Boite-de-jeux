@@ -802,3 +802,4 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .join-help summary { font-weight: 900; cursor: pointer; }
 .join-help ol { margin: 6px 0 2px; padding-left: 18px; }
 .join-help li { margin: 4px 0; }
+.join-help p { margin: 6px 0; }
