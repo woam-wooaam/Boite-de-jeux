@@ -61,10 +61,9 @@
   }
 
   function die(v, opts) {
-    const el = U.h('button.yz-die' + (opts.held ? '.held' : '') + (opts.anim ? '.roll' : ''), { disabled: !opts.click, onclick: opts.click });
-    const face = U.h('span.yz-face');
-    for (let k = 0; k < 9; k++) face.append(U.h('i' + (v && PIPS[v].includes(k) ? '.on' : '')));
-    el.append(face);
+    // même dé 3D que les autres jeux ; il roule seulement quand il vient d'être lancé
+    const el = U.h('button.yz-die' + (opts.held ? '.held' : '') + (v ? '' : '.blank'), { disabled: !opts.click, onclick: opts.click, 'aria-label': v ? 'Dé ' + v + (opts.held ? ', gardé' : '') : 'Dé' });
+    el.append(makeDie(v || 1, !!(v && opts.anim)));
     return el;
   }
 
@@ -141,7 +140,7 @@
         s.rolls === 0 ? '🎲 Lancer les dés' : s.rolls < 3 ? '🎲 Relancer (' + (3 - s.rolls) + ')' : 'Choisis une case ⬇️');
       root.append(row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn);
 
-      const tbl = U.h('table.yz-sheet');
+      const tbl = U.h('table.yz-sheet' + (anim && s.rolls > 0 ? '.wait' : ''));   // les points possibles s'affichent quand les dés sont arrêtés
       const head = U.h('tr', null, U.h('th'), s.players.map((p, i) => U.h('th' + (i === s.turn ? '.cur' : ''), { style: { '--pc': p.color } }, p.avatar)));
       tbl.append(head);
       const line = (label, key, hint) => {
