@@ -1,0 +1,56 @@
+/* Icônes « dessinées au feutre » des jeux (menus style cahier d'écolier).
+   R = feutre rouge, G = feutre vert, Y = surligneur jaune ; le reste est à l'encre bleue. */
+'use strict';
+const ICONS = (function () {
+  const P = {
+    morpion: '<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M4.5 4.5l3 3M7.5 4.5l-3 3M10.5 10.5l3 3M13.5 10.5l-3 3" stroke="R"/><circle cx="18" cy="18" r="1.8" stroke="G"/><circle cx="12" cy="6" r="1.8" stroke="G"/>',
+    puissance4: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="2" stroke="R"/><circle cx="16" cy="9" r="2"/><circle cx="8" cy="15" r="2" fill="Y"/><circle cx="16" cy="15" r="2" stroke="R" fill="P"/>',
+    othello: '<circle cx="8" cy="12" r="5" fill="I"/><circle cx="16" cy="12" r="5"/><path d="M14 5.5c2-1 4 0 5 1.5" stroke="R"/><path d="M19 4.5l.2 2.2-2.1.2" stroke="R"/>',
+    pointillo: '<rect x="3" y="4" width="9" height="12" rx="1.5" transform="rotate(-6 7.5 10)"/><rect x="12" y="8" width="9" height="12" rx="1.5" transform="rotate(6 16.5 14)" stroke="R"/><circle cx="6" cy="8" r=".9" fill="I"/><circle cx="9" cy="12" r=".9" fill="I"/><circle cx="15" cy="12" r=".9" fill="R"/><circle cx="18" cy="16" r=".9" fill="R"/><circle cx="16.5" cy="14" r=".9" fill="R"/>',
+    bataille: '<path d="M3 15h18l-3 5H6z"/><path d="M12 15V4l6 7h-6" stroke="R"/><path d="M2 22c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1" stroke="B"/>',
+    dobble: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="9.5" r="1.8" stroke="R"/><path d="M13 7.5h3.5V11H13z" stroke="G"/><path d="M8 16l2-3 2 3z"/><path d="M14 14.5l2.5 2.5M16.5 14.5L14 17" stroke="R"/>',
+    buzzer: '<ellipse cx="12" cy="18" rx="8" ry="2.5"/><path d="M6 17.5v-3a6 4 0 0 1 12 0v3" stroke="R" fill="P"/><path d="M12 3v3M5.5 5.5l2 2M18.5 5.5l-2 2" stroke="Y2"/>',
+    taupe: '<path d="M3 20c2-5 16-5 18 0z"/><path d="M7 17c0-6 10-6 10 0" fill="W"/><circle cx="10" cy="13" r=".9" fill="I"/><circle cx="14" cy="13" r=".9" fill="I"/><ellipse cx="12" cy="15" rx="1.4" ry="1" fill="R" stroke="R"/><path d="M8 7l1.5 1.5M16 7l-1.5 1.5M12 5v2" stroke="Y2"/>',
+    corde: '<path d="M2 12c3-2 5 2 8 0s5-2 8 0 3 1 4 0"/><path d="M12 9v6" stroke="R" stroke-width="2.6"/><circle cx="3" cy="12" r="1.6" fill="G" stroke="G"/><circle cx="21" cy="12" r="1.6" fill="B" stroke="B"/>',
+    calcul: '<path d="M4 7h6M7 4v6"/><path d="M14 7h6" stroke="R"/><path d="M4.5 15.5l5 5M9.5 15.5l-5 5" stroke="G"/><path d="M14 18h6"/><circle cx="17" cy="15.3" r=".8" fill="I"/><circle cx="17" cy="20.7" r=".8" fill="I"/>',
+    peinture: '<rect x="4" y="3" width="13" height="6" rx="1.5" stroke="R" fill="P"/><path d="M17 6h3v5h-8v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/><path d="M5 12c0 2 2 2 2 4s-2 2-2 4" stroke="R"/>',
+    toupies: '<path d="M12 3l7 8-7 10-7-10z"/><path d="M5 11h14" stroke="R"/><path d="M3 18c2 1.5 4 1.5 5 1M16 19c1.5.5 3.5 0 5-1" stroke="G"/>',
+    hockey: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18" stroke="B"/><circle cx="12" cy="7" r="2.8" stroke="R"/><circle cx="12" cy="7" r=".8" fill="R"/><circle cx="14" cy="16" r="1.6" fill="I"/>',
+    golf: '<path d="M8 20V3l9 4-9 4" stroke="R"/><ellipse cx="12" cy="20.5" rx="8" ry="1.5" stroke="G"/><circle cx="17" cy="17.5" r="1.2"/>',
+    gravity: '<path d="M3 3h18M3 21h18"/><path d="M9 8v8M6.5 10.5L9 8l2.5 2.5" stroke="R"/><path d="M15 16V8M12.5 13.5L15 16l2.5-2.5" stroke="G"/>',
+    cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
+    snake: '<path d="M4 18c0-3 3-3 5-3s5 0 5-3-3-3-5-3-3-2-3-3 1-3 4-3h6" stroke="G" stroke-width="2.4"/><circle cx="19" cy="3" r="1.2" fill="G" stroke="G"/><circle cx="6" cy="21" r="1.2" stroke="R"/>',
+    points: '<circle cx="5" cy="5" r="1" fill="I"/><circle cx="12" cy="5" r="1" fill="I"/><circle cx="19" cy="5" r="1" fill="I"/><circle cx="5" cy="12" r="1" fill="I"/><circle cx="12" cy="12" r="1" fill="I"/><circle cx="19" cy="12" r="1" fill="I"/><circle cx="5" cy="19" r="1" fill="I"/><circle cx="12" cy="19" r="1" fill="I"/><circle cx="19" cy="19" r="1" fill="I"/><path d="M5 5h7v7H5z" stroke="R" fill="P"/><path d="M12 12h7M19 12v7"/>',
+    memory: '<rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-8 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(8 16 12)" stroke="R"/><path d="M15 10.5a1.6 1.6 0 1 1 1.8 1.6V13.5" stroke="R"/>',
+    pendu: '<path d="M3 21h10M6 21V3h9v3"/><circle cx="15" cy="8.5" r="2.2" stroke="R"/><path d="M15 11v5M15 13l-2 2M15 13l2 2M15 16l-2 3M15 16l2 3" stroke="R"/>',
+    exagere: '<path d="M4 5h16v10H11l-5 4v-4H4z"/><path d="M10 8v3" stroke="R" stroke-width="2.4"/><circle cx="10" cy="13" r=".6" fill="R" stroke="R"/><path d="M14 8.5a1.6 1.6 0 1 1 1.6 1.6v1" stroke="G"/>',
+    mastermind: '<rect x="3" y="8" width="18" height="8" rx="2"/><circle cx="7" cy="12" r="1.6" stroke="R"/><circle cx="11" cy="12" r="1.6" fill="Y"/><circle cx="15" cy="12" r="1.6" stroke="G"/><circle cx="19" cy="12" r=".9" fill="I"/><path d="M6 5h2M10 5h2M14 5h2" stroke="G"/>',
+    yams: '<rect x="3" y="7" width="10" height="10" rx="2" transform="rotate(-10 8 12)"/><rect x="12" y="9" width="9" height="9" rx="2" transform="rotate(12 16.5 13.5)" stroke="R"/><circle cx="6" cy="10" r=".9" fill="I"/><circle cx="10" cy="14" r=".9" fill="I"/><circle cx="8" cy="12" r=".9" fill="I"/><circle cx="15" cy="12" r=".9" fill="R"/><circle cx="18" cy="15.5" r=".9" fill="R"/>',
+    colorama: '<rect x="4" y="6" width="8" height="13" rx="1.5" transform="rotate(-15 8 12.5)" stroke="R"/><rect x="8" y="5" width="8" height="13" rx="1.5" stroke="G"/><rect x="12" y="6" width="8" height="13" rx="1.5" transform="rotate(15 16 12.5)" stroke="B" fill="W"/><circle cx="16" cy="12.5" r="2" fill="Y"/>',
+    trios: '<rect x="3" y="5" width="7" height="10" rx="1.5"/><rect x="8.5" y="8" width="7" height="10" rx="1.5" fill="W"/><rect x="14" y="11" width="7" height="10" rx="1.5" fill="W" stroke="R"/><path d="M17.5 14.5v3.5" stroke="R"/><path d="M16.5 15l1-.8" stroke="R"/>',
+    dames: '<rect x="3" y="3" width="18" height="18"/><path d="M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z" fill="L"/><circle cx="12" cy="18" r="2.2" stroke="R" fill="W"/><circle cx="12" cy="6" r="2.2" fill="I"/>',
+    chinoises: '<path d="M12 2l2.9 5h5.8l-2.9 5 2.9 5h-5.8L12 22l-2.9-5H3.3l2.9-5-2.9-5h5.8z"/><circle cx="12" cy="6" r=".9" fill="R" stroke="R"/><circle cx="12" cy="18" r=".9" fill="G" stroke="G"/><circle cx="7" cy="9" r=".9" fill="I"/><circle cx="17" cy="15" r=".9" fill="B" stroke="B"/>',
+    halma: '<rect x="3" y="3" width="18" height="18"/><path d="M3 9h6V3" stroke="R"/><path d="M21 15h-6v6" stroke="G"/><circle cx="5" cy="5" r=".9" fill="R" stroke="R"/><circle cx="7.5" cy="5" r=".9" fill="R" stroke="R"/><circle cx="5" cy="7.5" r=".9" fill="R" stroke="R"/><circle cx="19" cy="19" r=".9" fill="G" stroke="G"/><circle cx="16.5" cy="19" r=".9" fill="G" stroke="G"/><circle cx="19" cy="16.5" r=".9" fill="G" stroke="G"/>',
+    quoridor: '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="L2"/><path d="M6 12h6" stroke="R" stroke-width="2.6"/><path d="M15 15v6" stroke="R" stroke-width="2.6"/><circle cx="12" cy="18" r="1.8" fill="G" stroke="G"/>',
+    chevaux: '<path d="M7 21h10M8 21l1-4h6l1 4"/><path d="M9 17c-1-3 0-6 2-8l-1-3 3 1c3 1 5 4 4 7l-2 3" stroke="R"/><circle cx="13" cy="9.5" r=".7" fill="R" stroke="R"/>',
+    echelles: '<path d="M6 3v18M12 3v18M6 7h6M6 12h6M6 17h6"/><path d="M19 3c-3 2 2 5-1 8s1 5-2 8c-1 1-2 2-3 2" stroke="G" stroke-width="2.2"/><circle cx="19" cy="3" r="1" fill="G" stroke="G"/>',
+  };
+  const COL = { R: '#e0413a', G: '#2f9e44', B: '#3b82c4', Y: '#ffe066', Y2: '#f2b100', P: '#ffd8d6', W: '#fff', I: '#23307a', L: '#c9d6f0', L2: '#9fb3e0' };
+  const cache = {};
+  function svg(id, size) {
+    const k = id + ':' + (size || 40);
+    if (cache[k]) return cache[k];
+    const body = (P[id] || '<circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16v.1" stroke="R"/>')
+      .replace(/(stroke|fill)="(R|G|B|Y2|Y|P|W|I|L2|L)"/g, (m, a, c) => a + '="' + COL[c] + '"');
+    return (cache[k] = '<svg width="' + (size || 40) + '" height="' + (size || 40) + '" viewBox="0 0 24 24" fill="none" stroke="#23307a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>');
+  }
+  function el(id, size) { const s = document.createElement('span'); s.className = 'gicon'; s.innerHTML = svg(id, size); return s; }
+  // familles de jeux pour les filtres
+  const CAT = {
+    reflexion: ['morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
+    rapide: ['dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
+    fete: ['exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
+  };
+  return { svg, el, CAT };
+})();
+if (typeof window !== 'undefined') window.ICONS = ICONS;

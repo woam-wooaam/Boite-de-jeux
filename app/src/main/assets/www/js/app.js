@@ -21,6 +21,7 @@ window.setOrientation = setOrientation;
 
 function screen(cls, back) {
   setOrientation('portrait');
+  document.body.classList.toggle('paper', cls !== 'play');   // menus façon cahier d'écolier
   App.root.innerHTML = '';
   App.back = back || null;
   const s = U.h('div.screen.' + cls);
@@ -48,10 +49,25 @@ function avatarPicker(current, cb) {
   document.body.append(m);
 }
 
-function header(title, onBack) {
+/* petites icônes « feutre » des menus */
+const MI = {
+  back: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/>',
+  wifi: '<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.5" r="1"/>',
+  door: '<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M3 12h12"/><path d="M11 8l4 4-4 4"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+};
+function mIcon(k, size, col) {
+  const sp = document.createElement('span'); sp.className = 'mico';
+  sp.innerHTML = '<svg width="' + (size || 30) + '" height="' + (size || 30) + '" viewBox="0 0 24 24" fill="none" stroke="' + (col || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
+  return sp;
+}
+function header(title, onBack, gameId) {
   return U.h('div.top', null,
-    onBack ? U.h('button.icon-btn', { onclick: onBack }, '←') : U.h('span'),
-    U.h('h1', null, title), U.h('span'));
+    onBack ? U.h('button.icon-btn.back', { onclick: onBack, 'aria-label': 'Retour' }, mIcon('back', 26)) : U.h('span'),
+    U.h('h1', null, gameId && window.ICONS ? ICONS.el(gameId, 34) : null, title), U.h('span'));
 }
 
 /* ======================= MISES À JOUR (GitHub) ======================= */
@@ -113,21 +129,27 @@ function home() {
   const needName = () => { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); nameIn.value = App.profile.name; saveProfile(); } };
 
   const snd = Store.get('sound', true);
-  const sndBtn = U.h('button.icon-btn.small', { onclick: () => { const v = !Store.get('sound', true); Store.set('sound', v); sndBtn.textContent = v ? '🔊' : '🔇'; } }, snd ? '🔊' : '🔇');
+  const sndBtn = U.h('button.icon-btn.small', { 'aria-label': 'Son', onclick: () => { const v = !Store.get('sound', true); Store.set('sound', v); sndBtn.innerHTML = ''; sndBtn.append(mIcon(v ? 'son' : 'mute', 26)); } }, mIcon(snd ? 'son' : 'mute', 26));
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const d = new Date(), today = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+  const underline = U.h('span.logo-line'); underline.innerHTML = '<svg width="200" height="14" viewBox="0 0 200 14" aria-hidden="true"><path d="M3 9c30-6 62-6 95-2s64 4 99-3" fill="none" stroke="#e0413a" stroke-width="3" stroke-linecap="round"/></svg>';
 
   s.append(
     U.h('div.logo', null,
-      U.h('div.logo-dice', null, '🎲'),
+      U.h('div.logo-date', null, today),
       U.h('div.logo-t', null, 'La Boîte', U.h('br'), 'à Jeux'),
-      U.h('div.logo-sub', null, GAME_ORDER.length + ' jeux · 1 à 4 joueurs')),
+      underline,
+      U.h('div.logo-sub', null, U.h('mark', null, GAME_ORDER.length + ' jeux'), ' pour jouer de 1 à 4')),
     U.h('div.profile', null, avBtn, nameIn, sndBtn),
     U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
-      U.h('span.mi', null, '📱'), U.h('span', null, U.h('b', null, 'Jouer sur cet appareil'), U.h('small', null, 'Seul contre robots ou à plusieurs'))),
+      U.h('span.mi', null, mIcon('phone', 32)), U.h('span', null, U.h('b', null, 'Jouer sur ce téléphone'), U.h('small', null, 'seul contre des robots ou à plusieurs'))),
     U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); createRoom(); } },
-      U.h('span.mi', null, '📡'), U.h('span', null, U.h('b', null, 'Créer un salon WiFi'), U.h('small', null, 'Chacun joue sur son téléphone'))),
+      U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Créer un salon WiFi'), U.h('small', null, 'chacun joue sur son téléphone'))),
     U.h('button.menu-btn.c3', { onclick: () => { needName(); Sfx.play('tap'); joinRoom(); } },
-      U.h('span.mi', null, '🚪'), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'Même réseau WiFi que l\'hôte'))),
-    U.h('div.mini-list', null, GAME_ORDER.map(id => U.h('span', { title: GAMES[id].name }, GAMES[id].emoji))));
+      U.h('span.mi', null, mIcon('door', 32)), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'sur le même WiFi que l\'hôte'))),
+    U.h('button.mini-list', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); }, 'aria-label': 'Voir tous les jeux' },
+      U.h('span.ml-t', null, '→ voir tous les jeux'),
+      U.h('span.ml-i', null, GAME_ORDER.slice(0, 8).map(id => ICONS.el(id, 34)))));
 
   // WebView trop ancienne (Android 7 non mis à jour) : prévenir
   let modern = true;
@@ -146,7 +168,7 @@ function home() {
   // Page servie par un hôte (invité sans l'app) : on propose directement de rejoindre
   if (!Bridge && location.protocol.startsWith('http') && location.port && +location.port >= NET_PORT && +location.port < NET_PORT + 20) {
     s.insertBefore(U.h('button.menu-btn.c4', { onclick: () => { needName(); connectTo(location.host); } },
-      U.h('span.mi', null, '⚡'), U.h('span', null, U.h('b', null, 'Rejoindre ce salon'), U.h('small', null, location.host))), s.querySelector('.menu-btn'));
+      U.h('span.mi', null, mIcon('bolt', 32)), U.h('span', null, U.h('b', null, 'Rejoindre ce salon'), U.h('small', null, location.host))), s.querySelector('.menu-btn'));
   }
 }
 
@@ -166,8 +188,8 @@ function gameCard(id, onclick, selected, extra) {
   const g = GAMES[id], x = extra || {};
   const seats = '1–' + g.seats.max;
   return U.h('button.game-card' + (selected ? '.sel' : '') + (x.chosen ? '.chosen' : '') + (x.disabled ? '.off' : ''), { style: { '--gc': g.color }, onclick, disabled: x.disabled },
-    U.h('span.ge', null, g.emoji), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
-    U.h('span.gp', null, x.disabled ? '✋ ' + g.seats.max + ' max' : '👤 ' + seats),
+    U.h('span.ge', null, ICONS.el(id, 52)), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
+    U.h('span.gp', null, x.disabled ? g.seats.max + ' max' : (g.seats.max === 1 ? '1 joueur' : (g.seats.min === g.seats.max ? g.seats.max + ' joueurs' : seats + ' joueurs'))),
     x.voters && x.voters.length ? U.h('span.gv', null, x.voters.map(v => U.h('i', { style: { '--pc': v.color } }, v.avatar))) : null,
     x.chosen ? U.h('span.gch', null, '🎯') : null);
 }
@@ -175,8 +197,22 @@ function gameCard(id, onclick, selected, extra) {
 function pickGame() {
   stopAll();
   const s = screen('pick', home);
-  s.append(header('Choisis un jeu', home),
-    U.h('div.game-grid', null, GAME_ORDER.map(id => gameCard(id, () => { Sfx.play('tap'); setupLocal(id); }))));
+  const grid = U.h('div.game-grid');
+  const tabs = U.h('div.cat-tabs');
+  const CATS = [['tous', 'tous'], ['reflexion', 'réflexion'], ['rapide', 'rapidité'], ['fete', 'fête & hasard']];
+  const fill = cat => {
+    Store.set('pickCat', cat);
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === cat));
+    grid.innerHTML = '';
+    GAME_ORDER.filter(id => cat === 'tous' || (ICONS.CAT[cat] || []).includes(id)).forEach((id, k) => {
+      const c = gameCard(id, () => { Sfx.play('tap'); setupLocal(id); });
+      c.style.setProperty('--rot', ((k * 37) % 5 - 2) * 0.6 + 'deg');
+      grid.append(c);
+    });
+  };
+  CATS.forEach(([c, l]) => tabs.append(U.h('button', { 'data-c': c, onclick: () => { Sfx.play('tap'); fill(c); } }, l)));
+  s.append(header('Choisis un jeu', home), tabs, grid);
+  fill(Store.get('pickCat', 'tous'));
 }
 
 function optionsBlock(g, opts, onChange, readOnly) {
@@ -208,14 +244,14 @@ function setupLocal(id) {
   const draw = () => {
     fix();
     s.innerHTML = '';
-    s.append(header(g.emoji + ' ' + g.name, pickGame));
+    s.append(header(g.name, pickGame, id));
     s.append(U.h('p.tagline', null, g.tag));
-    s.append(U.h('div.opt', null, U.h('label', null, '👤 Joueurs humains'),
+    s.append(U.h('div.opt', null, U.h('label', null, 'Joueurs'),
       U.h('div.seg', null, U.range(4).map(i => U.h('button.seg-b' + (st.humans === i + 1 ? '.on' : ''), {
         disabled: i + 1 > g.seats.max, onclick: () => { st.humans = i + 1; Sfx.play('tap'); draw(); }
       }, String(i + 1))))));
     const maxBots = g.seats.max - st.humans;
-    s.append(U.h('div.opt', null, U.h('label', null, '🤖 Robots'),
+    s.append(U.h('div.opt', null, U.h('label', null, 'Robots'),
       U.h('div.seg', null, U.range(4).map(i => U.h('button.seg-b' + (st.bots === i ? '.on' : ''), {
         disabled: i > maxBots || st.humans + i < g.seats.min, onclick: () => { st.bots = i; Sfx.play('tap'); draw(); }
       }, String(i))))));
@@ -243,7 +279,7 @@ function setupLocal(id) {
         Sfx.play('go');
         playLocal(id, players, st.opts);
       }
-    }, '▶ Jouer !'));
+    }, 'C\'est parti !'));
   };
   draw();
 }
@@ -434,7 +470,7 @@ function lobbyView(s, L, isHost, myCid, onVote) {
     s.append(U.h('button.btn.big.alt.draw-btn', { disabled: !pool.length, onclick: hostDraw },
       '🎲 Tirage au sort' + (pool.length ? ' (' + new Set(pool).size + ' jeu' + (new Set(pool).size > 1 ? 'x' : '') + ')' : '')));
   }
-  s.append(U.h('h3', null, (isHost ? '⚙️ Réglages : ' : 'Jeu : ') + g.emoji + ' ' + g.name));
+  s.append(U.h('h3', null, (isHost ? 'Réglages : ' : 'Jeu : ') + g.name));
   const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); }, !isHost);
   if (ob) s.append(ob);
 
@@ -484,7 +520,7 @@ function showDraw(pool, result) {
   const card = U.h('div.draw-card');
   const title = U.h('div.draw-title', null, '🎲 Tirage au sort…');
   const m = U.h('div.modal.draw-modal', { onclick: () => { if (m._done) m.remove(); } }, title, card,
-    U.h('div.draw-pool', null, pool.map(id => U.h('span', null, GAMES[id] ? GAMES[id].emoji : '?'))));
+    U.h('div.draw-pool', null, pool.map(id => GAMES[id] ? ICONS.el(id, 30) : U.h('span', null, '?'))));
   document.body.append(m);
   const order = [];
   const list = pool.length > 1 ? pool : pool.concat(pool);
@@ -497,7 +533,7 @@ function showDraw(pool, result) {
     const g = GAMES[id]; if (!g) return;
     card.innerHTML = '';
     card.style.setProperty('--gc', g.color);
-    card.append(U.h('span.de', null, g.emoji), U.h('span.dn', null, g.name));
+    card.append(U.h('span.de', null, ICONS.el(id, 64)), U.h('span.dn', null, g.name));
     card.classList.toggle('won', !!final);
   };
   const next = () => {
