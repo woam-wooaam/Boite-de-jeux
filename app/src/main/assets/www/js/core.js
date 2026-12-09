@@ -235,7 +235,7 @@ class GameView {
     this.status.style.display = st ? '' : 'none';
     this.turnCue(s, active, me);
     if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
-    if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; }
+    if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; const ro = this.el.querySelector('.over-reopen'); if (ro) ro.remove(); }
   }
   /* Bien montrer à qui c'est le tour : cadre lumineux, bandeau coloré et message « À toi ! » */
   turnCue(s, active, me) {
@@ -293,8 +293,13 @@ class GameView {
     const btns = U.h('div.over-btns');
     if (this.cfg.canRestart) btns.append(U.h('button.btn.big', { onclick: () => { this.overlay.classList.add('hidden'); this.cfg.onRestart(); } }, '🔄 Rejouer'));
     if (this.cfg.onLobby) btns.append(U.h('button.btn.big.alt', { onclick: () => this.cfg.onLobby() }, this.cfg.mono ? '⚙️ Changer' : '🏠 Salon'));
-    btns.append(U.h('button.btn.big.ghost', { onclick: () => this.cfg.onQuit(true) }, 'Menu'));
-    if (!this.cfg.canRestart) btns.prepend(U.h('div.wait-host', null, 'En attente de l\'hôte…'));
+    // en salon, pas de bouton « Menu » : il ferait quitter le salon (et, chez l'hôte, déconnecterait tout le monde)
+    if (this.cfg.mono) btns.append(U.h('button.btn.big.ghost', { onclick: () => this.cfg.onQuit(true) }, 'Menu'));
+    btns.append(U.h('button.btn.ghost.see-board', { onclick: () => {
+      this.overlay.classList.add('hidden');
+      if (!this.el.querySelector('.over-reopen')) this.el.append(U.h('button.over-reopen', { onclick: e => { e.currentTarget.remove(); this.overlay.classList.remove('hidden'); } }, '🏁 Résultats'));
+    } }, '👀 Voir le plateau'));
+    if (!this.cfg.canRestart) btns.prepend(U.h('div.wait-host', null, '⏳ L\'hôte choisit la suite : rejouer ou revenir au salon…'));
     const ranking = (this.game.score) ? U.h('div.ranking', null,
       s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
         .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name), U.h('b', null, String(o.sc))))) : null;
