@@ -1036,3 +1036,12 @@ body.paper {
 .mo-res { background: #ffffff10; border-left: 5px solid var(--pc, #ffbe0b); border-radius: 12px; padding: 8px 10px; margin: 8px auto; max-width: 560px; }
 .mo-rt { font-weight: 900; margin-bottom: 5px; }
 .mo-rw { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* Dames : flèche du dernier coup et pion qui glisse */
+.dm-board { position: relative; }
+.dm-arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; overflow: visible; }
+.dm-arrow-l { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.dm-arrow.fresh .dm-arrow-l { animation: dmDraw var(--dur) linear both; }
+.dm-arrow.fresh polyline:first-of-type { animation: fadein var(--dur) both; }
+@keyframes dmDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.dm-fly { position: absolute; z-index: 4; pointer-events: none; transition: none; }

@@ -103,6 +103,45 @@
 
   function sameMove(a, m) { return a && a.from === m.from && a.to === m.to && (!a.path || a.path.join() === m.path.join()); }
 
+  // flèche du dernier coup + pion qui glisse case par case (et pions pris qui disparaissent)
+  const HOP = 260;
+  function animateLast(root, board, s, flip) {
+    const L = s.last; if (!L) return;
+    const n = s.n, disp = sq => flip ? n * n - 1 - sq : sq;
+    const pt = sq => { const k = disp(sq); return [k % n + 0.5, ((k / n) | 0) + 0.5]; };
+    const pts = [L.from].concat(L.path).map(pt);
+    const fresh = root._seenMove !== L.no; root._seenMove = L.no;
+    const dur = HOP * (pts.length - 1);
+    const svg = U.svg('svg', { class: 'dm-arrow' + (fresh ? ' fresh' : ''), viewBox: `0 0 ${n} ${n}` });
+    svg.style.setProperty('--dur', dur + 'ms');
+    const id = 'dmA' + L.no;
+    const defs = U.svg('defs'); defs.innerHTML = '<marker id="' + id + '" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffbe0b"/></marker>';
+    svg.append(defs);
+    // la flèche s'arrête un peu avant le centre de la case d'arrivée, pour ne pas cacher le pion
+    const last = pts[pts.length - 1], prev = pts[pts.length - 2], d = Math.hypot(last[0] - prev[0], last[1] - prev[1]) || 1;
+    const end = [last[0] - (last[0] - prev[0]) / d * 0.28, last[1] - (last[1] - prev[1]) / d * 0.28];
+    const line = pts.slice(0, -1).concat([end]).map(p => p.join(',')).join(' ');
+    svg.append(U.svg('polyline', { points: line, fill: 'none', stroke: '#0006', 'stroke-width': 0.17, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    svg.append(U.svg('polyline', { points: line, fill: 'none', stroke: '#ffbe0b', 'stroke-width': 0.11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'marker-end': 'url(#' + id + ')', pathLength: 1, class: 'dm-arrow-l' }));
+    board.append(svg);
+    if (!fresh || !board.animate) return;
+    // le vrai pion est caché pendant que son double glisse
+    const destCell = board.children[disp(L.to)], destPc = destCell && destCell.querySelector('.dm-pc');
+    if (destPc) destPc.style.visibility = 'hidden';
+    const isW = owner(L.pc) === 0, pos = p => ({ left: ((p[0] - 0.4) * 100 / n) + '%', top: ((p[1] - 0.4) * 100 / n) + '%' });
+    const fly = U.h('span.dm-pc.dm-fly.' + (isW ? 'w' : 'b') + (isKing(L.pc) ? '.k' : ''), null, isKing(L.pc) ? '👑' : '');
+    fly.style.width = fly.style.height = (80 / n) + '%'; Object.assign(fly.style, pos(pts[0]));
+    board.append(fly);
+    const anim = fly.animate(pts.map(pos), { duration: dur, easing: pts.length > 2 ? 'linear' : 'ease-in-out', fill: 'forwards' });
+    anim.onfinish = () => { fly.remove(); if (destPc) destPc.style.visibility = ''; };
+    L.caps.forEach((c, i) => {
+      const g = U.h('span.dm-pc.dm-fly.' + (isW ? 'b' : 'w')); const p = pt(c);
+      g.style.width = g.style.height = (80 / n) + '%'; Object.assign(g.style, pos(p));
+      board.append(g);
+      g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 1, transform: 'scale(1)', offset: 0.6 }, { opacity: 0, transform: 'scale(.3)' }], { duration: HOP * (i + 1.2), fill: 'forwards' }).onfinish = () => g.remove();
+    });
+  }
+
   registerGame({
     id: 'dames', name: 'Dames', emoji: '⚫', color: '#8d6e63',
     tag: 'Le grand classique', seats: { min: 2, max: 2 },
@@ -123,15 +162,16 @@
       return { players, n, b, turn: 0, last: null, quiet: 0, lvl: o.lvl || '2', over: false, moves: legalMoves(b, n, 0) };
     },
     waiting: s => [s.turn],
-    botDelay: 500,
+    botDelay: 1000,   // laisse le temps de voir l'animation du coup précédent
     score: (s, p) => s.b.filter(v => v && owner(v) === p).length,
     act(s, p, a) {
       if (s.over || p !== s.turn || !a) return false;
       const m = s.moves.find(x => sameMove(a, x));
       if (!m) return false;
-      const wasKing = isKing(s.b[m.from]);
+      const pc = s.b[m.from], wasKing = isKing(pc);
       const promo = apply(s.b, s.n, m);
-      s.last = m;
+      s.moveNo = (s.moveNo || 0) + 1;
+      s.last = Object.assign({}, m, { pc, no: s.moveNo, capPcs: m.caps.map(() => 0) });
       s.quiet = (m.caps.length || !wasKing) ? 0 : s.quiet + 1;
       fx(s, promo ? 'crown' : m.caps.length ? 'good' : 'move');
       s.turn = 1 - s.turn;
@@ -187,6 +227,7 @@
         };
         board.append(cell);
       }
+      animateLast(root, board, s, flip);
       root.append(board);
     },
   });
