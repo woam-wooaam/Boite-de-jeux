@@ -803,3 +803,7 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .join-help ol { margin: 6px 0 2px; padding-left: 18px; }
 .join-help li { margin: 4px 0; }
 .join-help p { margin: 6px 0; }
+.conn-log { margin-top: 10px; background: #0003; border-radius: 14px; padding: 8px 12px; font-size: 12.5px; line-height: 1.4; }
+.cl-t { font-weight: 900; margin-bottom: 3px; }
+.cl-e { opacity: .8; }
+.cl-i { font-weight: 700; }

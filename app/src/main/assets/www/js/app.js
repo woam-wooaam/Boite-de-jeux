@@ -301,6 +301,12 @@ function startHosting(room, r) {
     onOpen: () => renderHostLobby(),
     onClose: (was) => { if (App.lobby === L) { toast(was ? 'Salon fermé' : 'Le serveur du salon ne répond pas'); App.lobby = null; home(); } },
     onJoin: () => { },
+    onEvent: (e) => {
+      const t = new Date(), hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
+      const txt = { page: 'a ouvert la page du jeu', ws: 'est connecté', lp: 'est connecté (mode secours)' }[e.what] || e.what;
+      L.log = (L.log || []).concat([hh + ' · ' + (e.dev === 'iPhone' || e.dev === 'iPad' ? '📱 ' : '📲 ') + e.dev + ' (' + e.ip + ') ' + txt]).slice(-4);
+      const el = document.querySelector('.conn-log'); if (el) fillConnLog(el, L);
+    },
     onLeave: (cid) => {
       const i = L.players.findIndex(p => p.cid === cid);
       if (i < 0) return;
@@ -372,7 +378,16 @@ function hostJoinInfo(L) {
       U.h('li', null, 'Si le téléphone dit « pas d\'accès à internet », choisir ', U.h('b', null, 'Rester connecté'), '.'),
       U.h('li', null, 'Sur iPhone, utiliser ', U.h('b', null, 'Safari'), '. Avec Chrome ou Firefox : Réglages ▸ Confidentialité et sécurité ▸ Réseau local ▸ autoriser le navigateur.')),
     U.h('p', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.'));
-  return U.h('div', null, box, help);
+  const log = U.h('div.conn-log'); fillConnLog(log, L);
+  return U.h('div', null, box, log, help);
+}
+
+function fillConnLog(el, L) {
+  el.innerHTML = '';
+  const items = L.log || [];
+  el.append(U.h('div.cl-t', null, '📡 Arrivées sur ce téléphone'));
+  if (!items.length) el.append(U.h('div.cl-e', null, 'Personne pour l\'instant. Si un invité ouvre l\'adresse et que rien n\'apparaît ici, son téléphone n\'arrive pas jusqu\'au tien (voir l\'aide ci-dessous).'));
+  items.slice().reverse().forEach(x => el.append(U.h('div.cl-i', null, x)));
 }
 
 function lobbyView(s, L, isHost, myCid, onVote) {

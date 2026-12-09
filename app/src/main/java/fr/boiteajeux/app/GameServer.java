@@ -26,6 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * - HTTP : sert les fichiers du jeu (pour qu'un appareil sans l'app puisse jouer dans son navigateur).
  * - WebSocket /ws : relais entre la page de l'hôte (role=host&key=...) et les invités.
+ * - /lp/... : secours en « long polling » HTTP pour les navigateurs dont le WebSocket ne passe pas.
+ * - serveur -> hôte : "E<json>" journal des connexions (pour aider à diagnostiquer).
  *
  * Protocole (texte) :
  *   hôte -> serveur : "A<json>" à tous, "T<id>|<json>" à un invité, "K<id>" expulser
@@ -46,7 +48,7 @@ public class GameServer {
     private ServerSocket serverSocket;
     private volatile boolean running;
     private volatile Conn host;
-    private final Map<Integer, Conn> clients = new ConcurrentHashMap<>();
+    private final Map<Integer, Peer> clients = new ConcurrentHashMap<>();
     private final AtomicInteger ids = new AtomicInteger(1);
 
     public GameServer(Assets assets, String key) {
@@ -70,6 +72,9 @@ public class GameServer {
         }
         if (serverSocket == null) throw last != null ? last : new IOException("aucun port libre");
         running = true;
+        Thread reaper = new Thread(this::reapLoop, "bj-reaper");
+        reaper.setDaemon(true);
+        reaper.start();
         Thread t = new Thread(this::acceptLoop, "bj-accept");
         t.setDaemon(true);
         t.start();
@@ -85,7 +90,7 @@ public class GameServer {
         try { if (serverSocket != null) serverSocket.close(); } catch (IOException ignored) { }
         Conn h = host;
         if (h != null) h.close();
-        for (Conn c : clients.values()) c.close();
+        for (Peer c : clients.values()) c.close();
         clients.clear();
         host = null;
     }
@@ -124,10 +129,15 @@ public class GameServer {
             int q = target.indexOf('?');
             if (q >= 0) { path = target.substring(0, q); query = target.substring(q + 1); }
 
+            String ip = s.getInetAddress() != null ? s.getInetAddress().getHostAddress() : "?";
+            String ua = headers.get("user-agent");
             String upgrade = headers.get("upgrade");
             if (upgrade != null && upgrade.equalsIgnoreCase("websocket") && path.equals("/ws")) {
-                websocket(s, in, headers, parseQuery(query));
+                websocket(s, in, headers, parseQuery(query), ip, ua);
+            } else if (path.startsWith("/lp/")) {
+                longPoll(s, in, req[0], path, parseQuery(query), headers, ip, ua);
             } else {
+                if (path.equals("/") || path.equals("/index.html")) logEvent("page", ip, ua);
                 serveFile(s, path);
             }
         } catch (Exception e) {
@@ -205,7 +215,114 @@ public class GameServer {
 
     // ------------------------------------------------------------- WebSocket
 
-    private void websocket(Socket s, InputStream in, Map<String, String> headers, Map<String, String> query) throws Exception {
+    // ------------------------------------------------------- journal pour l'hôte
+
+    private static String device(String ua) {
+        if (ua == null) return "Appareil";
+        if (ua.contains("iPhone")) return "iPhone";
+        if (ua.contains("iPad")) return "iPad";
+        if (ua.contains("Android")) return ua.contains("; wv)") ? "Android (appli)" : "Android";
+        if (ua.contains("Macintosh")) return "Mac";
+        if (ua.contains("Windows")) return "PC";
+        return "Appareil";
+    }
+
+    private void logEvent(String what, String ip, String ua) {
+        Conn h = host;
+        if (h != null) h.send("E{\"what\":\"" + what + "\",\"ip\":" + jsonStr(ip) + ",\"dev\":" + jsonStr(device(ua)) + "}");
+    }
+
+    static String jsonStr(String v) {
+        StringBuilder b = new StringBuilder("\"");
+        for (char ch : v.toCharArray()) {
+            if (ch == '"' || ch == '\\') b.append('\\').append(ch);
+            else if (ch < 0x20) b.append(String.format(Locale.ROOT, "\\u%04x", (int) ch));
+            else b.append(ch);
+        }
+        return b.append('"').toString();
+    }
+
+    // ------------------------------------------------------- secours HTTP (long polling)
+
+    private void longPoll(Socket s, InputStream in, String method, String path, Map<String, String> q, Map<String, String> headers, String ip, String ua) throws IOException {
+        int len = 0;
+        try { len = Integer.parseInt(headers.getOrDefault("content-length", "0").trim()); } catch (NumberFormatException ignored) { }
+        byte[] body = new byte[Math.max(0, Math.min(len, MAX_FRAME))];
+        readFully(in, body);
+        if (path.equals("/lp/open")) {
+            LpConn c = new LpConn(ids.getAndIncrement(), Long.toHexString(Double.doubleToLongBits(Math.random())));
+            clients.put(c.id, c);
+            Conn h = host;
+            if (h != null) h.send("J" + c.id);
+            logEvent("lp", ip, ua);
+            reply(s, 200, c.id + " " + c.tok);
+            return;
+        }
+        Peer p = null;
+        try { p = clients.get(Integer.parseInt(q.getOrDefault("id", "-1"))); } catch (NumberFormatException ignored) { }
+        if (!(p instanceof LpConn) || !((LpConn) p).tok.equals(q.get("tok")) || ((LpConn) p).closed) { reply(s, 410, "gone"); return; }
+        LpConn c = (LpConn) p;
+        c.lastSeen = System.currentTimeMillis();
+        switch (path) {
+            case "/lp/send": {
+                Conn h = host;
+                for (String line : new String(body, StandardCharsets.UTF_8).split("\n")) {
+                    if (!line.isEmpty() && h != null) h.send("M" + c.id + "|" + line);
+                }
+                reply(s, 200, "ok");
+                return;
+            }
+            case "/lp/recv": {
+                java.util.List<String> out = new java.util.ArrayList<>();
+                try {
+                    String m = c.q.poll(20, TimeUnit.SECONDS);
+                    if (m != null) {
+                        out.add(m);
+                        Thread.sleep(25);   // regrouper les messages qui arrivent en rafale
+                        c.q.drainTo(out);
+                    }
+                } catch (InterruptedException ignored) { }
+                c.lastSeen = System.currentTimeMillis();
+                if (c.closed) { reply(s, 410, "gone"); return; }
+                StringBuilder b = new StringBuilder();
+                for (String m : out) if (!m.isEmpty()) b.append(m).append('\n');
+                reply(s, 200, b.toString());
+                return;
+            }
+            case "/lp/close":
+                c.close();
+                reply(s, 200, "ok");
+                return;
+            default:
+                reply(s, 404, "404");
+        }
+    }
+
+    private static void reply(Socket s, int code, String text) throws IOException {
+        byte[] b = text.getBytes(StandardCharsets.UTF_8);
+        String st = code == 200 ? "OK" : code == 410 ? "Gone" : "Not Found";
+        OutputStream out = s.getOutputStream();
+        out.write(("HTTP/1.1 " + code + " " + st + "\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: " + b.length
+                + "\r\nCache-Control: no-store\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
+        out.write(b);
+        out.flush();
+        s.close();
+    }
+
+    /** Ferme les invités « long polling » qui ne donnent plus de nouvelles. */
+    private void reapLoop() {
+        while (running) {
+            try { Thread.sleep(5000); } catch (InterruptedException e) { return; }
+            long now = System.currentTimeMillis();
+            for (Peer p : clients.values()) {
+                if (p instanceof LpConn && now - ((LpConn) p).lastSeen > 35000) p.close();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------- WebSocket
+
+    private void websocket(Socket s, InputStream in, Map<String, String> headers, Map<String, String> query, String ip, String ua) throws Exception {
         String wsKey = headers.get("sec-websocket-key");
         if (wsKey == null) { s.close(); return; }
         MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
@@ -224,6 +341,7 @@ public class GameServer {
             clients.put(c.id, c);
             Conn h = host;
             if (h != null) h.send("J" + c.id);
+            logEvent("ws", ip, ua);
         }
         try {
             while (running) {
@@ -241,7 +359,7 @@ public class GameServer {
             if (c.isHost) {
                 if (host == c) {
                     host = null;
-                    for (Conn cl : clients.values()) cl.close();
+                    for (Peer cl : clients.values()) cl.close();
                     clients.clear();
                 }
             } else if (clients.remove(c.id) != null) {
@@ -270,17 +388,17 @@ public class GameServer {
         char t = msg.charAt(0);
         if (t == 'A') {
             String body = msg.substring(1);
-            for (Conn c : clients.values()) c.send(body);
+            for (Peer c : clients.values()) c.send(body);
         } else if (t == 'T') {
             int bar = msg.indexOf('|');
             if (bar < 0) return;
             try {
-                Conn c = clients.get(Integer.parseInt(msg.substring(1, bar)));
+                Peer c = clients.get(Integer.parseInt(msg.substring(1, bar)));
                 if (c != null) c.send(msg.substring(bar + 1));
             } catch (NumberFormatException ignored) { }
         } else if (t == 'K') {
             try {
-                Conn c = clients.get(Integer.parseInt(msg.substring(1)));
+                Peer c = clients.get(Integer.parseInt(msg.substring(1)));
                 if (c != null) c.close();
             } catch (NumberFormatException ignored) { }
         }
@@ -335,27 +453,56 @@ public class GameServer {
         }
     }
 
+    /** Un invité (WebSocket ou long polling). */
+    private abstract static class Peer {
+        final int id;
+        Peer(int id) { this.id = id; }
+        abstract void send(String text);
+        abstract void close();
+    }
+
+    /** Invité en long polling : les messages attendent dans une file jusqu'à la prochaine requête /lp/recv. */
+    private final class LpConn extends Peer {
+        final String tok;
+        final BlockingQueue<String> q = new LinkedBlockingQueue<>();
+        volatile long lastSeen = System.currentTimeMillis();
+        volatile boolean closed;
+
+        LpConn(int id, String tok) { super(id); this.tok = tok; }
+
+        @Override void send(String text) { if (!closed) q.offer(text); }
+
+        @Override void close() {
+            if (closed) return;
+            closed = true;
+            q.offer("");   // réveille une requête en attente
+            if (clients.remove(id) != null) {
+                Conn h = host;
+                if (h != null) h.send("L" + id);
+            }
+        }
+    }
+
     /** Une connexion WebSocket : file d'envoi + thread d'écriture (ping toutes les 10 s). */
-    private static final class Conn {
+    private static final class Conn extends Peer {
         final Socket socket;
         final OutputStream out;
-        final int id;
         final boolean isHost;
         final BlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
         volatile boolean closed;
         private static final byte[] CLOSE = new byte[0];
 
         Conn(Socket socket, OutputStream out, int id, boolean isHost) {
+            super(id);
             this.socket = socket;
             this.out = out;
-            this.id = id;
             this.isHost = isHost;
             Thread w = new Thread(this::writeLoop, "bj-write-" + id);
             w.setDaemon(true);
             w.start();
         }
 
-        void send(String text) {
+        @Override void send(String text) {
             if (!closed) queue.offer(frame(0x81, text.getBytes(StandardCharsets.UTF_8)));
         }
 
@@ -398,7 +545,7 @@ public class GameServer {
             }
         }
 
-        void close() {
+        @Override void close() {
             if (closed) return;
             closed = true;
             queue.offer(CLOSE);
