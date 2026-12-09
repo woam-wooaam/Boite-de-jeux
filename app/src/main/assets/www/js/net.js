@@ -11,8 +11,10 @@ class HostNet {
   constructor(port, key, h) {
     this.h = h; this.open = false;
     this.ws = new WebSocket('ws://127.0.0.1:' + port + '/ws?role=host&key=' + encodeURIComponent(key));
-    this.ws.onopen = () => { this.open = true; h.onOpen && h.onOpen(); };
-    this.ws.onclose = () => { const was = this.open; this.open = false; h.onClose && h.onClose(was); };
+    // pas de réponse en 8 s : on abandonne (sinon l'attente peut durer plus d'une minute)
+    this.to = setTimeout(() => { if (!this.open) { const ws = this.ws; ws.onclose = null; try { ws.close(); } catch (e) { } h.onClose && h.onClose(false); } }, 8000);
+    this.ws.onopen = () => { clearTimeout(this.to); this.open = true; h.onOpen && h.onOpen(); };
+    this.ws.onclose = () => { clearTimeout(this.to); const was = this.open; this.open = false; h.onClose && h.onClose(was); };
     this.ws.onerror = () => { };
     this.ws.onmessage = ev => {
       const d = ev.data, c = d[0];
@@ -36,13 +38,15 @@ class ClientNet {
     this.h = h; this.open = false;
     try { this.ws = new WebSocket('ws://' + addr + '/ws'); }
     catch (e) { setTimeout(() => h.onClose && h.onClose(false), 0); return; }
-    this.ws.onopen = () => { this.open = true; h.onOpen && h.onOpen(); };
-    this.ws.onclose = () => { const was = this.open; this.open = false; h.onClose && h.onClose(was); };
+    // pas de réponse en 8 s : on abandonne (sinon l'attente peut durer plus d'une minute)
+    this.to = setTimeout(() => { if (!this.open) { const ws = this.ws; ws.onclose = null; try { ws.close(); } catch (e) { } h.onClose && h.onClose(false); } }, 8000);
+    this.ws.onopen = () => { clearTimeout(this.to); this.open = true; h.onOpen && h.onOpen(); };
+    this.ws.onclose = () => { clearTimeout(this.to); const was = this.open; this.open = false; h.onClose && h.onClose(was); };
     this.ws.onerror = () => { };
     this.ws.onmessage = ev => { let o; try { o = JSON.parse(ev.data); } catch (e) { return; } h.onMsg(o); };
   }
   send(obj) { if (this.open) this.ws.send(JSON.stringify(obj)); }
-  close() { this.open = false; try { this.ws.close(); } catch (e) { } }
+  close() { clearTimeout(this.to); this.open = false; try { this.ws.onclose = null; this.ws.close(); } catch (e) { } }
 }
 
 /* Découverte des salons (NSD côté Android) */

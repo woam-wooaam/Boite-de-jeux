@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -143,8 +146,13 @@ public class MainActivity extends Activity {
 
     /** Adresse IPv4 locale (WiFi ou point d'accès). */
     static String localIp() {
-        String best = null;
-        int bestScore = -1;
+        java.util.List<String> l = localIps();
+        return l.isEmpty() ? "127.0.0.1" : l.get(0);
+    }
+
+    /** Adresses IPv4 locales, la plus probable en premier (WiFi / point d'accès avant le reste). */
+    static java.util.List<String> localIps() {
+        final java.util.Map<String, Integer> sc = new java.util.HashMap<>();
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback()) continue;
@@ -155,12 +163,14 @@ public class MainActivity extends Activity {
                     if (a.isSiteLocalAddress()) score += 2;
                     if (n.startsWith("wlan")) score += 4;
                     if (n.startsWith("ap") || n.startsWith("swlan") || n.contains("softap")) score += 3;
-                    if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("tun")) score -= 5;
-                    if (score > bestScore) { bestScore = score; best = a.getHostAddress(); }
+                    if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("tun") || n.startsWith("v4-") || n.startsWith("dummy")) score -= 5;
+                    if (score >= 0) sc.put(a.getHostAddress(), score);
                 }
             }
         } catch (Exception ignored) { }
-        return best != null ? best : "127.0.0.1";
+        java.util.List<String> l = new java.util.ArrayList<>(sc.keySet());
+        Collections.sort(l, (x, y) -> sc.get(y) - sc.get(x));
+        return l;
     }
 
     /** Fonctions appelées depuis le JavaScript (window.AndroidBridge). */
@@ -178,6 +188,7 @@ public class MainActivity extends Activity {
                     nsd.register(roomName == null || roomName.isEmpty() ? "Salon" : roomName, port);
                     r.put("ok", true);
                     r.put("ip", localIp());
+                    r.put("ips", new org.json.JSONArray(localIps()));
                     r.put("port", port);
                     r.put("key", key);
                 }
@@ -234,6 +245,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopDiscovery() {
             nsd.stopDiscovery();
+        }
+
+        /** Invité : faire passer tout le trafic de l'appli par le WiFi (utile sur un point d'accès sans internet,
+         *  sinon Android envoie les connexions vers les données mobiles). false = revenir au réseau par défaut. */
+        @JavascriptInterface
+        public void useWifi(boolean on) {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                if (cm == null) return;
+                if (!on) { cm.bindProcessToNetwork(null); return; }
+                for (Network n : cm.getAllNetworks()) {
+                    NetworkCapabilities c = cm.getNetworkCapabilities(n);
+                    if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) { cm.bindProcessToNetwork(n); return; }
+                }
+            } catch (Exception ignored) { }
         }
 
         @JavascriptInterface

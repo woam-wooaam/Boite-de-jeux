@@ -144,7 +144,7 @@ function home() {
   }
 
   // Page servie par un hôte (invité sans l'app) : on propose directement de rejoindre
-  if (!Bridge && location.protocol.startsWith('http') && String(location.port) === String(NET_PORT)) {
+  if (!Bridge && location.protocol.startsWith('http') && location.port && +location.port >= NET_PORT && +location.port < NET_PORT + 20) {
     s.insertBefore(U.h('button.menu-btn.c4', { onclick: () => { needName(); connectTo(location.host); } },
       U.h('span.mi', null, '⚡'), U.h('span', null, U.h('b', null, 'Rejoindre ce salon'), U.h('small', null, location.host))), s.querySelector('.menu-btn'));
   }
@@ -156,6 +156,7 @@ function stopAll() {
   if (App.net) { App.net.close(); App.net = null; }
   if (App.client) { App.client.close(); App.client = null; }
   if (App.lobby && Bridge && Bridge.stopHost) { try { Bridge.stopHost(); } catch (e) { } }
+  try { if (Bridge && Bridge.useWifi) Bridge.useWifi(false); } catch (e) { }
   App.lobby = null;
   Discovery.stop();
 }
@@ -292,7 +293,7 @@ function createRoom() {
 
 function startHosting(room, r) {
   const L = App.lobby = {
-    room, ip: r.ip, port: r.port, inGame: false, gameId: GAMES[Store.get('lobbyGame', '')] ? Store.get('lobbyGame', '') : 'morpion', opts: {},
+    room, ip: r.ip, ips: (r.ips && r.ips.length ? r.ips : [r.ip]), port: r.port, inGame: false, gameId: GAMES[Store.get('lobbyGame', '')] ? Store.get('lobbyGame', '') : 'morpion', opts: {},
     players: [{ cid: 0, name: App.profile.name, avatar: App.profile.avatar, bot: false }],
     gamePlayers: null,
   };
@@ -349,15 +350,34 @@ function hostBroadcastLobby() {
   App.net.sendAll({ t: 'lobby', room: L.room, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
+/* Comment rejoindre : appli, adresse, QR code pour le navigateur, conseils point d'accès */
+function hostJoinInfo(L) {
+  const url = 'http://' + L.ip + ':' + L.port;
+  const qr = U.h('div.qr-box');
+  try { qr.innerHTML = QR.svg(url, 150); } catch (e) { }
+  const others = (L.ips || []).filter(ip => ip !== L.ip);
+  const box = U.h('div.room-ip', null,
+    U.h('div', null, 'Avec l\'appli : ', U.h('b', null, 'Rejoindre un salon')),
+    U.h('div', null, 'Adresse : ', U.h('b.sel-txt', null, L.ip)),
+    U.h('div.join-web', null, qr, U.h('div', null,
+      U.h('div', null, 'Sans l\'appli : scanne le QR code avec l\'appareil photo, ou ouvre'),
+      U.h('b.sel-txt', null, url),
+      others.length ? U.h('div.small', null, 'Si ça ne marche pas, essaie : ', others.map(ip => 'http://' + ip + ':' + L.port).join(' · ')) : null)));
+  const help = U.h('details.join-help', null, U.h('summary', null, '📶 Partage de connexion : ça ne se connecte pas ?'),
+    U.h('ol', null,
+      U.h('li', null, 'Les invités se connectent au point d\'accès de ce téléphone (réglages WiFi).'),
+      U.h('li', null, U.h('b', null, 'Sur le téléphone de l\'invité, coupe les données mobiles'), ' : comme le point d\'accès n\'a pas internet, Android envoie sinon la connexion vers la 4G/5G et ne trouve pas le salon. (Avec l\'appli, c\'est géré automatiquement.)'),
+      U.h('li', null, 'Si Android demande « Ce réseau n\'a pas accès à internet », réponds ', U.h('b', null, 'Rester connecté'), '.'),
+      U.h('li', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.')));
+  return U.h('div', null, box, help);
+}
+
 function lobbyView(s, L, isHost, myCid, onVote) {
   const g = GAMES[L.gameId];
   const humans = L.players.filter(p => !p.bot).length;
   s.append(U.h('div.room-card', null,
     U.h('div.room-name', null, '📡 ' + L.room),
-    isHost ? U.h('div.room-ip', null,
-      U.h('div', null, 'Sur les autres téléphones : app ▸ ', U.h('b', null, 'Rejoindre un salon')),
-      U.h('div', null, 'Adresse : ', U.h('b.sel-txt', null, L.ip)),
-      U.h('div.small', null, 'Sans l\'app (navigateur) : ', U.h('b.sel-txt', null, 'http://' + L.ip + ':' + L.port))) : null));
+    isHost ? hostJoinInfo(L) : null));
 
   const plist = U.h('div.plist');
   L.players.forEach((p, i) => {
@@ -547,6 +567,7 @@ function joinRoom() {
 
 function connectTo(addr, roomName) {
   Discovery.stop();
+  try { if (Bridge && Bridge.useWifi) Bridge.useWifi(true); } catch (e) { }
   const s = screen('connecting', joinRoom);
   s.append(U.h('div.searching.big', null, U.h('span.spin', null, '🔌'), U.h('div', null, 'Connexion à ' + (roomName || addr) + '…')));
   const C = { cid: null, lobby: null, view: null, gameId: null, cids: null };
@@ -557,7 +578,7 @@ function connectTo(addr, roomName) {
     onClose: (was) => {
       if (finished || App.client !== net) return;
       App.client = null;
-      toast(was ? 'Déconnecté du salon' : 'Connexion impossible. Vérifie le WiFi et l\'adresse.', 3500);
+      toast(was ? 'Déconnecté du salon' : 'Connexion impossible. Vérifie que tu es sur le même WiFi (ou le point d\'accès de l\'hôte) et que l\'appli est ouverte chez l\'hôte.', 5000);
       was ? home() : joinRoom();
     },
     onMsg: (m) => {
