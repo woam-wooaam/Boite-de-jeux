@@ -240,7 +240,7 @@ class GameView {
   /* Bien montrer à qui c'est le tour : cadre lumineux, bandeau coloré et message « À toi ! » */
   turnCue(s, active, me) {
     const alive = s.players.filter(p => !p.out).length;
-    const turnBased = !s.over && active.length > 0 && active.length < alive;
+    const turnBased = !s.over && active.length > 0 && active.length < alive && !(this.game.noTurnCue && this.game.noTurnCue(s));
     const mine = turnBased ? active.filter(i => me.includes(i) && !s.players[i].bot) : [];
     const humans = s.players.filter(p => !p.bot).length;
     const solo = !this.view.local || humans <= 1;          // un seul humain sur cet appareil
@@ -254,6 +254,7 @@ class GameView {
     if (!key || !this.cover.classList.contains('hidden')) return;
     // pas de message si c'est le même joueur humain qui enchaîne en local à plusieurs (le passe-téléphone s'en charge)
     if (this.cfg.mono && this.game.privateFor && humans > 1) return;
+    if (!first && this.game.noTurnToast && this.game.noTurnToast(s)) return;
     const pl = s.players[mine[0]];
     this.toast.innerHTML = '';
     this.toast.style.setProperty('--tc', pl.color);

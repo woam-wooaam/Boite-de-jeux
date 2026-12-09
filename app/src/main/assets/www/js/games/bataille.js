@@ -2,6 +2,19 @@
 'use strict';
 (function () {
   const LET = 'ABCDEFGHIJ';
+  const NAMES = { 5: ['Porte-avions'], 4: ['Croiseur'], 3: ['Contre-torpilleur', 'Sous-marin'], 2: ['Torpilleur'] };
+  function nameShips(ships) { const used = {}; ships.forEach(sh => { const k = used[sh.len] || 0; used[sh.len] = k + 1; sh.name = (NAMES[sh.len] || ['Navire'])[k] || 'Navire'; }); return ships; }
+  const cellsOf = (n, x, y, len, hor) => U.range(len).map(k => (y + (hor ? 0 : k)) * n + x + (hor ? k : 0));
+  // une position est permise si elle tient dans la grille et ne touche aucun autre bateau (même en diagonale)
+  function canPlace(n, ships, skip, x, y, len, hor) {
+    if (x < 0 || y < 0 || (hor ? x + len > n : x >= n) || (hor ? y >= n : y + len > n)) return false;
+    const occ = new Set(); ships.forEach((sh, k) => { if (k !== skip) sh.cells.forEach(c => occ.add(c)); });
+    return cellsOf(n, x, y, len, hor).every(c => {
+      const cx = c % n, cy = (c / n) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = cx + dx, yy = cy + dy; if (xx >= 0 && yy >= 0 && xx < n && yy < n && occ.has(yy * n + xx)) return false; }
+      return true;
+    });
+  }
 
   function placeFleet(n, fleet) {
     for (let attempt = 0; attempt < 500; attempt++) {
@@ -29,7 +42,7 @@
         }
         if (!placed) { ok = false; break; }
       }
-      if (ok) return ships;
+      if (ok) return nameShips(ships.sort((a, b) => b.len - a.len));
     }
     throw new Error('placement');
   }
@@ -81,33 +94,166 @@
     if (!s.players[t].bot) s.viewer = t;
   }
 
+  // ---------- dessin des bateaux ----------
+  function hullSVG(sh, sunk) {
+    const len = sh.len, L = len * 10, sub = sh.name === 'Sous-marin';
+    const hull = sunk ? '#3b3b44' : (sub ? '#56606e' : '#7d8a99'), line = sunk ? '#1d1d22' : '#3f4955', top = sunk ? '#55555f' : '#c9d1db';
+    let g = sub
+      ? '<path d="M1.5,5 Q1.5,2.2 6,2.2 L' + (L - 6) + ',2.2 Q' + (L - .5) + ',2.2 ' + (L - .5) + ',5 Q' + (L - .5) + ',7.8 ' + (L - 6) + ',7.8 L6,7.8 Q1.5,7.8 1.5,5Z" fill="' + hull + '" stroke="' + line + '" stroke-width=".6"/>'
+        + '<rect x="' + (L / 2 - 2.5) + '" y="3" width="5" height="4" rx="1.6" fill="' + top + '" stroke="' + line + '" stroke-width=".4"/>'
+      : '<path d="M1.5,2 L' + (L - 5) + ',2 Q' + (L - .6) + ',2.6 ' + (L - .4) + ',5 Q' + (L - .6) + ',7.4 ' + (L - 5) + ',8 L1.5,8 Q.6,5 1.5,2Z" fill="' + hull + '" stroke="' + line + '" stroke-width=".6"/>'
+        + '<rect x="3" y="4.4" width="' + (L - 10) + '" height="1.2" rx=".6" fill="' + top + '" opacity=".7"/>';
+    if (!sub && len === 5) { for (let k = 5; k < L - 12; k += 5) g += '<rect x="' + k + '" y="4.75" width="2.4" height=".5" fill="#fff"/>'; g += '<rect x="' + (L * .62) + '" y="2.5" width="5" height="2.4" rx=".7" fill="' + top + '" stroke="' + line + '" stroke-width=".4"/>'; }
+    else if (!sub) {
+      g += '<rect x="' + (L / 2 - 3.5) + '" y="3" width="7" height="4" rx="1" fill="' + top + '" stroke="' + line + '" stroke-width=".4"/>';
+      if (len >= 3) g += '<circle cx="' + (L * .8) + '" cy="5" r="1.4" fill="' + line + '"/><rect x="' + (L * .8) + '" y="4.6" width="3.2" height=".8" fill="' + line + '"/>';
+      if (len >= 4) g += '<circle cx="' + (L * .2) + '" cy="5" r="1.4" fill="' + line + '"/><rect x="' + (L * .2 - 3.2) + '" y="4.6" width="3.2" height=".8" fill="' + line + '"/>';
+    }
+    g = '<g transform="translate(0,5) scale(1,1.3) translate(0,-5)">' + g + '</g>';   // coque un peu plus large
+    const inner = sh.hor ? g : '<g transform="translate(10,0) rotate(90)">' + g + '</g>';
+    return '<svg viewBox="' + (sh.hor ? '0 0 ' + L + ' 10' : '0 0 10 ' + L) + '" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">' + inner + '</svg>';
+  }
+  const area = (el, x, y, w, h) => { el.style.gridColumn = (x + 2) + ' / span ' + w; el.style.gridRow = (y + 2) + ' / span ' + h; return el; };
+  const shipArea = (el, sh, n) => { const c = sh.cells[0]; return area(el, c % n, (c / n) | 0, sh.hor ? sh.len : 1, sh.hor ? 1 : sh.len); };
+
   function drawBoard(s, owner, me, opts) {
-    const b = s.boards[owner], n = s.n;
-    const showShips = owner === me || s.over;
-    const grid = U.h('div.bn-grid' + (opts.click ? '.aim' : '') + (opts.small ? '.small' : ''));
+    const b = s.boards[owner], n = s.n, showShips = owner === me || s.over;
+    const grid = U.h('div.bn-grid' + (opts.click ? '.aim' : '') + (opts.small ? '.small' : '') + (opts.place ? '.place' : ''));
     grid.style.setProperty('--n', n + 1);
-    grid.append(U.h('span.bn-lab'));
-    for (let x = 0; x < n; x++) grid.append(U.h('span.bn-lab', null, String(x + 1)));
+    grid.append(area(U.h('span.bn-lab'), -1, -1, 1, 1));
+    for (let x = 0; x < n; x++) grid.append(area(U.h('span.bn-lab', null, String(x + 1)), x, -1, 1, 1));
     for (let y = 0; y < n; y++) {
-      grid.append(U.h('span.bn-lab', null, LET[y]));
+      grid.append(area(U.h('span.bn-lab', null, LET[y]), -1, y, 1, 1));
       for (let x = 0; x < n; x++) {
-        const i = y * n + x, shot = b.shots[i], sh = shipAt(b, i);
-        let cls = 'bn-c';
-        let txt = '';
-        if (sh && (showShips || sh.sunk)) cls += ' ship' + (sh.sunk ? ' sunk' : '');
-        if (shot === 'm') { cls += ' miss'; txt = '•'; }
-        if (shot === 'h') { cls += ' hit'; txt = sh && sh.sunk ? '🔥' : '💥'; }
-        if (s.lastShot && s.lastShot.target === owner && s.lastShot.i === i) cls += ' lastshot';
-        const c = U.h('button', { class: cls, disabled: !opts.click || shot != null }, txt);
+        const i = y * n + x, shot = b.shots[i];
+        const c = area(U.h('button.bn-c', { disabled: !opts.click || shot != null, 'aria-label': LET[y] + (x + 1) }), x, y, 1, 1);
         if (opts.click && shot == null) c.onclick = () => opts.click(i);
         grid.append(c);
       }
     }
+    grid._ships = [];
+    b.ships.forEach((sh, k) => {
+      if (!(showShips || sh.sunk)) return;
+      const el = shipArea(U.h('div.bn-ship' + (sh.sunk ? '.sunk' : '')), sh, n);
+      el.innerHTML = hullSVG(sh, sh.sunk);
+      grid.append(el); grid._ships[k] = el;
+    });
+    const L = s.lastShot, fresh = opts.fresh && L && L.target === owner;
+    b.shots.forEach((v, i) => {
+      if (v == null) return;
+      const sh = v === 'h' ? b.ships.find(x => x.cells.includes(i)) : null;
+      const mk = area(U.h('div.bn-mk.' + (v === 'm' ? 'miss' : sh && sh.sunk ? 'dead' : 'hit')), i % n, (i / n) | 0, 1, 1);
+      if (v !== 'm') mk.textContent = sh && sh.sunk ? '🔥' : '💥';
+      if (L && L.target === owner && L.i === i) mk.classList.add('last');
+      if (fresh && L.i === i) { mk.classList.add('fresh'); grid.append(area(U.h('div.bn-shell'), i % n, (i / n) | 0, 1, 1)); if (v !== 'm') grid.append(area(U.h('div.bn-boom'), i % n, (i / n) | 0, 1, 1)); else grid.append(area(U.h('div.bn-splash'), i % n, (i / n) | 0, 1, 1)); }
+      grid.append(mk);
+    });
     return grid;
   }
 
-  function fleetLeft(s, t) {
-    return U.h('div.bn-fleet', null, s.boards[t].ships.map(sh => U.h('span' + (sh.sunk ? '.dead' : ''), null, '▮'.repeat(sh.len))));
+  function fleetList(s, t) {
+    return U.h('div.bn-fleet2', null, s.boards[t].ships.map(sh => {
+      const mini = U.h('span.bn-mini'); mini.innerHTML = hullSVG(Object.assign({}, sh, { hor: true }), sh.sunk); mini.style.width = sh.len * 7 + 'px';
+      return U.h('span.bn-fl' + (sh.sunk ? '.dead' : ''), null, mini, sh.name);
+    }));
+  }
+
+  // placement à la main : glisser pour déplacer, toucher pour tourner
+  function enablePlacement(root, grid, s, me, v) {
+    const n = s.n, ships = s.boards[me].ships;
+    const cellAt = e => {
+      const r = grid.getBoundingClientRect(), pad = 4, gap = 2, cs = (r.width - pad * 2 - gap * n) / (n + 1);
+      return [Math.floor((e.clientX - r.left - pad) / (cs + gap)) - 1, Math.floor((e.clientY - r.top - pad) / (cs + gap)) - 1];
+    };
+    grid.addEventListener('pointerdown', e => {
+      const [cx, cy] = cellAt(e); if (cx < 0 || cy < 0 || cx >= n || cy >= n) return;
+      const k = ships.findIndex(sh => sh.cells.includes(cy * n + cx)); if (k < 0) return;
+      e.preventDefault();
+      const sh = ships[k], x0 = sh.cells[0] % n, y0 = (sh.cells[0] / n) | 0;
+      root._drag = { k, offX: cx - x0, offY: cy - y0, x: x0, y: y0, moved: false, id: e.pointerId };
+      try { grid.setPointerCapture(e.pointerId); } catch (er) { }
+      grid._ships[k].classList.add('drag');
+    });
+    grid.addEventListener('pointermove', e => {
+      const d = root._drag; if (!d || e.pointerId !== d.id) return;
+      const sh = ships[d.k], [cx, cy] = cellAt(e);
+      const x = U.clamp(cx - d.offX, 0, sh.hor ? n - sh.len : n - 1), y = U.clamp(cy - d.offY, 0, sh.hor ? n - 1 : n - sh.len);
+      if (x === d.x && y === d.y) return;
+      d.x = x; d.y = y; d.moved = true;
+      const el = grid._ships[d.k]; area(el, x, y, sh.hor ? sh.len : 1, sh.hor ? 1 : sh.len);
+      el.classList.toggle('bad', !canPlace(n, ships, d.k, x, y, sh.len, sh.hor));
+    });
+    const end = e => {
+      const d = root._drag; if (!d || e.pointerId !== d.id) return;
+      root._drag = null;
+      const sh = ships[d.k];
+      let sent = false;
+      if (d.moved) { if (canPlace(n, ships, d.k, d.x, d.y, sh.len, sh.hor)) { v.send(me, { t: 'move', k: d.k, x: d.x, y: d.y, hor: sh.hor }); sent = true; } }
+      else {
+        // tourner autour de la première case, en se décalant si besoin pour rester dans la grille
+        const hor = !sh.hor;
+        for (let sft = 0; sft < sh.len && !sent; sft++) {
+          const x = hor ? Math.min(d.x, n - sh.len) - sft : d.x, y = hor ? d.y : Math.min(d.y, n - sh.len) - sft;
+          if (canPlace(n, ships, d.k, x, y, sh.len, hor)) { v.send(me, { t: 'move', k: d.k, x, y, hor }); sent = true; }
+        }
+        if (!sent) { const el = grid._ships[d.k]; el.classList.remove('drag'); el.classList.add('nope'); setTimeout(() => el.classList.remove('nope'), 400); Sfx.play('bad'); }
+      }
+      if (!sent || root._pending) { const p = root._pending || [s, v]; root._pending = null; renderBN(root, p[0], p[1]); }
+    };
+    grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+  }
+
+  function renderBN(root, s, v) {
+    if (root._drag) { root._pending = [s, v]; return; }     // on ne redessine pas pendant qu'un bateau est tenu
+    const me = v.me.length ? v.me[0] : -1;
+    root.innerHTML = '';
+    if (s.phase === 'place') {
+      if (me < 0) { root.append(U.h('p.center', null, 'Les joueurs placent leur flotte…')); return; }
+      root.append(U.h('h3.center', null, 'Ta flotte — ' + s.players[me].avatar + ' ' + s.players[me].name));
+      const ready = s.ready[me];
+      const grid = drawBoard(s, me, me, { place: !ready });
+      if (!ready) root.append(U.h('p.bn-hint', null, '👆 Glisse un bateau pour le déplacer, touche-le pour le tourner. Les bateaux ne doivent pas se toucher.'));
+      root.append(grid, fleetList(s, me));
+      if (!ready) {
+        enablePlacement(root, grid, s, me, v);
+        root.append(U.h('div.row.center', null,
+          U.h('button.btn.alt', { onclick: () => v.send(me, { t: 'shuffle' }) }, '🔀 Mélanger'),
+          U.h('button.btn', { onclick: () => v.send(me, { t: 'ready' }) }, '✅ Prêt !')));
+      } else root.append(U.h('p.center', null, '✅ Prêt ! En attente des autres capitaines…'));
+      return;
+    }
+    const L = s.lastShot, fresh = !!(L && L.n && L.n !== root._seen);
+    if (fresh) {
+      root._seen = L.n;
+      if (L.target === me) vibrate(L.res === 'miss' ? 30 : 160);
+      if (L.res === 'sunk' || L.res === 'dead') {
+        const ban = U.h('div.bn-sunk-banner', null, U.h('b', null, L.res === 'dead' ? '☠️ Flotte détruite !' : '🔥 Coulé !'), U.h('span', null, (L.ship || '') + ' de ' + s.players[L.target].name));
+        setTimeout(() => { document.querySelectorAll('.bn-sunk-banner').forEach(x => x.remove()); document.body.append(ban); setTimeout(() => ban.remove(), 1900); }, 450);
+      }
+    }
+    const opps = s.players.map((_, i) => i).filter(i => i !== me);
+    if (root._tgt == null || root._tgt === me || s.out[root._tgt]) root._tgt = opps.find(i => !s.out[i]);
+    if (s.turn !== me && L && L.target !== me && L.by !== me && s.pendingAt) root._tgt = L.target;
+    const myTurn = canPlay(s, v, me) && s.turn === me && !s.pendingAt;
+    if (opps.length > 1) {
+      root.append(U.h('div.bn-tabs', null, opps.map(i => U.h('button.bn-tab' + (i === root._tgt ? '.on' : '') + (s.out[i] ? '.dead' : ''), {
+        style: { '--pc': s.players[i].color }, onclick: () => { root._tgt = i; root._seen = s.lastShot && s.lastShot.n; renderBN(root, s, v); },
+      }, s.players[i].avatar + ' ' + s.players[i].name + (s.out[i] ? ' ☠️' : '')))));
+    }
+    const t = root._tgt;
+    if (t != null) {
+      root.append(U.h('div.bn-title', null, (myTurn ? '🎯 Tire sur la flotte de ' : 'Flotte de ') + s.players[t].name), fleetList(s, t));
+      root.append(drawBoard(s, t, me, { fresh, click: myTurn && !s.out[t] ? (i => v.send(me, { t: 'fire', target: t, i })) : null }));
+    }
+    if (me >= 0) {
+      // ce qui est arrivé à ta flotte depuis ton dernier tir
+      const log = s.log || [];
+      let k = log.length - 1; while (k >= 0 && log[k].by !== me) k--;
+      const since = log.slice(k + 1).filter(e => e.target === me);
+      if (since.length && !s.over) root.append(U.h('div.bn-recap', null, U.h('b', null, '📋 Depuis ton dernier tir : '),
+        since.slice(-6).map(e => U.h('span', null, s.players[e.by].avatar + ' ' + LET[(e.i / s.n) | 0] + (e.i % s.n + 1) + ' ' + (e.res === 'miss' ? '🌊' : e.res === 'hit' ? '💥' : '🔥')))));
+      root.append(U.h('div.bn-title', null, '⚓ Ta flotte'), drawBoard(s, me, me, { small: true, fresh }));
+    }
   }
 
   registerGame({
@@ -117,7 +263,7 @@
       { key: 'again', label: 'Touché = rejouer', choices: [['0', 'Non'], ['1', 'Oui']], def: '0' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Facile'], ['2', 'Malin']], def: '2' },
     ],
-    rules: '<p>Chaque joueur cache sa flotte sur sa grille (bouton <b>Mélanger</b> pour changer la position), puis appuie sur <b>Prêt</b>.</p><p>À ton tour, tire sur une case de la grille d\'un adversaire : 🌊 raté, 💥 touché, 🔥 coulé.</p><p>Le dernier joueur qui a encore un bateau gagne. À 3–4 joueurs, choisis ta cible avec les onglets.</p><p>Sur un seul téléphone, on se passe l\'appareil à chaque tour sans regarder !</p>',
+    rules: '<p>Chaque joueur cache sa flotte sur sa grille : <b>fais glisser</b> un bateau pour le déplacer, <b>touche-le</b> pour le tourner (ou <b>Mélanger</b> pour tout placer au hasard), puis appuie sur <b>Prêt</b>. Les bateaux ne peuvent pas se toucher, même par un coin.</p><p>À ton tour, tire sur une case de la grille d\'un adversaire : 🌊 raté, 💥 touché, 🔥 coulé.</p><p>Le dernier joueur qui a encore un bateau gagne. À 3–4 joueurs, choisis ta cible avec les onglets.</p><p>Sur un seul téléphone, on se passe l\'appareil à chaque tour sans regarder !</p>',
     init(players, o) {
       const np = players.length, n = np <= 2 ? 10 : 8;
       const fleet = n === 10 ? [5, 4, 3, 3, 2] : [4, 3, 3, 2];
@@ -128,6 +274,9 @@
         turn: U.rnd(np), viewer: firstHuman < 0 ? 0 : firstHuman, pendingAt: 0, lastShot: null, again: o.again === '1', lvl: o.lvl || '2', over: false, overDelay: 1600,
       };
     },
+    noTurnCue(s) { return s.phase === 'place'; },
+    // contre des robots les tours s'enchaînent vite : pas de grand message à chaque fois (le cadre et le bandeau suffisent)
+    noTurnToast(s) { return s.players.filter(p => !p.bot).length <= 1; },
     waiting(s) { return s.phase === 'play' && !s.pendingAt ? [s.turn] : []; },
     botDelay: 900,
     privateFor(s) {
@@ -141,6 +290,12 @@
       if (s.phase === 'place') {
         if (s.ready[p]) return false;
         if (a.t === 'shuffle') { s.boards[p].ships = placeFleet(s.n, s.fleet); fx(s, 'splash'); return true; }
+        if (a.t === 'move') {
+          const ships = s.boards[p].ships, sh = ships[a.k];
+          if (!sh || !canPlace(s.n, ships, a.k, a.x | 0, a.y | 0, sh.len, !!a.hor)) return false;
+          sh.hor = !!a.hor; sh.cells = cellsOf(s.n, a.x | 0, a.y | 0, sh.len, sh.hor); fx(s, 'tap');
+          return true;
+        }
         if (a.t === 'ready') {
           s.ready[p] = true; fx(s, 'good');
           const nh = s.ready.findIndex((r, k) => !r && !s.players[k].bot);
@@ -162,11 +317,17 @@
           if (b.ships.every(x => x.sunk)) { s.out[t] = true; s.players[t].out = true; res = 'dead'; }
         }
       } else b.shots[a.i] = 'm';
-      s.lastShot = { by: p, target: t, i: a.i, res };
+      s.lastShot = { by: p, target: t, i: a.i, res, ship: res === 'sunk' || res === 'dead' ? sh.name : null, n: (s.shotNo = (s.shotNo || 0) + 1) };
+      (s.log = s.log || []).push(s.lastShot); if (s.log.length > 60) s.log.shift();
+      s.stats = s.stats || s.players.map(() => ({ shots: 0, hits: 0 })); s.stats[p].shots++; if (res !== 'miss') s.stats[p].hits++;
       fx(s, res === 'miss' ? 'splash' : 'boom');
       if (!s.players[p].bot) s.viewer = p;
       const al = alive(s);
-      if (al.length === 1) { s.over = true; s.winners = al; return true; }
+      if (al.length === 1) {
+        s.over = true; s.winners = al;
+        s.msg = s.players.map((pl, i) => pl.avatar + ' ' + U.esc(pl.name) + ' : ' + s.stats[i].shots + ' tirs, ' + (s.stats[i].shots ? Math.round(s.stats[i].hits * 100 / s.stats[i].shots) : 0) + ' % de réussite').join('<br>');
+        return true;
+      }
       if (s.again && res !== 'miss') { s.pendingAt = now + 900; s.keep = true; }
       else { s.pendingAt = now + 1400; s.keep = false; }
       return true;
@@ -188,41 +349,11 @@
         return me != null && !s.ready[me] ? '⚓ Place ta flotte puis appuie sur <b>Prêt</b>' : '⏳ En attente de ' + waiting + ' joueur(s)…';
       }
       if (s.lastShot && s.pendingAt) {
-        const L = s.lastShot, txt = { miss: '🌊 Raté !', hit: '💥 Touché !', sunk: '🔥 Touché-coulé !', dead: '☠️ Flotte de ' + U.esc(s.players[L.target].name) + ' détruite !' }[L.res];
+        const L = s.lastShot, txt = { miss: '🌊 Raté !', hit: '💥 Touché !', sunk: '🔥 ' + (L.ship || '') + ' coulé !', dead: '☠️ Flotte de ' + U.esc(s.players[L.target].name) + ' détruite !' }[L.res];
         return '<b style="color:' + s.players[L.by].color + '">' + U.esc(s.players[L.by].name) + '</b> → ' + U.esc(s.players[L.target].name) + ' ' + LET[(L.i / s.n) | 0] + (L.i % s.n + 1) + ' : <b>' + txt + '</b>';
       }
       return turnStatus(s, v);
     },
-    render(root, s, v) {
-      const me = v.me.length ? v.me[0] : -1;
-      root.innerHTML = '';
-      if (s.phase === 'place') {
-        if (me < 0) { root.append(U.h('p.center', null, 'Les joueurs placent leur flotte…')); return; }
-        root.append(U.h('h3.center', null, 'Ta flotte — ' + s.players[me].avatar + ' ' + s.players[me].name));
-        root.append(drawBoard(s, me, me, {}));
-        if (!s.ready[me]) root.append(U.h('div.row.center', null,
-          U.h('button.btn.alt', { onclick: () => v.send(me, { t: 'shuffle' }) }, '🔀 Mélanger'),
-          U.h('button.btn', { onclick: () => v.send(me, { t: 'ready' }) }, '✅ Prêt !')));
-        else root.append(U.h('p.center', null, '✅ Prêt ! En attente des autres capitaines…'));
-        return;
-      }
-      const opps = s.players.map((_, i) => i).filter(i => i !== me);
-      if (root._tgt == null || root._tgt === me || s.out[root._tgt]) root._tgt = opps.find(i => !s.out[i]);
-      if (s.turn !== me && s.lastShot && s.lastShot.target !== me && s.lastShot.by !== me && s.pendingAt) root._tgt = s.lastShot.target;
-      const myTurn = canPlay(s, v, me) && s.turn === me && !s.pendingAt;
-      if (opps.length > 1) {
-        root.append(U.h('div.bn-tabs', null, opps.map(i => U.h('button.bn-tab' + (i === root._tgt ? '.on' : '') + (s.out[i] ? '.dead' : ''), {
-          style: { '--pc': s.players[i].color }, onclick: () => { root._tgt = i; this.render(root, s, v); },
-        }, s.players[i].avatar + ' ' + s.players[i].name + (s.out[i] ? ' ☠️' : '')))));
-      }
-      const t = root._tgt;
-      if (t != null) {
-        root.append(U.h('div.bn-title', null, (myTurn ? '🎯 Tire sur la flotte de ' : 'Flotte de ') + s.players[t].name), fleetLeft(s, t));
-        root.append(drawBoard(s, t, me, { click: myTurn && !s.out[t] ? (i => v.send(me, { t: 'fire', target: t, i })) : null }));
-      }
-      if (me >= 0) {
-        root.append(U.h('div.bn-title', null, '⚓ Ta flotte'), drawBoard(s, me, me, { small: true }));
-      }
-    },
+    render(root, s, v) { renderBN(root, s, v, this); },
   });
 })();
