@@ -22,11 +22,15 @@ window.setOrientation = setOrientation;
 function screen(cls, back) {
   setOrientation('portrait');
   document.body.classList.toggle('paper', cls !== 'play');   // menus façon cahier d'écolier
+  // même écran redessiné (salon qui se met à jour, option changée…) : on garde la position de défilement
+  const same = App._cls === cls, keep = same ? App.root.scrollTop : 0, keepDoc = same && document.scrollingElement ? document.scrollingElement.scrollTop : 0;
+  App._cls = cls;
   App.root.innerHTML = '';
   App.back = back || null;
   const s = U.h('div.screen.' + cls);
   App.root.append(s);
   App.root.scrollTop = 0;
+  if (same && (keep || keepDoc)) requestAnimationFrame(() => { App.root.scrollTop = keep; if (document.scrollingElement) document.scrollingElement.scrollTop = keepDoc; });
   return s;
 }
 
@@ -467,9 +471,9 @@ function lobbyView(s, L, isHost, myCid, onVote) {
     return gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
   })));
   if (isHost) {
-    const pool = L.players.filter(p => !p.bot && p.vote && humans <= GAMES[p.vote].seats.max).map(p => p.vote);
-    s.append(U.h('button.btn.big.alt.draw-btn', { disabled: !pool.length, onclick: hostDraw },
-      '🎲 Tirage au sort' + (pool.length ? ' (' + new Set(pool).size + ' jeu' + (new Set(pool).size > 1 ? 'x' : '') + ')' : '')));
+    const pool = votePool(L), nu = new Set(pool).size;
+    s.append(U.h('button.btn.big.alt.draw-btn', { disabled: !!L.launching, onclick: hostDraw },
+      !pool.length ? '🎲 Jeu au hasard' : nu === 1 ? '▶ Tout le monde est d\'accord : on y va !' : '🎲 Tirage au sort et c\'est parti (' + nu + ' jeux)'));
   }
   s.append(U.h('h3', null, (isHost ? 'Réglages : ' : 'Jeu : ') + g.name));
   const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); }, !isHost);
@@ -491,6 +495,10 @@ function lobbyView(s, L, isHost, myCid, onVote) {
 
 function renderHostLobby() {
   const L = App.lobby; if (!L) return;
+  if (!L.players[0].vote && !L.drawn) {
+    const pool = votePool(L), uniq = [...new Set(pool)];
+    if (uniq.length === 1 && L.gameId !== uniq[0]) { L.gameId = uniq[0]; L.opts = {}; setTimeout(hostBroadcastLobby, 0); }
+  }
   App.session && App.session.stop(); App.session = null; App.view = null;
   const leave = async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
   const s = screen('lobby', leave);
@@ -503,20 +511,26 @@ function renderHostLobby() {
 }
 
 /* Tirage au sort parmi les votes (un vote = un billet) */
-function hostDraw() {
-  const L = App.lobby; if (!L) return;
+function votePool(L) {
   const humans = L.players.filter(p => !p.bot).length;
-  const pool = L.players.filter(p => !p.bot && p.vote && GAMES[p.vote] && humans <= GAMES[p.vote].seats.max).map(p => p.vote);
-  if (!pool.length) return toast('Personne n\'a encore voté');
+  return L.players.filter(p => !p.bot && p.vote && GAMES[p.vote] && humans <= GAMES[p.vote].seats.max).map(p => p.vote);
+}
+function hostDraw() {
+  const L = App.lobby; if (!L || L.launching) return;
+  const humans = L.players.filter(p => !p.bot).length;
+  let pool = votePool(L);
+  // personne n'a voté : au hasard parmi tous les jeux possibles
+  if (!pool.length) pool = GAME_ORDER.filter(id => humans <= GAMES[id].seats.max);
   const result = U.choice(pool);
-  L.drawn = result; L.gameId = result; L.opts = {};
+  L.drawn = result; L.gameId = result; L.opts = {}; L.launching = true;
   const uniq = [...new Set(pool)];
   App.net.sendAll({ t: 'draw', pool: uniq, result });
   hostBroadcastLobby(); renderHostLobby();
-  showDraw(uniq, result);
+  // le jeu tiré se lance tout seul à la fin du tirage
+  showDraw(uniq, result, () => { L.launching = false; if (App.lobby === L && !L.inGame) hostStartGame(); });
 }
 
-function showDraw(pool, result) {
+function showDraw(pool, result, onDone) {
   document.querySelectorAll('.draw-modal').forEach(m => m.remove());
   const card = U.h('div.draw-card');
   const title = U.h('div.draw-title', null, '🎲 Tirage au sort…');
@@ -525,7 +539,7 @@ function showDraw(pool, result) {
   document.body.append(m);
   const order = [];
   const list = pool.length > 1 ? pool : pool.concat(pool);
-  const steps = 18 + U.rnd(list.length);
+  const steps = pool.length > 1 ? 18 + U.rnd(list.length) : 0;   // vote unanimes : pas de roulette
   let k = U.rnd(list.length);
   for (let i = 0; i < steps; i++) { order.push(list[k % list.length]); k++; }
   order.push(result);
@@ -545,7 +559,7 @@ function showDraw(pool, result) {
     if (final) {
       title.textContent = '🎉 On joue à…';
       confetti(m, true); m._done = true;
-      setTimeout(() => m.remove(), 2600);
+      setTimeout(() => { m.remove(); if (onDone) onDone(); }, onDone ? 1700 : 2600);
       return;
     }
     i++;
@@ -555,6 +569,7 @@ function showDraw(pool, result) {
 }
 
 function hostStartGame() {
+  document.querySelectorAll('.draw-modal').forEach(m => m.remove());
   const L = App.lobby, g = GAMES[L.gameId];
   let ps = L.players.slice();
   // ajuster les robots au nombre de places du jeu
@@ -667,6 +682,7 @@ function connectTo(addr, roomName) {
       } else if (m.t === 'draw') {
         showDraw(m.pool || [], m.result);
       } else if (m.t === 'start') {
+        document.querySelectorAll('.draw-modal').forEach(x => x.remove());
         C.gameId = m.gameId; C.cids = m.cids;
         const idx = m.cids.indexOf(C.cid);
         screen('play', leave);
