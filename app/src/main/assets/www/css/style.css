@@ -980,3 +980,4 @@ body.paper {
 
 .over-reopen { position: absolute; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); z-index: 8; background: #ffbe0b; color: #3b2300; font-weight: 900; font-size: 17px; padding: 12px 22px; border-radius: 99px; box-shadow: 0 5px 0 #c77c00, 0 8px 18px #0006; }
 .over-btns .see-board { font-size: 15px; padding: 9px 16px; }
+.po-cell.void { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }

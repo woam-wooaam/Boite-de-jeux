@@ -163,7 +163,12 @@
       const cells = my ? new Set(legal(s, s.card)) : new Set();
       const bb = bbox(s.board);
       let x0 = 4, y0 = 4, x1 = 6, y1 = 6;
-      if (bb.x1 >= 0) { x0 = Math.max(0, bb.x0 - 1); x1 = Math.min(N - 1, bb.x1 + 1); y0 = Math.max(0, bb.y0 - 1); y1 = Math.min(N - 1, bb.y1 + 1); }
+      // zone où l'on pourra encore poser sans dépasser 6 × 6
+      let zx0 = 0, zx1 = N - 1, zy0 = 0, zy1 = N - 1;
+      if (bb.x1 >= 0) {
+        zx0 = bb.x1 - (LIM - 1); zx1 = bb.x0 + (LIM - 1); zy0 = bb.y1 - (LIM - 1); zy1 = bb.y0 + (LIM - 1);
+        x0 = Math.max(0, zx0, bb.x0 - 1); x1 = Math.min(N - 1, zx1, bb.x1 + 1); y0 = Math.max(0, zy0, bb.y0 - 1); y1 = Math.min(N - 1, zy1, bb.y1 + 1);
+      }
       // garder une fenêtre carrée et stable
       while (x1 - x0 < y1 - y0) { if (x0 > 0) x0--; else x1++; if (x1 - x0 < y1 - y0 && x1 < N - 1) x1++; }
       while (y1 - y0 < x1 - x0) { if (y0 > 0) y0--; else y1++; if (y1 - y0 < x1 - x0 && y1 < N - 1) y1++; }
@@ -172,7 +177,8 @@
       grid.style.setProperty('--cols', cols); grid.style.setProperty('--rows', rows);
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const i = y * N + x, o = s.board[i];
-        const cell = U.h('div.po-cell' + (cells.has(i) ? '.can' : '') + (i === s.last ? '.last' : '') + (s.line && s.line.includes(i) ? '.win' : ''));
+        const out = x < zx0 || x > zx1 || y < zy0 || y > zy1;   // hors de la zone 6 × 6 : case invisible (sert juste à garder la grille carrée)
+        const cell = U.h('div.po-cell' + (out ? '.void' : '') + (cells.has(i) ? '.can' : '') + (i === s.last ? '.last' : '') + (s.line && s.line.includes(i) ? '.win' : ''));
         if (o) cell.append(cardEl(o));
         if (cells.has(i)) cell.onclick = () => v.send(s.turn, { i });
         grid.append(cell);
