@@ -128,15 +128,11 @@
       const start = s.players.map((pl, i) => s.pos[i] === 0 ? U.h('span.se-start', { style: { background: pl.color } }, pl.avatar) : null).filter(Boolean);
       const my = canPlay(s, v, s.turn) && s.phase === 'roll';
       const rolling = s.phase === 'rolling';
-      const dv = U.h('span.dv', null, rolling ? DICE[1 + U.rnd(6)] : s.dice ? DICE[s.dice] : '🎲');
+      // le dé n'est lancé (animé) qu'une fois par lancer, même si l'écran est redessiné
+      const anim = rolling && root._rolled !== s.rolls; if (rolling) root._rolled = s.rolls;
+      const dv = s.dice ? makeDie(s.dice, anim) : U.h('span.dv', null, '🎲');
       const diceBtn = U.h('button.se-dice' + (my ? '.go' : ''), { disabled: !my, onclick: () => v.send(s.turn, { roll: 1 }) },
         dv, U.h('span.dl', null, my ? 'Lancer le dé !' : rolling ? 'Le dé roule…' : (s.phase === 'moving' ? 'Avance de ' + s.dice : 'Attends ton tour')));
-      clearInterval(root._diceT);
-      if (rolling) {
-        diceBtn.classList.add('roll');
-        let last = 0;
-        root._diceT = setInterval(() => { if (!dv.isConnected) return clearInterval(root._diceT); let f; do f = 1 + U.rnd(6); while (f === last); last = f; dv.textContent = DICE[f]; }, 90);
-      } else if (s.phase === 'moving' && root._landed !== s.landed) { root._landed = s.landed; diceBtn.classList.add('land'); }
       root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), diceBtn));
     },
   });

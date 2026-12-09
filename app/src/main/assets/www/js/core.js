@@ -336,6 +336,31 @@ function turnStatus(s, v, extra) {
 }
 function canPlay(s, v, p) { return !s.over && v.me.includes(p) && !s.players[p].bot; }
 
+/* Dé en 3D (CSS) : makeDie(face, roll) — roll = true : il est lancé, tourne et retombe sur « face » */
+const DIE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const DIE_FACE = { 1: 'rotateY(0deg)', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+const DIE_SHOW = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
+function makeDie(face, roll) {
+  const cube = U.h('div.d3-cube');
+  for (let f = 1; f <= 6; f++) {
+    const fc = U.h('div.d3-f'); fc.style.transform = DIE_FACE[f] + ' translateZ(var(--dh))';
+    for (let k = 0; k < 9; k++) fc.append(U.h('i' + (DIE_PIPS[f].includes(k) ? '.on' : '')));
+    cube.append(fc);
+  }
+  const wrap = U.h('div.d3', { 'aria-label': face ? 'Dé : ' + face : 'Dé', role: 'img' }, U.h('div.d3-tilt', null, cube), U.h('div.d3-shadow'));
+  const set = (f, ex, ey) => { const r = DIE_SHOW[f] || [0, 0]; cube.style.transform = 'rotateX(' + (r[0] + ex) + 'deg) rotateY(' + (r[1] + ey) + 'deg)'; };
+  if (!roll) { set(face || 1, 0, 0); return wrap; }
+  // départ dans une position au hasard, puis plusieurs tours avant de retomber sur la bonne face
+  cube.style.transition = 'none';
+  cube.style.transform = 'rotateX(' + U.rnd(360) + 'deg) rotateY(' + U.rnd(360) + 'deg)';
+  wrap.classList.add('rolling');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    cube.style.transition = '';
+    set(face, 360 * (2 + U.rnd(2)), 360 * (2 + U.rnd(2)));
+  }));
+  return wrap;
+}
+
 /* Joystick flottant : apparaît sous le doigt. onVec([x,y]) reçoit un vecteur de longueur ≤ 1 (envoi limité ~30/s).
    flip : la manette est tournée de 180° (joueur assis en face). */
 function makeJoystick(color, onVec, flip) {

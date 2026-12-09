@@ -83,11 +83,8 @@
       if (s.over || p !== s.turn || !a) return false;
       if (s.phase === 'roll' && a.roll) {
         s.dice = 1 + U.rnd(6); fx(s, 'dice');
-        s.opts = moves(s, p, s.dice);
-        s.msg = '';
-        if (!s.opts.length) { s.phase = 'none'; s.pendingAt = now + 1200; s.msg = 'Aucun cheval ne peut bouger'; }
-        else if (s.opts.length === 1 || new Set(s.opts.map(m => m.from)).size === 1) this.act(s, p, { h: s.opts[0].h, auto: 1 }, now);
-        else s.phase = 'choose';
+        s.rollNo = (s.rollNo || 0) + 1; s.msg = '';
+        s.phase = 'rolling'; s.rollEnd = now + 1000;      // le dé roule avant qu'on joue
         return true;
       }
       if ((s.phase === 'choose' || (s.phase === 'roll' && a.auto)) && a.h != null) {
@@ -102,6 +99,15 @@
       return false;
     },
     tick(s, now) {
+      if (s.phase === 'rolling') {
+        if (now < s.rollEnd) return false;
+        const p = s.turn;
+        s.opts = moves(s, p, s.dice);
+        if (!s.opts.length) { s.phase = 'none'; s.pendingAt = now + 1200; s.msg = 'Aucun cheval ne peut bouger'; }
+        else if (s.opts.length === 1 || new Set(s.opts.map(m => m.from)).size === 1) { s.phase = 'roll'; this.act(s, p, { h: s.opts[0].h, auto: 1 }, now); }
+        else s.phase = 'choose';
+        return true;
+      }
       if (s.phase === 'none' && now >= s.pendingAt) { endMove(s, now); return true; }
       if (s.phase !== 'anim' || now < s.nextAt) return false;
       const p = s.turn, h = s.anim.h;
@@ -139,6 +145,7 @@
       if (s.over) return '';
       const pl = s.players[s.turn];
       if (s.phase === 'choose' && canPlay(s, v, s.turn)) return (s.msg ? U.esc(s.msg) + '<br>' : '') + '🎲 ' + s.dice + ' : <b>touche le cheval à déplacer</b>';
+      if (s.phase === 'rolling') return U.esc(pl.avatar + ' ' + pl.name) + ' lance le dé…';
       if (s.phase === 'anim' || s.phase === 'none' || s.phase === 'choose') return U.esc(pl.avatar + ' ' + pl.name) + ' a fait <b class="dice-txt">' + DICE[s.dice] + ' ' + s.dice + '</b>' + (s.msg ? ' · ' + U.esc(s.msg) : '');
       return (s.msg ? U.esc(s.msg) + '<br>' : '') + turnStatus(s, v, s.dice === 6 ? '· 🎲 6 : rejoue !' : '');
     },
@@ -191,7 +198,8 @@
       root.append(U.h('div.se-wrap', null, svg));
       const myRoll = canPlay(s, v, s.turn) && s.phase === 'roll';
       const diceBtn = U.h('button.se-dice' + (myRoll ? '.go' : ''), { disabled: !myRoll, onclick: () => v.send(s.turn, { roll: 1 }) },
-        U.h('span.dv', null, s.dice ? DICE[s.dice] : '🎲'), U.h('span.dl', null, myRoll ? 'Lancer le dé !' : s.phase === 'choose' && canPlay(s, v, s.turn) ? 'Choisis un cheval' : 'Attends ton tour'));
+        (() => { const r = s.phase === 'rolling', an = r && root._rolled !== s.rollNo; if (r) root._rolled = s.rollNo; return s.dice ? makeDie(s.dice, an) : U.h('span.dv', null, '🎲'); })(),
+        U.h('span.dl', null, myRoll ? 'Lancer le dé !' : s.phase === 'rolling' ? 'Le dé roule…' : s.phase === 'choose' && canPlay(s, v, s.turn) ? 'Choisis un cheval' : 'Attends ton tour'));
       root.append(U.h('div.se-bar', null, U.h('span'), diceBtn));
     },
   });
