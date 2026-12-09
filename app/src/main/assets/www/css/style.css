@@ -637,12 +637,25 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .gr-hint { text-align: center; color: var(--muted); font-weight: 800; margin-top: 8px; }
 
 /* ---------- Quoridor ---------- */
-.qd-wrap { width: min(96vw, 58vh, 560px); }
-.qd-svg { width: 100%; height: auto; display: block; }
-.qd-cell { cursor: pointer; }
-.qd-cell.can { animation: blink 1.2s infinite; }
-.qd-modes { width: min(96vw, 420px); margin-top: 10px; }
-.qd-help { font-weight: 800; color: var(--muted); align-self: center; }
+.qd-wrap { width: min(96vw, 56vh, 560px); touch-action: none; }
+.qd-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 18px #0007); }
+.qd-can { animation: qdGlow 1.2s ease-in-out infinite; }
+@keyframes qdGlow { 50% { opacity: .65; } }
+.qd-ghost { animation: qdGhost .9s ease-in-out infinite; }
+@keyframes qdGhost { 50% { opacity: .55; } }
+.qd-new { animation: qdDrop .45s cubic-bezier(.3, 1.5, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+@keyframes qdDrop { from { transform: scale(1.6); opacity: 0; } }
+.qd-ring { transform-box: fill-box; transform-origin: center; animation: qdSpin 6s linear infinite; }
+@keyframes qdSpin { to { transform: rotate(360deg); } }
+.qd-stock { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin-top: 10px; }
+.qd-st { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: #ffffff12; border: 2px solid transparent; font-size: 18px; }
+.qd-st.on { border-color: var(--pc); background: #ffffff20; }
+.qd-st b { font-size: 14px; }
+.qd-planks { display: flex; gap: 2px; }
+.qd-planks i { width: 5px; height: 18px; border-radius: 2px; background: var(--pc); box-shadow: inset 1px 0 0 #fff6, 0 1px 0 #0005; }
+.qd-bar { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 10px; }
+.qd-bar .qd-rot { min-width: 52px; font-size: 22px; padding: 8px 12px; }
+.qd-help { font-weight: 800; color: var(--muted); text-align: center; font-size: 14px; margin: 10px 12px 0; }
 
 /* ---------- Chefs en folie ---------- */
 .g-cuisine { justify-content: flex-start; }
