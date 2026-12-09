@@ -42,6 +42,16 @@
       ], spawn: [[2, 2], [2, 9], [4, 3], [4, 9]],
     },
   };
+  // Versus : chaque équipe a sa moitié de cuisine (la moitié droite est le miroir de la gauche)
+  const VS_HALF = {
+    bistrot: ['#TLPV#W#', '#......#', 'C..##..#', 'C......S', '#..##..S', 'D......X', '########'],
+    resto: ['#TOPVWR#', '#......E', 'M...#..S', 'M......S', 'C..#...#', 'C......X', '###Z#D##'],
+    coupee: ['#TLO=WD#', '#...=..#', 'C...=..S', 'C......S', '#...=..M', '#...=..#', '#V#P#XZ#'],
+  };
+  const VS_SPAWN = [[2, 2], [4, 2]];
+  const VSMAP = {};
+  Object.keys(VS_HALF).forEach(k => { VSMAP[k] = VS_HALF[k].map(r => r + '=' + r.split('').reverse().join('')); });
+  const TEAM = [{ name: 'Équipe Rouge', emo: '🔴', col: '#ff4d6d' }, { name: 'Équipe Bleue', emo: '🔵', col: '#3a86ff' }];   // = couleurs des joueurs 1 et 2
   const CRATE = { T: 'tomate', L: 'laitue', P: 'pain', V: 'viande', O: 'oignon' };
   const EMO = { tomate: ['🍅', '🍅'], laitue: ['🥬', '🥗'], pain: ['🍞'], viande: ['🥩', '', '🍖', '⬛'], oignon: ['🧅', '🧅'], soupe_tomate: ['🍅'], soupe_oignon: ['🧅'] };
   const VALID = ['tomate1', 'laitue1', 'pain0', 'viande2'];
@@ -57,8 +67,12 @@
   const DT = 1 / 60, INF = 1e9;
 
   const lvl = s => LEVELS[s.lv];
-  const tile = (s, r, c) => { const m = lvl(s).map; return (r < 0 || c < 0 || r >= m.length || c >= m[0].length) ? '=' : m[r][c]; };
-  const dims = s => [lvl(s).map.length, lvl(s).map[0].length];
+  const mapOf = s => s.vs ? VSMAP[s.lv] : LEVELS[s.lv].map;
+  const tile = (s, r, c) => { const m = mapOf(s); return (r < 0 || c < 0 || r >= m.length || c >= m[0].length) ? '=' : m[r][c]; };
+  const dims = s => [mapOf(s).length, mapOf(s)[0].length];
+  const teamOf = (s, p) => s.vs ? p % 2 : 0;
+  const teamAt = (s, i) => s.vs ? ((i % dims(s)[1]) < (dims(s)[1] - 1) / 2 ? 0 : 1) : 0;
+  const teamSize = (s, k) => s.players.filter((_, p) => teamOf(s, p) === k).length;
   const interactive = ch => ch !== '.' && ch !== '=';
   const ikey = it => it.t + (it.s || 0);
   const sameSet = (a, b) => a.length === b.length && a.slice().sort().join() === b.slice().sort().join();
@@ -68,10 +82,12 @@
     if (plate.c.some(k => k.startsWith('soupe'))) return false;
     return VALID.includes(ikey(it)) && !plate.c.includes(ikey(it));
   }
-  function newOrder(s, now) {
-    const k = U.choice(lvl(s).recipes);
+  // en versus, les deux équipes reçoivent la même suite de commandes
+  function newOrder(s, tm, now) {
+    while (s.oseq.length <= tm.oix) s.oseq.push(U.choice(lvl(s).recipes));
+    const k = s.oseq[tm.oix++];
     const life = 60000 + RECIPES[k].items.length * 9000 + (RECIPES[k].soup ? 15000 : 0);
-    s.orders.push({ k, at: now, until: now + life, id: s.oid++ });
+    tm.orders.push({ k, at: now, until: now + life, id: s.oid++ });
   }
   function pop(s, i, txt, col, now) { const [, C] = dims(s); s.pops.push({ x: i % C + 0.5, y: ((i / C) | 0) + 0.2, txt, col, id: s.pid++, at: now }); if (s.pops.length > 6) s.pops.shift(); }
 
@@ -121,32 +137,32 @@
   // ---------- interactions ----------
   function interact(s, p, now) {
     const ch = s.chefs[p], i = ch.tgt; if (i < 0) return false;
-    const [, C] = dims(s), t = tile(s, (i / C) | 0, i % C), h = ch.h;
-    if (s.fire[i]) { say(s, '🔥 Éteins le feu avec l\'extincteur 🧯 !', now); return false; }
+    const [, C] = dims(s), t = tile(s, (i / C) | 0, i % C), h = ch.h, tm = s.tm[teamOf(s, p)];
+    if (s.fire[i]) { say(tm, '🔥 Éteins le feu avec l\'extincteur 🧯 !', now); return false; }
     const it = s.items[i];
     const ok = snd => { fx(s, snd || 'tap'); return true; };
     if (CRATE[t]) { if (!h) { ch.h = { t: CRATE[t], s: 0 }; return ok(); } return false; }
     if (t === 'D') {
-      if (s.clean <= 0) { say(s, '🍽️ Plus d\'assiettes propres : lave la vaisselle !', now); fx(s, 'bad'); return false; }
-      if (h) { if (canAdd({ c: [] }, h)) { ch.h = { t: 'plate', c: [ikey(h)] }; if (finite(s)) s.clean--; return ok('good'); } return false; }
-      ch.h = { t: 'plate', c: [] }; if (finite(s)) s.clean--; return ok();
+      if (tm.clean <= 0) { say(tm, '🍽️ Plus d\'assiettes propres : lave la vaisselle !', now); fx(s, 'bad'); return false; }
+      if (h) { if (canAdd({ c: [] }, h)) { ch.h = { t: 'plate', c: [ikey(h)] }; if (finite(s)) tm.clean--; return ok('good'); } return false; }
+      ch.h = { t: 'plate', c: [] }; if (finite(s)) tm.clean--; return ok();
     }
-    if (t === 'R') { if (!h && s.dirty > 0) { s.dirty--; ch.h = { t: 'plate', c: [], dirty: true }; return ok(); } return false; }
+    if (t === 'R') { if (!h && tm.dirty > 0) { tm.dirty--; ch.h = { t: 'plate', c: [], dirty: true }; return ok(); } return false; }
     if (t === 'E') { if (h && h.dirty) { s.sink[i] = s.sink[i] || { n: 0, p: 0 }; s.sink[i].n++; ch.h = null; return ok('splash'); } return false; }
     if (t === 'X') { if (!h || h.t === 'ext') return false; if (h.t === 'plate') h.c = []; else ch.h = null; return ok('down'); }
     if (t === 'W') {
       if (!h || h.t !== 'plate' || h.dirty || !h.c.length) return false;
-      const k = s.orders.findIndex(o => sameSet(RECIPES[o.k].items, h.c));
-      if (k < 0) { say(s, '❌ Aucune commande pour cette assiette', now); fx(s, 'bad'); return true; }
-      const o = s.orders.splice(k, 1)[0], rec = RECIPES[o.k];
+      const k = tm.orders.findIndex(o => sameSet(RECIPES[o.k].items, h.c));
+      if (k < 0) { say(tm, '❌ Aucune commande pour cette assiette', now); fx(s, 'bad'); return true; }
+      const o = tm.orders.splice(k, 1)[0], rec = RECIPES[o.k];
       const tip = Math.round(rec.pts * 0.6 * Math.max(0, (o.until - now) / (o.until - o.at)));
-      s.combo++;
-      const bonus = s.combo >= 3 ? 10 : 0;
-      s.score += rec.pts + tip + bonus; s.served++; ch.h = null;
+      tm.combo++;
+      const bonus = tm.combo >= 3 ? 10 : 0;
+      tm.score += rec.pts + tip + bonus; tm.served++; ch.h = null;
       pop(s, i, '+' + (rec.pts + tip + bonus), '#2dc653', now);
-      say(s, '🛎️ ' + rec.name + ' ! +' + rec.pts + (tip ? ' · pourboire ' + tip : '') + (bonus ? ' · série ×' + s.combo : ''), now);
-      if (finite(s)) s.dirtyQ.push(now + 6000);
-      fx(s, 'win'); if (s.orders.length < 2) newOrder(s, now);
+      say(tm, '🛎️ ' + rec.name + ' ! +' + rec.pts + (tip ? ' · pourboire ' + tip : '') + (bonus ? ' · série ×' + tm.combo : ''), now);
+      if (finite(s)) tm.dirtyQ.push(now + 6000);
+      fx(s, 'win'); if (tm.orders.length < 2) newOrder(s, tm, now);
       return true;
     }
     if (t === 'M') {
@@ -158,7 +174,7 @@
       }
       if (h && h.t === 'plate' && !h.dirty && !h.c.length && pot.st === 'done') { h.c = ['soupe_' + pot.c[0]]; s.pots[i] = { c: [], st: 'idle' }; return ok('good'); }
       if (!h && pot.st === 'burnt') { s.pots[i] = { c: [], st: 'idle' }; return ok('down'); }
-      if (h && h.s === 0 && (h.t === 'tomate' || h.t === 'oignon')) say(s, '🔪 Coupe d\'abord les légumes sur la planche', now);
+      if (h && h.s === 0 && (h.t === 'tomate' || h.t === 'oignon')) say(tm, '🔪 Coupe d\'abord les légumes sur la planche', now);
       return false;
     }
     // plans de travail, planches, feux, support d'extincteur
@@ -173,7 +189,7 @@
     if (it.t === 'plate' && h.t !== 'plate' && canAdd(it, h)) { it.c.push(ikey(h)); ch.h = null; return ok('good'); }
     return false;
   }
-  function say(s, m, now) { s.msg = m; s.msgAt = now; }
+  function say(tm, m, now) { tm.msg = m; tm.msgAt = now; }
   function work(s, p, dt, now) {
     const ch = s.chefs[p], i = ch.tgt; ch.working = false;
     if (!ch.use || i < 0) return;
@@ -193,7 +209,7 @@
     }
     if (t === 'E' && s.sink[i] && s.sink[i].n > 0) {
       ch.working = true; const sk = s.sink[i]; sk.p += dt / WASH_T;
-      if (sk.p >= 1) { sk.p = 0; sk.n--; s.clean++; fx(s, 'splash'); }
+      if (sk.p >= 1) { sk.p = 0; sk.n--; s.tm[teamAt(s, i)].clean++; fx(s, 'splash'); }
     }
   }
 
@@ -207,11 +223,11 @@
     return d;
   }
   function botPlan(s, p) {
-    const ch = s.chefs[p], h = ch.h, [R, C] = dims(s);
+    const ch = s.chefs[p], h = ch.h, [R, C] = dims(s), my = teamOf(s, p), tm = s.tm[my];
     const dist = floorDist(s, U.clamp(Math.floor(ch.y), 0, R - 1), U.clamp(Math.floor(ch.x), 0, C - 1));
     const T = i => tile(s, (i / C) | 0, i % C);
-    const all = []; for (let i = 0; i < R * C; i++) if (interactive(T(i))) all.push(i);
-    const taken = new Set(s.chefs.filter((c, q) => q !== p && c.plan).map(c => c.plan.i));
+    const all = []; for (let i = 0; i < R * C; i++) if (interactive(T(i)) && teamAt(s, i) === my) all.push(i);
+    const taken = new Set(s.chefs.filter((c, q) => q !== p && c.plan && teamOf(s, q) === my).map(c => c.plan.i));
     const near = (pred, op) => {
       let best = null, bd = Infinity;
       for (const i of all) {
@@ -223,12 +239,12 @@
     };
     const free = i => T(i) === '#' && !s.items[i] && !s.fire[i];
     const plateAt = i => s.items[i] && s.items[i].t === 'plate' && !s.items[i].dirty ? s.items[i] : null;
-    const orders = s.orders.slice(0, 2).map(o => RECIPES[o.k]);
-    const matches = pl => pl.c.length && s.orders.some(o => sameSet(RECIPES[o.k].items, pl.c));
-    const wantsIt = (pl, it) => canAdd(pl, it) && s.orders.some(o => RECIPES[o.k].items.includes(ikey(it)) && pl.c.every(x => RECIPES[o.k].items.includes(x)));
+    const orders = tm.orders.slice(0, 2).map(o => RECIPES[o.k]);
+    const matches = pl => pl.c.length && tm.orders.some(o => sameSet(RECIPES[o.k].items, pl.c));
+    const wantsIt = (pl, it) => canAdd(pl, it) && tm.orders.some(o => RECIPES[o.k].items.includes(ikey(it)) && pl.c.every(x => RECIPES[o.k].items.includes(x)));
     const ready = (i) => { const it = s.items[i]; return it && it.t !== 'plate' && it.t !== 'ext' && VALID.includes(ikey(it)); };
     let x;
-    if (Object.keys(s.fire).length) {
+    if (Object.keys(s.fire).some(i => teamAt(s, +i) === my)) {
       if (h && h.t === 'ext') return near(i => s.fire[i] > 0, 'use');
       if (!h && (x = near(i => s.items[i] && s.items[i].t === 'ext'))) return x;
     }
@@ -251,13 +267,13 @@
     }
     if ((x = near(i => plateAt(i) && matches(plateAt(i))))) return x;
     if ((x = near(i => s.pots[i] && s.pots[i].st === 'burnt'))) return x;
-    if (orders.some(r => r.soup) && Object.values(s.pots).some(pt => pt.st === 'done') && s.clean > 0 && (x = near(i => T(i) === 'D'))) return x;
+    if (orders.some(r => r.soup) && all.some(i => s.pots[i] && s.pots[i].st === 'done') && tm.clean > 0 && (x = near(i => T(i) === 'D'))) return x;
     if ((x = near(i => T(i) === 'C' && s.items[i] && s.items[i].s === 0, 'use'))) return x;
     const potFor = k => all.some(i => s.pots[i] && s.pots[i].st === 'idle' && s.pots[i].c.length < 3 && (!s.pots[i].c.length || s.pots[i].c[0] === k));
     if ((x = near(i => { const it = s.items[i]; return it && (it.t === 'tomate' || it.t === 'oignon') && it.s === 1 && orders.some(r => r.soup === it.t) && potFor(it.t); }))) return x;
-    if (finite(s) && s.clean < 2) {
+    if (finite(s) && tm.clean < 2) {
       if ((x = near(i => s.sink[i] && s.sink[i].n > 0, 'use'))) return x;
-      if (s.dirty > 0 && (x = near(i => T(i) === 'R'))) return x;
+      if (tm.dirty > 0 && (x = near(i => T(i) === 'R'))) return x;
     }
     if ((x = near(i => s.items[i] && s.items[i].s === 3))) return x;
     const plates = all.filter(i => plateAt(i));
@@ -271,19 +287,20 @@
     orders.forEach(r => {
       if (!r.soup) { r.items.forEach(k => want.push(k.replace(/\d/, ''))); return; }
       // une marmite déjà commencée pour ce légume ? sinon une marmite vide
-      let pk = Object.keys(s.pots).find(i => !potsUsed.has(i) && s.pots[i].c[0] === r.soup);
-      if (!pk) pk = Object.keys(s.pots).find(i => !potsUsed.has(i) && !s.pots[i].c.length);
+      const myPots = Object.keys(s.pots).filter(i => teamAt(s, +i) === my);
+      let pk = myPots.find(i => !potsUsed.has(i) && s.pots[i].c[0] === r.soup);
+      if (!pk) pk = myPots.find(i => !potsUsed.has(i) && !s.pots[i].c.length);
       if (!pk) return; potsUsed.add(pk);
       const pt = s.pots[pk]; if (pt.st !== 'idle') return;
       for (let k = pt.c.length; k < 3; k++) want.push(r.soup);
     });
     const have = [];
     const count = it => { if (!it || it.t === 'ext') return; if (it.t === 'plate') it.c.forEach(k => have.push(k.replace(/\d/, ''))); else have.push(it.t); };
-    s.items.forEach(count); s.chefs.forEach(c => count(c.h));
+    s.items.forEach((it, i) => { if (teamAt(s, i) === my) count(it); }); s.chefs.forEach((c, q) => { if (teamOf(s, q) === my) count(c.h); });
     for (const t of have) { const j = want.indexOf(t); if (j >= 0) want.splice(j, 1); }
     const noPlate = !plates.length && !s.chefs.some(c => c.h && c.h.t === 'plate' && !c.h.dirty) && orders.some(r => !r.soup);
-    if (noPlate && s.clean > 0 && (x = near(i => T(i) === 'D'))) return x;
-    const waitingRaw = s.items.some((it, i) => it && it.s === 0 && T(i) === '#' && it.t !== 'pain');
+    if (noPlate && tm.clean > 0 && (x = near(i => T(i) === 'D'))) return x;
+    const waitingRaw = s.items.some((it, i) => it && it.s === 0 && T(i) === '#' && it.t !== 'pain' && teamAt(s, i) === my);
     for (const w of want) {
       if (waitingRaw && ['tomate', 'laitue', 'oignon'].includes(w) && !freeBoard) continue;
       const crate = Object.keys(CRATE).find(k => CRATE[k] === w);
@@ -322,21 +339,30 @@
     id: 'cuisine', name: 'Chefs en folie', emoji: '👩‍🍳', color: '#ff9f1c',
     tag: 'Cuisinez en équipe (façon Overcooked)', seats: { min: 1, max: 4 },
     options: [
+      { key: 'mode', label: 'Mode', choices: [['coop', '🤝 Équipe'], ['vs', '⚔️ Versus']], def: 'coop' },
       { key: 'lv', label: 'Cuisine', choices: [['bistrot', '🥗 Bistrot'], ['resto', '🍲 Restaurant'], ['coupee', '🔀 Coupée']], def: 'bistrot' },
       { key: 'dur', label: 'Durée', choices: [['120', '2 min'], ['180', '3 min'], ['240', '4 min']], def: '180' },
     ],
-    rules: '<p>Tout le monde est <b>dans la même équipe</b> : servez un maximum de commandes !</p><p>🕹️ <b>Joystick</b> pour te déplacer · <b>✋</b> prendre / poser · <b>🔪 maintenir</b> pour couper, laver ou éteindre · <b>💨</b> sprint. La case visée est entourée de ta couleur.</p><p>• 🍅🥬🧅 se coupent sur la <b>planche</b>. 🥩 cuit sur le <b>feu</b> puis brûle si on l\'oublie.<br>• 🥣 <b>Soupes</b> : 3 légumes coupés identiques dans la <b>marmite</b>, puis une assiette vide pour servir.<br>• 🍽️ Dresse l\'assiette et apporte-la au <b>passe 🛎️</b>. 3 plats d\'affilée sans rater = bonus.<br>• 🧽 Au Restaurant, les assiettes sales reviennent : lave-les à l\'<b>évier</b>.<br>• 🔥 Un plat brûlé oublié prend feu : prends l\'<b>extincteur 🧯</b> et maintiens 🔪 face au feu.</p><p>Les robots sont des commis qui aident l\'équipe.</p>',
+    rules: '<p>Tout le monde est <b>dans la même équipe</b> : servez un maximum de commandes !</p><p>🕹️ <b>Joystick</b> pour te déplacer · <b>✋</b> prendre / poser · <b>🔪 maintenir</b> pour couper, laver ou éteindre · <b>💨</b> sprint. La case visée est entourée de ta couleur.</p><p>• 🍅🥬🧅 se coupent sur la <b>planche</b>. 🥩 cuit sur le <b>feu</b> puis brûle si on l\'oublie.<br>• 🥣 <b>Soupes</b> : 3 légumes coupés identiques dans la <b>marmite</b>, puis une assiette vide pour servir.<br>• 🍽️ Dresse l\'assiette et apporte-la au <b>passe 🛎️</b>. 3 plats d\'affilée sans rater = bonus.<br>• 🧽 Au Restaurant, les assiettes sales reviennent : lave-les à l\'<b>évier</b>.<br>• 🔥 Un plat brûlé oublié prend feu : prends l\'<b>extincteur 🧯</b> et maintiens 🔪 face au feu.</p><p>Les robots sont des commis qui aident l\'équipe.</p><p>⚔️ <b>Versus</b> (1 contre 1, 2 contre 2) : chaque équipe a sa cuisine et reçoit les mêmes commandes. L\'équipe qui a le plus de points à la fin gagne ! (joueurs 1 et 3 = 🔴, joueurs 2 et 4 = 🔵)</p>',
     init(players, o, now) {
       const lv = LEVELS[o.lv] ? o.lv : 'bistrot', L = LEVELS[lv];
-      const R = L.map.length, C = L.map[0].length;
-      const s = { players, lv, items: new Array(R * C).fill(null), pots: {}, sink: {}, fire: {}, clean: L.plates === Infinity ? INF : L.plates, dirty: 0, dirtyQ: [], orders: [], oid: 0, pops: [], pid: 0, score: 0, served: 0, missed: 0, combo: 0, msg: '', msgAt: 0, startAt: now + 3200, cd: 4, over: false };
-      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const t = L.map[r][c]; if (t === 'M') s.pots[r * C + c] = { c: [], st: 'idle' }; if (t === 'Z') s.items[r * C + c] = { t: 'ext' }; }
-      s.chefs = players.map((_, i) => ({ x: L.spawn[i][1] + 0.5, y: L.spawn[i][0] + 0.5, vx: 0, vy: 0, ang: -Math.PI / 2, mv: [0, 0], use: false, h: null, dash: 0, dashCD: 0, tgt: -1 }));
+      const vs = o.mode === 'vs' && players.length >= 2;
+      const s = { players, lv, vs, pops: [], pid: 0, oid: 0, oseq: [], startAt: now + 3200, cd: 4, over: false, fire: {}, pots: {}, sink: {} };
+      const M = mapOf(s), R = M.length, C = M[0].length;
+      s.items = new Array(R * C).fill(null);
+      s.tm = (vs ? [0, 1] : [0]).map(() => ({ orders: [], oix: 0, score: 0, served: 0, missed: 0, combo: 0, clean: L.plates === Infinity ? INF : L.plates, dirty: 0, dirtyQ: [], msg: '', msgAt: 0, nextOrder: s.startAt + 14000 }));
+      for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) { const t = M[r][c]; if (t === 'M') s.pots[r * C + c] = { c: [], st: 'idle' }; if (t === 'Z') s.items[r * C + c] = { t: 'ext' }; }
+      s.chefs = players.map((_, i) => {
+        let r, c;
+        if (vs) { const k = Math.floor(i / 2), sp = VS_SPAWN[k % 2]; r = sp[0]; c = i % 2 ? C - 1 - sp[1] : sp[1]; }
+        else { r = L.spawn[i][0]; c = L.spawn[i][1]; }
+        return { x: c + 0.5, y: r + 0.5, vx: 0, vy: 0, ang: -Math.PI / 2, mv: [0, 0], use: false, h: null, dash: 0, dashCD: 0, tgt: -1 };
+      });
       s.endAt = s.startAt + (+o.dur || 180) * 1000;
-      newOrder(s, s.startAt); s.nextOrder = s.startAt + 14000;
+      s.tm.forEach(tm => newOrder(s, tm, s.startAt));
       return s;
     },
-    score: s => s.score,
+    score: (s, p) => s.tm[teamOf(s, p)].score,
     active: () => [],
     act(s, p, a, now) {
       const ch = s.chefs[p]; if (!ch || s.over || !a) return false;
@@ -350,7 +376,7 @@
     tick(s, now) {
       if (now < s.startAt) { const cd = Math.ceil((s.startAt - now) / 1000); if (cd !== s.cd) { s.cd = cd; fx(s, 'count'); } physics(s, now); return true; }
       if (s.cd !== 0) { s.cd = 0; fx(s, 'go'); }
-      if (s.msg && now - s.msgAt > 2600) s.msg = '';
+      s.tm.forEach(tm => { if (tm.msg && now - tm.msgAt > 2600) tm.msg = ''; });
       s.players.forEach((pl, p) => { if (pl.bot) botDrive(s, p, now); });
       for (let k = 0; k < 3; k++) physics(s, now);
       s.players.forEach((_, p) => work(s, p, 0.05, now));
@@ -360,23 +386,36 @@
         const el = now - it.cookAt;
         if (it.s === 0 && el >= COOK) { it.s = 2; fx(s, 'good'); }
         if (it.s === 2 && el >= BURN) { it.s = 3; it.burntAt = now; fx(s, 'boom'); }
-        if (it.s === 3 && lvl(s).fire && now - it.burntAt > FIRE_AFTER) { s.fire[i] = 1; s.score = Math.max(0, s.score - 10); pop(s, i, '🔥 −10', '#ff4d6d', now); say(s, '🔥 Le feu a pris ! Vite, l\'extincteur 🧯', now); fx(s, 'boom'); }
+        if (it.s === 3 && lvl(s).fire && now - it.burntAt > FIRE_AFTER) { const tm = s.tm[teamAt(s, i)]; s.fire[i] = 1; tm.score = Math.max(0, tm.score - 10); pop(s, i, '🔥 −10', '#ff4d6d', now); say(tm, '🔥 Le feu a pris ! Vite, l\'extincteur 🧯', now); fx(s, 'boom'); }
         it.cp = Math.min(1, el / COOK); it.bp = it.s >= 2 ? Math.min(1, (el - COOK) / (BURN - COOK)) : 0;
       });
       for (const k in s.pots) {
         const pot = s.pots[k], i = +k; if (s.fire[i]) continue;
         if (pot.st === 'cook' && now - pot.t0 >= SOUP) { pot.st = 'done'; pot.t1 = now; fx(s, 'good'); }
         if (pot.st === 'done' && now - pot.t1 >= SOUP_BURN) { pot.st = 'burnt'; pot.t2 = now; fx(s, 'boom'); }
-        if (pot.st === 'burnt' && lvl(s).fire && now - pot.t2 > FIRE_AFTER) { s.fire[i] = 1; s.score = Math.max(0, s.score - 10); pop(s, i, '🔥 −10', '#ff4d6d', now); }
+        if (pot.st === 'burnt' && lvl(s).fire && now - pot.t2 > FIRE_AFTER) { const tm = s.tm[teamAt(s, i)]; s.fire[i] = 1; tm.score = Math.max(0, tm.score - 10); pop(s, i, '🔥 −10', '#ff4d6d', now); }
         pot.prog = pot.st === 'cook' ? Math.min(1, (now - pot.t0) / SOUP) : pot.st === 'done' ? Math.min(1, (now - pot.t1) / SOUP_BURN) : 0;
       }
-      while (s.dirtyQ.length && s.dirtyQ[0] <= now) { s.dirtyQ.shift(); s.dirty++; }
-      for (let k = s.orders.length - 1; k >= 0; k--) if (now >= s.orders[k].until) { s.orders.splice(k, 1); s.score = Math.max(0, s.score - 10); s.missed++; s.combo = 0; say(s, '⌛ Commande ratée ! −10', now); fx(s, 'bad'); }
-      const maxO = Math.min(5, 2 + Math.ceil(s.players.length / 2));
-      if (now >= s.nextOrder || !s.orders.length) { if (s.orders.length < maxO) newOrder(s, now); s.nextOrder = now + 17000 - s.players.length * 1500; }
+      s.tm.forEach((tm, k) => {
+        while (tm.dirtyQ.length && tm.dirtyQ[0] <= now) { tm.dirtyQ.shift(); tm.dirty++; }
+        for (let j = tm.orders.length - 1; j >= 0; j--) if (now >= tm.orders[j].until) { tm.orders.splice(j, 1); tm.score = Math.max(0, tm.score - 10); tm.missed++; tm.combo = 0; say(tm, '⌛ Commande ratée ! −10', now); fx(s, 'bad'); }
+        const n = s.vs ? teamSize(s, k) : s.players.length, maxO = Math.min(5, 2 + Math.ceil(n / 2));
+        if (now >= tm.nextOrder || !tm.orders.length) { if (tm.orders.length < maxO) newOrder(s, tm, now); tm.nextOrder = now + 17000 - n * 1500; }
+      });
       s.pops = s.pops.filter(pp => now - pp.at < 1600);
+      if (now >= s.endAt && s.vs) {
+        s.over = true;
+        const [a, b] = s.tm;
+        const line = k => TEAM[k].emo + ' <b>' + s.tm[k].score + '</b> pts · ' + s.tm[k].served + ' plat(s)';
+        if (a.score === b.score) s.draw = true;
+        else { const w = a.score > b.score ? 0 : 1; s.winners = s.players.map((_, i) => i).filter(i => teamOf(s, i) === w); }
+        s.endMsg = (s.draw ? '🤝 Égalité !' : '🏆 ' + TEAM[a.score > b.score ? 0 : 1].name + ' gagne !') + '<br>' + line(0) + '<br>' + line(1);
+        s.msg = s.endMsg;
+        return true;
+      }
       if (now >= s.endAt) {
         s.over = true;
+        const tm = s.tm[0]; s.score = tm.score; s.served = tm.served; s.missed = tm.missed;
         const per = Math.round((55 + 45 * s.players.length) * (s.endAt - s.startAt) / 180000 * ({ bistrot: 1.25, resto: 0.95, coupee: 1 }[s.lv] || 1));
         s.stars = s.score >= per * 3 ? 3 : s.score >= per * 2 ? 2 : s.score >= per ? 1 : 0;
         s.winners = s.stars ? s.players.map((_, i) => i) : [];
@@ -391,7 +430,7 @@
       if (s.cd > 0) return '⏱️ Prêts ? <b>' + s.cd + '</b> · ' + lvl(s).emo + ' ' + lvl(s).name;
       return '';
     },
-    render(root, s, v) { if (window.__CK_RENDER) window.__CK_RENDER(this, root, s, v, { LEVELS, RECIPES, EMO, CRATE, tile, dims, RAD, interactive }); },
+    render(root, s, v) { if (window.__CK_RENDER) window.__CK_RENDER(this, root, s, v, { LEVELS, RECIPES, EMO, CRATE, TEAM, tile, dims, RAD, interactive, teamOf, teamAt }); },
   });
   if (typeof window !== 'undefined') window.__CUISINE = { botPlan, interact, RECIPES, LEVELS };
 })();

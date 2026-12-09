@@ -807,3 +807,5 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .cl-t { font-weight: 900; margin-bottom: 3px; }
 .cl-e { opacity: .8; }
 .cl-i { font-weight: 700; }
+.ck-team { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 5px; border-radius: 10px; font-size: 14px; }
+.ck2-sc span b { font-size: 18px; }
