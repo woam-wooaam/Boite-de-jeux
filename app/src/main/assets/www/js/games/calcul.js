@@ -1,7 +1,8 @@
 /* Duel de calcul — 1 à 4 joueurs : le premier qui touche la bonne réponse marque */
 'use strict';
 (function () {
-  const BOT = { '1': [3200, 6000, 0.8], '2': [2300, 4200, 0.9], '3': [1500, 2800, 0.95] };
+  // temps de réponse des robots (ms, pour un calcul facile) et taux de bonnes réponses
+  const BOT = { '1': [2600, 4600, 0.82], '2': [1800, 3100, 0.9], '3': [1150, 2000, 0.95], '4': [750, 1300, 0.98] };
   const r = (a, b) => a + U.rnd(b - a + 1);
 
   function question(lvl) {
@@ -22,13 +23,17 @@
     }
     const ch = new Set([ans]);
     while (ch.size < 4) { const d = ans + (U.rnd(2) ? 1 : -1) * r(1, Math.max(3, Math.round(ans * 0.15))); if (d >= 0) ch.add(d); }
-    return { t, ans, ch: U.shuffle([...ch]) };
+    // difficulté : plus les nombres sont grands (et × ÷), plus il faut réfléchir
+    const nums = t.match(/\d+/g).map(Number), big = nums.reduce((m, x) => m + (x >= 10 ? 1 : 0) + (x >= 20 && x % 10 ? 0.5 : 0), 0);
+    const diff = 1 + big * 0.18 + (/[×÷]/.test(t) ? 0.15 : 0);
+    return { t, ans, ch: U.shuffle([...ch]), diff };
   }
   function nextQ(s, now) {
     s.n++; s.q = question(s.lvl); s.phase = 'q'; s.winner = -1; s.qAt = now;
     s.frozen = s.players.map(() => 0);
-    const [a, b, acc] = BOT[s.botLvl] || BOT['2'];
-    s.botAt = s.players.map(p => p.bot ? now + a + Math.random() * (b - a) : 0);
+    const [a, b, acc] = BOT[s.botLvl] || BOT['3'];
+    const k = s.q.diff || 1;
+    s.botAt = s.players.map(p => p.bot ? now + (a + Math.random() * (b - a)) * k : 0);
     s.botOk = s.players.map(() => Math.random() < acc);
   }
 
@@ -38,11 +43,11 @@
     options: [
       { key: 'lvl', label: 'Niveau', choices: [['1', 'Petits (+ −)'], ['2', 'Moyens (× 2 à 5)'], ['3', 'Grands (× ÷)']], def: '1' },
       { key: 'target', label: 'Points pour gagner', choices: [['5', '5'], ['10', '10'], ['15', '15']], def: '10' },
-      { key: 'bot', label: 'Robots', choices: [['1', 'Lents'], ['2', 'Moyens'], ['3', 'Rapides']], def: '2' },
+      { key: 'bot', label: 'Robots', choices: [['1', 'Lents'], ['2', 'Moyens'], ['3', 'Rapides'], ['4', 'Champions']], def: '3' },
     ],
     rules: '<p>Un calcul apparaît : <b>touche la bonne réponse</b> avant les autres !</p><p>Mauvaise réponse = bloqué 2 secondes. Le premier qui atteint le nombre de points gagne.</p><p>Seul : réponds au plus vite à toute la série, ton temps est chronométré.</p>',
     init(players, o, now) {
-      const s = { players, lvl: o.lvl || '1', botLvl: o.bot || '2', target: +o.target || 10, scores: players.map(() => 0), errors: players.map(() => 0), n: 0, solo: players.length === 1, start: now + 1200, over: false };
+      const s = { players, lvl: o.lvl || '1', botLvl: o.bot || '3', target: +o.target || 10, scores: players.map(() => 0), errors: players.map(() => 0), n: 0, solo: players.length === 1, start: now + 1200, over: false };
       nextQ(s, now + 1200);
       return s;
     },
@@ -68,7 +73,7 @@
         const good = s.q.ch.indexOf(s.q.ans);
         const c = s.botOk[i] ? good : (good + 1 + U.rnd(3)) % 4;
         if (this.act(s, i, { c }, now)) ch = true;
-        if (!s.botOk[i] && !s.over) { s.botOk[i] = true; s.botAt[i] = now + 2200 + Math.random() * 1500; }
+        if (!s.botOk[i] && !s.over) { s.botOk[i] = true; s.botAt[i] = now + 2000 + Math.random() * 600; }
       });
       for (let i = 0; i < s.players.length; i++) if (s.frozen[i] && s.frozen[i] <= now) { s.frozen[i] = 0; ch = true; }
       return ch;
