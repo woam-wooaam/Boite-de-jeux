@@ -57,10 +57,12 @@
       { key: 'len', label: 'Mots', choices: [['court', 'Courts'], ['tous', 'Tous'], ['long', 'Longs']], def: 'tous' },
       { key: 'rounds', label: 'Manches', choices: [['3', '3'], ['5', '5'], ['8', '8']], def: '5' },
     ],
-    rules: '<p>Devine le mot caché en proposant des <b>lettres</b>. Les accents ne comptent pas (E trouve aussi É, È, Ê).</p><p>Bonne lettre : +1 point par lettre trouvée et tu <b>rejoues</b>. Mauvaise lettre : le dessin du pendu avance et c\'est au joueur suivant. <b>7 erreurs</b> et c\'est perdu !</p><p>Celui qui complète le mot gagne <b>+3</b>. Mode « Les joueurs » : chacun son tour choisit un mot secret pour les autres (+3 si personne ne le trouve).</p>',
+    rules: '<p>Devine le mot caché en proposant des <b>lettres</b>. Les accents ne comptent pas (E trouve aussi É, È, Ê).</p><p>Bonne lettre : +1 point par lettre trouvée et tu <b>rejoues</b>. Mauvaise lettre : le dessin du pendu avance et c\'est au joueur suivant. <b>7 erreurs</b> et c\'est perdu !</p><p>Celui qui complète le mot gagne <b>+3</b>. Mode « Les joueurs » : chacun son tour choisit un mot secret pour les autres (+3 si personne ne le trouve).</p><p>À plusieurs, le nombre de manches est arrondi pour que <b>chacun ait autant de manches</b> (par exemple 6 au lieu de 5 à deux joueurs).</p>',
     init(players, o) {
       const s = { players, mode: o.mode || 'auto', len: o.len || 'tous', rounds: +o.rounds || 5, round: 0, scores: players.map(() => 0), found: 0, phase: 'guess', revealAt: 0, msg: '', over: false, solo: players.length === 1 };
       if (s.solo) s.mode = 'auto';
+      // à plusieurs : autant de manches pour chacun (on arrondit au multiple du nombre de joueurs)
+      else s.rounds = Math.ceil(s.rounds / players.length) * players.length;
       startRound(s);
       return s;
     },
@@ -156,7 +158,7 @@
       root.append(U.h('div.pd-cat', null, '📂 ' + s.cat));
       root.append(U.h('div.pd-top', null, gallows(s.wrong.length), U.h('div.pd-miss', null, U.h('b', null, (MAXMISS - s.wrong.length) + ' ❤️'), U.h('div.pd-wrong', null, s.wrong.join(' ')))));
       const reveal = s.phase !== 'guess';
-      const w = U.h('div.pd-word');
+      const w = U.h('div.pd-word', { style: { '--n': s.word.length } });   // le mot tient toujours sur une ligne
       [...s.word].forEach(ch => {
         const b = base(ch);
         const known = !/[A-Z]/.test(b) || s.tried.includes(b);
