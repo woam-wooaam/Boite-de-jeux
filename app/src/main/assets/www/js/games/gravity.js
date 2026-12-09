@@ -65,6 +65,65 @@
     return steps + (p.x - (c + OFF + (p.lane || 0))) * 5;
   }
 
+  /* ---------- petit astronaute (dessiné dans le repère du coureur : x = sens de la course, y = vers ses pieds) ---------- */
+  function shadeC(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')'; }
+  function drawRunner(ctx, cx, cy, w, pl, r, vs, vert, now, deadFor) {
+    const col = pl.color, air = !r.g && r.alive, u = w * 1.3;
+    // étincelles de la traînée (en coordonnées écran)
+    if (r.alive && Math.random() < 0.6) vs.parts.push({ x: cx, y: cy, a: 1, s: 2 + Math.random() * 3, d: Math.random() * 6.28 });
+    vs.parts.forEach(p => { p.a -= 0.05; if (vert) p.y += 3; else p.x -= 3; p.x += Math.cos(p.d) * 0.4; p.y += Math.sin(p.d) * 0.4; });
+    vs.parts = vs.parts.filter(p => p.a > 0).slice(-24);
+    vs.parts.forEach(p => { ctx.globalAlpha = p.a * 0.8; ctx.fillStyle = p.a > 0.6 ? '#fff' : col; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * p.a, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = r.alive ? 1 : Math.max(0, 1 - deadFor / 1.2);
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (vert) ctx.transform(0, -1, 1, 0, 0, 0);          // portrait : on court vers le haut
+    if (!r.alive) ctx.rotate(deadFor * 9);              // il tourbillonne en tombant
+    const f = vs.f, sy = Math.abs(f) < 0.15 ? 0.15 * Math.sign(f || 1) : f;
+    ctx.scale(1 + (1 - Math.abs(f)) * 0.25, sy);          // pieds vers le sol ou vers le plafond
+    const ph = vs.ph, run = !air && r.alive;
+    // écharpe qui flotte derrière
+    ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = u * 0.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-u * 0.05, -u * 0.08);
+    for (let k = 1; k <= 4; k++) ctx.lineTo(-u * 0.05 - k * u * 0.13, -u * 0.08 + Math.sin(now * 14 - k * 1.2) * u * 0.05 * k * 0.6 - (air ? k * u * 0.03 : 0));
+    ctx.stroke();
+    // réacteur dorsal + flamme en vol
+    ctx.fillStyle = shadeC(col, 0.55); rr(ctx, -u * 0.36, -u * 0.12, u * 0.16, u * 0.32, u * 0.05); ctx.fill();
+    if (air) { const fl = u * (0.18 + Math.random() * 0.14); const gF = ctx.createLinearGradient(0, u * 0.2, 0, u * 0.2 + fl); gF.addColorStop(0, '#fff3b0'); gF.addColorStop(0.5, '#ff9f1c'); gF.addColorStop(1, 'rgba(255,77,109,0)'); ctx.fillStyle = gF; ctx.beginPath(); ctx.moveTo(-u * 0.35, u * 0.2); ctx.lineTo(-u * 0.28, u * 0.2 + fl); ctx.lineTo(-u * 0.21, u * 0.2); ctx.fill(); }
+    // jambes
+    ctx.strokeStyle = shadeC(col, 0.6); ctx.lineWidth = u * 0.11;
+    const leg = (o, sgn) => { const a = run ? Math.sin(ph + o) * 0.9 : (air ? 0.5 * sgn : 0); ctx.beginPath(); ctx.moveTo(sgn * u * 0.07, u * 0.2); ctx.lineTo(sgn * u * 0.07 + Math.sin(a) * u * 0.2, u * 0.2 + Math.cos(a) * u * (air ? 0.15 : 0.24)); ctx.stroke(); };
+    leg(Math.PI, -1); leg(0, 1);
+    ctx.fillStyle = '#fff';
+    // corps (combinaison)
+    const gB = ctx.createLinearGradient(-u * 0.3, 0, u * 0.3, 0);
+    gB.addColorStop(0, shadeC(col, 0.75)); gB.addColorStop(0.45, shadeC(col, 1.2)); gB.addColorStop(1, shadeC(col, 0.8));
+    ctx.fillStyle = gB; rr(ctx, -u * 0.25, -u * 0.12, u * 0.5, u * 0.38, u * 0.16); ctx.fill();
+    ctx.fillStyle = '#ffffffcc'; rr(ctx, -u * 0.06, -u * 0.02, u * 0.16, u * 0.1, u * 0.03); ctx.fill();   // badge
+    ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(u * 0.0, u * 0.03, u * 0.02, 0, 7); ctx.fill();
+    // bras qui se balancent
+    ctx.strokeStyle = shadeC(col, 0.9); ctx.lineWidth = u * 0.09;
+    const arm = run ? Math.sin(ph) * 0.8 : (air ? -1.2 : 0.3);
+    ctx.beginPath(); ctx.moveTo(u * 0.05, 0); ctx.lineTo(u * 0.05 + Math.sin(arm) * u * 0.2, Math.cos(arm) * u * 0.18); ctx.stroke();
+    // casque-bulle avec l'avatar dedans
+    const hx = u * 0.04, hy = -u * 0.34, hr = u * 0.3;
+    ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fillStyle = '#dff6ff'; ctx.fill();
+    ctx.lineWidth = u * 0.05; ctx.strokeStyle = shadeC(col, 1.1); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.arc(hx, hy, hr * 0.92, 0, 7); ctx.clip();
+    ctx.font = Math.floor(hr * 1.45) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+    ctx.fillText(pl.avatar, hx + u * 0.02, hy + hr * 0.12);
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(hx - hr * 0.35, hy - hr * 0.35, hr * 0.28, Math.PI * 1.05, Math.PI * 1.75); ctx.strokeStyle = '#ffffffd0'; ctx.lineWidth = u * 0.045; ctx.stroke();
+    // antenne qui clignote
+    ctx.strokeStyle = '#ccc'; ctx.lineWidth = u * 0.03; ctx.beginPath(); ctx.moveTo(hx + hr * 0.4, hy - hr * 0.8); ctx.lineTo(hx + hr * 0.6, hy - hr * 1.35); ctx.stroke();
+    ctx.fillStyle = Math.floor(now * 3 + vs.ph * 0.1) % 2 ? col : '#fff'; ctx.beginPath(); ctx.arc(hx + hr * 0.6, hy - hr * 1.4, u * 0.055, 0, 7); ctx.fill();
+    ctx.lineCap = 'butt';
+    ctx.restore();
+    if (!r.alive) { ctx.font = Math.floor(w * 0.6) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText('💫', cx, cy - w * 0.8); }
+    ctx.globalAlpha = 1;
+  }
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+
   registerGame({
     id: 'gravity', name: 'Gravity Run', emoji: '🌌', color: '#7b2ff7',
     tag: 'Inverse la gravité !', seats: { min: 1, max: 4 },
@@ -142,6 +201,7 @@
         if (humans.length === 1) root.append(U.h('div.gr-hint', null, '👆 Touche l\'écran pour inverser la gravité'));
         const stars = U.range(60).map(() => [Math.random() * 3, Math.random() * H, Math.random() * 2 + 0.5]);
         const ctx = cv.getContext('2d');
+        const vis = {};
         const loop = () => {
           if (!cv.isConnected || root._key !== key) return;
           const st = root._s, live = st.cd === 0 && !st.over;
@@ -171,17 +231,15 @@
             const [eX, eY, eW, eH] = rect(x, edge - (y === 0 ? 0.05 : 0), w, 0.05);
             ctx.fillRect(eX, eY, Math.max(eW, 3), Math.max(eH, 3));
           });
+          const now = performance.now() / 1000;
           st.runners.forEach((r, i) => {
-            if (!r.alive && st.t - r.deadAt > 1) return;
+            if (!r.alive && st.t - r.deadAt > 1.2) return;
             const x = r.x + (r.alive ? st.speed * dt : 0), y = r.y + (r.alive ? r.vy * dt : 0);
             const [X, Y, w] = rect(x, y, S, S);
-            const col = st.players[i].color;
-            ctx.globalAlpha = r.alive ? 1 : 0.35;
-            ctx.fillStyle = col + '55';
-            for (let t = 1; t <= 3; t++) { const [tx, ty] = rect(x - t * S * 0.4, y + S * 0.2, S * 0.3, S * 0.6); ctx.fillRect(tx, ty, (vert ? 0.6 : 0.3) * sc * S, (vert ? 0.3 : 0.6) * sc * S); }
-            ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X, Y, w, w, w * 0.25) : ctx.rect(X, Y, w, w); ctx.fill();
-            ctx.font = Math.floor(w * 0.7) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(st.players[i].avatar, X + w / 2, Y + w / 2 + 2);
-            ctx.globalAlpha = 1;
+            const vs = vis[i] || (vis[i] = { f: r.dir, ph: Math.random() * 6, parts: [] });
+            vs.f += (r.dir - vs.f) * 0.22;                      // retournement en douceur
+            if (live && r.alive) vs.ph += 0.38 * (st.speed / 5.5);
+            drawRunner(ctx, X + w / 2, Y + w / 2, w, st.players[i], r, vs, vert, now, st.t - r.deadAt);
           });
           root._raf = requestAnimationFrame(loop);
         };
