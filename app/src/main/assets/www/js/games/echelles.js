@@ -38,11 +38,13 @@
         if (cur === 100 && !s.exact) break;
         cur += dir; fixed.push(cur);
       }
-      s.steps = fixed; s.phase = 'moving'; s.nextAt = now + 450;
+      // le dé roule d'abord ; le pion ne part qu'une fois le dé arrêté
+      s.steps = fixed; s.phase = 'rolling'; s.rollEnd = now + 1000;
       fx(s, 'dice');
       return true;
     },
     tick(s, now) {
+      if (s.phase === 'rolling') { if (now < s.rollEnd) return false; s.phase = 'moving'; s.nextAt = now + 600; s.landed = s.rolls; return true; }
       if (s.phase !== 'moving' || now < s.nextAt) return false;
       const p = s.turn;
       if (s.steps.length) { s.pos[p] = s.steps.shift(); s.nextAt = now + 230; fx(s, 'move'); return true; }
@@ -61,6 +63,7 @@
     score: (s, p) => s.pos[p] || '–',
     status(s, v) {
       if (s.over) return '';
+      if (s.phase === 'rolling') return U.esc(s.players[s.turn].avatar + ' ' + s.players[s.turn].name) + ' lance le dé…';
       if (s.phase === 'moving') {
         const pl = s.players[s.turn];
         let t = U.esc(pl.avatar + ' ' + pl.name) + ' a fait <b class="dice-txt">' + DICE[s.dice] + ' ' + s.dice + '</b>';
@@ -124,9 +127,16 @@
       // départ + dé
       const start = s.players.map((pl, i) => s.pos[i] === 0 ? U.h('span.se-start', { style: { background: pl.color } }, pl.avatar) : null).filter(Boolean);
       const my = canPlay(s, v, s.turn) && s.phase === 'roll';
+      const rolling = s.phase === 'rolling';
+      const dv = U.h('span.dv', null, rolling ? DICE[1 + U.rnd(6)] : s.dice ? DICE[s.dice] : '🎲');
       const diceBtn = U.h('button.se-dice' + (my ? '.go' : ''), { disabled: !my, onclick: () => v.send(s.turn, { roll: 1 }) },
-        U.h('span.dv', null, s.dice ? DICE[s.dice] : '🎲'), U.h('span.dl', null, my ? 'Lancer le dé !' : (s.phase === 'moving' ? '…' : 'Attends ton tour')));
-      if (s.phase === 'moving' && s.steps.length && s.nextAt) diceBtn.classList.add('roll');
+        dv, U.h('span.dl', null, my ? 'Lancer le dé !' : rolling ? 'Le dé roule…' : (s.phase === 'moving' ? 'Avance de ' + s.dice : 'Attends ton tour')));
+      clearInterval(root._diceT);
+      if (rolling) {
+        diceBtn.classList.add('roll');
+        let last = 0;
+        root._diceT = setInterval(() => { if (!dv.isConnected) return clearInterval(root._diceT); let f; do f = 1 + U.rnd(6); while (f === last); last = f; dv.textContent = DICE[f]; }, 90);
+      } else if (s.phase === 'moving' && root._landed !== s.landed) { root._landed = s.landed; diceBtn.classList.add('land'); }
       root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), diceBtn));
     },
   });
