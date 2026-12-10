@@ -17,6 +17,7 @@ const ICONS = (function () {
     toupies: '<path d="M12 3l7 8-7 10-7-10z"/><path d="M5 11h14" stroke="R"/><path d="M3 18c2 1.5 4 1.5 5 1M16 19c1.5.5 3.5 0 5-1" stroke="G"/>',
     hockey: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 12h18" stroke="B"/><circle cx="12" cy="7" r="2.8" stroke="R"/><circle cx="12" cy="7" r=".8" fill="R"/><circle cx="14" cy="16" r="1.6" fill="I"/>',
     golf: '<path d="M8 20V3l9 4-9 4" stroke="R"/><ellipse cx="12" cy="20.5" rx="8" ry="1.5" stroke="G"/><circle cx="17" cy="17.5" r="1.2"/>',
+    ninja: '<path d="M3 2v20M21 2v20"/><circle cx="9" cy="10" r="3.2" fill="I"/><path d="M6.2 9.4h5.6" stroke="Y2"/><path d="M5.8 8.6l-2-1.4M5.8 9.4l-2 .4" stroke="R"/><path d="M11 13l6 3" stroke="G"/><path d="M13 5l5-2M14 8l5-1" stroke="B"/>',
     gravity: '<path d="M3 3h18M3 21h18"/><path d="M9 8v8M6.5 10.5L9 8l2.5 2.5" stroke="R"/><path d="M15 16V8M12.5 13.5L15 16l2.5-2.5" stroke="G"/>',
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
     snake: '<path d="M4 18c0-3 3-3 5-3s5 0 5-3-3-3-5-3-3-2-3-3 1-3 4-3h6" stroke="G" stroke-width="2.4"/><circle cx="19" cy="3" r="1.2" fill="G" stroke="G"/><circle cx="6" cy="21" r="1.2" stroke="R"/>',
@@ -49,7 +50,7 @@ const ICONS = (function () {
   // familles de jeux pour les filtres
   const CAT = {
     reflexion: ['mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
-    rapide: ['dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
+    rapide: ['dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'ninja', 'cuisine', 'snake', 'golf'],
     fete: ['mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };

@@ -1154,3 +1154,11 @@ body.paper {
 .gf-card td.u { color: #2f9e44; font-weight: 900; } .gf-card td.o { color: #e03131; font-weight: 800; } .gf-card td.e { font-weight: 700; }
 .bn-ship.spun { animation: bnspun .3s ease-out; }
 @keyframes bnspun { from { transform: rotate(-90deg) scale(.7); opacity: .4; } to { transform: none; opacity: 1; } }
+
+/* ===== Ninja Grimpe ===== */
+.nj-mid { position: relative; width: 100%; flex: 1 !important; align-self: stretch; min-height: 200px; touch-action: none; }
+.nj-cv { box-shadow: 0 0 0 3px #e63946, 0 10px 30px #0008; }
+.nj-smoke { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle at 50% 60%, #d0d0d8ee 0 30%, #b8b8c4cc 55%, #9a9aa888 80%, transparent); animation: njsmoke 1.2s ease-in-out infinite alternate; border-radius: 16px; }
+.nj-smoke.hidden, .nj-att.hidden { display: none; }
+@keyframes njsmoke { to { transform: scale(1.06) translateY(-6px); opacity: .85; } }
+.nj-att { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); z-index: 3; pointer-events: none; background: #e63946; color: #fff; font-weight: 900; font-size: 16px; padding: 6px 14px; border-radius: 99px; box-shadow: 0 6px 16px #0007; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; animation: tpfzt .3s ease-in-out infinite alternate; }
