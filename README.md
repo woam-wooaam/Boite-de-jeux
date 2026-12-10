@@ -40,7 +40,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
-| ⛳ Mini-golf | 1–4 | oui | 6 trous, tir façon lance-pierre |
+| ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
