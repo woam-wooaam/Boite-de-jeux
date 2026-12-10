@@ -1,0 +1,9 @@
+**/node_modules
+.git
+.github
+app/build
+app/src/main/java
+app/src/main/res
+server/.env
+docs
+*.jks

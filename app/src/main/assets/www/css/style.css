@@ -1061,3 +1061,44 @@ body.paper {
 .share-url { font-size: 11px !important; word-break: break-all; opacity: .7; }
 .share-box .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
 .share-link { display: block; margin: 10px auto 0; text-align: center; }
+
+/* ===== mode en ligne ===== */
+.c5 { background: linear-gradient(135deg, #7048e8, #3a86ff); }
+.paper .menu-btn.c5::before { background: #d0bfff; left: 20%; transform: rotate(-2deg); }
+.paper .menu-btn.c5 .mi { color: #7048e8; }
+.ol-status { font-size: 17px; margin: -4px 0 14px; padding: 4px 10px; border-radius: 10px; display: inline-block; }
+.ol-status.ok { color: var(--green, #2f9e44); }
+.ol-status.ko { color: var(--red, #e0413a); background: #e0413a14; }
+.ol-status.wait { opacity: .8; }
+.ol-join { gap: 8px; }
+.ol-join-row { display: flex; gap: 12px; align-items: center; }
+.code-in { flex: 1; min-width: 0; width: 6ch; font-family: 'Caveat', cursive; font-weight: 700; font-size: 40px; letter-spacing: .35em; text-transform: uppercase; text-align: center; background: transparent; color: inherit; border: 0; border-bottom: 2.5px dashed currentColor; padding: 0 0 0 .35em; outline: none; }
+.code-in:focus { border-bottom-color: var(--red, #e0413a); }
+.code-in::placeholder { opacity: .25; }
+.ol-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.ol-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #ffffff12; border-radius: 14px; }
+.paper .ol-row { background: #fff; border-radius: 2px; box-shadow: 0 2px 6px #23307a1f; }
+.ol-row .bn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 17px; }
+.paper .ol-row .bn { font-family: 'Caveat', cursive; font-size: 26px; font-weight: 700; }
+.ol-row.busy { opacity: .6; }
+.ol-inv { padding: 6px 14px; border-radius: 12px; background: #2f9e44; color: #fff; font-weight: 800; font-size: 16px; min-height: 36px; }
+.paper .ol-inv { font-family: 'Caveat', cursive; font-size: 24px; font-weight: 700; border: 2px solid var(--ink); border-radius: var(--hand2); box-shadow: 2px 3px 0 var(--ink); background: var(--green); }
+.ol-inv.pend { background: #fff3a8; color: #23307a; }
+.ol-inv:disabled { opacity: .4; }
+.ol-tag { font-size: 14px; opacity: .8; padding: 2px 8px; border: 1.5px dashed currentColor; border-radius: 8px; }
+.ol-empty { opacity: .75; font-size: 16px; padding: 6px 2px; }
+.ol-code { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 10px 0 6px; }
+.ol-code > span { font-size: 16px; opacity: .8; }
+.ol-code-big { display: flex; gap: 8px; }
+.ol-code-big i { font-style: normal; font-family: 'Caveat', cursive; font-weight: 700; font-size: 46px; line-height: 1; width: 46px; height: 56px; display: flex; align-items: center; justify-content: center; border: 2.5px solid currentColor; border-radius: 10px 14px 9px 13px; background: #fff3a8; color: #23307a; }
+.ol-code-big i:nth-child(2n) { transform: rotate(3deg); } .ol-code-big i:nth-child(2n+1) { transform: rotate(-2deg); }
+.ol-code-sm { font-family: 'Caveat', cursive; font-size: 28px; letter-spacing: .15em; background: #fff3a8; color: #23307a; padding: 0 6px; }
+.ol-share { font-size: 22px !important; padding: 4px 14px !important; margin-top: 8px; }
+.ol-h { margin: 16px 0 4px; font-size: 18px; }
+.paper .ol-h { font-family: 'Caveat', cursive; font-size: 24px; }
+.url-in { width: 100%; font: inherit; font-size: 15px; padding: 8px; border: 1.5px solid currentColor; border-radius: 8px; background: #fff; color: #23307a; }
+.ol-server .btn { margin-top: 8px; font-size: 22px; padding: 4px 16px; }
+.net-banner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); z-index: 9000; background: #23307a; color: #fff; font-weight: 800; font-size: 15px; padding: 8px 16px; border-radius: 999px; box-shadow: 0 6px 18px #0006; pointer-events: none; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; animation: netb 1.4s ease-in-out infinite alternate; }
+@keyframes netb { from { opacity: 1; } to { opacity: .75; } }
+.inv-modal .inv-av { font-size: 64px; animation: invb .8s ease-in-out infinite alternate; }
+@keyframes invb { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(8deg) scale(1.1); } }

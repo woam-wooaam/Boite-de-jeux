@@ -86,6 +86,7 @@ const MI = {
   qr: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14h1"/>',
   door: '<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M3 12h12"/><path d="M11 8l4 4-4 4"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c3 3 4.2 6.2 4.2 9.5s-1.2 6.5-4.2 9.5c-3-3-4.2-6.2-4.2-9.5s1.2-6.5 4.2-9.5z"/>',
   son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
 };
@@ -177,6 +178,8 @@ function home() {
       U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Créer un salon WiFi'), U.h('small', null, 'chacun joue sur son téléphone'))),
     U.h('button.menu-btn.c3', { onclick: () => { needName(); Sfx.play('tap'); joinRoom(); } },
       U.h('span.mi', null, mIcon('door', 32)), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'sur le même WiFi que l\'hôte'))),
+    U.h('button.menu-btn.c5', { onclick: () => { needName(); Sfx.play('tap'); onlineHub(); } },
+      U.h('span.mi', null, mIcon('globe', 32)), U.h('span', null, U.h('b', null, 'Jouer en ligne'), U.h('small', null, 'en 4G ou de loin, avec un code ou une invitation'))),
     U.h('button.mini-list', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); }, 'aria-label': 'Voir tous les jeux' },
       U.h('span.ml-t', null, '→ voir tous les jeux'),
       U.h('span.ml-i', null, GAME_ORDER.slice(0, 8).map(id => ICONS.el(id, 34)))),
@@ -196,6 +199,9 @@ function home() {
     if (!Updater.checked) setTimeout(() => Updater.check(false), 800);
   }
 
+  // Jeu web servi par le relais en ligne (iPhone, PC…) : le mode en ligne en premier
+  if (!Bridge && location.protocol === 'https:') { const ob = s.querySelector('.menu-btn.c5'); if (ob) s.insertBefore(ob, s.querySelector('.menu-btn')); }
+
   // Page servie par un hôte (invité sans l'app) : on propose directement de rejoindre
   if (!Bridge && location.protocol.startsWith('http') && location.port && +location.port >= NET_PORT && +location.port < NET_PORT + 20) {
     s.insertBefore(U.h('button.menu-btn.c4', { onclick: () => { needName(); connectTo(location.host); } },
@@ -203,15 +209,19 @@ function home() {
   }
 }
 
-function stopAll() {
+function stopAll(keepOnline) {
   if (App.session) { App.session.stop(); App.session = null; }
   App.view = null;
   if (App.net) { App.net.close(); App.net = null; }
   if (App.client) { App.client.close(); App.client = null; }
-  if (App.lobby && Bridge && Bridge.stopHost) { try { Bridge.stopHost(); } catch (e) { } }
+  if (App.lobby && !App.lobby.online && Bridge && Bridge.stopHost) { try { Bridge.stopHost(); } catch (e) { } }
   try { if (Bridge && Bridge.useWifi) Bridge.useWifi(false); } catch (e) { }
+  if (App.lobby && App.lobby.awayT) Object.values(App.lobby.awayT).forEach(clearTimeout);
   App.lobby = null;
+  App.hostAway = false;
   Discovery.stop();
+  if (!keepOnline) Online.stop();
+  netBanner();
 }
 
 /* ======================= CHOIX DU JEU (un appareil) ======================= */
@@ -365,10 +375,28 @@ function startHosting(room, r) {
     players: [{ cid: 0, name: App.profile.name, avatar: App.profile.avatar, bot: false }],
     gamePlayers: null,
   };
-  const net = App.net = new HostNet(r.port, r.key, {
+  if (r.online) Object.assign(L, { online: true, code: r.code, awayT: {} });
+  const h = {
     onOpen: () => renderHostLobby(),
-    onClose: (was) => { if (App.lobby === L) { toast(was ? 'Salon fermé' : 'Le serveur du salon ne répond pas'); App.lobby = null; home(); } },
+    onClose: (was) => {
+      if (App.lobby !== L) return;
+      if (L.online) { toast('La partie en ligne a été perdue (connexion trop longtemps coupée)', 4000); App.net = null; stopAll(true); onlineHub(); return; }
+      toast(was ? 'Salon fermé' : 'Le serveur du salon ne répond pas'); App.lobby = null; home();
+    },
     onJoin: () => { },
+    // en ligne : un invité a perdu la connexion (sa place est gardée 90 s)
+    onAway: (cid) => {
+      const who = L.players.find(p => p.cid === cid); if (!who) return;
+      toast('📶 ' + who.avatar + ' ' + who.name + ' a perdu la connexion… on l\'attend', 3000);
+      clearTimeout(L.awayT[cid]);
+      L.awayT[cid] = setTimeout(() => {
+        delete L.awayT[cid];
+        const gi = L.inGame && App.session && L.gamePlayers ? L.gamePlayers.findIndex(p => p.cid === cid) : -1;
+        if (gi >= 0 && L.players.some(p => p.cid === cid)) { App.session.setBot(gi, true); who.awayBot = true; toast('🤖 Un robot joue pour ' + who.name + ' en attendant son retour', 3000); }
+      }, 15000);
+    },
+    // en ligne : l'hôte revient après une coupure
+    onBack: () => { toast('📶 Connexion rétablie'); hostBroadcastLobby(); },
     onEvent: (e) => {
       const t = new Date(), hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2);
       const txt = { page: 'a ouvert la page du jeu', ws: 'est connecté', lp: 'est connecté (mode secours)' }[e.what] || e.what;
@@ -376,6 +404,7 @@ function startHosting(room, r) {
       const el = document.querySelector('.conn-log'); if (el) fillConnLog(el, L);
     },
     onLeave: (cid) => {
+      if (L.awayT) { clearTimeout(L.awayT[cid]); delete L.awayT[cid]; }
       const i = L.players.findIndex(p => p.cid === cid);
       if (i < 0) return;
       const who = L.players[i];
@@ -390,7 +419,23 @@ function startHosting(room, r) {
     },
     onMsg: (cid, m) => {
       if (m.t === 'hello') {
-        if (L.players.some(p => p.cid === cid)) return;
+        const known = L.players.find(p => p.cid === cid);
+        if (known) {
+          // un invité qui revient après une coupure : on lui renvoie tout
+          if (L.awayT) { clearTimeout(L.awayT[cid]); delete L.awayT[cid]; }
+          if (known.awayBot) {
+            known.awayBot = false;
+            const gi = L.inGame && App.session ? L.gamePlayers.findIndex(p => p.cid === cid) : -1;
+            if (gi >= 0) App.session.setBot(gi, false);
+          }
+          net.send(cid, { t: 'welcome', cid });
+          hostBroadcastLobby();
+          if (L.inGame && App.session) {
+            net.send(cid, { t: 'start', gameId: L.gameId, cids: L.gamePlayers.map(p => p.cid) });
+            net.send(cid, { t: 'state', s: App.session.state });
+          }
+          return;
+        }
         const humans = L.players.filter(p => !p.bot).length;
         if (humans >= 4) { net.send(cid, { t: 'full' }); setTimeout(() => net.kick(cid), 300); return; }
         // un robot laisse sa place si besoin
@@ -416,12 +461,13 @@ function startHosting(room, r) {
         if (gi >= 0) App.session.act(gi, m.a);
       }
     },
-  });
+  };
+  const net = App.net = r.online ? new OnlineHostNet(h) : new HostNet(r.port, r.key, h);
 }
 
 function hostBroadcastLobby() {
   const L = App.lobby; if (!L || !App.net) return;
-  App.net.sendAll({ t: 'lobby', room: L.room, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
+  App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
 /* Comment rejoindre : appli, adresse, QR code pour le navigateur, conseils point d'accès */
@@ -463,8 +509,8 @@ function lobbyView(s, L, isHost, myCid, onVote) {
   const g = GAMES[L.gameId];
   const humans = L.players.filter(p => !p.bot).length;
   s.append(U.h('div.room-card', null,
-    U.h('div.room-name', null, '📡 ' + L.room),
-    isHost ? hostJoinInfo(L) : null));
+    U.h('div.room-name', null, (L.online ? '🌍 ' : '📡 ') + L.room),
+    isHost ? (L.online ? onlineJoinInfo(L) : hostJoinInfo(L)) : (L.online && L.code ? U.h('div.room-ip', null, 'Code à donner à tes amis : ', U.h('b.ol-code-sm', null, L.code)) : null)));
 
   const plist = U.h('div.plist');
   L.players.forEach((p, i) => {
@@ -528,7 +574,9 @@ function renderHostLobby() {
     if (uniq.length === 1 && L.gameId !== uniq[0]) { L.gameId = uniq[0]; L.opts = {}; setTimeout(hostBroadcastLobby, 0); }
   }
   App.session && App.session.stop(); App.session = null; App.view = null;
-  const leave = async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
+  const leave = L.online
+    ? async () => { if (await ask('Quitter la partie en ligne ? Tout le monde sera déconnecté.', 'Quitter')) { stopAll(true); onlineHub(); } }
+    : async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
   const s = screen('lobby', leave);
   s.append(header('Salon', leave));
   lobbyView(s, L, true, 0, (id) => {
@@ -681,43 +729,57 @@ function webJoinFailed(addr) {
 function connectTo(addr, roomName) {
   Discovery.stop();
   try { if (Bridge && Bridge.useWifi) Bridge.useWifi(true); } catch (e) { }
-  const s = screen('connecting', joinRoom);
-  s.append(U.h('div.searching.big', null, U.h('span.spin', null, '🔌'), U.h('div', null, 'Connexion à ' + (roomName || addr) + '…')));
-  const C = { cid: null, lobby: null, view: null, gameId: null, cids: null };
-  let finished = false;
-  const leave = async () => { if (await ask('Quitter le salon ?', 'Quitter')) { finished = true; stopAll(); home(); } };
-  const net = App.client = new ClientNet(addr, {
-    onOpen: () => net.send({ t: 'hello', name: App.profile.name, avatar: App.profile.avatar }),
-    onClose: (was) => {
-      if (finished || App.client !== net) return;
-      App.client = null;
+  clientSession(h => new ClientNet(addr, h), roomName || addr, {
+    back: joinRoom, exit: home, online: false,
+    fail: (was) => {
       if (was) { toast('Déconnecté du salon', 3500); home(); return; }
       if (!Bridge) { webJoinFailed(addr); return; }
       toast('Connexion impossible. Vérifie que tu es sur le même WiFi (ou le point d\'accès de l\'hôte) et que l\'appli est ouverte chez l\'hôte.', 5000);
       joinRoom();
     },
+  });
+}
+
+/* Invité (WiFi ou en ligne) : salon puis partie, l'hôte envoie tout */
+function clientSession(makeNet, label, cfg) {
+  const s = screen('connecting', cfg.back);
+  s.append(U.h('div.searching.big', null, U.h('span.spin', null, '🔌'), U.h('div', null, 'Connexion à ' + label + '…')));
+  const C = { cid: null, lobby: null, view: null, gameId: null, cids: null };
+  let finished = false;
+  const out = () => { finished = true; stopAll(cfg.online); cfg.exit(); };
+  const leave = async () => { if (await ask(cfg.online ? 'Quitter la partie en ligne ?' : 'Quitter le salon ?', 'Quitter')) out(); };
+  const net = App.client = makeNet({
+    onOpen: () => net.send({ t: 'hello', name: App.profile.name, avatar: App.profile.avatar }),
+    onClose: (was, why) => {
+      if (finished || App.client !== net) return;
+      App.client = null; App.hostAway = false; netBanner();
+      cfg.fail(was, why);
+    },
+    onHostAway: (on) => { App.hostAway = on; netBanner(); },
     onMsg: (m) => {
       if (m.t === 'welcome') C.cid = m.cid;
-      else if (m.t === 'full') { finished = true; toast('Salon complet (4 joueurs max)'); stopAll(); joinRoom(); }
+      else if (m.t === 'full') { finished = true; toast('Salon complet (4 joueurs max)'); stopAll(cfg.online); cfg.back(); }
       else if (m.t === 'lobby') {
         C.lobby = m;
         if (!m.inGame || !C.view) {
           C.view = null; App.view = null;
           const sc = screen('lobby', leave);
-          sc.append(header('Salon', leave));
+          sc.append(header(m.online ? 'Partie en ligne' : 'Salon', leave));
           lobbyView(sc, m, false, C.cid, (id) => net.send({ t: 'vote', gameId: id }));
         }
       } else if (m.t === 'draw') {
         showDraw(m.pool || [], m.result);
       } else if (m.t === 'start') {
         document.querySelectorAll('.draw-modal').forEach(x => x.remove());
+        // même partie renvoyée après une coupure : on garde l'écran, l'état suit
+        if (C.view && App.view === C.view && C.gameId === m.gameId && String(C.cids) === String(m.cids)) return;
         C.gameId = m.gameId; C.cids = m.cids;
         const idx = m.cids.indexOf(C.cid);
         screen('play', leave);
         C.view = App.view = new GameView(App.root.firstChild, {
           gameId: m.gameId, me: idx >= 0 ? [idx] : [], mono: false, canRestart: false,
           onAct: (p, a) => net.send({ t: 'act', a }),
-          onQuit: (force) => force ? (finished = true, stopAll(), home()) : leave(),
+          onQuit: (force) => force ? out() : leave(),
           onLobby: null,
         });
         if (idx < 0) toast('Partie en cours : tu regardes en spectateur 👀');
@@ -728,9 +790,181 @@ function connectTo(addr, roomName) {
   });
 }
 
+/* ======================= EN LIGNE (4G / internet) ======================= */
+function relayHttp() { return onlineUrl().replace(/^ws/, 'http').replace(/\/+$/, ''); }
+function onlineJoinUrl(code) { return relayHttp() + '/?code=' + code; }
+
+// bandeau en haut de l'écran : connexion perdue / hôte parti
+function netBanner() {
+  let b = document.getElementById('net-banner');
+  let txt = '';
+  if (Online.want && Online.room && !Online.ok) txt = '📶 Connexion perdue… reconnexion';
+  else if (App.hostAway) txt = '⏳ L\'hôte a perdu la connexion… on l\'attend';
+  if (!txt) { if (b) b.remove(); return; }
+  if (!b) { b = U.h('div#net-banner.net-banner'); document.body.append(b); }
+  b.textContent = txt;
+}
+
+// liste des joueurs connectés, avec bouton Inviter
+Online.pending = new Set();
+function fillOnlineList(el) {
+  el.innerHTML = '';
+  const ps = Online.list || [];
+  if (!Online.ok) { el.append(U.h('div.ol-empty', null, Online.state === 'retry' ? 'Serveur injoignable pour l\'instant…' : 'Connexion…')); return; }
+  if (!ps.length) { el.append(U.h('div.ol-empty', null, 'Personne d\'autre n\'est connecté pour l\'instant. Donne un code à tes amis, ou partage l\'appli !')); return; }
+  const full = App.lobby && App.lobby.online && App.lobby.players.filter(p => !p.bot).length >= 4;
+  ps.slice().sort((a, b) => (a.busy - b.busy) || a.name.localeCompare(b.name)).forEach(p => {
+    const pend = Online.pending.has(p.id);
+    let act;
+    if (p.v !== ONLINE_V) act = U.h('span.ol-tag', null, 'autre version');
+    else if (p.busy) act = U.h('span.ol-tag', null, 'en partie');
+    else if (pend) act = U.h('button.ol-inv.pend', { onclick: () => { Online.send({ t: 'cancel', to: p.id }); Online.pending.delete(p.id); refreshOnlineLists(); } }, '⏳ Annuler');
+    else act = U.h('button.ol-inv', {
+      disabled: full, onclick: () => {
+        Sfx.play('tap');
+        if (Online.send({ t: 'invite', to: p.id })) { Online.pending.add(p.id); toast('Invitation envoyée à ' + p.name); refreshOnlineLists(); }
+      }
+    }, 'Inviter');
+    el.append(U.h('div.ol-row' + (p.busy ? '.busy' : ''), null, U.h('span.av-small', null, p.av || '🙂'), U.h('span.bn', null, p.name), act));
+  });
+}
+function refreshOnlineLists() {
+  document.querySelectorAll('.ol-list').forEach(fillOnlineList);
+  document.querySelectorAll('.ol-count').forEach(el => { el.textContent = Online.ok ? '(' + (Online.list || []).length + ')' : ''; });
+}
+function onlineStatusText() {
+  if (Online.ok) { const n = (Online.list || []).length; return ['ok', '🟢 Connecté · ' + (n ? n + ' autre' + (n > 1 ? 's' : '') + ' joueur' + (n > 1 ? 's' : '') + ' en ligne' : 'personne d\'autre en ligne')]; }
+  if (Online.state === 'retry' && Online.fails > 0) return ['ko', '🔴 Serveur injoignable · nouvel essai…'];
+  return ['wait', '⏳ Connexion au serveur…'];
+}
+
+// l'écran « Jouer en ligne »
+function onlineHub(opt) {
+  opt = opt || {};
+  stopAll(true);
+  Online.profile = () => ({ name: App.profile.name, av: App.profile.avatar });
+  Online.start();
+  const s = screen('online', home);
+  s.append(header('Jouer en ligne', home));
+  const st = U.h('div.ol-status');
+  const paintStatus = () => { const [k, t] = onlineStatusText(); st.className = 'ol-status ' + k; st.textContent = t; s.querySelectorAll('.need-online').forEach(b => { b.disabled = !Online.ok; }); };
+
+  const rehi = () => { if (Online.ok) Online.send({ t: 'hi', name: App.profile.name, av: App.profile.avatar, v: ONLINE_V }); };
+  const nameIn = U.h('input.name-in', { value: App.profile.name, placeholder: 'Ton prénom', maxlength: 14 });
+  nameIn.addEventListener('input', () => { App.profile.name = nameIn.value.trim(); saveProfile(); });
+  nameIn.addEventListener('change', () => { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); nameIn.value = App.profile.name; saveProfile(); } rehi(); });
+  const avBtn = U.h('button.av-big', { onclick: () => avatarPicker(App.profile.avatar, a => { App.profile.avatar = a; avBtn.textContent = a; saveProfile(); rehi(); }) }, App.profile.avatar);
+
+  const codeIn = U.h('input.code-in', { value: (opt.code || '').toUpperCase().slice(0, 4), placeholder: 'ABCD', maxlength: 4, autocapitalize: 'characters', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Code de la partie' });
+  codeIn.addEventListener('input', () => { const v = codeIn.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== codeIn.value) codeIn.value = v; });
+  const doJoin = () => {
+    const c = codeIn.value.toUpperCase();
+    if (!/^[A-Z]{4}$/.test(c)) { toast('Le code fait 4 lettres'); return; }
+    Sfx.play('tap'); Store.set('lastCode', c);
+    if (!Online.send({ t: 'join', code: c })) toast('Pas encore connecté au serveur…');
+  };
+  codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
+
+  const list = U.h('div.ol-list');
+  const urlIn = U.h('input.url-in', { value: Store.get('relayUrl', '') || '', placeholder: ONLINE_URL });
+  s.append(
+    st,
+    U.h('div.profile', null, avBtn, nameIn),
+    U.h('button.menu-btn.c2.need-online', { onclick: () => { Sfx.play('tap'); Online.send({ t: 'create' }); } },
+      U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Créer une partie'), U.h('small', null, 'tu reçois un code à 4 lettres à donner à tes amis'))),
+    U.h('div.info-box.ol-join', null,
+      U.h('label.lbl', null, 'Rejoindre avec un code'),
+      U.h('div.ol-join-row', null, codeIn, U.h('button.btn.need-online', { onclick: doJoin }, 'Rejoindre'))),
+    U.h('h3', null, 'Joueurs connectés ', U.h('span.ol-count')),
+    U.h('p.vote-help', null, 'Invite quelqu\'un : s\'il accepte, tu deviens l\'hôte et vous arrivez dans le salon.'),
+    list,
+    U.h('details.join-help.ol-server', null, U.h('summary', null, '⚙️ Serveur'),
+      U.h('p', null, 'Adresse du relais (laisser vide pour celui par défaut) :'), urlIn,
+      U.h('button.btn.ghost', { onclick: () => { Store.set('relayUrl', urlIn.value.trim()); toast('Serveur enregistré'); Online.stop(); onlineHub(); } }, 'Enregistrer')),
+    U.h('button.link.share-link', { onclick: shareApp }, '📲 Un ami n\'a pas l\'appli ? QR code de téléchargement'));
+  if (opt.code) setTimeout(() => codeIn.focus(), 300);
+  Online.ui.hub = () => { paintStatus(); };
+  paintStatus(); fillOnlineList(list); refreshOnlineLists();
+}
+
+// une partie en ligne commence (code créé, code saisi, invitation acceptée)
+function startOnlineHost() {
+  const R = Online.room;
+  if (App.lobby && App.lobby.online && App.lobby.code === R.code) return;
+  stopAll(true);
+  Online.room = R;
+  startHosting('En ligne · ' + R.code, { online: true, code: R.code, ip: '', port: 0 });
+}
+function startOnlineClient() {
+  const R = Online.room;
+  if (App.client && App.client.code === R.code) return;
+  stopAll(true);
+  Online.room = R;
+  clientSession(h => new OnlineClientNet(h), 'la partie ' + R.code, {
+    back: onlineHub, exit: onlineHub, online: true,
+    fail: (was, why) => {
+      toast({ kicked: 'Tu as été retiré de la partie', closed: 'L\'hôte a quitté la partie', lost: 'La partie a été perdue (connexion trop longtemps coupée)' }[why] || 'Partie terminée', 3500);
+      onlineHub();
+    },
+  });
+}
+
+// code, QR et invitations, dans le salon de l'hôte
+function onlineJoinInfo(L) {
+  const url = onlineJoinUrl(L.code);
+  const qr = U.h('div.qr-box');
+  try { qr.innerHTML = QR.svg(url, 140); } catch (e) { }
+  const share = () => {
+    const txt = 'On joue à La Boîte à Jeux ? Code de la partie : ' + L.code + ' (appli ▸ Jouer en ligne), ou sans l\'appli : ' + url;
+    if (navigator.share) navigator.share({ title: 'La Boîte à Jeux', text: txt }).catch(() => { });
+    else copyText(txt).then(ok => toast(ok ? 'Invitation copiée 📋' : 'Copie impossible'));
+  };
+  const list = U.h('div.ol-list'); fillOnlineList(list);
+  return U.h('div.ol-info', null,
+    U.h('div.ol-code', null, U.h('span', null, 'Code de la partie'), U.h('b.ol-code-big', null, L.code.split('').map(c => U.h('i', null, c)))),
+    U.h('div.join-web', null, qr, U.h('div', null,
+      U.h('div', null, 'Avec l\'appli : ', U.h('b', null, 'Jouer en ligne'), ' ▸ code.'),
+      U.h('div', null, 'Sans l\'appli (iPhone, ordinateur) : scanne le QR code.'),
+      U.h('button.btn.alt.ol-share', { onclick: share }, '✉️ Envoyer le code'))),
+    U.h('h4.ol-h', null, 'Inviter des joueurs connectés ', U.h('span.ol-count')),
+    list);
+}
+
+// invitation reçue
+function showInvite(m) {
+  document.querySelectorAll('.inv-modal').forEach(x => x.remove());
+  if (Online.room) { Online.send({ t: 'answer', to: m.from, ok: false }); return; }
+  Sfx.play('turn');
+  const answer = (ok) => { md.remove(); Online.send({ t: 'answer', to: m.from, ok }); if (ok) toast('C\'est parti !'); };
+  const md = U.h('div.modal.inv-modal', null,
+    U.h('div.inv-av', null, m.av || '🙂'),
+    U.h('p.ask', null, m.name + ' t\'invite à jouer !'),
+    U.h('div.row', null,
+      U.h('button.btn.ghost', { onclick: () => answer(false) }, 'Refuser'),
+      U.h('button.btn', { onclick: () => answer(true) }, 'Accepter')));
+  md.dataset.from = m.from;
+  document.body.append(md);
+}
+
+Online.ui = {
+  status: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); refreshOnlineLists(); netBanner(); },
+  list: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); Online.pending.forEach(id => { if (!Online.list.some(p => p.id === id)) Online.pending.delete(id); }); refreshOnlineLists(); },
+  invite: showInvite,
+  cancelled: (m) => { document.querySelectorAll('.inv-modal').forEach(x => { if (+x.dataset.from === m.from) { x.remove(); toast('Invitation annulée'); } }); },
+  declined: (m) => { Online.pending.delete(m.from); if (m.name) toast(m.name + ' ne peut pas jouer maintenant'); refreshOnlineLists(); },
+  accepted: (m) => { Online.pending.delete(m.from); refreshOnlineLists(); },
+  room: (m) => { document.querySelectorAll('.inv-modal').forEach(x => x.remove()); Online.pending.clear(); if (m.role === 'host') startOnlineHost(); else startOnlineClient(); },
+  err: (m) => toast(m.msg || 'Erreur', 3500),
+};
+
 /* ======================= DÉMARRAGE ======================= */
 document.addEventListener('pointerdown', () => Sfx.ensure(), { once: true });
 document.addEventListener('contextmenu', e => e.preventDefault());
-home();
+(function () {
+  // lien d'invitation (QR code de l'hôte) : …/?code=ABCD
+  let code = null; try { code = new URLSearchParams(location.search).get('code'); } catch (e) { }
+  if (code && /^[A-Za-z]{4}$/.test(code)) { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); } onlineHub({ code }); }
+  else home();
+})();
 // dans l'appli (souvent hôte d'un salon) : on prépare le dictionnaire de « Chasse aux mots » en arrière-plan
 if (Bridge) setTimeout(() => { if (window.loadMots) window.loadMots(); }, 3000);

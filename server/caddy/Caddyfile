@@ -1,0 +1,17 @@
+{
+	# Cops (ou autre) garde les ports 80/443 : ce Caddy-ci écoute sur 32080 / 32443
+	http_port 32080
+	https_port 32443
+}
+
+{$DOMAIN}:32443 {
+	tls {
+		dns duckdns {$DUCKDNS_TOKEN}
+	}
+	encode zstd gzip
+	reverse_proxy relay:8080
+}
+
+http://{$DOMAIN}:32080 {
+	redir https://{$DOMAIN}:32443{uri} permanent
+}

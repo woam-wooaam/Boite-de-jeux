@@ -117,3 +117,141 @@ const Discovery = {
   },
   stop() { this.cb = null; if (Bridge && Bridge.stopDiscovery) Bridge.stopDiscovery(); },
 };
+
+/* ======================= EN LIGNE (4G / internet) =======================
+   Un relais sur internet (server/relay.js) met les joueurs en relation : liste des joueurs connectés,
+   invitations, codes de partie à 4 lettres. Il relaie des messages opaques ; le téléphone de l'hôte
+   calcule la partie, exactement comme en WiFi. OnlineHostNet / OnlineClientNet ont la même interface
+   que HostNet / ClientNet : le salon et les jeux ne voient pas la différence. */
+const ONLINE_V = 1;                                         // version du protocole des parties
+const ONLINE_URL = 'wss://boiteajeux.duckdns.org:32443';    // relais par défaut
+
+function onlineUrl() {
+  try { const q = new URLSearchParams(location.search).get('relay'); if (q) return q; } catch (e) { }
+  const custom = Store.get('relayUrl', '');
+  if (custom) return custom;
+  if (location.protocol === 'https:') return 'wss://' + location.host;   // jeu web servi par le relais
+  return ONLINE_URL;
+}
+
+const Online = {
+  ws: null, want: false, ok: false, state: 'off', id: null, list: [], room: null, sink: null, ui: {}, fails: 0, last: 0, resuming: false,
+  profile: () => ({ name: 'Joueur', av: '🙂' }),
+  start() {
+    this.want = true;
+    if (!this.ws) this.open();
+    if (!this.hbT) this.hbT = setInterval(() => this.heartbeat(), 5000);
+    this.emit('status');
+  },
+  emit(k, m) { const f = this.ui[k]; if (f) { try { f(m); } catch (e) { console.error(e); } } },
+  open() {
+    clearTimeout(this.rt);
+    let ws;
+    this.state = 'connecting'; this.emit('status');
+    try { ws = this.ws = new WebSocket(onlineUrl()); } catch (e) { this.ws = null; this.closed(null); return; }
+    const to = setTimeout(() => { if (this.ws === ws && !this.ok) this.closed(ws); }, 6000);   // 6 s : serveur injoignable
+    ws.onopen = () => { const p = this.profile(); this.send({ t: 'hi', name: p.name, av: p.av, v: ONLINE_V }); };
+    ws.onmessage = ev => { if (this.ws !== ws) return; this.last = Date.now(); let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this.handle(m); };
+    ws.onclose = () => { clearTimeout(to); this.closed(ws); };
+    ws.onerror = () => { };
+  },
+  // connexion perdue : on réessaie toutes les 2 s tant que le joueur n'a pas quitté le mode en ligne
+  closed(ws) {
+    if (ws && this.ws !== ws) return;
+    if (ws) { ws.onclose = ws.onmessage = ws.onopen = null; try { ws.close(); } catch (e) { } }
+    this.ws = null; this.id = null;
+    if (!this.ok) this.fails++;
+    this.ok = false; this.state = this.want ? 'retry' : 'off';
+    this.emit('status');
+    if (this.want) this.rt = setTimeout(() => this.open(), this.fails > 3 ? 4000 : 2000);
+  },
+  heartbeat() {
+    if (!this.want) return;
+    if (this.ok) {
+      // pas de réponse depuis 20 s : la connexion est morte même si le téléphone ne l'a pas vu
+      if (Date.now() - this.last > 20000) { this.closed(this.ws); return; }
+      this.send({ t: 'hb' });
+    }
+  },
+  handle(m) {
+    const s = this.sink, R = this.room;
+    switch (m.t) {
+      case 'you':
+        this.id = m.id; this.ok = true; this.fails = 0; this.state = 'ok';
+        // retour après une coupure : on reprend sa partie
+        if (R && R.role === 'host') { this.resuming = true; this.send({ t: 'rehost', code: R.code, key: R.key, peers: s && s.peers ? [...s.peers] : [] }); }
+        else if (R && R.role === 'client') { this.resuming = true; this.send({ t: 'join', code: R.code, cid: R.cid, ck: R.ck }); }
+        this.emit('status');
+        break;
+      case 'hb': break;
+      case 'list': this.list = (m.players || []).filter(p => p.id !== this.id); this.emit('list'); break;
+      case 'room':
+        this.resuming = false;
+        this.room = m.role === 'host' ? { code: m.code, role: 'host', key: m.key } : { code: m.code, role: 'client', cid: m.cid, ck: m.ck };
+        if (s && s.code === m.code) s.onRoom(m); else this.emit('room', m);
+        break;
+      case 'err':
+        if (this.resuming && s) { this.resuming = false; this.room = null; this.sink = null; s.onLost(m); }
+        else this.emit('err', m);
+        break;
+      case 'peer': case 'gone': case 'away': case 'back': case 'msg': {
+        if (!s || (m.code && m.code !== s.code)) return;   // message d'une ancienne partie : ignoré
+        if (m.t === 'gone' && m.id === 0) { this.room = null; this.sink = null; }
+        const fn = s['on' + m.t[0].toUpperCase() + m.t.slice(1)];
+        if (fn) fn.call(s, m);
+        break;
+      }
+      default: this.emit(m.t, m);   // invite, declined, cancelled, accepted
+    }
+  },
+  send(o) { if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(o)); return true; } return false; },
+  leaveRoom() { if (this.room) this.send({ t: 'leave' }); this.room = null; this.sink = null; },
+  stop() {
+    this.want = false; this.leaveRoom();
+    clearTimeout(this.rt); clearInterval(this.hbT); this.hbT = null;
+    const ws = this.ws; this.ws = null; this.ok = false; this.state = 'off'; this.list = [];
+    if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { } }
+    this.emit('status');
+  },
+};
+
+class OnlineHostNet {
+  constructor(h) {
+    this.h = h; this.code = Online.room.code; this.peers = new Set();
+    Online.sink = this;
+    setTimeout(() => { if (Online.sink === this) h.onOpen && h.onOpen(); }, 0);
+  }
+  onPeer(m) { this.peers.add(m.id); this.h.onJoin && this.h.onJoin(m.id, m); }
+  onGone(m) { this.peers.delete(m.id); this.h.onLeave(m.id); }
+  onAway(m) { this.h.onAway && this.h.onAway(m.id); }
+  onBack(m) { }
+  onMsg(m) { let o; try { o = JSON.parse(m.d); } catch (e) { return; } this.h.onMsg(m.from, o); }
+  // retour de l'hôte après une coupure : ceux qui sont partis entre-temps sont retirés
+  onRoom(m) {
+    const still = new Set((m.peers || []).map(p => p.id));
+    [...this.peers].forEach(id => { if (!still.has(id)) this.onGone({ id }); });
+    still.forEach(id => this.peers.add(id));
+    this.h.onBack && this.h.onBack();
+  }
+  onLost() { this.h.onClose && this.h.onClose(true); }
+  sendAll(obj) { Online.send({ t: 'msg', d: JSON.stringify(obj) }); }
+  send(id, obj) { Online.send({ t: 'msg', d: JSON.stringify(obj), to: id }); }
+  kick(id) { Online.send({ t: 'kick', id }); this.peers.delete(id); }
+  close() { if (Online.sink === this) Online.leaveRoom(); }
+}
+
+class OnlineClientNet {
+  constructor(h) {
+    this.h = h; this.code = Online.room.code; this.open = true;
+    Online.sink = this;
+    setTimeout(() => { if (Online.sink === this) h.onOpen && h.onOpen(); }, 0);
+  }
+  onMsg(m) { let o; try { o = JSON.parse(m.d); } catch (e) { return; } this.h.onMsg(o); }
+  onRoom() { this.h.onOpen && this.h.onOpen(); }                       // on revient après une coupure : on se représente
+  onAway(m) { if (m.id === 0 && this.h.onHostAway) this.h.onHostAway(true); }
+  onBack(m) { if (m.id === 0) { this.h.onHostAway && this.h.onHostAway(false); this.h.onOpen && this.h.onOpen(); } }
+  onGone(m) { if (m.id === 0) { this.open = false; this.h.onClose && this.h.onClose(true, m.kicked ? 'kicked' : 'closed'); } }
+  onLost() { this.open = false; this.h.onClose && this.h.onClose(true, 'lost'); }
+  send(obj) { Online.send({ t: 'msg', d: JSON.stringify(obj) }); }
+  close() { this.open = false; if (Online.sink === this) Online.leaveRoom(); }
+}

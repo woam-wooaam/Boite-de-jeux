@@ -8,6 +8,7 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 |---|---|
 | **Sur cet appareil** | 1 à 4 joueurs sur le même téléphone. Les places libres peuvent être prises par des robots. |
 | **Salon WiFi** | Un téléphone crée un salon, les autres le rejoignent. Chacun joue sur son propre téléphone. |
+| **En ligne** | En 4G ou de loin : code de partie à 4 lettres ou invitation d'un joueur connecté, jusqu'à 4 joueurs. |
 
 ## 📲 Installer l'appli
 
@@ -71,6 +72,17 @@ Bonus : un appareil **sans l'application** (iPhone, tablette, ordinateur) peut a
 
 Si un joueur quitte la partie, un robot le remplace.
 
+## Jouer en ligne (4G)
+
+1. Chacun touche **Jouer en ligne**. La liste des joueurs connectés s'affiche.
+2. Soit tu touches **Inviter** à côté d'un joueur : s'il accepte, tu deviens l'hôte. Soit tu touches **Créer une partie** et tu donnes le **code à 4 lettres** (ou le QR code, ou **Envoyer le code**).
+3. Les autres saisissent le code et touchent **Rejoindre**. Sans l'appli (iPhone, ordinateur), le QR code ouvre la version web du jeu, déjà sur la partie.
+4. Ensuite, c'est le même salon qu'en WiFi : votes, tirage au sort, robots.
+
+En cas de coupure (tunnel, changement de réseau), la place est gardée **90 s** et la partie reprend toute seule. Au bout de 15 s, un robot joue à la place de l'absent en attendant son retour.
+
+Le relais tourne sur un petit serveur (Raspberry Pi) : voir [`server/README.md`](server/README.md). Adresse par défaut : `wss://boiteajeux.duckdns.org:32443` (modifiable dans **Jouer en ligne ▸ ⚙️ Serveur**).
+
 ## Construire l'APK
 
 ### Option 1 — Android Studio (le plus simple)
@@ -129,9 +141,11 @@ app/src/main/
     ├── js/net.js           réseau (hôte / invité)
     ├── js/app.js           écrans : accueil, réglages, salon
     └── js/games/*.js       un fichier par jeu
+server/                     relais en ligne (Node.js + ws, Docker, Caddy + DuckDNS)
 ```
 
 - Le téléphone hôte fait tourner la partie (règles + robots) et envoie l'état du jeu aux invités ; les invités n'envoient que leurs actions.
+- En ligne, le relais ne connaît pas les jeux : il relaie les mêmes messages entre l'hôte et ses invités (`OnlineHostNet` / `OnlineClientNet` ont la même interface que le transport WiFi).
 - Port réseau : **47777** (TCP). Service mDNS : `_boiteajeux._tcp`.
 - Ajouter un jeu : créer `js/games/monjeu.js` avec `registerGame({ id, name, init, act, render, ... })` et l'ajouter dans `index.html`.
 

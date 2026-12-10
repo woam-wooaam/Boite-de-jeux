@@ -1,0 +1,43 @@
+# Relais en ligne de La Boîte à Jeux
+#   cp .env.example .env   (puis mettre le jeton DuckDNS)
+#   docker compose up -d --build
+# Adresse dans l'appli : wss://boiteajeux.duckdns.org:32443
+name: boiteajeux
+
+services:
+  relay:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Europe/Paris}
+
+  caddy:
+    build: ./caddy
+    restart: unless-stopped
+    depends_on: [relay]
+    ports:
+      - "32080:32080"
+      - "32443:32443"
+    environment:
+      - DOMAIN=${DOMAIN}
+      - DUCKDNS_TOKEN=${DUCKDNS_TOKEN}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # met à jour l'adresse IP de boiteajeux.duckdns.org (inutile si un autre conteneur le fait déjà)
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    restart: unless-stopped
+    environment:
+      - SUBDOMAINS=${DUCKDNS_SUBDOMAIN}
+      - TOKEN=${DUCKDNS_TOKEN}
+      - TZ=${TZ:-Europe/Paris}
+    profiles: ["duckdns"]
+
+volumes:
+  caddy_data:
+  caddy_config:
