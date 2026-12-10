@@ -32,7 +32,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
-| 🐹 Tape-taupe | 1–4 | oui | Chacun sa grille, mêmes apparitions pour tous, 40 s |
+| 🐹 Tape-taupe | 1–4 | oui | Combos, frénésie finale, 9 bêtes (pièges, bonus, attaques), grille partagée ou une chacun, 30–60 s, 3×3 ou 4×4 |
 | 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s |
 | ➗ Duel de calcul | 1–4 | oui | 3 niveaux (CP → tables et divisions) |
 | 🎨 Bataille de peinture | 1–4 | oui | Joystick, tirs de peinture qui étourdissent, encre à recharger, 3 arènes avec obstacles, bonus 💣⭐⚡ |
