@@ -161,9 +161,11 @@
   // placement à la main : glisser pour déplacer, toucher pour tourner
   function enablePlacement(root, grid, s, me, v) {
     const n = s.n, ships = s.boards[me].ships;
+    // case sous le doigt, d'après la position réelle des cases (la grille n'est pas toujours parfaitement carrée)
     const cellAt = e => {
-      const r = grid.getBoundingClientRect(), pad = 4, gap = 2, cs = (r.width - pad * 2 - gap * n) / (n + 1);
-      return [Math.floor((e.clientX - r.left - pad) / (cs + gap)) - 1, Math.floor((e.clientY - r.top - pad) / (cs + gap)) - 1];
+      const cs = grid.querySelectorAll('.bn-c'), a = cs[0].getBoundingClientRect(), b = cs[cs.length - 1].getBoundingClientRect();
+      const cw = (b.right - a.left) / n, ch = (b.bottom - a.top) / n;
+      return [Math.floor((e.clientX - a.left) / cw), Math.floor((e.clientY - a.top) / ch)];
     };
     grid.addEventListener('pointerdown', e => {
       const [cx, cy] = cellAt(e); if (cx < 0 || cy < 0 || cx >= n || cy >= n) return;
@@ -220,6 +222,9 @@
           U.h('button.btn.alt', { onclick: () => v.send(me, { t: 'shuffle' }) }, '🔀 Mélanger'),
           U.h('button.btn', { onclick: () => v.send(me, { t: 'ready' }) }, '✅ Prêt !')));
       } else root.append(U.h('p.center', null, '✅ Prêt ! En attente des autres capitaines…'));
+      // écran bas (paysage, tablette) : la grille rétrécit pour tenir sans défiler (glisser sur la grille déplace les bateaux, il ne fait pas défiler)
+      const over = root.scrollHeight - root.clientHeight;
+      if (over > 0 && root.clientHeight > 0) grid.style.width = Math.max(170, grid.getBoundingClientRect().width - over) + 'px';
       return;
     }
     const L = s.lastShot, fresh = !!(L && L.n && L.n !== root._seen);
