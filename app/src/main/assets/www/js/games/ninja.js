@@ -8,8 +8,10 @@
   const VH = 170, CHK = 90, DT = 1 / 60, JT = 0.3, DUR = 90;
   const BASE = [38, 48, 58, 68];                          // hauteur moyenne de chaque ninja dans l'écran
   // elle ondule lentement : les ninjas se croisent de temps en temps (c'est là qu'on peut se donner des coups de pied)
-  const baseOf = (s, i) => BASE[i] + (s.multi ? 6 * Math.sin(s.t * 0.33 + i * 1.9) : 0);
-  const speedAt = (cam) => 30 + 42 * (1 - Math.exp(-cam / 6000));
+  const baseOf = (s, i) => BASE[i];
+  // vitesse de montée (mult = option Lente / Normale / Rapide) et durée d'un saut (plus court quand ça va plus vite)
+  const speedAt = (cam, mult) => (30 + 42 * (1 - Math.exp(-cam / 6000))) * (mult || 1);
+  const jtOf = (mult) => JT / Math.sqrt(mult || 1);
   const ITEMS = ['shield', 'shield', 'magnet', 'slow', 'smoke', 'banana', 'star'];
   const ICON = { shield: '🛡️', magnet: '🧲', slow: '⏳', smoke: '💨', banana: '🍌', star: '⭐' };
   const THEMES = ['ville', 'bambous', 'chateau', 'nuages'];
@@ -21,13 +23,13 @@
 
   /* ---------- un morceau de tour (même graine = même tour pour tout le monde) ---------- */
   const CACHE = {};
-  function chunk(seed, k, multi) {
-    const key = seed + ':' + k + ':' + (multi ? 1 : 0);
+  function chunk(seed, k, multi, mult) {
+    const key = seed + ':' + k + ':' + (multi ? 1 : 0) + ':' + (mult || 1);
     if (CACHE[key]) return CACHE[key];
     const r = rng(seed * 7919 + k * 104729), y0 = k * CHK, d = Math.min(1, k / 55);
     const P = { hz: [], mobs: [], coins: [], items: [] };
     if (k >= 2) {
-      const v = speedAt(y0), M = v * 0.36 + NH + 8;      // place pour changer de mur entre deux pièges opposés
+      const v = speedAt(y0, mult), M = v * jtOf(mult) * 1.2 + NH + 8;      // place pour changer de mur entre deux pièges opposés
       let y = y0 + M / 2, last = -1, lastEnd = y;
       const nHz = 1 + Math.floor(r() * (1.4 + d * 2.2));
       for (let i = 0; i < nHz; i++) {
@@ -73,12 +75,12 @@
   }
   const ov = (ax, ay, aw, ah, bx, by, bw, bh) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
   function ninjaRect(n) { return [n.x - NW / 2 + 0.8, n.h + 0.8, NW - 1.6, NH - 1.6]; }
-  function chunksNear(s, y0, y1) { const out = []; for (let k = Math.floor(y0 / CHK); k <= Math.floor(y1 / CHK); k++) if (k >= 0) out.push([k, chunk(s.seed, k, s.multi)]); return out; }
+  function chunksNear(s, y0, y1) { const out = []; for (let k = Math.floor(y0 / CHK); k <= Math.floor(y1 / CHK); k++) if (k >= 0) out.push([k, chunk(s.seed, k, s.multi, s.mult)]); return out; }
 
   /* ---------- les ninjas ---------- */
   function newNinja(i) { return { side: i % 2, air: -1, from: 0, to: 0, jt: JT, x: i % 2 ? XR : XL, h: BASE[i], alive: true, stun: 0, inv: 0, shield: 0, dash: 0, wings: 0, magnet: 0, smoke: 0, banana: 0, q: 0, oilAt: 0, sl: { bird: 0, sq: 0 }, score: 0, best: 0, falls: 0, kicks: 0, slices: 0, coins: 0, respawn: 0, dead: 0, fx: null }; }
   function startJump(s, n) {
-    n.air = 0; n.from = n.side; n.to = 1 - n.side; n.jt = n.banana ? JT * 1.8 : JT; n.wob = n.banana ? 1 : 0; n.banana = 0; n.q = 0;
+    n.air = 0; n.from = n.side; n.to = 1 - n.side; n.jt = jtOf(s.mult) * (n.banana ? 1.8 : 1); n.wob = n.banana ? 1 : 0; n.banana = 0; n.q = 0;
   }
   function slice(s, i, m) {
     const n = s.ninjas[i];
@@ -108,7 +110,7 @@
   // un pas du monde (partagé) : caméra, apparitions, ennemis
   function worldStep(s) {
     const slow = s.slowUntil > s.t ? 0.55 : 1;
-    s.v = speedAt(s.cam) * slow;
+    s.v = speedAt(s.cam, s.mult) * slow;
     s.cam += s.v * DT; s.t += DT;
     const top = s.cam + VH + 6;
     chunksNear(s, s.cam - 20, top + 4).forEach(([k, P]) => {
@@ -117,7 +119,7 @@
         if (s.spawned[id] || m.y > top) return;
         s.spawned[id] = 1;
         const d = Math.min(1, k / 55);
-        const vs = m.k === 'bird' ? 8 + 10 * d : m.k === 'sq' ? 18 + 16 * d + m.sp * 6 : 40 + 22 * d;
+        const vs = (m.k === 'bird' ? 8 + 10 * d : m.k === 'sq' ? 18 + 16 * d + m.sp * 6 : 40 + 22 * d) * s.mult;
         // équité : là où il croisera les ninjas, il faut pouvoir se réfugier sur l'autre mur
         const blocked = (side) => s.ninjas.some((n, i) => {
           if (!n.alive) return false;
@@ -129,7 +131,7 @@
         else if (blocked(1 - side)) { side = 1 - side; if (blocked(1 - side)) return; }
         const x = m.k === 'bird' ? (side ? W - WT - 4 : WT + 4) : (side ? W - WT - 3 : WT + 3);
         const mob = { id, k: m.k, side, x, y: top, vx: 0, vy: 0, w: 6, h: 5 };
-        if (m.k === 'bird') { mob.vx = (side ? -1 : 1) * (24 + 12 * d + m.sp * 6); mob.vy = -vs; mob.w = 7; }
+        if (m.k === 'bird') { mob.vx = (side ? -1 : 1) * (24 + 12 * d + m.sp * 6) * Math.sqrt(s.mult); mob.vy = -vs; mob.w = 7; }
         else if (m.k === 'sq') mob.vy = -vs;
         else { mob.vy = -vs; mob.w = 5; }
         s.mobs.push(mob);
@@ -168,7 +170,7 @@
       }
     } else {
       // fin des ailes : retour au mur le plus proche
-      if (Math.abs(n.x - (n.side ? XR : XL)) > 1) { const tgt = n.x < 50 ? 0 : 1; n.from = 1 - tgt; n.to = tgt; n.air = 0.5; n.jt = JT; n.wob = 0; }
+      if (Math.abs(n.x - (n.side ? XR : XL)) > 1) { const tgt = n.x < 50 ? 0 : 1; n.from = 1 - tgt; n.to = tgt; n.air = 0.5; n.jt = jtOf(s.mult); n.wob = 0; }
       if (n.oilAt && s.t >= n.oilAt) { n.oilAt = 0; if (onOil(s, n)) startJump(s, n); }
     }
     const R = ninjaRect(n), flying = n.air >= 0 || n.dash > s.t || n.wings > s.t;
@@ -227,39 +229,6 @@
       s.att = { t, from: i, to: others, n: (s.att ? s.att.n : 0) + 1 };
     }
   }
-  // coups de pied entre ninjas
-  function kicks(s) {
-    const N = s.ninjas;
-    for (let a = 0; a < N.length; a++) for (let b = a + 1; b < N.length; b++) {
-      const A = N[a], B = N[b];
-      if (!A.alive || !B.alive) continue;
-      const key = a + '-' + b; if (s.kcd[key] > s.t || s.t < 3) continue;   // pas de coups de pied les 3 premières secondes
-      const ra = ninjaRect(A), rb = ninjaRect(B);
-      if (!ov(ra[0] - 1, ra[1] - 1.5, ra[2] + 2, ra[3] + 3, rb[0] - 1, rb[1] - 1.5, rb[2] + 2, rb[3] + 3)) continue;   // zone de coup de pied un peu plus haute que le ninja
-      // on ne frappe que celui vers qui on saute (pas celui qu'on quitte)
-      const aAir = A.air >= 0 && (B.air >= 0 || (B.side === A.to && A.air > 0.45)), bAir = B.air >= 0 && (A.air >= 0 || (A.side === B.to && B.air > 0.45));
-      if (!aAir && !bAir) continue;
-      s.kcd[key] = s.t + 0.6;
-      if (aAir && bAir) {
-        // choc en plein vol : chacun repart vers son mur
-        [A, B].forEach(n => { const f = n.from; n.from = n.to; n.to = f; n.air = 1 - n.air; n.inv = Math.max(n.inv, s.t + 0.7); });
-        s.ev = { k: 'clash', x: (A.x + B.x) / 2, y: (A.h + B.h) / 2, n: (s.ev ? s.ev.n : 0) + 1 }; fx(s, 'flip');
-      } else {
-        const kicker = aAir ? a : b, vic = aAir ? b : a, V = N[vic];
-        if (V.kickSafe > s.t) continue;                          // il vient d'en recevoir un : protégé un instant
-        s.kcd[key] = s.t + 2;
-        N[kicker].kicks++; addPts(s, kicker, 15);
-        s.ev = { k: 'kick', x: V.x, y: V.h + NH / 2, p: kicker, q: vic, n: (s.ev ? s.ev.n : 0) + 1 };
-        if (V.shield) { V.shield = 0; V.inv = s.t + 1; fx(s, 'flip'); continue; }
-        if (V.inv > s.t || V.dash > s.t || V.wings > s.t) continue;
-        // éjecté vers l'autre mur (d'où vient l'attaquant), en vol qui tangue
-        V.stun = s.t + 0.2; V.kickSafe = s.t + 1.6; V.q = 0; V.inv = Math.max(V.inv, s.t + 0.3);
-        V.from = V.side; V.to = 1 - V.side; V.air = 0; V.jt = JT * 1.35; V.wob = 1;
-        fx(s, 'boom');
-      }
-    }
-  }
-
   /* ---------- robots : ils simulent « rester » et « sauter maintenant » ---------- */
   const BOT = {
     '1': { think: 0.26, hz: 0.75, err: 0.05, greed: 0.15, react: 0.22, daze: 0.14, dz: 0.8 },
@@ -279,11 +248,11 @@
   }
   function simBot(s, i, jumpNow, horizon) {
     const n = s.ninjas[i], L = BOT[s.lvl] || BOT['2'];
-    let side = n.side, air = jumpNow ? 0 : -1, from = side, to = 1 - side, jt = n.banana && jumpNow ? JT * 1.8 : JT;
+    let side = n.side, air = jumpNow ? 0 : -1, from = side, to = 1 - side, jt = jtOf(s.mult) * (n.banana && jumpNow ? 1.8 : 1);
     let cam = s.cam, h = n.h, t = s.t, reward = 0, reflex = null;
     const step = DT * 2, base = baseOf(s, i);
     for (let k = 0; t < s.t + horizon; k++) {
-      const v = speedAt(cam) * (s.slowUntil > t ? 0.55 : 1);
+      const v = speedAt(cam, s.mult) * (s.slowUntil > t ? 0.55 : 1);
       cam += v * step; t += step; h = Math.max(h, cam + base - 40); if (h < cam + base) h = Math.min(cam + base, h + (v + 24) * step);
       let x;
       if (air >= 0) {
@@ -293,7 +262,7 @@
       } else {
         x = side ? XR : XL;
         // réflexe : si ça va taper sur ce mur dans un instant, on saute
-        if (danger(s, n, x, h, false, t + L.react) === 2 || danger(s, n, x, h, false, t + 0.08) === 2) { air = 0; from = side; to = 1 - side; jt = JT; if (reflex == null) reflex = t - s.t; }
+        if (danger(s, n, x, h, false, t + L.react) === 2 || danger(s, n, x, h, false, t + 0.08) === 2) { air = 0; from = side; to = 1 - side; jt = jtOf(s.mult); if (reflex == null) reflex = t - s.t; }
       }
       const dg = danger(s, n, x, h, air >= 0, t);
       if (dg === 2) return { die: t - s.t, reward, reflex };
@@ -320,11 +289,6 @@
     // rester n'est sûr que si on saute au dernier moment : c'est maintenant (avant la prochaine réflexion)
     else if (stay.reflex != null && stay.reflex < L.think * 1.6 + 0.05 && jump.die >= stay.die) go = true;
     else if (stay.die === Infinity && jump.die === Infinity && jump.reward > 6 && Math.random() < L.greed) go = true;
-    // un adversaire en face, à la même hauteur : coup de pied !
-    if (!go && stay.die === Infinity && jump.die === Infinity && Math.random() < L.greed * 0.3) {
-      const opp = s.ninjas.find((o, j) => j !== i && o.alive && o.air < 0 && o.side !== n.side && !(o.kickSafe > s.t) && Math.abs(o.h - n.h) < 8);
-      if (opp) go = true;
-    }
     // les robots se trompent parfois, mais seulement quand ce n'est pas mortel (sauf les apprentis, de temps en temps)
     if (Math.random() < L.err && ((stay.die === Infinity && jump.die === Infinity) || (s.lvl === '1' && Math.random() < 0.25))) go = !go;
     if (go) startJump(s, n);
@@ -332,8 +296,9 @@
 
   registerGame({
     id: 'ninja', name: 'Ninja Grimpe', emoji: '🥷', color: '#e63946',
-    tag: 'Saute de mur en mur, tranche, pousse les autres !', seats: { min: 1, max: 4 },
+    tag: 'Saute de mur en mur et tranche tout !', seats: { min: 1, max: 4 },
     options: [
+      { key: 'speed', label: 'Vitesse', choices: [['1', 'Lente'], ['1.35', 'Normale'], ['1.7', 'Rapide']], def: '1.35' },
       { key: 'mode', label: 'But', choices: [['last', 'Dernier debout'], ['score', 'Meilleur score (90 s)']], def: 'last' },
       { key: 'lvl', label: 'Force des robots', choices: [['1', 'Apprentis'], ['2', 'Ninjas'], ['3', 'Maîtres']], def: '2' },
     ],
@@ -341,13 +306,13 @@
       '<p>Collé au mur, tout te fait tomber : balcons, pics, volets qui s\'ouvrent, lasers qui clignotent… et les ennemis (🐦 oiseaux, 🐿️ écureuils, 🪴 pots qui tombent, ✴️ shurikens des ninjas embusqués). <b>En plein saut, tu les tranches !</b> Le mur huilé (noir brillant) te fait glisser : tu ressautes tout seul.</p>' +
       '<p>Tranche 3 écureuils → <b>sprint</b> invincible. 3 oiseaux → <b>ailes</b>. Un shuriken → <b>tourbillon</b> qui nettoie tout.</p>' +
       '<p>Bonus : 🛡️ bouclier, 🧲 aimant à pièces, ⏳ ralenti. Contre les autres : 💨 fumée, 🍌 peau de banane (leur prochain saut part de travers), ⭐ grand shuriken lancé sur le premier.</p>' +
-      '<p>🦶 <b>Saute sur un autre ninja</b> pour lui donner un coup de pied : il est éjecté vers l\'autre mur en tanguant (+15 points). Deux ninjas qui se croisent en plein vol rebondissent chacun vers leur mur.</p>' +
-      '<p><b>Dernier debout</b> : une chute et c\'est fini. <b>Meilleur score</b> : 90 s, on repart après chaque chute (−10) ; 1 point par mètre, 10 par ennemi, 5 par pièce, 15 par coup de pied.</p>',
+      '<p>Les ninjas se croisent sans se gêner : chacun sa course, sur la même tour.</p>' +
+      '<p><b>Dernier debout</b> : une chute et c\'est fini. <b>Meilleur score</b> : 90 s, on repart après chaque chute (−10) ; 1 point par mètre, 10 par ennemi, 5 par pièce.</p>',
     init(players, o, now) {
       const seed = 1 + U.rnd(1e6);
       return {
         players, seed, multi: players.length > 1, mode: players.length > 1 ? (o.mode || 'last') : 'last', lvl: o.lvl || '2',
-        ninjas: players.map((_, i) => newNinja(i)), cam: 0, v: speedAt(0), t: 0, startAt: now + 3200, cd: 4,
+        ninjas: players.map((_, i) => newNinja(i)), cam: 0, v: speedAt(0, +o.speed || 1.35), mult: +o.speed || 1.35, t: 0, startAt: now + 3200, cd: 4,
         mobs: [], spawned: {}, shot: {}, gone: {}, kcd: {}, slowUntil: 0, solo: players.length === 1, over: false,
       };
     },
@@ -369,7 +334,6 @@
         if (s.over) break;
         worldStep(s);
         s.players.forEach((pl, i) => { if (pl.bot) botThink(s, i); ninjaStep(s, i); });
-        kicks(s);
         // chunks passés : on fait le ménage
         if (k === 0) { const lim = Math.floor((s.cam - 60) / CHK); for (const id in s.gone) if (+id.slice(1).split(':')[0] < lim) delete s.gone[id]; for (const id in s.spawned) if (+id.split(':')[0] < lim) delete s.spawned[id]; for (const id in s.shot) if (+id.split(':')[0] < lim) delete s.shot[id]; }
         const alive = s.ninjas.map((n, i) => n.alive ? i : -1).filter(i => i >= 0);
@@ -386,7 +350,7 @@
           else if (alive.length) s.winners = alive;
           else { const m = Math.max(...s.ninjas.map(n => n.best)); s.winners = s.ninjas.map((n, i) => n.best === m ? i : -1).filter(i => i >= 0); }
         }
-        if (s.over && !s.msg) s.msg = s.ninjas.map((n, i) => s.players[i].avatar + ' ' + (s.mode === 'score' ? n.score + ' pts' : n.best + ' m') + ' · 🗡️' + n.slices + ' 🦶' + n.kicks).join('<br>');
+        if (s.over && !s.msg) s.msg = s.ninjas.map((n, i) => s.players[i].avatar + ' ' + (s.mode === 'score' ? n.score + ' pts' : n.best + ' m') + ' · 🗡️' + n.slices).join('<br>');
       }
       return true;
     },
