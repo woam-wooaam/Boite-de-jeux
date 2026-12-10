@@ -3,6 +3,9 @@
 (function () {
   const H = 10, S = 0.8, G = 42, VMAX = 24, CH = 14, OFF = 3.2, DT = 1 / 120;
   const VIEW = 16;
+  const YF = H - 1 - S / 2, YC = 1 + S / 2, YM = H / 2;   // hauteurs des tirs : au sol, au plafond, au milieu
+  const BL = 1.5, BW = 0.15, SPAWN = 21, WARN = 1.3, GAP = 0.9;                    // longueur, demi-épaisseur, distance d'apparition devant le coureur
+  const VB = (lvl, r) => 8 + lvl * 6 + r() * 3;             // vitesse du tir
 
   // ---------- parcours généré à partir d'une graine (identique chez tous) ----------
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -16,8 +19,8 @@
     const lvl = Math.min(1, k / 30);                   // difficulté croissante
     const gap = () => 2 + r() * (1.5 + lvl * 2.5);
     let type = k < 2 ? 0 : 1 + Math.floor(r() * 9);
-    if (type >= 7 && k < 4) type -= 6;                  // les lasers arrivent après quelques secondes
-    const LZ = [];                                       // lasers du morceau
+    if (type >= 7 && k < 4) type -= 6;                  // les tirs laser arrivent après quelques secondes
+    const LZ = [];                                       // tirs laser du morceau
     switch (type) {
       case 0: floor(0, CH); ceil(0, CH); break;
       case 1: { const a = 3 + r() * 5, g = gap(); floor(0, a); floor(a + g, CH); ceil(0, CH); break; }       // trou au sol
@@ -26,26 +29,44 @@
       case 4: { const a = 3 + r() * 6, h = 2.5 + r() * 2.5; floor(0, CH); ceil(0, CH); if (r() < 0.5) P.push([x0 + a, H - 1 - h, 1.2, h]); else P.push([x0 + a, 1, 1.2, h]); break; } // pilier
       case 5: { const a = 2 + r() * 2, g1 = gap(), b = a + g1 + 2.5 + r() * 1.5, g2 = gap(); floor(0, a); floor(a + g1, CH); ceil(0, b); ceil(b + g2, CH); break; } // trous en quinconce
       case 6: { const a = 2 + r() * 2; floor(0, CH); ceil(0, CH); P.push([x0 + a, H - 1 - 2.2, 1.2, 2.2]); P.push([x0 + a + 5 + r() * 2, 1, 1.2, 2.2 + lvl]); break; } // slalom
-      // lasers au milieu du couloir : on passe dessous ou dessus, mais pas en plein saut !
-      case 7: { const a = 6 + r() * 3; floor(0, CH); ceil(0, CH); LZ.push({ k: 'v', x: x0 + a, y0: 2.4, y1: H - 2.4 }); if (r() < 0.4 + lvl * 0.4) LZ.push({ k: 'v', x: x0 + a + 4.5 + r() * 2, y0: 2.4, y1: H - 2.4 }); break; }
-      case 8: { const a = 5.5 + r() * 1.5, g = gap(); floor(0, a + 4.5); floor(a + 4.5 + g, CH); ceil(0, CH); LZ.push({ k: 'v', x: x0 + a, y0: 2.4, y1: H - 2.4 }); break; } // laser puis trou
-      case 9: { const a = 6 + r() * 1.5, len = 4 + lvl * 2; floor(0, CH); ceil(0, CH); LZ.push({ k: 's', x0: x0 + a, x1: x0 + a + len, per: 2.4 - lvl * 0.8, ph: r() * 6.28 }); break; } // laser qui balaie
+      // tirs de pistolet laser qui volent vers les coureurs : y = hauteur du tir, mx = où il croise le coureur, dly = secondes après le tir précédent
+      case 7: { floor(0, CH); ceil(0, CH); LZ.push({ y: r() < 0.5 ? YF : YC, mx: 5 + r() * 3, dly: 0, vb: VB(lvl, r) }); break; }
+      case 8: { floor(0, CH); ceil(0, CH); const y1 = r() < 0.5 ? YF : YC, y2 = y1 === YF ? YC : YF;   // un en bas, un en haut : il faut retourner deux fois
+        LZ.push({ y: y1, mx: 4 + r() * 2, dly: 0, vb: VB(lvl, r) }); LZ.push({ y: y2, mx: 4, dly: 1.25 - lvl * 0.35 + r() * 0.3, vb: VB(lvl, r) }); break; }
+      case 9: { floor(0, CH); ceil(0, CH); LZ.push({ y: YM, mx: 4 + r() * 3, dly: 0, vb: VB(lvl, r) + 2 });          // tir au milieu : ne pas sauter pile à ce moment
+        if (r() < 0.3 + lvl * 0.5) LZ.push({ y: r() < 0.5 ? YF : YC, mx: 4, dly: 1.1 + r() * 0.4, vb: VB(lvl, r) }); break; }
     }
     P.L = LZ;
     cache[key] = P;
     return P;
   }
-  const sweepY = (L, t) => H / 2 + 2.2 * Math.sin(t * 6.283 / L.per + L.ph);
-  function laserHit(seed, p, t) {
-    const k = Math.floor(p.x / CH);
-    for (let d = -1; d <= 1; d++) {
-      const L = (chunk(seed, Math.max(0, k + d)).L) || [];
-      for (const z of L) {
-        if (z.k === 'v' && p.x + S > z.x - 0.12 && p.x < z.x + 0.12 && p.y + S > z.y0 && p.y < z.y1) return true;
-        if (z.k === 's' && p.x + S > z.x0 && p.x < z.x1) { const y = sweepY(z, t); if (y > p.y + 0.08 && y < p.y + S - 0.08) return true; }
-      }
+  // tirs en vol : [x de la pointe, hauteur, vitesse] ; tau = secondes dans le futur (simulation des robots)
+  function laserHit(p, bolts, tau) {
+    if (!bolts) return false;
+    for (const b of bolts) {
+      const bx = b[0] - b[2] * tau;
+      if (p.x + S > bx + 0.05 && p.x < bx + BL && p.y + S > b[1] - BW && p.y < b[1] + BW) return true;
     }
     return false;
+  }
+  // le pistolet tire quand le tir croisera le coureur au bon endroit (calculé avec la vitesse du moment)
+  function fireBolts(s) {
+    const k0 = Math.floor(s.cam / CH), front = s.cam + OFF;
+    const fired = s.fired || (s.fired = {});
+    for (let k = k0; k <= k0 + 3; k++) {
+      const L = chunk(s.seed, k).L || [];
+      let acc = 0;
+      L.forEach((b, i) => {
+        acc += b.dly;
+        const id = k + ':' + i; if (fired[id]) return;
+        // où le coureur et le tir se croisent ; jamais moins de GAP s après le tir précédent (le temps de se retourner)
+        const meet = Math.max(k * CH + L[0].mx + acc * s.speed, (s.lastMeet || 0) + GAP * s.speed);
+        const dist = Math.max(SPAWN, (s.speed + b.vb) * WARN);      // toujours au moins WARN s pour réagir
+        const travel = s.speed * dist / (s.speed + b.vb);           // chemin du coureur pendant le vol du tir
+        if (front + travel >= meet) { fired[id] = 1; s.lastMeet = meet; s.bolts.push([front + dist, b.y, b.vb]); fx(s, 'pew'); }
+      });
+    }
+    for (const id in fired) if (+id.split(':')[0] < k0 - 1) delete fired[id];
   }
   function platformsNear(seed, x) {
     const k = Math.floor(x / CH);
@@ -53,7 +74,7 @@
   }
 
   // ---------- physique d'un coureur ----------
-  function step(seed, p, cam, speed, t) {
+  function step(seed, p, cam, speed, bolts, tau) {
     const OFFP = OFF + (p.lane || 0);
     const P = platformsNear(seed, p.x);
     p.vy = U.clamp(p.vy + G * p.dir * DT, -VMAX, VMAX);
@@ -75,13 +96,17 @@
     }
     p.x = nx;
     if (p.g && p.q) { p.q = 0; p.dir = -p.dir; p.g = false; }
-    if (laserHit(seed, p, t || 0)) { p.zap = 1; return false; }
+    if (laserHit(p, bolts, tau || 0)) { p.zap = 1; return false; }
     return !(p.x + S < cam - 0.2 || p.y > H + 2 || p.y < -2 - S);
   }
-  function simulateAlive(seed, p0, cam, speed, flip, steps, t0) {
-    const p = Object.assign({}, p0); if (flip) { p.dir = -p.dir; p.g = false; }
-    let c = cam, t = t0 || 0;
-    for (let k = 0; k < steps; k++) { c += speed * DT; t += DT; if (!step(seed, p, c, speed, t)) return k; }
+  // reflip : pas de simulation où le robot redemande un retournement (plan en deux coups)
+  function simulateAlive(seed, p0, cam, speed, flip, steps, bolts, reflip) {
+    const p = Object.assign({}, p0); p.q = 0; if (flip) { p.dir = -p.dir; p.g = false; }
+    let c = cam;
+    for (let k = 0; k < steps; k++) {
+      if (k === reflip) { if (p.g) { p.dir = -p.dir; p.g = false; } else p.q = 1; }
+      c += speed * DT; if (!step(seed, p, c, speed, bolts, (k + 1) * DT)) return k;
+    }
     return steps + (p.x - (c + OFF + (p.lane || 0))) * 5;
   }
 
@@ -151,12 +176,12 @@
       { key: 'speed', label: 'Vitesse', choices: [['4', 'Cool'], ['5.5', 'Normale'], ['7', 'Turbo']], def: '5.5' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Pros']], def: '2' },
     ],
-    rules: '<p>Ton coureur avance tout seul. <b>Tape</b> pour <b>inverser la gravité</b> : il passe du sol au plafond (et inversement) !</p><p>Évite les trous et les murs. Si tu tombes dans le vide ou si tu sors de l\'écran par la gauche, c\'est perdu.</p><p>On ne peut inverser que quand on touche le sol ou le plafond. Ça accélère vite !</p><p>⚡ Attention aux <b>lasers</b> au milieu du couloir : ne saute pas au moment où tu passes devant (et méfie-toi de ceux qui balaient de haut en bas).</p><p>Seul : va le plus loin possible. À plusieurs : le dernier coureur en vie gagne.</p>',
+    rules: '<p>Ton coureur avance tout seul. <b>Tape</b> pour <b>inverser la gravité</b> : il passe du sol au plafond (et inversement) !</p><p>Évite les trous et les murs. Si tu tombes dans le vide ou si tu sors de l\'écran par la gauche, c\'est perdu.</p><p>On ne peut inverser que quand on touche le sol ou le plafond. Ça accélère vite !</p><p>⚡ Attention aux <b>tirs laser</b> qui arrivent en face (un ⚠ rouge prévient au bord de l\'écran) : change de côté pour esquiver ceux du sol ou du plafond, et ne saute pas au moment où passe un tir du milieu.</p><p>Seul : va le plus loin possible. À plusieurs : le dernier coureur en vie gagne.</p>',
     init(players, o, now) {
       const seed = 1 + U.rnd(1e6);
       const n = players.length;
       const runners = players.map((_, i) => { const lane = (i - (n - 1) / 2) * 0.75; return { x: OFF + lane, lane, y: H - 1 - S, vy: 0, dir: 1, g: true, alive: true, q: 0, dist: 0, deadAt: 0 }; });
-      return { players, seed, cam: 0, speed: +o.speed || 5.5, base: +o.speed || 5.5, t: 0, startAt: now + 3200, cd: 4, lvl: o.lvl || '2', runners, solo: players.length === 1, best: 0, over: false };
+      return { players, seed, cam: 0, speed: +o.speed || 5.5, base: +o.speed || 5.5, t: 0, startAt: now + 3200, cd: 4, lvl: o.lvl || '2', runners, bolts: [], fired: {}, solo: players.length === 1, best: 0, over: false };
     },
     score: (s, p) => Math.floor(s.runners[p].dist) + ' m',
     active: s => s.runners.map((r, i) => r.alive ? i : -1).filter(i => i >= 0),
@@ -175,19 +200,29 @@
         if (r.think && now < r.think) return;
         r.think = now + ({ '1': 260, '2': 120, '3': 40 }[s.lvl] || 120);
         const hz = { '1': 58, '2': 70, '3': 100 }[s.lvl] || 70;          // jusqu'où le robot « voit »
-        const keep = simulateAlive(s.seed, r, s.cam, s.speed, false, hz, s.t), flip = simulateAlive(s.seed, r, s.cam, s.speed, true, hz, s.t);
+        let keep = simulateAlive(s.seed, r, s.cam, s.speed, false, hz, s.bolts), flip = simulateAlive(s.seed, r, s.cam, s.speed, true, hz, s.bolts);
+        // les deux choix simples finissent mal : on cherche un plan en deux coups (rester puis se retourner, ou l'inverse)
+        const stepJ = { '1': 0, '2': 10, '3': 6 }[s.lvl] || 10;
+        if (stepJ && Math.max(keep, flip) < hz) {
+          const plan = (fl, best) => { for (let j = 6; best < hz && j < hz - 8; j += stepJ) best = Math.max(best, simulateAlive(s.seed, r, s.cam, s.speed, fl, hz, s.bolts, j)); return best; };
+          keep = plan(false, keep); flip = plan(true, flip);
+        }
         let doFlip = flip > keep + 2;
         const err = ({ '1': 0.03, '2': 0.012, '3': 0.004 }[s.lvl] || 0.012) * (s.speed / s.base);
         // les robots aussi se trompent (les débutants même quand c'est dangereux)
-        const risky = Math.min(keep, flip) < hz * 0.6;
-        if (keep !== flip && Math.random() < err * (risky ? ({ '1': 1, '2': 0.4, '3': 0.1 }[s.lvl] || 0.4) : 1)) doFlip = !doFlip;
+        const risky = Math.min(keep, flip) < hz;                           // l'un des deux choix est mortel (trou, mur, tir laser)
+        if (keep !== flip && Math.random() < err * (risky ? ({ '1': 0.6, '2': 0.12, '3': 0 }[s.lvl] || 0.12) : 1)) doFlip = !doFlip;
         if (doFlip) { r.dir = -r.dir; r.g = false; }
       });
       for (let k = 0; k < 6; k++) {
         s.t += DT; s.speed = s.base + Math.min(9, s.t * 0.13); s.cam += s.speed * DT;   // ça accélère vite !
+        if (!s.bolts) s.bolts = [];
+        fireBolts(s);
+        s.bolts.forEach(b => { b[0] -= b[2] * DT; });
+        s.bolts = s.bolts.filter(b => b[0] + BL > s.cam - 2);
         s.runners.forEach((r, i) => {
           if (!r.alive) return;
-          if (!step(s.seed, r, s.cam, s.speed, s.t)) { r.alive = false; r.deadAt = s.t; s.players[i].out = true; fx(s, r.zap ? 'bad' : 'boom'); }
+          if (!step(s.seed, r, s.cam, s.speed, s.bolts, 0)) { r.alive = false; r.deadAt = s.t; s.players[i].out = true; fx(s, r.zap ? 'bad' : 'boom'); }
           else r.dist = Math.max(r.dist, r.x);
         });
       }
@@ -253,26 +288,32 @@
             const [eX, eY, eW, eH] = rect(x, edge - (y === 0 ? 0.05 : 0), w, 0.05);
             ctx.fillRect(eX, eY, Math.max(eW, 3), Math.max(eH, 3));
           });
-          // lasers
-          const tt = st.t + dt, flick = 0.75 + 0.25 * Math.sin(performance.now() / 40);
-          const beam = (x1, y1, x2, y2) => {
-            const [a, b] = rect(x1, y1, 0, 0), [c, d] = rect(x2, y2, 0, 0);
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = 'rgba(255,40,90,' + (0.25 * flick) + ')'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
-            ctx.strokeStyle = 'rgba(255,90,130,' + (0.6 * flick) + ')'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke();
-            ctx.lineCap = 'butt';
-          };
-          const emitter = (x, y) => { const [X, Y, Wd, Hd] = rect(x - 0.3, y - 0.3, 0.6, 0.6); ctx.fillStyle = '#3c096c'; ctx.fillRect(X, Y, Wd, Hd); ctx.fillStyle = '#ff4d6d'; ctx.fillRect(X + Wd * 0.3, Y + Hd * 0.3, Wd * 0.4, Hd * 0.4); };
-          U.range(Math.ceil(L / CH) + 2).forEach(d => (chunk(st.seed, Math.floor(cam / CH) + d).L || []).forEach(z => {
-            if (z.k === 'v') { if (z.x < cam - 1 || z.x > cam + L + 1) return; beam(z.x, z.y0, z.x, z.y1); emitter(z.x, z.y0 - 0.3); emitter(z.x, z.y1 + 0.3); }
-            else if (z.k === 's') {
-              if (z.x1 < cam - 1 || z.x0 > cam + L + 1) return;
-              const y = sweepY(z, tt);
-              [z.x0, z.x1].forEach(x => { const [X, Y, Wd, Hd] = rect(x - 0.12, 2.6, 0.24, H - 5.2); ctx.fillStyle = '#5a189a'; ctx.fillRect(X, Y, Wd, Hd); emitter(x, y); });
-              beam(z.x0, y, z.x1, y);
+          // tirs laser en vol
+          const flick = 0.8 + 0.2 * Math.sin(performance.now() / 35);
+          const seg = (x1, y1, x2, y2, col, wd) => { const [a, b] = rect(x1, y1, 0, 0), [c, d] = rect(x2, y2, 0, 0); ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+          ctx.lineCap = 'round';
+          (st.bolts || []).forEach(([bx0, by, bv]) => {
+            const bx = bx0 - bv * dt;
+            if (bx > cam + L - 0.2) {
+              // pas encore visible : ⚠ clignotant au bord de l'écran, à la hauteur du tir
+              if (Math.floor(performance.now() / 120) % 2) return;
+              const [X, Y] = rect(cam + L - 0.55, by, 0, 0), r0 = sc * 0.42;
+              ctx.fillStyle = '#ff2d55'; ctx.beginPath();
+              if (vert) { ctx.moveTo(X, Y - r0); ctx.lineTo(X + r0, Y + r0 * 0.7); ctx.lineTo(X - r0, Y + r0 * 0.7); }
+              else { ctx.moveTo(X + r0, Y); ctx.lineTo(X - r0 * 0.7, Y - r0); ctx.lineTo(X - r0 * 0.7, Y + r0); }
+              ctx.closePath(); ctx.fill();
+              ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.round(sc * 0.4) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', X, Y + (vert ? r0 * 0.15 : 0)); ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+              return;
             }
-          }));
+            seg(bx + BL, by, bx + BL + 2.2, by, 'rgba(255,45,85,' + (0.18 * flick) + ')', 10);   // traînée
+            seg(bx, by, bx + BL, by, 'rgba(255,45,85,' + (0.35 * flick) + ')', 22);              // halo
+            seg(bx, by, bx + BL, by, 'rgba(255,110,140,' + (0.85 * flick) + ')', 10);
+            seg(bx + 0.1, by, bx + BL - 0.1, by, '#fff', 4);                                      // cœur blanc
+            const [hx, hy] = rect(bx + 0.12, by, 0, 0);                                              // pointe qui brille
+            ctx.fillStyle = 'rgba(255,200,215,' + (0.55 * flick) + ')'; ctx.beginPath(); ctx.arc(hx, hy, sc * 0.2, 0, 6.283); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx, hy, sc * 0.09, 0, 6.283); ctx.fill();
+          });
+          ctx.lineCap = 'butt';
           const now = performance.now() / 1000;
           st.runners.forEach((r, i) => {
             if (!r.alive && st.t - r.deadAt > 1.2) return;

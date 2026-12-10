@@ -38,7 +38,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🎨 Bataille de peinture | 1–4 | oui | Joystick, tirs de peinture qui étourdissent, encre à recharger, 3 arènes avec obstacles, bonus 💣⭐⚡ |
 | 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
-| 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap ; vue verticale en portrait |
+| 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 6 trous, tir façon lance-pierre |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |

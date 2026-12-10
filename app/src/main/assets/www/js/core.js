@@ -97,6 +97,7 @@ const Sfx = {
       case 'crown': T(784, 0.12, 'triangle'); T(1175, 0.2, 'triangle', 0.15, 0.1); break;
       case 'count': T(520, 0.12, 'square', 0.08); break;
       case 'go': T(1040, 0.25, 'square', 0.08); break;
+      case 'pew': T(1500, 0.16, 'square', 0.04, 0, -1200); T(900, 0.12, 'sawtooth', 0.03, 0.02, -600); break;
     }
   },
 };
