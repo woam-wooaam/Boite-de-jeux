@@ -1096,8 +1096,6 @@ body.paper {
 .ol-share { font-size: 22px !important; padding: 4px 14px !important; margin-top: 8px; }
 .ol-h { margin: 16px 0 4px; font-size: 18px; }
 .paper .ol-h { font-family: 'Caveat', cursive; font-size: 24px; }
-.url-in { width: 100%; font: inherit; font-size: 15px; padding: 8px; border: 1.5px solid currentColor; border-radius: 8px; background: #fff; color: #23307a; }
-.ol-server .btn { margin-top: 8px; font-size: 22px; padding: 4px 16px; }
 .net-banner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; transform: translateX(-50%); z-index: 9000; background: #23307a; color: #fff; font-weight: 800; font-size: 15px; padding: 8px 16px; border-radius: 999px; box-shadow: 0 6px 18px #0006; pointer-events: none; white-space: nowrap; max-width: 94vw; overflow: hidden; text-overflow: ellipsis; animation: netb 1.4s ease-in-out infinite alternate; }
 @keyframes netb { from { opacity: 1; } to { opacity: .75; } }
 .inv-modal .inv-av { font-size: 64px; animation: invb .8s ease-in-out infinite alternate; }

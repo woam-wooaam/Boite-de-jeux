@@ -127,9 +127,11 @@ const ONLINE_V = 1;                                         // version du protoc
 const ONLINE_URL = 'wss://boiteajeux.duckdns.org:32443';    // relais par défaut
 
 function onlineUrl() {
-  try { const q = new URLSearchParams(location.search).get('relay'); if (q) return q; } catch (e) { }
-  const custom = Store.get('relayUrl', '');
-  if (custom) return custom;
+  // adresse fixe, non modifiable dans l'appli ; ?relay= ne sert qu'aux tests sur la machine locale
+  try {
+    const q = new URLSearchParams(location.search).get('relay');
+    if (q && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return q;
+  } catch (e) { }
   if (location.protocol === 'https:') return 'wss://' + location.host;   // jeu web servi par le relais
   return ONLINE_URL;
 }

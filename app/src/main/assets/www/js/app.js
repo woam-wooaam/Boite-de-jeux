@@ -866,7 +866,6 @@ function onlineHub(opt) {
   codeIn.addEventListener('keydown', e => { if (e.key === 'Enter') doJoin(); });
 
   const list = U.h('div.ol-list');
-  const urlIn = U.h('input.url-in', { value: Store.get('relayUrl', '') || '', placeholder: ONLINE_URL });
   s.append(
     st,
     U.h('div.profile', null, avBtn, nameIn),
@@ -878,9 +877,6 @@ function onlineHub(opt) {
     U.h('h3', null, 'Joueurs connectés ', U.h('span.ol-count')),
     U.h('p.vote-help', null, 'Invite quelqu\'un : s\'il accepte, tu deviens l\'hôte et vous arrivez dans le salon.'),
     list,
-    U.h('details.join-help.ol-server', null, U.h('summary', null, '⚙️ Serveur'),
-      U.h('p', null, 'Adresse du relais (laisser vide pour celui par défaut) :'), urlIn,
-      U.h('button.btn.ghost', { onclick: () => { Store.set('relayUrl', urlIn.value.trim()); toast('Serveur enregistré'); Online.stop(); onlineHub(); } }, 'Enregistrer')),
     U.h('button.link.share-link', { onclick: shareApp }, '📲 Un ami n\'a pas l\'appli ? QR code de téléchargement'));
   if (opt.code) setTimeout(() => codeIn.focus(), 300);
   Online.ui.hub = () => { paintStatus(); };

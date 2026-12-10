@@ -81,7 +81,7 @@ Si un joueur quitte la partie, un robot le remplace.
 
 En cas de coupure (tunnel, changement de réseau), la place est gardée **90 s** et la partie reprend toute seule. Au bout de 15 s, un robot joue à la place de l'absent en attendant son retour.
 
-Le relais tourne sur un petit serveur (Raspberry Pi) : voir [`server/README.md`](server/README.md). Adresse par défaut : `wss://boiteajeux.duckdns.org:32443` (modifiable dans **Jouer en ligne ▸ ⚙️ Serveur**).
+Le relais tourne sur un petit serveur (Raspberry Pi) : voir [`server/README.md`](server/README.md). L'adresse du relais est intégrée à l'appli et n'est ni affichée ni modifiable.
 
 ## Construire l'APK
 
