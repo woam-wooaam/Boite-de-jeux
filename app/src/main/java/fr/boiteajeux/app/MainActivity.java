@@ -204,6 +204,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getRepo() {
+            return BuildConfig.UPDATE_REPO;
+        }
+
+        @JavascriptInterface
         public String getVersion() {
             return BuildConfig.VERSION_NAME;
         }

@@ -9,6 +9,16 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | **Sur cet appareil** | 1 à 4 joueurs sur le même téléphone. Les places libres peuvent être prises par des robots. |
 | **Salon WiFi** | Un téléphone crée un salon, les autres le rejoignent. Chacun joue sur son propre téléphone. |
 
+## 📲 Installer l'appli
+
+Scanne ce QR code avec l'appareil photo d'un téléphone Android : il télécharge directement la **dernière version** de l'appli.
+
+<img src="docs/qr-telechargement.png" width="260" alt="QR code de téléchargement">
+
+Lien direct : https://github.com/woam-wooaam/Boite-de-jeux/releases/latest/download/BoiteAJeux.apk
+
+Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même QR code.
+
 ## Jeux et nombre de joueurs
 
 | Jeu | Joueurs | Robots | Remarques |

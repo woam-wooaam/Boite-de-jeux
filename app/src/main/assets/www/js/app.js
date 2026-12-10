@@ -45,6 +45,31 @@ function ask(msg, yes = 'Oui', no = 'Annuler') {
   });
 }
 
+/* Partager l'appli : QR code qui télécharge la dernière version publiée */
+function appRepo() { try { return (Bridge && Bridge.getRepo && Bridge.getRepo()) || 'woam-wooaam/Boite-de-jeux'; } catch (e) { return 'woam-wooaam/Boite-de-jeux'; } }
+function downloadUrl() { return 'https://github.com/' + appRepo() + '/releases/latest/download/BoiteAJeux.apk'; }
+function copyText(t) {
+  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, () => false); } catch (e) { }
+  const ta = U.h('textarea', { style: { position: 'fixed', opacity: 0 } }); ta.value = t; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } ta.remove();
+  return Promise.resolve(ok);
+}
+function shareApp() {
+  const url = downloadUrl();
+  const qr = U.h('div.share-qr'); try { qr.innerHTML = QR.svg(url, 230); } catch (e) { }
+  const m = U.h('div.modal.share-modal', { onclick: e => { if (e.target === m) m.remove(); } },
+    U.h('div.share-box', null,
+      U.h('h2', null, 'Partager l\'appli'),
+      U.h('p', null, 'Scanne ce QR code avec l\'appareil photo d\'un téléphone Android : il télécharge directement la ', U.h('b', null, 'dernière version'), ' de La Boîte à Jeux.'),
+      qr,
+      U.h('p.share-url', null, url),
+      U.h('p.small', null, 'Ensuite, ouvre le fichier téléchargé. Si Android le demande, autorise l\'installation depuis le navigateur.'),
+      U.h('div.row', null,
+        U.h('button.btn.alt', { onclick: () => copyText(url).then(ok => toast(ok ? 'Lien copié 📋' : 'Copie impossible : recopie le lien affiché')) }, '📋 Copier le lien'),
+        U.h('button.btn', { onclick: () => m.remove() }, 'Fermer'))));
+  document.body.append(m);
+}
+
 function saveProfile() { Store.set('name', App.profile.name); Store.set('avatar', App.profile.avatar); }
 
 function avatarPicker(current, cb) {
@@ -58,6 +83,7 @@ const MI = {
   back: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
   phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18h3"/>',
   wifi: '<path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.5" r="1"/>',
+  qr: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20v1M20 14h1"/>',
   door: '<path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M3 12h12"/><path d="M11 8l4 4-4 4"/>',
   bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
@@ -153,7 +179,8 @@ function home() {
       U.h('span.mi', null, mIcon('door', 32)), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'sur le même WiFi que l\'hôte'))),
     U.h('button.mini-list', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); }, 'aria-label': 'Voir tous les jeux' },
       U.h('span.ml-t', null, '→ voir tous les jeux'),
-      U.h('span.ml-i', null, GAME_ORDER.slice(0, 8).map(id => ICONS.el(id, 34)))));
+      U.h('span.ml-i', null, GAME_ORDER.slice(0, 8).map(id => ICONS.el(id, 34)))),
+    U.h('button.share-btn', { onclick: () => { Sfx.play('tap'); shareApp(); } }, mIcon('qr', 26), U.h('span', null, 'Partager l\'appli', U.h('small', null, 'QR code de téléchargement'))));
 
   // WebView trop ancienne (Android 7 non mis à jour) : prévenir
   let modern = true;
@@ -420,7 +447,8 @@ function hostJoinInfo(L) {
       U.h('li', null, 'Sur iPhone, utiliser ', U.h('b', null, 'Safari'), '. Avec Chrome ou Firefox : Réglages ▸ Confidentialité et sécurité ▸ Réseau local ▸ autoriser le navigateur.')),
     U.h('p', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.'));
   const log = U.h('div.conn-log'); fillConnLog(log, L);
-  return U.h('div', null, box, log, help);
+  const inst = U.h('button.link.share-link', { onclick: shareApp }, '📲 Un invité veut l\'appli ? QR code de téléchargement');
+  return U.h('div', null, box, log, help, inst);
 }
 
 function fillConnLog(el, L) {

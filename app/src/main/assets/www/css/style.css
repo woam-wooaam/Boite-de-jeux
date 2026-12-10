@@ -1045,3 +1045,19 @@ body.paper {
 .dm-arrow.fresh polyline:first-of-type { animation: fadein var(--dur) both; }
 @keyframes dmDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .dm-fly { position: absolute; z-index: 4; pointer-events: none; transition: none; }
+
+/* Partager l'appli */
+.share-btn { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; padding: 10px 14px; border-radius: 14px; background: #ffffff14; color: inherit; text-align: left; font-weight: 900; }
+.share-btn span { display: flex; flex-direction: column; }
+.share-btn small { font-weight: 600; opacity: .8; font-size: 13px; }
+.paper .share-btn { background: #fff; border: 2px dashed var(--ink); border-radius: var(--hand2); color: var(--ink); font-family: 'Caveat', cursive; font-size: 26px; font-weight: 700; transform: rotate(.6deg); }
+.paper .share-btn small { font-family: 'Patrick Hand', cursive; font-size: 15px; font-weight: 400; }
+.share-box { background: #fff; color: #23307a; border-radius: 18px; padding: 18px; max-width: 340px; width: 92vw; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; box-shadow: 0 20px 50px #0008; }
+.share-box h2 { margin: 0; font-size: 26px; color: #23307a; }
+.paper .share-box h2 { font-family: 'Caveat', cursive; font-size: 36px; color: var(--ink); }
+.share-box p { margin: 0; font-size: 15px; line-height: 1.35; }
+.share-qr { width: 230px; height: 230px; border-radius: 12px; overflow: hidden; border: 3px solid #23307a; }
+.share-qr svg { width: 100%; height: 100%; display: block; }
+.share-url { font-size: 11px !important; word-break: break-all; opacity: .7; }
+.share-box .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+.share-link { display: block; margin: 10px auto 0; text-align: center; }
