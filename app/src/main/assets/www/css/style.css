@@ -1152,3 +1152,5 @@ body.paper {
 .gf-card td:first-child { text-align: left; font-weight: 800; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gf-card tr.par td { color: #8a8270; font-size: 13px; }
 .gf-card td.u { color: #2f9e44; font-weight: 900; } .gf-card td.o { color: #e03131; font-weight: 800; } .gf-card td.e { font-weight: 700; }
+.bn-ship.spun { animation: bnspun .3s ease-out; }
+@keyframes bnspun { from { transform: rotate(-90deg) scale(.7); opacity: .4; } to { transform: none; opacity: 1; } }

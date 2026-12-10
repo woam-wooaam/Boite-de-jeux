@@ -167,21 +167,41 @@
       const cw = (b.right - a.left) / n, ch = (b.bottom - a.top) / n;
       return [Math.floor((e.clientX - a.left) / cw), Math.floor((e.clientY - a.top) / ch)];
     };
+    // rotation : autour de la case touchée, sinon la place libre la plus proche
+    function rotateSpot(k, px, py) {
+      const sh = ships[k], hor = !sh.hor, L = sh.len;
+      const keep = sh.hor ? px - (sh.cells[0] % n) : py - ((sh.cells[0] / n) | 0);   // case touchée = keep-ième case du bateau
+      const opts = [];
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (hor ? x + L > n : y + L > n) continue;
+        if (!canPlace(n, ships, k, x, y, L, hor)) continue;
+        // distance entre la case touchée et la case du bateau tourné qui devrait la remplacer
+        const i = U.clamp(hor ? px - x : py - y, 0, L - 1), cx = hor ? x + i : x, cy = hor ? y : y + i;
+        const d = Math.max(Math.abs(cx - px), Math.abs(cy - py)) * 10 + Math.abs(i - keep);
+        opts.push([d, x, y]);
+      }
+      opts.sort((a, b) => a[0] - b[0]);
+      return opts.length ? { x: opts[0][1], y: opts[0][2], hor, far: opts[0][0] >= 30 } : null;
+    }
     grid.addEventListener('pointerdown', e => {
       const [cx, cy] = cellAt(e); if (cx < 0 || cy < 0 || cx >= n || cy >= n) return;
       const k = ships.findIndex(sh => sh.cells.includes(cy * n + cx)); if (k < 0) return;
       e.preventDefault();
       const sh = ships[k], x0 = sh.cells[0] % n, y0 = (sh.cells[0] / n) | 0;
-      root._drag = { k, offX: cx - x0, offY: cy - y0, x: x0, y: y0, moved: false, id: e.pointerId };
+      const cw = grid.querySelector('.bn-c').getBoundingClientRect().width;
+      root._drag = { k, offX: cx - x0, offY: cy - y0, x: x0, y: y0, px: cx, py: cy, sx: e.clientX, sy: e.clientY, slop: Math.max(10, cw * 0.45), moved: false, id: e.pointerId };
       try { grid.setPointerCapture(e.pointerId); } catch (er) { }
       grid._ships[k].classList.add('drag');
     });
     grid.addEventListener('pointermove', e => {
       const d = root._drag; if (!d || e.pointerId !== d.id) return;
+      // un petit tremblement du doigt n'est pas un déplacement : c'est encore un toucher (= tourner)
+      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < d.slop) return;
       const sh = ships[d.k], [cx, cy] = cellAt(e);
       const x = U.clamp(cx - d.offX, 0, sh.hor ? n - sh.len : n - 1), y = U.clamp(cy - d.offY, 0, sh.hor ? n - 1 : n - sh.len);
+      d.moved = true;
       if (x === d.x && y === d.y) return;
-      d.x = x; d.y = y; d.moved = true;
+      d.x = x; d.y = y;
       const el = grid._ships[d.k]; area(el, x, y, sh.hor ? sh.len : 1, sh.hor ? 1 : sh.len);
       el.classList.toggle('bad', !canPlace(n, ships, d.k, x, y, sh.len, sh.hor));
     });
@@ -190,15 +210,12 @@
       root._drag = null;
       const sh = ships[d.k];
       let sent = false;
-      if (d.moved) { if (canPlace(n, ships, d.k, d.x, d.y, sh.len, sh.hor)) { v.send(me, { t: 'move', k: d.k, x: d.x, y: d.y, hor: sh.hor }); sent = true; } }
-      else {
-        // tourner autour de la première case, en se décalant si besoin pour rester dans la grille
-        const hor = !sh.hor;
-        for (let sft = 0; sft < sh.len && !sent; sft++) {
-          const x = hor ? Math.min(d.x, n - sh.len) - sft : d.x, y = hor ? d.y : Math.min(d.y, n - sh.len) - sft;
-          if (canPlace(n, ships, d.k, x, y, sh.len, hor)) { v.send(me, { t: 'move', k: d.k, x, y, hor }); sent = true; }
-        }
-        if (!sent) { const el = grid._ships[d.k]; el.classList.remove('drag'); el.classList.add('nope'); setTimeout(() => el.classList.remove('nope'), 400); Sfx.play('bad'); }
+      if (d.moved) {
+        if ((d.x !== ((sh.cells[0] % n)) || d.y !== ((sh.cells[0] / n) | 0)) && canPlace(n, ships, d.k, d.x, d.y, sh.len, sh.hor)) { v.send(me, { t: 'move', k: d.k, x: d.x, y: d.y, hor: sh.hor }); sent = true; }
+      } else if (e.type !== 'pointercancel') {
+        const r = rotateSpot(d.k, d.px, d.py);
+        if (r) { root._spun = d.k; v.send(me, { t: 'move', k: d.k, x: r.x, y: r.y, hor: r.hor }); sent = true; Sfx.play('flip'); if (r.far) toast('Tourné et posé là où il y a de la place', 1800); }
+        else { const el = grid._ships[d.k]; el.classList.remove('drag'); el.classList.add('nope'); setTimeout(() => el.classList.remove('nope'), 400); Sfx.play('bad'); toast('Plus aucune place pour le tourner : déplace d\'autres bateaux', 2400); }
       }
       if (!sent || root._pending) { const p = root._pending || [s, v]; root._pending = null; renderBN(root, p[0], p[1]); }
     };
@@ -216,6 +233,7 @@
       const grid = drawBoard(s, me, me, { place: !ready });
       if (!ready) root.append(U.h('p.bn-hint', null, '👆 Glisse un bateau pour le déplacer, touche-le pour le tourner. Les bateaux ne doivent pas se toucher.'));
       root.append(grid, fleetList(s, me));
+      if (root._spun != null && grid._ships[root._spun]) { grid._ships[root._spun].classList.add('spun'); root._spun = null; }
       if (!ready) {
         enablePlacement(root, grid, s, me, v);
         root.append(U.h('div.row.center', null,
