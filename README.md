@@ -61,6 +61,13 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 
 « 1 joueur » = toi contre un ou plusieurs robots (pour les jeux qui se jouent à au moins 2).
 
+## Mode tournoi
+
+Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.
+
+- **Sur un téléphone** : accueil ▸ *Mode tournoi*. Choisis les joueurs et les robots, le **nombre de manches** (2 à 20) et **les jeux** (touche-les dans l'ordre voulu, ou *Tout* / *5 au hasard*), puis l'ordre : dans l'ordre choisi ou au hasard. S'il y a plus de manches que de jeux, des jeux reviennent. Seuls les jeux jouables au nombre de joueurs choisi sont proposés. Entre deux manches : classement, réglages du prochain jeu, et *Changer ce jeu*. Un tournoi interrompu se reprend plus tard.
+- **En salon (WiFi ou en ligne)** : l'hôte touche *Organiser un tournoi* dans le salon ; chacun voit le classement entre les manches et le podium final.
+
 ## Ajouter ou corriger des questions
 
 Les questions du **Grand Quiz** et de **T'exagères !** sont dans deux fichiers texte du dépôt, faciles à modifier :
