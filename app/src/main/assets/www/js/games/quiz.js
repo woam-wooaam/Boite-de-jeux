@@ -8,8 +8,14 @@
   const LET = ['A', 'B', 'C', 'D'];
   const BOT = { '1': 0.45, '2': 0.66, '3': 0.86 };
 
+  /* ---------- questions : fichier questions/quiz.csv (facile à compléter, voir README) ---------- */
+  const FALLBACK = [['Quiz', 1, 'Le fichier des questions n\'a pas pu être lu. Combien de pattes a un chat ?', '4', '2', '6', '8']];
+  window.loadQuiz = () => window.QCSV ? window.QCSV.load('quiz.csv', 'quiz') : Promise.resolve();
+  const bankOf = () => { const b = window.QCSV && window.QCSV.get('quiz.csv', 'quiz'); return b && b.length >= 4 ? b : FALLBACK; };
+
   function pickQuestions(level, n) {
-    const bank = (window.QUIZ_FR || []).map((q, i) => ({ q, i })).filter(({ q }) => level === 'enfants' ? q[1] === 1 : level === 'dur' ? q[1] >= 2 : true);
+    let bank = bankOf().map((q, i) => ({ q, i })).filter(({ q }) => level === 'enfants' ? q[1] === 1 : level === 'dur' ? q[1] >= 2 : true);
+    if (!bank.length) bank = bankOf().map((q, i) => ({ q, i }));
     // un peu de chaque thème, mélangé
     const sh = U.shuffle(bank.slice());
     const out = [], cats = {};
@@ -356,5 +362,5 @@
     ctx.restore();
   }
 
-  if (typeof window !== 'undefined') window.__QUIZ = { pickQuestions };
+  if (typeof window !== 'undefined') { window.__QUIZ = { pickQuestions }; setTimeout(() => window.loadQuiz(), 1500); }
 })();

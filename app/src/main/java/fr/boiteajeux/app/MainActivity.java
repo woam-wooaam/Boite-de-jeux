@@ -208,6 +208,21 @@ public class MainActivity extends Activity {
             return BuildConfig.UPDATE_REPO;
         }
 
+        // fichiers de données lisibles par la page (ex. questions/quiz.csv) ; rien d'autre
+        @JavascriptInterface
+        public String readAsset(String name) {
+            if (name == null || !name.matches("questions/[A-Za-z0-9_-]+\\.csv")) return "";
+            try (java.io.InputStream in = getAssets().open("www/" + name)) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return out.toString("UTF-8");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public String getVersion() {
             return BuildConfig.VERSION_NAME;

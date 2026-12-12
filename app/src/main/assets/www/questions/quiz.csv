@@ -1,0 +1,1015 @@
+﻿theme;niveau;question;bonne_reponse;mauvaise_1;mauvaise_2;mauvaise_3
+# Questions du Grand Quiz. Une ligne = une question. niveau : 1 = enfants, 2 = tout public, 3 = difficile.
+# Les lignes qui commencent par # sont ignorées. Ne pas utiliser de point-virgule dans les textes.
+# ----- Géographie -----
+Géographie;1;Quelle est la capitale de la France ?;Paris;Lyon;Marseille;Bordeaux
+Géographie;1;Quel est le plus grand océan ?;Le Pacifique;L'Atlantique;L'océan Indien;L'océan Arctique
+Géographie;1;Quel pays a la forme d'une botte ?;L'Italie;L'Espagne;La Grèce;Le Portugal
+Géographie;1;Quelle est la capitale de l'Allemagne ?;Berlin;Amsterdam;Reykjavik;Bratislava
+Géographie;1;Quelle est la capitale du Royaume-Uni ?;Londres;Stockholm;Budapest;Copenhague
+Géographie;1;Quelle est la capitale de la Belgique ?;Bruxelles;Nicosie;Zagreb;Madrid
+Géographie;1;Quelle est la capitale de la Russie ?;Moscou;Berne;Berlin;Tirana
+Géographie;1;Quelle est la capitale de la Chine ?;Pékin;Singapour;Katmandou;Jakarta
+Géographie;1;Quelle est la capitale des États-Unis ?;Washington;Brasilia;Kingston;Ottawa
+Géographie;1;Sur quel continent se trouve la Norvège ?;L'Europe;L'Asie;L'Afrique;L'Amérique
+Géographie;1;Sur quel continent se trouve le Brésil ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;1;Sur quel continent se trouve l'Argentine ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;1;Sur quel continent se trouve le Sénégal ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;1;Sur quel continent se trouve la Thaïlande ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;1;Sur quel continent se trouve la Pologne ?;L'Europe;L'Asie;L'Afrique;L'Amérique
+Géographie;1;Sur quel continent se trouve l'Inde ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;1;Sur quel continent se trouve le Mexique ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;1;Sur quel continent se trouve le Maroc ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;1;Sur quel continent se trouve le Canada ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;1;Quelle est la monnaie des États-Unis ?;Le dollar;Le yuan;Le rouble;La livre turque
+Géographie;1;Quelle est la monnaie de l'Allemagne ?;L'euro;Le dollar;La roupie;Le złoty
+Géographie;1;Quelle langue parle-t-on principalement au Mexique ?;L'espagnol;Le japonais;L'anglais;Le portugais
+Géographie;1;Quelle langue parle-t-on principalement au Québec ?;Le français;Le néerlandais;L'arabe;Le portugais
+Géographie;1;Quelle langue parle-t-on principalement en Australie ?;L'anglais;L'espagnol;Le russe;L'italien
+Géographie;1;Quelle langue parle-t-on principalement au Portugal ?;Le portugais;L'hébreu;L'italien;L'espagnol
+Géographie;1;Quelle langue parle-t-on principalement au Japon ?;Le japonais;Le portugais;L'hébreu;Le persan
+Géographie;1;Quelle langue parle-t-on principalement en Grèce ?;Le grec;Le français;Le russe;L'anglais
+Géographie;1;Comment appelle-t-on une étendue de terre entourée d'eau ?;Une île;Une presqu'île;Un cap;Une baie
+Géographie;1;Quel point cardinal est opposé au nord ?;Le sud;L'est;L'ouest;Le nord-est
+Géographie;1;De quel côté se lève le Soleil ?;À l'est;À l'ouest;Au nord;Au sud
+Géographie;2;Quelle est la capitale de l'Espagne ?;Madrid;Barcelone;Séville;Lisbonne
+Géographie;2;Quel fleuve traverse Paris ?;La Seine;La Loire;Le Rhône;La Garonne
+Géographie;2;Quel est le plus long fleuve de France ?;La Loire;La Seine;Le Rhône;La Garonne
+Géographie;2;Sur quel continent se trouve l'Égypte ?;L'Afrique;L'Asie;L'Europe;L'Amérique
+Géographie;2;Quelle est la plus haute montagne du monde ?;L'Everest;Le mont Blanc;Le Kilimandjaro;L'Aconcagua
+Géographie;2;Quel est le plus haut sommet des Alpes ?;Le mont Blanc;Le puy de Dôme;Le mont Ventoux;Le Canigou
+Géographie;2;Quelle mer borde Marseille ?;La Méditerranée;La Manche;La mer du Nord;La mer Baltique
+Géographie;2;Quelle ville est surnommée « la Ville rose » ?;Toulouse;Lyon;Nice;Lille
+Géographie;2;Quelle est la capitale du Japon ?;Tokyo;Kyoto;Osaka;Séoul
+Géographie;2;Dans quel pays se trouve la tour de Pise ?;L'Italie;La France;L'Espagne;La Grèce
+Géographie;2;Quelle est la capitale de la Grèce ?;Athènes;Moscou;Varsovie;Lisbonne
+Géographie;2;Quelle est la capitale des Pays-Bas ?;Amsterdam;Riga;Bruxelles;Tirana
+Géographie;2;Quelle est la capitale de l'Autriche ?;Vienne;Prague;Bratislava;Belgrade
+Géographie;2;Quelle est la capitale de la Pologne ?;Varsovie;Belgrade;Tallinn;Luxembourg
+Géographie;2;Quelle est la capitale de la Suède ?;Stockholm;Vilnius;Reykjavik;Tirana
+Géographie;2;Quelle est la capitale de la Norvège ?;Oslo;Londres;Tirana;Budapest
+Géographie;2;Quelle est la capitale du Danemark ?;Copenhague;Londres;Dublin;Rome
+Géographie;2;Quelle est la capitale de la Finlande ?;Helsinki;Copenhague;Tallinn;Rome
+Géographie;2;Quelle est la capitale de l'Irlande ?;Dublin;Berne;Nicosie;Stockholm
+Géographie;2;Quelle est la capitale de la République tchèque ?;Prague;Londres;Moscou;Vienne
+Géographie;2;Quelle est la capitale de l'Ukraine ?;Kiev;Vilnius;Luxembourg;Bucarest
+Géographie;2;Quelle est la capitale du Luxembourg ?;Luxembourg;Berne;Stockholm;Bucarest
+Géographie;2;Quelle est la capitale de l'Inde ?;New Delhi;Damas;Amman;Pyongyang
+Géographie;2;Quelle est la capitale de la Corée du Sud ?;Séoul;Bagdad;Doha;Damas
+Géographie;2;Quelle est la capitale de la Thaïlande ?;Bangkok;Tokyo;New Delhi;Hanoï
+Géographie;2;Quelle est la capitale de l'Égypte ?;Le Caire;Libreville;Accra;Rabat
+Géographie;2;Quelle est la capitale du Maroc ?;Rabat;Libreville;Kinshasa;Addis-Abeba
+Géographie;2;Quelle est la capitale de l'Algérie ?;Alger;Ouagadougou;Addis-Abeba;Conakry
+Géographie;2;Quelle est la capitale de la Tunisie ?;Tunis;Nouakchott;Niamey;Dakar
+Géographie;2;Quelle est la capitale du Sénégal ?;Dakar;Ouagadougou;Antananarivo;Bamako
+Géographie;2;Quelle est la capitale du Mexique ?;Mexico;Kingston;Washington;Port-au-Prince
+Géographie;2;Quelle est la capitale de l'Argentine ?;Buenos Aires;La Havane;Asuncion;Montevideo
+Géographie;2;Quelle est la capitale de Cuba ?;La Havane;Quito;Kingston;Ottawa
+Géographie;2;De quel pays Berlin est-elle la capitale ?;L'Allemagne;L'Irlande;Les Pays-Bas;La Belgique
+Géographie;2;De quel pays Madrid est-elle la capitale ?;L'Espagne;L'Italie;La Pologne;Les Pays-Bas
+Géographie;2;De quel pays Rome est-elle la capitale ?;L'Italie;L'Espagne;La Pologne;La Croatie
+Géographie;2;De quel pays Londres est-elle la capitale ?;Le Royaume-Uni;Le Danemark;La Finlande;L'Espagne
+Géographie;2;De quel pays Bruxelles est-elle la capitale ?;La Belgique;Le Danemark;La Russie;La Croatie
+Géographie;2;De quel pays Moscou est-elle la capitale ?;La Russie;L'Autriche;La Grèce;L'Islande
+Géographie;2;De quel pays Pékin est-elle la capitale ?;La Chine;Le Viêt Nam;La Thaïlande;Le Japon
+Géographie;2;De quel pays Tokyo est-elle la capitale ?;Le Japon;La Thaïlande;Le Viêt Nam;La Turquie
+Géographie;2;De quel pays Washington est-elle la capitale ?;Les États-Unis;L'Argentine;Le Mexique;La Colombie
+Géographie;2;Sur quel continent se trouve le Pérou ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;2;Sur quel continent se trouve le Kenya ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;2;Sur quel continent se trouve la Mongolie ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;2;Sur quel continent se trouve le Népal ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;2;Sur quel continent se trouve Madagascar ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;2;Sur quel continent se trouve le Viêt Nam ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;2;Sur quel continent se trouve la Nouvelle-Zélande ?;L'Océanie;L'Europe;L'Asie;L'Afrique
+Géographie;2;Sur quel continent se trouve l'Islande ?;L'Europe;L'Asie;L'Afrique;L'Amérique
+Géographie;2;Sur quel continent se trouve le Chili ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;2;Sur quel continent se trouve le Cameroun ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;2;Sur quel continent se trouve la Finlande ?;L'Europe;L'Asie;L'Afrique;L'Amérique
+Géographie;2;Sur quel continent se trouve l'Éthiopie ?;L'Afrique;L'Europe;L'Asie;L'Amérique
+Géographie;2;Sur quel continent se trouve la Colombie ?;L'Amérique;L'Europe;L'Asie;L'Afrique
+Géographie;2;Sur quel continent se trouve l'Iran ?;L'Asie;L'Europe;L'Afrique;L'Amérique
+Géographie;2;Quelle est la monnaie du Japon ?;Le yen;L'euro;Le franc suisse;La roupie
+Géographie;2;Quelle est la monnaie du Royaume-Uni ?;La livre sterling;Le baht;Le peso;Le yen
+Géographie;2;Quelle est la monnaie de la Suisse ?;Le franc suisse;L'euro;Le real;La livre sterling
+Géographie;2;En quelle année les pièces et billets en euros sont-ils arrivés dans les porte-monnaie ?;2002;1999;1995;2008
+Géographie;2;Quelle langue parle-t-on principalement au Brésil ?;Le portugais;Le néerlandais;L'hébreu;L'italien
+Géographie;2;Quelle langue parle-t-on principalement en Argentine ?;L'espagnol;Le grec;L'anglais;L'hébreu
+Géographie;2;Quelle langue parle-t-on principalement en Égypte ?;L'arabe;Le japonais;Le portugais;L'anglais
+Géographie;2;Quelle langue parle-t-on principalement en Autriche ?;L'allemand;Le portugais;Le néerlandais;Le japonais
+Géographie;2;Quelle langue parle-t-on principalement au Sénégal (langue officielle) ?;Le français;Le portugais;L'espagnol;Le persan
+Géographie;2;Quelle langue parle-t-on principalement en Haïti (avec le créole) ?;Le français;L'anglais;L'italien;L'arabe
+Géographie;2;Dans quelle ville se trouve la tour Eiffel ?;Paris;Lyon;Londres;Bruxelles
+Géographie;2;Dans quelle ville se trouve le Colisée ?;Rome;Athènes;Naples;Milan
+Géographie;2;Dans quelle ville se trouve Big Ben ?;Londres;Dublin;Édimbourg;New York
+Géographie;2;Dans quelle ville se trouve la statue de la Liberté ?;New York;Washington;Boston;Chicago
+Géographie;2;Dans quelle ville se trouve la Sagrada Família ?;Barcelone;Madrid;Séville;Valence
+Géographie;2;Quelle ville italienne est célèbre pour ses canaux et ses gondoles ?;Venise;Florence;Naples;Gênes
+Géographie;2;Quel monument normand est entouré par la mer à marée haute ?;Le Mont-Saint-Michel;Le château de Chambord;La cathédrale de Rouen;Le phare d'Étretat
+Géographie;2;Quel est le pays le plus grand du monde par sa superficie ?;La Russie;Le Canada;La Chine;Les États-Unis
+Géographie;2;Quel pays est célèbre pour ses fjords ?;La Norvège;L'Espagne;La Grèce;L'Égypte
+Géographie;2;Dans quel pays se trouvent les pyramides de Gizeh ?;L'Égypte;Le Mexique;Le Pérou;Le Soudan
+Géographie;2;Quel pays est surnommé « le pays du Soleil-Levant » ?;Le Japon;La Chine;La Corée du Sud;La Thaïlande
+Géographie;2;Combien y a-t-il de continents habités ?;5;4;6;7
+Géographie;2;Comment appelle-t-on la ligne imaginaire qui coupe la Terre en deux hémisphères ?;L'équateur;Le méridien;Le tropique;L'axe
+Géographie;2;Combien de départements compte la France (outre-mer compris) ?;101;95;96;110
+Géographie;3;Quelle est la capitale de l'Australie ?;Canberra;Sydney;Melbourne;Perth
+Géographie;3;Quelle est la capitale du Canada ?;Ottawa;Toronto;Montréal;Vancouver
+Géographie;3;Quel est le plus grand désert chaud du monde ?;Le Sahara;Le Gobi;Le Kalahari;L'Atacama
+Géographie;3;Quel est le plus petit pays du monde ?;Le Vatican;Monaco;Saint-Marin;Le Liechtenstein
+Géographie;3;Avec combien de pays la France métropolitaine a-t-elle une frontière terrestre ?;8;6;7;9
+Géographie;3;Quel est le plus long fleuve d'Europe ?;La Volga;Le Danube;Le Rhin;La Loire
+Géographie;3;Quelle est la capitale du Portugal ?;Lisbonne;Porto;Madrid;Coimbra
+Géographie;3;Quelle est la capitale de la Suisse ?;Berne;Tallinn;Budapest;Londres
+Géographie;3;Quelle est la capitale de la Hongrie ?;Budapest;Zagreb;Tallinn;Stockholm
+Géographie;3;Quelle est la capitale de la Roumanie ?;Bucarest;Bruxelles;Reykjavik;Rome
+Géographie;3;Quelle est la capitale de la Bulgarie ?;Sofia;Vienne;Londres;Berne
+Géographie;3;Quelle est la capitale de la Croatie ?;Zagreb;Prague;Dublin;Bucarest
+Géographie;3;Quelle est la capitale de la Serbie ?;Belgrade;Tirana;Londres;Tallinn
+Géographie;3;Quelle est la capitale de l'Islande ?;Reykjavik;Riga;Berne;Tirana
+Géographie;3;Quelle est la capitale de la Slovaquie ?;Bratislava;Luxembourg;Nicosie;Madrid
+Géographie;3;Quelle est la capitale de la Slovénie ?;Ljubljana;Nicosie;Riga;Reykjavik
+Géographie;3;Quelle est la capitale de l'Estonie ?;Tallinn;Moscou;Berlin;Varsovie
+Géographie;3;Quelle est la capitale de la Lettonie ?;Riga;Prague;Luxembourg;Vilnius
+Géographie;3;Quelle est la capitale de la Lituanie ?;Vilnius;Rome;Berlin;Vienne
+Géographie;3;Quelle est la capitale de Malte ?;La Valette;Sofia;Bruxelles;Vilnius
+Géographie;3;Quelle est la capitale de l'Albanie ?;Tirana;Kiev;Tallinn;Helsinki
+Géographie;3;Quelle est la capitale de Chypre ?;Nicosie;Reykjavik;Helsinki;Vienne
+Géographie;3;Quelle est la capitale du Viêt Nam ?;Hanoï;Tokyo;Amman;Séoul
+Géographie;3;Quelle est la capitale de l'Indonésie ?;Jakarta;Tokyo;Islamabad;Ankara
+Géographie;3;Quelle est la capitale des Philippines ?;Manille;Oulan-Bator;Bangkok;Pyongyang
+Géographie;3;Quelle est la capitale de l'Iran ?;Téhéran;Pékin;Islamabad;Ankara
+Géographie;3;Quelle est la capitale de l'Irak ?;Bagdad;Singapour;Damas;Ankara
+Géographie;3;Quelle est la capitale de l'Arabie saoudite ?;Riyad;New Delhi;Islamabad;Ankara
+Géographie;3;Quelle est la capitale de la Turquie ?;Ankara;Jakarta;Bangkok;Kaboul
+Géographie;3;Quelle est la capitale du Pakistan ?;Islamabad;Singapour;Kaboul;Oulan-Bator
+Géographie;3;Quelle est la capitale de l'Afghanistan ?;Kaboul;Tokyo;Singapour;Manille
+Géographie;3;Quelle est la capitale du Népal ?;Katmandou;Bangkok;Séoul;Téhéran
+Géographie;3;Quelle est la capitale de la Mongolie ?;Oulan-Bator;Kaboul;Manille;Pékin
+Géographie;3;Quelle est la capitale de Singapour ?;Singapour;Amman;Doha;Beyrouth
+Géographie;3;Quelle est la capitale du Liban ?;Beyrouth;Pékin;Hanoï;New Delhi
+Géographie;3;Quelle est la capitale de la Syrie ?;Damas;Tokyo;Téhéran;Bangkok
+Géographie;3;Quelle est la capitale de la Jordanie ?;Amman;Pyongyang;Islamabad;Manille
+Géographie;3;Quelle est la capitale de la Corée du Nord ?;Pyongyang;Ankara;Pékin;Damas
+Géographie;3;Quelle est la capitale du Qatar ?;Doha;Bagdad;Islamabad;Damas
+Géographie;3;Quelle est la capitale du Mali ?;Bamako;Kigali;Conakry;Alger
+Géographie;3;Quelle est la capitale du Kenya ?;Nairobi;Luanda;Abuja;Libreville
+Géographie;3;Quelle est la capitale de l'Éthiopie ?;Addis-Abeba;Conakry;Khartoum;Rabat
+Géographie;3;Quelle est la capitale du Ghana ?;Accra;Kinshasa;Bamako;Tunis
+Géographie;3;Quelle est la capitale du Cameroun ?;Yaoundé;Abuja;Luanda;Addis-Abeba
+Géographie;3;Quelle est la capitale de Madagascar ?;Antananarivo;Tripoli;Nairobi;Conakry
+Géographie;3;Quelle est la capitale du Nigeria ?;Abuja;Tunis;Kampala;Alger
+Géographie;3;Quelle est la capitale de la République démocratique du Congo ?;Kinshasa;Antananarivo;Conakry;Alger
+Géographie;3;Quelle est la capitale du Niger ?;Niamey;Tunis;Dakar;Kigali
+Géographie;3;Quelle est la capitale du Burkina Faso ?;Ouagadougou;Luanda;Kinshasa;Rabat
+Géographie;3;Quelle est la capitale de la Guinée ?;Conakry;Le Caire;Accra;Nairobi
+Géographie;3;Quelle est la capitale du Gabon ?;Libreville;Le Caire;Accra;Kinshasa
+Géographie;3;Quelle est la capitale de l'Angola ?;Luanda;Rabat;Libreville;Antananarivo
+Géographie;3;Quelle est la capitale du Rwanda ?;Kigali;Nairobi;Luanda;Rabat
+Géographie;3;Quelle est la capitale de la Libye ?;Tripoli;Conakry;Dakar;Rabat
+Géographie;3;Quelle est la capitale du Soudan ?;Khartoum;Antananarivo;Kinshasa;Ouagadougou
+Géographie;3;Quelle est la capitale de l'Ouganda ?;Kampala;Accra;Addis-Abeba;Yaoundé
+Géographie;3;Quelle est la capitale de la Mauritanie ?;Nouakchott;Le Caire;Dakar;Bamako
+Géographie;3;Quelle est la capitale du Brésil ?;Brasilia;Bogota;Kingston;Buenos Aires
+Géographie;3;Quelle est la capitale du Chili ?;Santiago;Washington;Panama;Lima
+Géographie;3;Quelle est la capitale du Pérou ?;Lima;Santiago;La Havane;Montevideo
+Géographie;3;Quelle est la capitale de la Colombie ?;Bogota;La Havane;Brasilia;Montevideo
+Géographie;3;Quelle est la capitale du Venezuela ?;Caracas;Lima;Buenos Aires;Kingston
+Géographie;3;Quelle est la capitale de l'Uruguay ?;Montevideo;Mexico;La Havane;Port-au-Prince
+Géographie;3;Quelle est la capitale du Paraguay ?;Asuncion;Bogota;Port-au-Prince;Kingston
+Géographie;3;Quelle est la capitale de l'Équateur ?;Quito;Santiago;Mexico;Port-au-Prince
+Géographie;3;Quelle est la capitale d'Haïti ?;Port-au-Prince;Brasilia;Asuncion;Buenos Aires
+Géographie;3;Quelle est la capitale du Costa Rica ?;San José;Quito;Brasilia;Ottawa
+Géographie;3;Quelle est la capitale de la Jamaïque ?;Kingston;Asuncion;Mexico;Montevideo
+Géographie;3;Quelle est la capitale du Panama ?;Panama;San José;Port-au-Prince;Asuncion
+Géographie;3;Quelle est la capitale de la Nouvelle-Zélande ?;Wellington;Suva;Canberra;Dakar
+Géographie;3;Quelle est la capitale des Fidji ?;Suva;Wellington;Canberra;Rabat
+Géographie;3;De quel pays Lisbonne est-elle la capitale ?;Le Portugal;La République tchèque;La Hongrie;La Grèce
+Géographie;3;De quel pays Athènes est-elle la capitale ?;La Grèce;L'Allemagne;Les Pays-Bas;L'Irlande
+Géographie;3;De quel pays Amsterdam est-elle la capitale ?;Les Pays-Bas;Le Royaume-Uni;La Norvège;La Pologne
+Géographie;3;De quel pays Vienne est-elle la capitale ?;L'Autriche;L'Italie;L'Allemagne;La Finlande
+Géographie;3;De quel pays Varsovie est-elle la capitale ?;La Pologne;La Russie;L'Italie;La Suède
+Géographie;3;De quel pays Stockholm est-elle la capitale ?;La Suède;La Finlande;Le Royaume-Uni;L'Allemagne
+Géographie;3;De quel pays Oslo est-elle la capitale ?;La Norvège;La Russie;Le Royaume-Uni;Le Portugal
+Géographie;3;De quel pays Copenhague est-elle la capitale ?;Le Danemark;La Pologne;L'Allemagne;L'Italie
+Géographie;3;De quel pays Helsinki est-elle la capitale ?;La Finlande;La Suède;L'Autriche;La Norvège
+Géographie;3;De quel pays Dublin est-elle la capitale ?;L'Irlande;La Pologne;L'Autriche;La Grèce
+Géographie;3;De quel pays Budapest est-elle la capitale ?;La Hongrie;L'Autriche;La Suède;La République tchèque
+Géographie;3;De quel pays Prague est-elle la capitale ?;La République tchèque;La Suède;La Norvège;Le Royaume-Uni
+Géographie;3;De quel pays Zagreb est-elle la capitale ?;La Croatie;La Suède;La Hongrie;L'Islande
+Géographie;3;De quel pays Reykjavik est-elle la capitale ?;L'Islande;Les Pays-Bas;Le Danemark;La République tchèque
+Géographie;3;De quel pays New Delhi est-elle la capitale ?;L'Inde;La Turquie;Le Viêt Nam;La Thaïlande
+Géographie;3;De quel pays Séoul est-elle la capitale ?;La Corée du Sud;Le Japon;L'Iran;La Turquie
+Géographie;3;De quel pays Bangkok est-elle la capitale ?;La Thaïlande;La Corée du Sud;Le Viêt Nam;Le Népal
+Géographie;3;De quel pays Hanoï est-elle la capitale ?;Le Viêt Nam;Le Japon;La Thaïlande;La Corée du Sud
+Géographie;3;De quel pays Téhéran est-elle la capitale ?;L'Iran;Le Japon;Le Viêt Nam;La Turquie
+Géographie;3;De quel pays Ankara est-elle la capitale ?;La Turquie;Le Viêt Nam;La Corée du Sud;La Thaïlande
+Géographie;3;De quel pays Katmandou est-elle la capitale ?;Le Népal;La Turquie;Le Viêt Nam;La Chine
+Géographie;3;De quel pays Le Caire est-elle la capitale ?;L'Égypte;Le Kenya;La Tunisie;L'Éthiopie
+Géographie;3;De quel pays Rabat est-elle la capitale ?;Le Maroc;L'Algérie;La Tunisie;L'Égypte
+Géographie;3;De quel pays Alger est-elle la capitale ?;L'Algérie;La Tunisie;Le Mali;Le Maroc
+Géographie;3;De quel pays Tunis est-elle la capitale ?;La Tunisie;Le Mali;Le Maroc;L'Égypte
+Géographie;3;De quel pays Dakar est-elle la capitale ?;Le Sénégal;L'Éthiopie;L'Égypte;Le Maroc
+Géographie;3;De quel pays Bamako est-elle la capitale ?;Le Mali;La Tunisie;Le Kenya;L'Égypte
+Géographie;3;De quel pays Nairobi est-elle la capitale ?;Le Kenya;Le Maroc;La Tunisie;Le Sénégal
+Géographie;3;De quel pays Addis-Abeba est-elle la capitale ?;L'Éthiopie;Le Sénégal;Le Kenya;Le Mali
+Géographie;3;De quel pays Mexico est-elle la capitale ?;Le Mexique;Le Pérou;Le Brésil;Le Chili
+Géographie;3;De quel pays Brasilia est-elle la capitale ?;Le Brésil;L'Argentine;Le Chili;Le Mexique
+Géographie;3;Sur quel continent se trouve les Fidji ?;L'Océanie;L'Europe;L'Asie;L'Afrique
+Géographie;3;Quelle est la monnaie de la Chine ?;Le yuan;Le won;L'euro;Le real
+Géographie;3;Quelle est la monnaie de l'Inde ?;La roupie;La livre turque;La livre sterling;Le rouble
+Géographie;3;Quelle est la monnaie de la Russie ?;Le rouble;Le dollar;Le franc suisse;Le peso
+Géographie;3;Quelle est la monnaie du Mexique ?;Le peso;La livre sterling;Le yen;Le yuan
+Géographie;3;Quelle est la monnaie du Brésil ?;Le real;Le peso;Le yen;La couronne suédoise
+Géographie;3;Quelle est la monnaie de l'Afrique du Sud ?;Le rand;La livre turque;La couronne suédoise;La livre sterling
+Géographie;3;Quelle est la monnaie de la Pologne ?;Le złoty;La livre sterling;Le franc suisse;Le dollar
+Géographie;3;Quelle est la monnaie de la Suède ?;La couronne suédoise;La roupie;L'euro;Le dirham
+Géographie;3;Quelle est la monnaie de la Turquie ?;La livre turque;Le won;Le dirham;Le yuan
+Géographie;3;Quelle est la monnaie de la Corée du Sud ?;Le won;Le rouble;L'euro;La livre turque
+Géographie;3;Quelle est la monnaie de la Thaïlande ?;Le baht;Le yen;Le dollar;Le real
+Géographie;3;Quelle est la monnaie du Maroc ?;Le dirham;La roupie;Le rouble;Le yuan
+Géographie;3;Quelle langue parle-t-on principalement en Iran ?;Le persan;Le grec;L'espagnol;Le japonais
+Géographie;3;Quelle langue parle-t-on principalement en Israël ?;L'hébreu;Le néerlandais;L'italien;Le français
+Géographie;3;Quelle langue parle-t-on principalement en Angola (langue officielle) ?;Le portugais;L'allemand;Le français;Le persan
+Géographie;3;Quelle langue parle-t-on principalement en Jamaïque (langue officielle) ?;L'anglais;Le néerlandais;L'hébreu;Le russe
+Géographie;3;Dans quelle ville se trouve l'Acropole ?;Athènes;Rome;Istanbul;Le Caire
+Géographie;3;Dans quel pays se trouve le Taj Mahal ?;L'Inde;Le Pakistan;L'Iran;Le Népal
+Géographie;3;Dans quelle ville se trouve l'Opéra en forme de voiles, au bord de la mer ?;Sydney;Melbourne;Auckland;Le Cap
+Géographie;3;Dans quelle ville brésilienne se dresse le Christ Rédempteur ?;Rio de Janeiro;São Paulo;Brasilia;Salvador
+Géographie;3;Dans quelle ville se trouve la place Rouge ?;Moscou;Saint-Pétersbourg;Kiev;Varsovie
+Géographie;3;Dans quelle ville se trouve la Cité interdite ?;Pékin;Shanghai;Tokyo;Hong Kong
+Géographie;3;Dans quelle région se trouvent les châteaux de Chambord et de Chenonceau ?;Le Val de Loire;La Normandie;La Bourgogne;L'Alsace
+Géographie;3;Dans quelle ville française se trouve le Vieux-Port ?;Marseille;Nice;Toulon;Brest
+Géographie;3;Dans quelle ville se trouve la promenade des Anglais ?;Nice;Cannes;Marseille;Biarritz
+Géographie;3;Dans quelle ville française siège le Parlement européen ?;Strasbourg;Paris;Lille;Metz
+Géographie;3;Combien de pays partagent une frontière terrestre avec la France métropolitaine ?;8;6;5;10
+Géographie;3;Quel pays compte le plus d'habitants ?;L'Inde;La Chine;Les États-Unis;L'Indonésie
+Géographie;3;Quel détroit sépare l'Espagne du Maroc ?;Le détroit de Gibraltar;Le détroit de Béring;Le Bosphore;Le pas de Calais
+Géographie;3;Quel détroit sépare l'Asie de l'Amérique ?;Le détroit de Béring;Le détroit de Gibraltar;Le détroit de Magellan;Le détroit d'Ormuz
+Géographie;3;Quel canal relie la mer Méditerranée à la mer Rouge ?;Le canal de Suez;Le canal de Panama;Le canal du Midi;Le canal de Corinthe
+Géographie;3;Quel canal relie l'océan Atlantique à l'océan Pacifique ?;Le canal de Panama;Le canal de Suez;Le canal de Kiel;Le canal du Midi
+Géographie;3;Quel tunnel relie la France à l'Angleterre ?;Le tunnel sous la Manche;Le tunnel du Mont-Blanc;Le tunnel du Fréjus;Le tunnel du Saint-Gothard
+Géographie;3;Par quelle ville passe le méridien de référence (longitude 0°) ?;Greenwich (Londres);Paris;Rome;New York
+Géographie;3;Combien de régions compte la France métropolitaine ?;13;22;18;12
+Géographie;3;Quelle est la capitale de la région Bretagne ?;Rennes;Brest;Nantes;Quimper
+Géographie;3;Quelle est la capitale de la région Occitanie ?;Toulouse;Montpellier;Nîmes;Perpignan
+Géographie;3;Quelle est la capitale de la région Grand Est ?;Strasbourg;Metz;Reims;Nancy
+Géographie;3;Quelle est la capitale de la région Nouvelle-Aquitaine ?;Bordeaux;Limoges;Poitiers;La Rochelle
+Géographie;3;Quelle est la capitale de la région Hauts-de-France ?;Lille;Amiens;Arras;Calais
+Géographie;3;Quelle est la capitale de la région Auvergne-Rhône-Alpes ?;Lyon;Clermont-Ferrand;Grenoble;Saint-Étienne
+Géographie;3;Quelle est la capitale de la région Provence-Alpes-Côte d'Azur ?;Marseille;Nice;Toulon;Avignon
+Géographie;3;Quelle est la capitale de la région Normandie ?;Rouen;Caen;Le Havre;Cherbourg
+Géographie;3;Quelle est la capitale de la région Pays de la Loire ?;Nantes;Angers;Le Mans;Laval
+Géographie;3;Quelle est la capitale de la Corse ?;Ajaccio;Bastia;Calvi;Porto-Vecchio
+Géographie;3;Quel département porte le numéro 75 ?;Paris;Le Rhône;Les Bouches-du-Rhône;Le Nord
+Géographie;3;Quel département porte le numéro 13 ?;Les Bouches-du-Rhône;Le Gard;Le Var;L'Hérault
+Géographie;3;Quel département porte le numéro 69 ?;Le Rhône;L'Isère;La Loire;L'Ain
+# ----- Animaux -----
+Animaux;1;Quel est le plus grand animal du monde ?;La baleine bleue;L'éléphant d'Afrique;La girafe;Le requin blanc
+Animaux;1;Combien de pattes a une araignée ?;8;6;10;4
+Animaux;1;Comment s'appelle le petit du cheval ?;Le poulain;Le veau;L'agneau;Le chevreau
+Animaux;1;Où vivent les manchots empereurs ?;En Antarctique;Au pôle Nord;Dans le Sahara;En Amazonie
+Animaux;1;Combien de bosses a un dromadaire ?;1;2;3;Aucune
+Animaux;1;Quel animal change de couleur pour se camoufler ?;Le caméléon;Le crocodile;Le hérisson;Le koala
+Animaux;1;Combien de pattes a un insecte ?;6;8;4;10
+Animaux;1;Que fabriquent les abeilles ?;Du miel;Du lait;De la soie;Du sirop d'érable
+Animaux;1;Comment s'appelle le petit de la vache ?;Le veau;Le lapereau;Le renardeau;Le lionceau
+Animaux;1;Comment s'appelle le petit de la brebis ?;L'agneau;Le faon;L'ourson;Le renardeau
+Animaux;1;Comment s'appelle le petit de la poule ?;Le poussin;Le baleineau;Le chiot;Le têtard
+Animaux;1;Comment s'appelle le petit de le lion ?;Le lionceau;Le baleineau;Le porcelet;Le chaton
+Animaux;1;Comment s'appelle le petit de l'ours ?;L'ourson;Le dindonneau;L'ânon;L'agneau
+Animaux;1;Comment s'appelle le petit de le chat ?;Le chaton;Le chevreau;Le baleineau;Le faon
+Animaux;1;Comment s'appelle le petit de le chien ?;Le chiot;Le lapereau;Le faon;Le dindonneau
+Animaux;1;Comment s'appelle le petit de le cochon ?;Le porcelet;L'ânon;Le renardeau;Le faon
+Animaux;1;Comment s'appelle le petit de la grenouille ?;Le têtard;Le marcassin;Le chiot;Le veau
+Animaux;1;Quel bruit fait le chien ?;Il aboie;Il miaule;Il barrit;Il croasse
+Animaux;1;Quel bruit fait le chat ?;Il miaule;Il bourdonne;Il barrit;Il hennit
+Animaux;1;Quel bruit fait la vache ?;Elle meugle;Elle aboie;Elle rugit;Elle barrit
+Animaux;1;Quel bruit fait le mouton ?;Il bêle;Il coasse;Il miaule;Il croasse
+Animaux;1;Quel bruit fait le lion ?;Il rugit;Il meugle;Il coasse;Il aboie
+Animaux;1;Quel bruit fait l'abeille ?;Elle bourdonne;Elle brame;Elle coasse;Elle caquette
+Animaux;1;Quel bruit fait le cochon ?;Il grogne;Il bourdonne;Il croasse;Il coasse
+Animaux;1;Où vit l'abeille domestique ?;La ruche;La niche;Le nid;Le terrier
+Animaux;1;Où vit le lapin de garenne ?;Le terrier;La porcherie;La ruche;L'étable
+Animaux;1;Où vit l'oisillon ?;Le nid;L'étable;La niche;Le terrier
+Animaux;1;Où vit le cheval à la ferme ?;L'écurie;Le poulailler;Le terrier;Le nid
+Animaux;1;Où vit le cochon à la ferme ?;La porcherie;Le terrier;La niche;La ruche
+Animaux;1;Où vit le chien de garde ?;La niche;L'écurie;Le poulailler;L'étable
+Animaux;1;Où vit la poule à la ferme ?;Le poulailler;Le terrier;L'étable;La ruche
+Animaux;1;Où vit la vache à la ferme ?;L'étable;L'écurie;Le terrier;La ruche
+Animaux;1;Quel animal a une trompe ?;L'éléphant;La girafe;Le rhinocéros;L'hippopotame
+Animaux;1;Quel animal a un très long cou ?;La girafe;Le zèbre;Le lion;Le crocodile
+Animaux;1;Quel animal porte sa maison sur son dos ?;L'escargot;La limace;La fourmi;Le ver de terre
+Animaux;1;Quel animal a des rayures noires et blanches ?;Le zèbre;Le panda;Le dalmatien;La vache
+Animaux;1;Quel animal tisse une toile ?;L'araignée;Le papillon;La fourmi;La mouche
+Animaux;1;Avant de devenir papillon, l'insecte est…;Une chenille;Un ver de terre;Un têtard;Une larve de moustique
+Animaux;1;Quel animal a une poche sur le ventre pour porter son petit ?;Le kangourou;Le singe;La girafe;Le koala
+Animaux;1;Quel animal fait « coin-coin » ?;Le canard;La poule;Le cochon;La vache
+Animaux;1;Quel animal a de longues oreilles et mange des carottes ?;Le lapin;Le chat;La souris;Le chien
+Animaux;1;Quel animal est le roi de la savane ?;Le lion;L'éléphant;La girafe;Le zèbre
+Animaux;1;Quel animal est noir et blanc et mange du bambou ?;Le panda géant;Le zèbre;Le pingouin;Le blaireau
+Animaux;1;Quel animal crache de l'encre ?;La pieuvre;Le poisson rouge;Le crabe;La méduse
+Animaux;1;Quel animal se roule en boule et a des piquants ?;Le hérisson;Le lapin;L'écureuil;La taupe
+Animaux;1;Quel animal construit des barrages sur les rivières ?;Le castor;La loutre;Le ragondin;Le rat
+Animaux;1;Quel animal vit dans une carapace et avance lentement ?;La tortue;Le lapin;Le chat;Le lézard
+Animaux;1;Quel oiseau ne vole pas et vit sur la banquise ?;Le manchot;Le pigeon;Le moineau;La mouette
+Animaux;1;Quel animal saute de nénuphar en nénuphar ?;La grenouille;Le poisson;Le serpent;Le canard
+Animaux;1;Quel animal a une crinière, en plus du lion ?;Le cheval;Le chat;La vache;Le cochon
+Animaux;1;Combien de pattes a un oiseau ?;2;4;6;0
+Animaux;1;Quel animal est rose et vit à la ferme ?;Le cochon;Le mouton;Le cheval;La chèvre
+Animaux;1;Quel animal a une bosse ou deux sur le dos ?;Le chameau ou le dromadaire;Le cheval;L'éléphant;Le lama
+Animaux;1;Quel animal est réputé pour sa mémoire et ses grandes oreilles ?;L'éléphant;La souris;Le lapin;Le chat
+Animaux;1;Quel insecte rouge à points noirs porte bonheur ?;La coccinelle;La fourmi;L'abeille;Le moustique
+Animaux;1;Quel animal hiberne tout l'hiver dans une tanière ?;L'ours;Le lion;Le cheval;La vache
+Animaux;2;Le dauphin est…;Un mammifère;Un poisson;Un reptile;Un amphibien
+Animaux;2;Que mange surtout le panda géant ?;Du bambou;Du poisson;Des fruits;Des insectes
+Animaux;2;Quel est le seul mammifère capable de vraiment voler ?;La chauve-souris;L'écureuil volant;Le colibri;Le poisson volant
+Animaux;2;Comment s'appelle la femelle du sanglier ?;La laie;La biche;La hase;La chèvre
+Animaux;2;Quel est l'animal terrestre le plus rapide ?;Le guépard;Le lion;L'antilope;Le cheval
+Animaux;2;L'ornithorynque est un mammifère qui…;Pond des œufs;Vole;Vit dans le désert;N'a pas de bec
+Animaux;2;Quel insecte produit de la soie ?;Le ver à soie;L'abeille;La fourmi;La coccinelle
+Animaux;2;Comment s'appelle le petit de la chèvre ?;Le chevreau;L'aiglon;Le marcassin;L'éléphanteau
+Animaux;2;Comment s'appelle le petit de la cane ?;Le caneton;L'oison;Le chiot;L'ourson
+Animaux;2;Comment s'appelle le petit de le lapin ?;Le lapereau;L'agneau;Le renardeau;L'oison
+Animaux;2;Comment s'appelle le petit de le loup ?;Le louveteau;Le dindonneau;L'agneau;Le lionceau
+Animaux;2;Comment s'appelle le petit de la biche ?;Le faon;Le dindonneau;L'ourson;Le baleineau
+Animaux;2;Comment s'appelle le petit de l'éléphant ?;L'éléphanteau;L'oison;Le louveteau;Le lapereau
+Animaux;2;Comment s'appelle le petit de le renard ?;Le renardeau;Le lionceau;Le marcassin;Le poussin
+Animaux;2;Comment s'appelle le petit de l'âne ?;L'ânon;Le chevreau;Le baleineau;Le renardeau
+Animaux;2;Comment s'appelle le petit de le sanglier ?;Le marcassin;Le poussin;Le chiot;Le têtard
+Animaux;2;Quel bruit fait le cheval ?;Il hennit;Il caquette;Il brame;Il hulule
+Animaux;2;Quel bruit fait le loup ?;Il hurle;Il caquette;Il coasse;Il aboie
+Animaux;2;Quel bruit fait la grenouille ?;Elle coasse;Elle croasse;Elle brame;Elle rugit
+Animaux;2;Quel bruit fait le pigeon ?;Il roucoule;Il hennit;Il bourdonne;Il bêle
+Animaux;2;Quel bruit fait le serpent ?;Il siffle;Il coasse;Il meugle;Il bêle
+Animaux;2;Quel bruit fait la poule ?;Elle caquette;Elle cancane;Elle bêle;Elle hulule
+Animaux;2;Comment s'appelle la femelle du cheval ?;La jument;La poule;La lionne;La brebis
+Animaux;2;Comment s'appelle la femelle du cochon ?;La truie;La cane;La guenon;La chèvre
+Animaux;2;Comment s'appelle la femelle du cerf ?;La biche;La guenon;La truie;La brebis
+Animaux;2;Comment s'appelle la femelle du taureau ?;La vache;La jument;La truie;La biche
+Animaux;2;Comment s'appelle la femelle du coq ?;La poule;La hase;La brebis;La biche
+Animaux;2;Comment s'appelle la femelle du loup ?;La louve;La lionne;La chèvre;La brebis
+Animaux;2;Comment s'appelle la femelle du lion ?;La lionne;La truie;La jument;La cane
+Animaux;2;Comment s'appelle la femelle du canard ?;La cane;La chèvre;La louve;La truie
+Animaux;2;Comment appelle-t-on un groupe de loups ?;Une meute;Une volée;Un troupeau;Un essaim
+Animaux;2;Comment appelle-t-on un groupe de poissons ?;Un banc;Un essaim;Un troupeau;Une portée
+Animaux;2;Comment appelle-t-on un groupe d'abeilles ?;Un essaim;Un banc;Une volée;Une harde
+Animaux;2;Comment appelle-t-on un groupe de vaches ?;Un troupeau;Une meute;Une portée;Une harde
+Animaux;2;Comment appelle-t-on un groupe d'oiseaux en vol ?;Une volée;Une portée;Une meute;Une colonie
+Animaux;2;Comment appelle-t-on un groupe de fourmis ?;Une colonie;Un banc;Une volée;Un essaim
+Animaux;2;Que mange principalement le koala ?;Des feuilles d'eucalyptus;Des fruits rouges;Du bambou;Des insectes
+Animaux;2;Combien de pattes a un crabe (pinces comprises) ?;10;8;12;6
+Animaux;2;Quel est le plus grand oiseau du monde ?;L'autruche;L'aigle royal;Le condor;Le flamant rose
+Animaux;2;Quel oiseau est le symbole de la France ?;Le coq;Le corbeau;Le pigeon;L'aigle
+Animaux;2;Combien de bras a une pieuvre ?;8;12;6;10
+Animaux;2;Quel animal est capable de régénérer une queue perdue ?;Le lézard;Le serpent;Le chat;La tortue
+Animaux;2;Quel mammifère marin est surnommé « la licorne des mers » ?;Le narval;Le béluga;L'orque;Le dauphin
+Animaux;2;Quel est l'animal emblème de l'Australie, qui se déplace en sautant ?;Le kangourou;Le koala;Le wombat;L'émeu
+Animaux;2;Les manchots peuvent-ils voler ?;Non, ils nagent;Seulement les petits;Oui, la nuit;Oui, très haut
+Animaux;2;Quel insecte fabrique la cire ?;L'abeille;La fourmi;La guêpe;La mouche
+Animaux;2;Combien d'ailes a une abeille ?;4;6;2;8
+Animaux;2;De quoi se nourrit la baleine bleue ?;De krill (minuscules crevettes);De requins;De phoques;D'algues uniquement
+Animaux;3;Combien de cœurs a une pieuvre ?;3;1;2;8
+Animaux;3;Quel oiseau est capable de voler en arrière ?;Le colibri;Le moineau;L'aigle;Le pigeon
+Animaux;3;Quel est le plus grand félin du monde ?;Le tigre;Le lion;Le jaguar;Le léopard
+Animaux;3;Combien de temps dure environ la gestation d'une éléphante ?;Près de 22 mois;9 mois;12 mois;3 ans
+Animaux;3;Comment s'appelle le petit de l'oie ?;L'oison;Le veau;Le porcelet;Le têtard
+Animaux;3;Comment s'appelle le petit de l'aigle ?;L'aiglon;Le chevreau;L'éléphanteau;Le dindonneau
+Animaux;3;Comment s'appelle le petit de la baleine ?;Le baleineau;Le porcelet;L'aiglon;Le caneton
+Animaux;3;Comment s'appelle le petit de le dindon ?;Le dindonneau;Le marcassin;Le veau;L'oison
+Animaux;3;Quel bruit fait l'éléphant ?;Il barrit;Il croasse;Il coasse;Il caquette
+Animaux;3;Quel bruit fait le corbeau ?;Il croasse;Il hulule;Il meugle;Il bêle
+Animaux;3;Quel bruit fait le cerf ?;Il brame;Il rugit;Il caquette;Il hulule
+Animaux;3;Quel bruit fait le hibou ?;Il hulule;Il barrit;Il coasse;Il brame
+Animaux;3;Quel bruit fait le canard ?;Il cancane;Il bêle;Il coasse;Il caquette
+Animaux;3;Comment s'appelle la femelle du lièvre ?;La hase;La biche;La chèvre;La cane
+Animaux;3;Comment s'appelle la femelle du bélier ?;La brebis;La hase;La poule;La louve
+Animaux;3;Comment s'appelle la femelle du bouc ?;La chèvre;La hase;La cane;La lionne
+Animaux;3;Comment s'appelle la femelle du singe ?;La guenon;La louve;La jument;La hase
+Animaux;3;Quel animal dort la tête en bas ?;La chauve-souris;Le perroquet;Le koala;Le hibou
+Animaux;3;Quel est le plus grand reptile vivant ?;Le crocodile marin;La tortue luth;Le dragon de Komodo;L'anaconda
+Animaux;3;Quel mammifère pond des œufs, avec l'ornithorynque ?;L'échidné;Le pangolin;Le tatou;Le hérisson
+Animaux;3;Combien de chambres a l'estomac d'une vache ?;4;6;1;2
+Animaux;3;Quel animal a la plus longue gestation des mammifères terrestres ?;L'éléphant;L'humain;La girafe;Le rhinocéros
+Animaux;3;Comment s'appelle le petit du kangourou ?;Le joey;Le marsupiot;Le koalinet;Le kangouroulet
+# ----- Nature -----
+Nature;1;Quelle saison vient après l'été ?;L'automne;Le printemps;L'hiver;La mousson
+Nature;1;De quelle couleur sont les feuilles de la plupart des arbres en été ?;Vertes;Rouges;Bleues;Jaunes
+Nature;1;Quelle saison vient après l'hiver ?;Le printemps;L'été;L'automne;L'hiver encore
+Nature;1;En quelle saison les feuilles tombent-elles des arbres ?;L'automne;Le printemps;L'été;L'hiver
+Nature;2;Comment s'appelle un arbre qui garde ses feuilles toute l'année ?;Un arbre à feuillage persistant;Un arbre caduc;Un arbre fruitier;Un arbre nain
+Nature;2;Quel arbre produit les glands ?;Le chêne;Le hêtre;Le sapin;Le bouleau
+Nature;2;Quel arbre produit les marrons d'Inde ?;Le marronnier;Le châtaignier;Le noyer;Le chêne
+Nature;2;Quel arbre produit les châtaignes ?;Le châtaignier;Le marronnier;Le noisetier;Le chêne
+Nature;2;Quel arbre garde ses aiguilles en hiver et sert de sapin de Noël ?;L'épicéa ou le sapin;Le chêne;Le bouleau;Le saule
+Nature;2;Quelle fleur jaune tourne vers le soleil ?;Le tournesol;La tulipe;La rose;Le coquelicot
+Nature;2;Quelle fleur rouge pousse souvent dans les champs de blé ?;Le coquelicot;La tulipe;La rose;L'œillet
+Nature;2;De quel pays la tulipe est-elle un célèbre symbole ?;Les Pays-Bas;La France;Le Japon;L'Italie
+Nature;2;Quelle est la plus grande forêt tropicale du monde ?;L'Amazonie;Le Congo;La Sibérie;Bornéo
+Nature;2;Quelle est la plus haute montagne de France ?;Le mont Blanc;Le Mont-Saint-Michel;Le puy de Dôme;Le Vignemale
+Nature;2;Quel océan sépare l'Europe de l'Amérique ?;L'océan Atlantique;L'océan Pacifique;L'océan Indien;L'océan Arctique
+Nature;2;Quelle est la plus grande barrière de corail du monde ?;La Grande Barrière (Australie);La barrière de Belize;La mer Rouge;Les Maldives
+Nature;3;Quel arbre a une écorce blanche ?;Le bouleau;Le chêne;Le pin;Le hêtre
+Nature;3;Quel arbre est surnommé « l'arbre aux quarante écus » ?;Le ginkgo;Le platane;Le tilleul;L'érable
+Nature;3;Quelle fleur est le symbole du Japon, très fêtée au printemps ?;La fleur de cerisier;Le lotus;La rose;L'orchidée
+Nature;3;Quel est le plus grand désert du monde, glacé ?;L'Antarctique;Le Sahara;L'Arctique;Le Groenland
+Nature;3;Quel fleuve traverse Lyon avec la Saône ?;Le Rhône;La Loire;La Seine;La Garonne
+Nature;3;Quel fleuve traverse Bordeaux ?;La Garonne;La Dordogne;La Loire;Le Lot
+Nature;3;Quel fleuve traverse Londres ?;La Tamise;Le Danube;Le Rhin;La Seine
+Nature;3;Quel fleuve traverse Rome ?;Le Tibre;Le Pô;L'Arno;Le Danube
+Nature;3;Quel fleuve traverse Vienne, Budapest et Belgrade ?;Le Danube;Le Rhin;L'Elbe;La Volga
+Nature;3;Quelle mer est si salée qu'on y flotte sans effort ?;La mer Morte;La mer Rouge;La mer Noire;La mer Baltique
+Nature;3;Quelle mer sépare l'Europe de l'Afrique ?;La mer Méditerranée;La mer Rouge;La mer du Nord;La mer Noire
+Nature;3;Quelle est la plus grande île du monde ?;Le Groenland;L'Australie;Madagascar;Bornéo
+Nature;3;Quelle chaîne de montagnes sépare la France de l'Espagne ?;Les Pyrénées;Les Alpes;Le Jura;Les Vosges
+Nature;3;Quelle est la plus longue chaîne de montagnes du monde ?;La cordillère des Andes;L'Himalaya;Les Rocheuses;L'Atlas
+Nature;3;Dans quel massif se trouve l'Everest ?;L'Himalaya;Les Andes;Les Alpes;L'Atlas
+Nature;3;Quel volcan italien a détruit Pompéi ?;Le Vésuve;L'Etna;Le Stromboli;Le Pinatubo
+Nature;3;Quel est le plus haut volcan actif d'Europe ?;L'Etna;Le Vésuve;Le Stromboli;Le puy de Dôme
+Nature;3;Sur quelle île française se trouve le Piton de la Fournaise ?;La Réunion;La Martinique;La Guadeloupe;Tahiti
+Nature;3;Quelles chutes d'eau célèbres sont à la frontière du Canada et des États-Unis ?;Les chutes du Niagara;Les chutes Victoria;Les chutes d'Iguazú;Les chutes de l'Ange
+# ----- Espace -----
+Espace;1;Quelle planète est la plus proche du Soleil ?;Mercure;Vénus;Mars;La Terre
+Espace;1;Combien de planètes compte le système solaire ?;8;9;7;10
+Espace;1;Quelle planète est surnommée la planète rouge ?;Mars;Vénus;Jupiter;Mercure
+Espace;1;Quel est le satellite naturel de la Terre ?;La Lune;Le Soleil;Mars;L'étoile Polaire
+Espace;1;Qu'est-ce que le Soleil ?;Une étoile;Une planète;Un satellite;Une comète
+Espace;2;Quelle est la plus grande planète du système solaire ?;Jupiter;Saturne;Neptune;La Terre
+Espace;2;Qui a été le premier homme à marcher sur la Lune ?;Neil Armstrong;Buzz Aldrin;Youri Gagarine;Thomas Pesquet
+Espace;2;Combien de temps la Terre met-elle pour faire le tour du Soleil ?;Environ 365 jours;24 heures;30 jours;10 ans
+Espace;2;Quelle planète a les anneaux les plus visibles ?;Saturne;Jupiter;Uranus;Mars
+Espace;2;Quelle est la planète la plus chaude du système solaire ?;Vénus;Mercure;Mars;Jupiter
+Espace;2;Quelle planète est la plus éloignée du Soleil ?;Neptune;Uranus;Saturne;Pluton
+Espace;2;Depuis 2006, comment classe-t-on Pluton ?;Planète naine;Planète;Comète;Astéroïde
+Espace;2;Combien de temps met la Terre pour faire le tour du Soleil ?;Environ un an;Un jour;Un mois;Dix ans
+Espace;2;Combien de temps met la Terre pour tourner sur elle-même ?;Environ 24 heures;Une semaine;Un an;12 heures
+Espace;2;Comment s'appelle notre galaxie ?;La Voie lactée;Andromède;Orion;Le Grand Nuage
+Espace;2;Combien de temps met la lumière du Soleil pour arriver sur Terre ?;Environ 8 minutes;1 seconde;1 heure;Une journée
+Espace;2;Combien de lunes possède la Terre ?;1;2;0;3
+Espace;2;Comment appelle-t-on un groupe d'étoiles formant un dessin dans le ciel ?;Une constellation;Une galaxie;Une nébuleuse;Une comète
+Espace;2;Quelle constellation ressemble à une grande casserole ?;La Grande Ourse;Orion;Cassiopée;Le Cygne
+Espace;2;Comment appelle-t-on le phénomène où la Lune cache le Soleil ?;Une éclipse solaire;Une éclipse lunaire;Une aurore;Une marée
+Espace;2;Qu'est-ce qu'une étoile filante ?;Une poussière qui brûle dans l'atmosphère;Une étoile qui tombe;Une fusée;Un satellite
+Espace;2;Comment s'appelle la station spatiale où vivent des astronautes ?;L'ISS;Mir 2;Skylab;Apollo
+Espace;2;Qu'est-ce qu'une année-lumière ?;Une distance;Une durée;Une vitesse;Une température
+Espace;2;Pourquoi le ciel est-il noir dans l'espace ?;Il n'y a pas d'air pour diffuser la lumière;Il fait toujours nuit;Le Soleil est éteint;C'est peint en noir
+Espace;3;En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?;1969;1959;1975;1981
+Espace;3;Quelle est la vitesse de la lumière (environ) ?;300 000 km/s;30 000 km/s;3 000 km/s;300 km/s
+Espace;3;Quelle est la galaxie voisine la plus connue de la nôtre ?;Andromède;Le Triangle;Orion;Pégase
+Espace;3;Quelle planète a le plus de lunes connues ?;Saturne;Mars;Neptune;Vénus
+Espace;3;Comment s'appellent les deux lunes de Mars ?;Phobos et Déimos;Io et Europe;Titan et Rhéa;Castor et Pollux
+Espace;3;Quelle est la plus grande lune de Saturne ?;Titan;Ganymède;Europe;Phobos
+Espace;3;Quelle est la plus grande lune du système solaire ?;Ganymède;Titan;La Lune;Callisto
+Espace;3;Quelle étoile indique le nord ?;L'étoile Polaire;Sirius;Bételgeuse;Véga
+Espace;3;Quelle est l'étoile la plus brillante du ciel nocturne ?;Sirius;L'étoile Polaire;Véga;Arcturus
+Espace;3;Quelle comète célèbre revient environ tous les 76 ans ?;La comète de Halley;La comète Hale-Bopp;La comète Shoemaker;La comète de Encke
+Espace;3;Quel astronaute français a séjourné dans l'ISS en 2016-2017 puis en 2021 ?;Thomas Pesquet;Jean-Loup Chrétien;Claudie Haigneré;Philippe Perrin
+Espace;3;Quel télescope spatial a été lancé fin 2021 pour succéder à Hubble ?;James Webb;Kepler;Spitzer;Herschel
+Espace;3;Comment s'appelle le robot de la NASA qui explore Mars depuis 2021 ?;Perseverance;Curiosity;Sojourner;Spirit
+Espace;3;Quelle planète tourne « couchée » sur le côté ?;Uranus;Neptune;Mars;Mercure
+Espace;3;Quelle planète a une grande tache rouge, une énorme tempête ?;Jupiter;Mars;Saturne;Neptune
+# ----- Sciences -----
+Sciences;1;À quelle température l'eau gèle-t-elle ?;0 °C;10 °C;−10 °C;4 °C
+Sciences;1;De quelle couleur sont les feuilles grâce à la chlorophylle ?;Vertes;Rouges;Bleues;Violettes
+Sciences;1;Comment appelle-t-on l'eau à l'état solide ?;La glace;La vapeur;La pluie;La rosée
+Sciences;1;Quel gaz respirons-nous pour vivre ?;L'oxygène;Le gaz carbonique;L'hélium;L'azote
+Sciences;1;Combien de couleurs compte-t-on traditionnellement dans l'arc-en-ciel ?;7;5;6;8
+Sciences;2;À quelle température l'eau bout-elle au niveau de la mer ?;100 °C;90 °C;50 °C;120 °C
+Sciences;2;Quel gaz les plantes absorbent-elles pour la photosynthèse ?;Le dioxyde de carbone;L'oxygène;L'azote;L'hélium
+Sciences;2;Quelle est la formule chimique de l'eau ?;H₂O;CO₂;O₂;NaCl
+Sciences;2;Combien de couleurs compte-t-on traditionnellement dans un arc-en-ciel ?;7;5;6;9
+Sciences;2;Quel est le symbole chimique de l'hydrogène ?;H;Ca;U;O
+Sciences;2;Quel est le symbole chimique de l'oxygène ?;O;Zn;Fe;Ti
+Sciences;2;Quel est le symbole chimique de le carbone ?;C;Cl;Cr;S
+Sciences;2;Quel est le symbole chimique de l'azote ?;N;Cr;He;Ni
+Sciences;2;Quel est le symbole chimique de le sodium ?;Na;Ti;Au;Li
+Sciences;2;Quel est le symbole chimique de le fer ?;Fe;N;O;Pt
+Sciences;2;Quel est le symbole chimique de l'hélium ?;He;P;Ag;N
+Sciences;2;Quel gaz est le plus abondant dans l'air ?;L'azote;L'oxygène;Le dioxyde de carbone;L'argon
+Sciences;2;Comment s'appelle le passage de l'eau liquide à la vapeur ?;L'évaporation;La condensation;La fusion;La solidification
+Sciences;2;Quelle force nous fait retomber au sol ?;La gravité;Le magnétisme;L'électricité;Le vent
+Sciences;2;Qu'est-ce qui attire les objets en fer ?;Un aimant;Un ballon;Une loupe;Un miroir
+Sciences;2;Quelles couleurs obtient-on en décomposant la lumière blanche ?;Les couleurs de l'arc-en-ciel;Seulement du blanc;Du noir et du blanc;Du rouge uniquement
+Sciences;2;Quel mélange de peinture donne du vert ?;Bleu et jaune;Rouge et bleu;Rouge et jaune;Noir et blanc
+Sciences;2;Quel mélange de peinture donne de l'orange ?;Rouge et jaune;Bleu et jaune;Rouge et bleu;Blanc et noir
+Sciences;2;Quel mélange de peinture donne du violet ?;Rouge et bleu;Jaune et bleu;Jaune et rouge;Vert et rouge
+Sciences;2;Qu'est-ce qui va le plus vite ?;La lumière;Le son;Un avion de chasse;Une fusée
+Sciences;2;Quel organe permet aux plantes de capter la lumière ?;Les feuilles;Les racines;Les fleurs;Les graines
+Sciences;2;Comment s'appelle le pigment vert des plantes ?;La chlorophylle;La mélanine;L'hémoglobine;La kératine
+Sciences;2;Que fabriquent les abeilles à partir du nectar ?;Du miel;Du lait;De la soie;Du sucre roux
+Sciences;2;Comment s'appelle la montagne qui crache de la lave ?;Un volcan;Un glacier;Une falaise;Une dune
+Sciences;2;Quelle est la couche de gaz qui entoure la Terre ?;L'atmosphère;La croûte;Le manteau;La stratosphère seule
+Sciences;2;Quelle énergie est produite par le vent ?;L'énergie éolienne;L'énergie solaire;L'énergie nucléaire;L'énergie géothermique
+Sciences;2;Comment appelle-t-on l'énergie tirée des rayons du Soleil ?;L'énergie solaire;L'énergie éolienne;L'énergie hydraulique;L'énergie fossile
+Sciences;3;Quel est le symbole chimique de l'or ?;Au;Or;Ag;Go
+Sciences;3;Quel élément chimique a pour symbole Fe ?;Le fer;Le fluor;L'étain;Le plomb
+Sciences;3;Qui a formulé la théorie de la relativité ?;Albert Einstein;Isaac Newton;Marie Curie;Galilée
+Sciences;3;Quel arbre produit des glands ?;Le chêne;Le sapin;Le pommier;Le bouleau
+Sciences;3;Quel est le symbole chimique de le potassium ?;K;I;Sn;Ar
+Sciences;3;Quel est le symbole chimique de le cuivre ?;Cu;P;Cl;Pb
+Sciences;3;Quel est le symbole chimique de l'argent ?;Ag;S;C;Na
+Sciences;3;Quel est le symbole chimique de le plomb ?;Pb;Co;Li;Ar
+Sciences;3;Quel est le symbole chimique de le mercure ?;Hg;He;Cr;C
+Sciences;3;Quel est le symbole chimique de l'étain ?;Sn;Co;O;Cu
+Sciences;3;Quel est le symbole chimique de le calcium ?;Ca;Sn;Fe;Cu
+Sciences;3;Quel est le symbole chimique de le chlore ?;Cl;Fe;Ar;O
+Sciences;3;Quel est le symbole chimique de le soufre ?;S;U;I;H
+Sciences;3;Quel est le symbole chimique de le zinc ?;Zn;U;N;Cu
+Sciences;3;Quel est le symbole chimique de l'uranium ?;U;Ne;Pt;Cr
+Sciences;3;Quel est le symbole chimique de le phosphore ?;P;Fe;U;S
+Sciences;3;Quel est le symbole chimique de le magnésium ?;Mg;N;O;Pt
+Sciences;3;Quel est le symbole chimique de l'aluminium ?;Al;I;S;Pb
+Sciences;3;Quel est le symbole chimique de le silicium ?;Si;I;Ag;C
+Sciences;3;Quel est le symbole chimique de le néon ?;Ne;O;K;Li
+Sciences;3;Quel est le symbole chimique de le platine ?;Pt;Ni;Ne;N
+Sciences;3;Quel est le symbole chimique de l'iode ?;I;K;Au;Sn
+Sciences;3;Quel est le symbole chimique de le nickel ?;Ni;Pb;Ag;Hg
+Sciences;3;Quel est le symbole chimique de le titane ?;Ti;C;Pt;I
+Sciences;3;Quel est le symbole chimique de le lithium ?;Li;Pb;He;U
+Sciences;3;Quel élément chimique a pour symbole H ?;L'hydrogène;Le lithium;L'oxygène;Le néon
+Sciences;3;Quel élément chimique a pour symbole O ?;L'oxygène;Le phosphore;Le carbone;Le lithium
+Sciences;3;Quel élément chimique a pour symbole C ?;Le carbone;Le titane;Le cuivre;Le magnésium
+Sciences;3;Quel élément chimique a pour symbole N ?;L'azote;L'argent;Le magnésium;L'iode
+Sciences;3;Quel élément chimique a pour symbole Na ?;Le sodium;L'argent;L'hydrogène;Le lithium
+Sciences;3;Quel élément chimique a pour symbole K ?;Le potassium;Le mercure;Le titane;Le nickel
+Sciences;3;Quel élément chimique a pour symbole Cu ?;Le cuivre;Le carbone;Le lithium;L'étain
+Sciences;3;Quel élément chimique a pour symbole Ag ?;L'argent;Le plomb;Le platine;Le cuivre
+Sciences;3;Quel élément chimique a pour symbole Pb ?;Le plomb;Le potassium;Le cuivre;Le titane
+Sciences;3;Quel élément chimique a pour symbole Hg ?;Le mercure;L'iode;Le zinc;L'argent
+Sciences;3;Quel élément chimique a pour symbole Sn ?;L'étain;Le chlore;Le mercure;L'hélium
+Sciences;3;Quel élément chimique a pour symbole Ca ?;Le calcium;Le potassium;Le plomb;L'iode
+Sciences;3;Quel élément chimique a pour symbole Cl ?;Le chlore;L'hydrogène;Le carbone;Le soufre
+Sciences;3;Quel élément chimique a pour symbole S ?;Le soufre;Le mercure;L'hélium;Le magnésium
+Sciences;3;Quel élément chimique a pour symbole He ?;L'hélium;Le titane;Le lithium;L'uranium
+Sciences;3;Quelle est la formule du sel de cuisine ?;NaCl;KCl;CaCO₃;H₂O
+Sciences;3;Comment s'appelle le passage direct de l'état solide à gazeux ?;La sublimation;La fusion;La condensation;La liquéfaction
+Sciences;3;Qui a formulé la loi de la gravitation universelle ?;Isaac Newton;Albert Einstein;Galilée;Marie Curie
+Sciences;3;Quelle scientifique a reçu deux prix Nobel, en physique et en chimie ?;Marie Curie;Rosalind Franklin;Ada Lovelace;Irène Joliot-Curie
+Sciences;3;Qui a mis au point le premier vaccin contre la rage ?;Louis Pasteur;Robert Koch;Edward Jenner;Alexander Fleming
+Sciences;3;Qui a découvert la pénicilline ?;Alexander Fleming;Louis Pasteur;Marie Curie;Claude Bernard
+Sciences;3;Qui a inventé l'ampoule électrique à incandescence commercialisée ?;Thomas Edison;Nikola Tesla;Benjamin Franklin;Alessandro Volta
+Sciences;3;Qui est considéré comme l'inventeur du téléphone ?;Graham Bell;Thomas Edison;Samuel Morse;Guglielmo Marconi
+Sciences;3;Quels frères ont fait voler le premier avion motorisé en 1903 ?;Les frères Wright;Les frères Lumière;Les frères Montgolfier;Les frères Renault
+Sciences;3;Quels frères français ont inventé le cinématographe ?;Les frères Lumière;Les frères Wright;Les frères Pathé;Les frères Montgolfier
+Sciences;3;Quels frères ont fait voler la première montgolfière ?;Les frères Montgolfier;Les frères Lumière;Les frères Wright;Les frères Grimm
+Sciences;3;Quelle est la vitesse approximative de la lumière ?;300 000 km/s;300 km/s;30 000 km/h;3 millions de km/s
+Sciences;3;Dans quelle unité mesure-t-on la puissance électrique ?;Le watt;Le volt;L'ampère;L'ohm
+Sciences;3;Dans quelle unité mesure-t-on la tension électrique ?;Le volt;Le watt;Le joule;Le newton
+Sciences;3;Dans quelle unité mesure-t-on une force ?;Le newton;Le watt;Le pascal;Le kelvin
+Sciences;3;Quelle particule a une charge électrique négative ?;L'électron;Le proton;Le neutron;Le photon
+Sciences;3;Qu'y a-t-il au centre d'un atome ?;Le noyau;Un électron;Du vide uniquement;Une molécule
+Sciences;3;Que mesure un baromètre ?;La pression de l'air;La température;La vitesse du vent;L'humidité
+Sciences;3;Que mesure un thermomètre ?;La température;La pression;Le poids;La vitesse
+Sciences;3;Que mesure un sismographe ?;Les tremblements de terre;La pluie;Le vent;La chaleur
+Sciences;3;Quelle couche de l'atmosphère nous protège des rayons ultraviolets ?;La couche d'ozone;La couche de nuages;La troposphère;L'ionosphère
+Sciences;3;Quel métal est liquide à température ambiante ?;Le mercure;Le plomb;L'aluminium;Le zinc
+Sciences;3;Quel est le métal le plus utilisé pour les fils électriques ?;Le cuivre;L'or;Le fer;Le plomb
+Sciences;3;Quel est le matériau naturel le plus dur ?;Le diamant;Le granit;Le quartz;L'acier
+Sciences;3;Quelle énergie utilise la chaleur du sous-sol ?;La géothermie;L'éolien;L'hydraulique;La biomasse
+# ----- Corps humain -----
+Corps humain;1;Quel organe pompe le sang dans le corps ?;Le cœur;Le foie;Les poumons;L'estomac
+Corps humain;1;Combien de doigts avons-nous en tout (mains seulement) ?;10;8;12;5
+Corps humain;1;Avec quel organe sent-on les odeurs ?;Le nez;Les oreilles;La langue;Les yeux
+Corps humain;1;Avec quoi goûte-t-on les aliments ?;La langue;Le nez;Les dents;Les lèvres
+Corps humain;1;Combien avons-nous de sens ?;5;3;4;7
+Corps humain;1;Avec quels organes respire-t-on ?;Les poumons;Le cœur;Les reins;L'estomac
+Corps humain;1;Où se trouve le genou ?;Sur la jambe;Sur le bras;Sur la tête;Sur le dos
+Corps humain;1;Comment s'appelle l'articulation entre la main et le bras ?;Le poignet;Le coude;La cheville;L'épaule
+Corps humain;1;Comment s'appelle l'articulation au milieu du bras ?;Le coude;Le genou;Le poignet;La hanche
+Corps humain;2;Combien de dents a un adulte avec sa dentition complète ?;32;28;20;36
+Corps humain;2;Quel organe commande tout le corps ?;Le cerveau;Le cœur;Le foie;L'estomac
+Corps humain;2;Combien de dents a un adulte (dents de sagesse comprises) ?;32;28;20;36
+Corps humain;2;Combien de dents de lait a un enfant ?;20;32;16;24
+Corps humain;2;Quel est l'os le plus long du corps humain ?;Le fémur;Le tibia;L'humérus;La colonne vertébrale
+Corps humain;2;Comment s'appelle le liquide rouge qui circule dans nos veines ?;Le sang;La lymphe;La salive;La bile
+Corps humain;2;Quelle partie de l'œil est colorée ?;L'iris;La pupille;La rétine;Le cristallin
+Corps humain;2;Quel muscle gonfle quand on plie le bras ?;Le biceps;Le triceps;Le mollet;Le quadriceps
+Corps humain;2;Où commence la digestion ?;Dans la bouche;Dans l'estomac;Dans l'intestin;Dans le foie
+Corps humain;2;Combien de litres de sang a environ un adulte ?;5 litres;1 litre;10 litres;20 litres
+Corps humain;2;Combien de paires de côtes a un humain en général ?;12;10;8;24
+Corps humain;2;De quoi les ongles et les cheveux sont-ils surtout faits ?;De kératine;De calcium;De fer;De cartilage
+Corps humain;2;Quel fruit est réputé riche en vitamine C ?;L'orange;La banane;L'avocat;La datte
+Corps humain;3;Combien d'os compte le squelette d'un adulte ?;206;150;300;412
+Corps humain;3;Quel est le plus grand organe du corps humain ?;La peau;Le foie;Le cerveau;L'intestin
+Corps humain;3;Où se trouve le plus petit os du corps humain ?;Dans l'oreille;Dans le nez;Dans le pied;Dans la main
+Corps humain;3;Quel organe filtre le sang et fabrique l'urine ?;Les reins;Le foie;La rate;Le pancréas
+Corps humain;3;Quel organe produit l'insuline ?;Le pancréas;Le foie;L'estomac;La thyroïde
+Corps humain;3;Quelles cellules du sang transportent l'oxygène ?;Les globules rouges;Les globules blancs;Les plaquettes;Les neurones
+Corps humain;3;Quelles cellules du sang combattent les microbes ?;Les globules blancs;Les globules rouges;Les plaquettes;Les hormones
+Corps humain;3;Comment s'appelle le muscle le plus puissant de la mâchoire ?;Le masséter;Le biceps;Le deltoïde;Le diaphragme
+Corps humain;3;Quel muscle nous aide à respirer, sous les poumons ?;Le diaphragme;Le biceps;Le pectoral;L'abdominal
+Corps humain;3;Comment appelle-t-on les os de la colonne vertébrale ?;Les vertèbres;Les phalanges;Les côtes;Les carpes
+Corps humain;3;Comment appelle-t-on les os des doigts ?;Les phalanges;Les vertèbres;Les métatarses;Les clavicules
+Corps humain;3;Quelle vitamine notre peau fabrique-t-elle grâce au soleil ?;La vitamine D;La vitamine C;La vitamine A;La vitamine B12
+# ----- Histoire -----
+Histoire;1;À quelle époque vivaient les chevaliers ?;Au Moyen Âge;À la Préhistoire;Dans l'Antiquité;Au XXe siècle
+Histoire;1;Quelle civilisation a construit les pyramides de Gizeh ?;Les Égyptiens;Les Romains;Les Grecs;Les Mayas
+Histoire;1;Comment appelle-t-on les rois de l'Égypte ancienne ?;Les pharaons;Les tsars;Les empereurs;Les sultans
+Histoire;1;Qui vivait dans les châteaux forts au Moyen Âge ?;Les seigneurs;Les pharaons;Les astronautes;Les cow-boys
+Histoire;1;Comment appelle-t-on les guerriers en armure du Moyen Âge ?;Les chevaliers;Les samouraïs;Les vikings;Les gladiateurs
+Histoire;1;Quelle est la fête nationale française ?;Le 14 juillet;Le 1er mai;Le 11 novembre;Le 25 décembre
+Histoire;1;Quels animaux géants ont disparu il y a 66 millions d'années ?;Les dinosaures;Les mammouths;Les baleines;Les crocodiles
+Histoire;2;Qui a été le premier empereur des Français ?;Napoléon Ier;Louis XIV;Charlemagne;Jules César
+Histoire;2;En quelle année a eu lieu la prise de la Bastille ?;1789;1492;1914;1815
+Histoire;2;Quel roi était surnommé le Roi-Soleil ?;Louis XIV;Louis XVI;François Ier;Henri IV
+Histoire;2;En quelle année s'est terminée la Seconde Guerre mondiale ?;1945;1918;1939;1950
+Histoire;2;Qui a peint la Joconde ?;Léonard de Vinci;Michel-Ange;Picasso;Van Gogh
+Histoire;2;Que s'est-il éteint il y a environ 66 millions d'années ?;Les dinosaures (non aviens);Les mammouths;Les pharaons;Les ours polaires
+Histoire;2;Quelle jeune femme a mené les armées françaises pendant la guerre de Cent Ans ?;Jeanne d'Arc;Marie Curie;Catherine de Médicis;Olympe de Gouges
+Histoire;2;Qui a découvert l'Amérique en 1492 ?;Christophe Colomb;Vasco de Gama;Magellan;Marco Polo
+Histoire;2;Quel pharaon est célèbre pour son tombeau retrouvé intact en 1922 ?;Toutânkhamon;Ramsès II;Khéops;Cléopâtre
+Histoire;2;De quel pays venaient les Vikings ?;De Scandinavie;D'Italie;D'Espagne;De Grèce
+Histoire;2;Qui combattait dans les arènes de la Rome antique ?;Les gladiateurs;Les chevaliers;Les mousquetaires;Les samouraïs
+Histoire;2;Comment s'appelaient les guerriers du Japon ancien ?;Les samouraïs;Les vikings;Les centurions;Les hussards
+Histoire;2;Sur quelle île Napoléon est-il né ?;La Corse;La Sardaigne;Sainte-Hélène;La Sicile
+Histoire;2;Qui était le premier président des États-Unis ?;George Washington;Abraham Lincoln;Thomas Jefferson;Benjamin Franklin
+Histoire;2;Quel navire a coulé en 1912 après avoir heurté un iceberg ?;Le Titanic;Le Queen Mary;Le Lusitania;Le Normandie
+Histoire;2;Quelle est la devise de la République française ?;Liberté, Égalité, Fraternité;Paix, Travail, Patrie;Unité, Force, Justice;Honneur et Patrie
+Histoire;2;Quel est l'hymne national français ?;La Marseillaise;Le Chant des partisans;L'Internationale;La Madelon
+Histoire;2;Comment appelle-t-on la période où les humains ne connaissaient pas l'écriture ?;La Préhistoire;L'Antiquité;Le Moyen Âge;La Renaissance
+Histoire;2;Dans quelle grotte française trouve-t-on des peintures préhistoriques célèbres ?;Lascaux;Padirac;L'Aven Armand;Le gouffre de Proumeyssac
+Histoire;2;Quel animal préhistorique ressemblait à un éléphant poilu ?;Le mammouth;Le tricératops;Le tigre à dents de sabre;Le mégalodon
+Histoire;2;Quel dinosaure carnivore géant avait de tout petits bras ?;Le tyrannosaure;Le diplodocus;Le stégosaure;Le tricératops
+Histoire;2;Quel dinosaure avait trois cornes sur la tête ?;Le tricératops;Le vélociraptor;Le brachiosaure;Le ptérodactyle
+Histoire;3;En quelle année Christophe Colomb a-t-il atteint l'Amérique ?;1492;1515;1789;1610
+Histoire;3;Quelle reine de France a été guillotinée en 1793 ?;Marie-Antoinette;Catherine de Médicis;Aliénor d'Aquitaine;Anne de Bretagne
+Histoire;3;Quelle ville a été ensevelie par l'éruption du Vésuve en 79 ?;Pompéi;Rome;Athènes;Carthage
+Histoire;3;Qui a mis au point l'imprimerie à caractères mobiles en Europe ?;Gutenberg;Pasteur;Edison;Newton
+Histoire;3;Qui a mis au point le vaccin contre la rage ?;Louis Pasteur;Marie Curie;Alexander Fleming;Robert Koch
+Histoire;3;Quel mur est tombé en 1989 ?;Le mur de Berlin;La Grande Muraille;Le mur d'Hadrien;Le mur des Lamentations
+Histoire;3;Quel monument a été construit pour l'Exposition universelle de 1889 ?;La tour Eiffel;L'Arc de triomphe;Notre-Dame de Paris;Le Sacré-Cœur
+Histoire;3;Combien de temps a duré réellement la guerre de Cent Ans ?;116 ans;100 ans;99 ans;130 ans
+Histoire;3;Quel navigateur a dirigé la première expédition autour du monde ?;Magellan;Christophe Colomb;James Cook;Jacques Cartier
+Histoire;3;En quelle année le mur de Berlin est-il tombé ?;1989;1991;1961;1975
+Histoire;3;Qui a été le premier homme dans l'espace ?;Youri Gagarine;Neil Armstrong;Alan Shepard;Thomas Pesquet
+Histoire;3;En quelle année a commencé la Première Guerre mondiale ?;1914;1918;1905;1939
+Histoire;3;Quel jour de 1918 l'armistice de la Première Guerre mondiale a-t-il été signé ?;Le 11 novembre;Le 8 mai;Le 14 juillet;Le 1er novembre
+Histoire;3;Quel événement commémore-t-on le 8 mai en France ?;La fin de la Seconde Guerre mondiale en Europe;La prise de la Bastille;L'armistice de 1918;La fête du Travail
+Histoire;3;Quel général carthaginois a traversé les Alpes avec des éléphants ?;Hannibal;Jules César;Alexandre le Grand;Attila
+Histoire;3;Quel chef gaulois a affronté Jules César à Alésia ?;Vercingétorix;Astérix;Clovis;Ambiorix
+Histoire;3;Quel roi des Francs a été baptisé à Reims ?;Clovis;Charlemagne;Pépin le Bref;Dagobert
+Histoire;3;Quel empereur a été couronné à Rome en l'an 800 ?;Charlemagne;Napoléon;Clovis;Louis IX
+Histoire;3;Quelle bataille de 1815 marque la défaite finale de Napoléon ?;Waterloo;Austerlitz;Verdun;Trafalgar
+Histoire;3;Sur quelle île Napoléon est-il mort ?;Sainte-Hélène;L'île d'Elbe;La Corse;Malte
+Histoire;3;Quel roi a fait construire le château de Versailles tel qu'on le connaît ?;Louis XIV;François Ier;Louis XVI;Henri IV
+Histoire;3;Quelle grande muraille a été construite pour protéger un empire du nord ?;La Grande Muraille de Chine;Le mur d'Hadrien;Le mur de Berlin;La ligne Maginot
+Histoire;3;Quel président américain a aboli l'esclavage ?;Abraham Lincoln;George Washington;Thomas Jefferson;John F. Kennedy
+Histoire;3;Quel militant sud-africain est devenu président en 1994 après 27 ans de prison ?;Nelson Mandela;Desmond Tutu;Martin Luther King;Gandhi
+Histoire;3;Qui a prononcé le discours « I have a dream » ?;Martin Luther King;Nelson Mandela;Barack Obama;Malcolm X
+Histoire;3;Qui a mené l'Inde à l'indépendance par la non-violence ?;Gandhi;Nehru;Mandela;Bouddha
+Histoire;3;Comment s'appelait le premier satellite artificiel, lancé en 1957 ?;Spoutnik;Apollo;Explorer;Mir
+Histoire;3;En quelle année les femmes ont-elles voté pour la première fois en France ?;1945;1918;1968;1936
+Histoire;3;Quel pays a offert la statue de la Liberté aux États-Unis ?;La France;Le Royaume-Uni;L'Espagne;L'Italie
+Histoire;3;Quel est le symbole féminin de la République française ?;Marianne;Jeanne;Marie;Liberté
+Histoire;3;Quelle civilisation a construit le Machu Picchu ?;Les Incas;Les Aztèques;Les Mayas;Les Olmèques
+Histoire;3;Quelle était la capitale de l'Empire aztèque ?;Tenochtitlan;Cuzco;Teotihuacan;Chichén Itzá
+Histoire;3;Quel savant grec aurait crié « Eurêka ! » dans son bain ?;Archimède;Pythagore;Platon;Socrate
+Histoire;3;Quel scientifique a été condamné pour avoir dit que la Terre tourne autour du Soleil ?;Galilée;Copernic;Newton;Kepler
+Histoire;3;Quelle période vient juste après le Moyen Âge ?;La Renaissance;L'Antiquité;La Préhistoire;La Révolution industrielle
+Histoire;3;Le ptéranodon était-il un dinosaure ?;Non, un reptile volant;Oui, un dinosaure à plumes;Non, un oiseau;Oui, un dinosaure marin
+# ----- Sport -----
+Sport;1;Combien d'anneaux y a-t-il sur le drapeau olympique ?;5;4;6;7
+Sport;1;Combien de joueurs par équipe sur un terrain de football ?;11;9;7;15
+Sport;1;Combien de joueurs sur le terrain dans une équipe de football ?;11;10;9;12
+Sport;1;Dans quel sport marque-t-on des paniers ?;Le basket;Le football;Le tennis;Le golf
+Sport;2;Dans quel sport marque-t-on des essais ?;Le rugby;Le football;Le tennis;Le basket
+Sport;2;Dans quel sport utilise-t-on un volant ?;Le badminton;Le tennis;Le squash;Le golf
+Sport;2;Combien de temps dure un match de football, sans prolongation ?;90 minutes;60 minutes;80 minutes;120 minutes
+Sport;2;Combien de trous compte un parcours de golf classique ?;18;9;12;24
+Sport;2;Aux échecs, quelle pièce se déplace en forme de L ?;Le cavalier;Le fou;La tour;La dame
+Sport;2;Combien de joueurs sur le terrain dans une équipe de basket ?;5;6;7;4
+Sport;2;Combien de joueurs sur le terrain dans une équipe de handball ?;7;6;5;11
+Sport;2;Combien de joueurs sur le terrain dans une équipe de volley ?;6;5;7;4
+Sport;2;Dans quel sport porte-t-on un kimono et une ceinture de couleur ?;Le judo;La boxe;L'escrime;Le tennis
+Sport;2;Dans quel sport utilise-t-on un fleuret, une épée ou un sabre ?;L'escrime;Le judo;Le tir à l'arc;Le kendo
+Sport;2;Quelle ceinture obtient un judoka qui passe son premier dan ?;Noire;Marron;Verte;Bleue
+Sport;2;Quelle course cycliste fait le tour de la France chaque été ?;Le Tour de France;Le Giro;Paris-Roubaix;La Vuelta
+Sport;2;Quelle couleur de maillot porte le leader du Tour de France ?;Jaune;Vert;À pois rouges;Blanc
+Sport;2;Quel tournoi de tennis se joue à Roland-Garros ?;Les Internationaux de France;Wimbledon;L'US Open;L'Open d'Australie
+Sport;2;Sur quelle surface joue-t-on à Roland-Garros ?;La terre battue;Le gazon;Le dur;La moquette
+Sport;2;Combien d'anneaux figurent sur le drapeau olympique ?;5;4;6;7
+Sport;2;Dans quel sport fait-on un strike ?;Le bowling;Le golf;Le curling;Le billard
+Sport;2;Quel sport de boules est très populaire dans le sud de la France ?;La pétanque;Le bowling;Le curling;Le billard
+Sport;2;Dans quel sport fait-on des longueurs dans un bassin ?;La natation;L'aviron;Le water-polo;Le surf
+Sport;2;Dans quel sport glisse-t-on sur les vagues avec une planche ?;Le surf;Le ski;Le skate;L'aviron
+Sport;3;Quel pays a gagné la Coupe du monde de football 2018 ?;La France;La Croatie;Le Brésil;L'Allemagne
+Sport;3;Au tennis, comment dit-on quand le score est de 40-40 ?;Égalité;Avantage;Jeu blanc;Balle de set
+Sport;3;Combien de points vaut un tir réussi derrière la ligne la plus éloignée au basket ?;3;2;1;4
+Sport;3;Combien de joueurs dans une équipe de rugby à XV sur le terrain ?;15;13;11;12
+Sport;3;Quel maillot récompense le meilleur grimpeur du Tour de France ?;Le maillot à pois;Le maillot vert;Le maillot blanc;Le maillot jaune
+Sport;3;Sur quelle surface se joue le tournoi de Wimbledon ?;Le gazon;La terre battue;Le dur;Le parquet
+Sport;3;Tous les combien d'années ont lieu les Jeux olympiques d'été ?;4 ans;2 ans;3 ans;5 ans
+Sport;3;Dans quel pays sont nés les Jeux olympiques antiques ?;La Grèce;L'Italie;L'Égypte;La France
+Sport;3;Quel Français a rénové les Jeux olympiques modernes ?;Pierre de Coubertin;Jules Rimet;Jean Bouin;Gustave Eiffel
+Sport;3;Quelle ville a accueilli les Jeux olympiques d'été de 2024 ?;Paris;Los Angeles;Tokyo;Londres
+Sport;3;Quelle ville accueillera les Jeux olympiques d'été de 2028 ?;Los Angeles;Brisbane;Paris;Rome
+Sport;3;En quelle année la France a-t-elle gagné sa première Coupe du monde de football ?;1998;2006;1986;2018
+Sport;3;Quelle équipe a remporté la Coupe du monde de football 2022 ?;L'Argentine;La France;Le Brésil;La Croatie
+Sport;3;Quel pays a remporté le plus de Coupes du monde de football ?;Le Brésil;L'Allemagne;L'Italie;L'Argentine
+Sport;3;Combien de temps dure un match de rugby (hors prolongations) ?;80 minutes;90 minutes;60 minutes;70 minutes
+Sport;3;Quelle est la distance d'un marathon ?;42,195 km;40 km;21,1 km;50 km
+Sport;3;Combien de points vaut un panier tiré derrière la ligne à 3 points ?;3;2;4;1
+Sport;3;Quels sont les points successifs dans un jeu de tennis ?;15, 30, 40;10, 20, 30;1, 2, 3;15, 30, 45
+Sport;3;Dans quel sport fait-on glisser des pierres sur la glace en balayant ?;Le curling;Le hockey;Le patinage;Le bobsleigh
+Sport;3;Quel sport se joue avec une crosse et un palet sur la glace ?;Le hockey sur glace;Le curling;Le polo;Le cricket
+Sport;3;Quel sport se pratique à cheval avec un maillet ?;Le polo;Le cricket;Le croquet;Le hockey
+Sport;3;Combien de mètres mesure un bassin olympique ?;50 m;25 m;100 m;33 m
+Sport;3;Quel nageur américain détient le record de médailles d'or olympiques ?;Michael Phelps;Mark Spitz;Ryan Lochte;Ian Thorpe
+Sport;3;Quel sprinteur jamaïcain détient le record du monde du 100 m ?;Usain Bolt;Carl Lewis;Yohan Blake;Asafa Powell
+Sport;3;Quel nageur français a remporté 4 médailles d'or individuelles aux Jeux de Paris 2024 ?;Léon Marchand;Florent Manaudou;Yannick Agnel;Alain Bernard
+Sport;3;Quel judoka français a remporté trois titres olympiques individuels en poids lourds ?;Teddy Riner;David Douillet;Clarisse Agbégnénou;Djamel Bouras
+Sport;3;Dans quel sport s'est illustré Tony Parker ?;Le basket;Le football;Le tennis;Le handball
+Sport;3;Dans quel sport s'est illustré Zinédine Zidane ?;Le football;Le rugby;Le basket;Le handball
+Sport;3;Quel joueur de tennis espagnol a remporté Roland-Garros 14 fois ?;Rafael Nadal;Carlos Alcaraz;Novak Djokovic;Roger Federer
+Sport;3;Dans quel sport utilise-t-on un « tee » pour poser la balle ?;Le golf;Le tennis;Le cricket;Le baseball
+# ----- Maths -----
+Maths;1;Combien font 7 × 8 ?;56;54;64;48
+Maths;1;Combien font 12 + 15 ?;27;25;37;26
+Maths;1;Combien de minutes dans une heure et demie ?;90;60;120;150
+Maths;1;Combien font 100 − 37 ?;63;73;67;53
+Maths;1;Combien de jours dans une semaine ?;7;5;6;10
+Maths;1;Combien font 2 × 3 ?;6;9;5;8
+Maths;1;Combien font 3 × 4 ?;12;8;22;16
+Maths;1;Combien font 5 × 6 ?;30;40;31;29
+Maths;1;Combien font 4 × 7 ?;28;27;21;29
+Maths;1;Combien font 6 × 6 ?;36;35;46;37
+Maths;1;Combien font 7 × 7 ?;49;48;56;50
+Maths;1;Combien font 8 × 8 ?;64;56;65;63
+Maths;1;Combien font 9 × 6 ?;54;63;55;60
+Maths;1;Combien font 3 × 9 ?;27;37;30;18
+Maths;1;Combien font 5 × 8 ?;40;50;39;45
+Maths;1;Combien font 6 × 7 ?;42;43;41;52
+Maths;1;Combien font 9 × 9 ?;81;82;90;72
+Maths;1;Combien font 4 × 8 ?;32;36;40;42
+Maths;1;Combien font 7 × 9 ?;63;62;70;72
+Maths;1;Combien font 8 × 6 ?;48;47;49;56
+Maths;1;Combien font 2 × 9 ?;18;9;17;20
+Maths;1;Combien font 5 × 5 ?;25;20;30;26
+Maths;1;Combien font 3 × 7 ?;21;24;31;22
+Maths;1;Combien font 9 × 8 ?;72;82;64;81
+Maths;1;Combien font 6 × 4 ?;24;34;28;30
+Maths;1;Combien font 48 + 26 ?;74;64;72;84
+Maths;1;Combien font 125 + 75 ?;200;198;190;201
+Maths;1;Combien font 250 + 250 ?;500;501;510;498
+Maths;1;Combien font 99 + 11 ?;110;108;100;111
+Maths;1;Combien font 36 + 64 ?;100;110;90;101
+Maths;1;Combien font 17 + 28 ?;45;35;43;55
+Maths;1;Combien font 150 + 35 ?;185;175;186;183
+Maths;1;Combien font 83 + 19 ?;102;103;100;112
+Maths;1;Combien de côtés a un triangle ?;3;2;4;5
+Maths;1;Combien de côtés a un carré ?;4;5;3;6
+Maths;1;Combien de minutes dans une heure ?;60;100;24;30
+Maths;1;Combien d'heures dans une journée ?;24;20;12;48
+Maths;1;Combien de mois dans une année ?;12;10;13;11
+Maths;2;Combien de côtés a un hexagone ?;6;5;8;7
+Maths;2;Quelle est la moitié de 250 ?;125;150;100;115
+Maths;2;Combien d'années dans un siècle ?;100;1000;10;50
+Maths;2;Combien font 100 − 45 ?;55;57;65;45
+Maths;2;Combien font 81 − 27 ?;54;64;44;56
+Maths;2;Combien font 200 − 75 ?;125;135;115;127
+Maths;2;Combien font 60 − 18 ?;42;52;32;44
+Maths;2;Combien font 1000 − 250 ?;750;740;752;760
+Maths;2;Combien font 73 − 38 ?;35;45;37;25
+Maths;2;Combien font 56 ÷ 8 ?;7;9;14;8
+Maths;2;Combien font 81 ÷ 9 ?;9;11;8;10
+Maths;2;Combien font 72 ÷ 6 ?;12;13;14;11
+Maths;2;Combien font 144 ÷ 12 ?;12;24;13;14
+Maths;2;Combien font 100 ÷ 4 ?;25;27;26;50
+Maths;2;Combien font 63 ÷ 7 ?;9;10;18;11
+Maths;2;Combien font 48 ÷ 4 ?;12;11;14;24
+Maths;2;Combien font 120 ÷ 5 ?;24;23;25;26
+Maths;2;Combien vaut 5 au carré ?;25;36;24;30
+Maths;2;Combien vaut 7 au carré ?;49;48;14;56
+Maths;2;Combien vaut 9 au carré ?;81;90;100;80
+Maths;2;Combien vaut 11 au carré ?;121;144;22;132
+Maths;2;Combien de côtés a un pentagone ?;5;4;6;7
+Maths;2;Combien de côtés a un octogone ?;8;9;10;7
+Maths;2;Combien de côtés a un heptagone ?;7;9;8;6
+Maths;2;Combien vaut le nombre romain X ?;10;20;11;9
+Maths;2;Combien vaut le nombre romain V ?;5;15;6;10
+Maths;2;Combien vaut le nombre romain XIV ?;14;13;15;28
+Maths;2;Combien vaut le nombre romain XIX ?;19;38;18;20
+Maths;2;Combien vaut le nombre romain IX ?;9;8;19;10
+Maths;2;Combien vaut le nombre romain XXI ?;21;20;31;22
+Maths;2;Combien de centimètres dans un mètre ?;100;1000;10;60
+Maths;2;Combien de mètres dans un kilomètre ?;1 000;500;10 000;100
+Maths;2;Combien de grammes dans un kilogramme ?;1 000;100;10 000;10
+Maths;2;Combien de millilitres dans un litre ?;1 000;500;10;100
+Maths;2;Combien de jours compte le mois de février (année non bissextile) ?;28;30;29;31
+Maths;2;Combien de secondes dans une heure ?;3 600;6 000;360;600
+Maths;2;Combien de semaines dans une année ?;52;50;56;48
+Maths;2;Combien d'années dans un millénaire ?;1 000;100;500;10 000
+Maths;2;Combien font une douzaine ?;12;6;10;20
+Maths;2;Combien font une demi-douzaine ?;6;5;4;12
+Maths;2;Quelle est la moitié de 1 000 ?;500;250;100;200
+Maths;2;Quel est le double de 75 ?;150;125;140;175
+Maths;2;Quel nombre vient juste après 999 ?;1 000;990;9 999;1 001
+Maths;3;Combien font 15 % de 200 ?;30;15;20;45
+Maths;3;Quel est le seul nombre premier pair ?;2;0;4;1
+Maths;3;Combien font 12 × 12 ?;144;124;112;132
+Maths;3;Combien de zéros y a-t-il dans un million ?;6;5;7;9
+Maths;3;Combien vaut 13 au carré ?;169;26;168;196
+Maths;3;Combien vaut 15 au carré ?;225;224;240;256
+Maths;3;Combien vaut 20 au carré ?;400;441;40;420
+Maths;3;Combien vaut 25 au carré ?;625;624;650;676
+Maths;3;Combien de côtés a un décagone ?;10;12;9;11
+Maths;3;Combien de côtés a un dodécagone ?;12;14;11;13
+Maths;3;Combien vaut le nombre romain L ?;50;100;49;51
+Maths;3;Combien vaut le nombre romain C ?;100;101;110;200
+Maths;3;Combien vaut le nombre romain M ?;1000;1001;1010;999
+Maths;3;Combien vaut le nombre romain XL ?;40;39;80;41
+Maths;3;Combien vaut le nombre romain MMXXIV ?;2024;2025;2034;2023
+Maths;3;Combien vaut le nombre romain XC ?;90;89;100;180
+Maths;3;Combien vaut le nombre romain CD ?;400;401;399;410
+Maths;3;Combien vaut le nombre romain LXX ?;70;140;71;80
+Maths;3;Combien de mètres carrés dans un hectare ?;10 000;100;100 000;1 000
+Maths;3;Combien de centimètres cubes dans un litre ?;1 000;10;100;10 000
+Maths;3;Combien de jours compte une année bissextile ?;366;365;367;364
+Maths;3;Combien de degrés dans un angle droit ?;90;180;100;45
+Maths;3;Combien de degrés fait la somme des angles d'un triangle ?;180;360;90;270
+Maths;3;Combien de degrés dans un tour complet ?;360;100;400;180
+Maths;3;Combien font 25 % de 80 ?;20;25;16;40
+Maths;3;Combien font 10 % de 350 ?;35;350;70;3,5
+Maths;3;Combien de faces a un cube ?;6;4;12;8
+Maths;3;Combien d'arêtes a un cube ?;12;10;6;8
+Maths;3;Combien de sommets a un cube ?;8;12;4;6
+Maths;3;Combien font 7 × 11 × 0 ?;0;18;77;7
+# ----- Français -----
+Français;1;Quel est le pluriel de « cheval » ?;Chevaux;Chevals;Chevauxs;Chevales
+Français;1;Combien de lettres y a-t-il dans l'alphabet ?;26;24;25;28
+Français;1;Quel est le pluriel de « un bijou » ?;Des bijoux;Des bijoues;Des bijouxs;Des bijous
+Français;1;Quel est le pluriel de « un genou » ?;Des genoux;Des genous;Des genaux;Des genouxs
+Français;1;Quel est le pluriel de « un caillou » ?;Des cailloux;Des cailloues;Des caillous;Des caillaux
+Français;1;Quel est le pluriel de « un animal » ?;Des animaux;Des animeaux;Des animals;Des animales
+Français;1;Quel est le pluriel de « un bateau » ?;Des bateaux;Des bateaus;Des bateauxs;Des batals
+Français;1;Quel est le féminin de « chanteur » ?;Chanteuse;Chanteresse;Chantrice;Chanteure
+Français;1;Quel est le féminin de « prince » ?;Princesse;Princière;Princette;Princelle
+Français;1;Quel est le féminin de « roi » ?;Reine;Roie;Royale;Roine
+Français;1;Quel est le féminin de « oncle » ?;Tante;Onclesse;Cousine;Oncline
+Français;1;Quel est le contraire de « chaud » ?;Froid;Lent;Perdre;Mou
+Français;1;Quel est le contraire de « grand » ?;Petit;Froid;Fermer;Lent
+Français;1;Quel est le contraire de « jour » ?;Nuit;Petit;Froid;Descendre
+Français;1;Quel est le contraire de « monter » ?;Descendre;Sale;Peureux;Bruit
+Français;1;Quel est le contraire de « ouvrir » ?;Fermer;Mou;Sale;Descendre
+Français;1;Quel est le contraire de « propre » ?;Sale;Petit;Sortie;Perdre
+Français;1;Quel est le contraire de « vide » ?;Plein;Froid;Sale;Bruit
+Français;1;Quel est le contraire de « riche » ?;Pauvre;Moderne;Plein;Sortie
+Français;1;Quel est le contraire de « facile » ?;Difficile;Moderne;Fermer;Plein
+Français;1;Quel est le contraire de « début » ?;Fin;Mou;Froid;Lent
+Français;1;Combien de voyelles dans l'alphabet français (y compris le y) ?;6;4;7;5
+Français;1;Quelle est la première lettre de l'alphabet ?;A;B;E;Z
+Français;2;Quel est le féminin de « loup » ?;Louve;Loupe;Loutre;Loupiote
+Français;2;Quel mot est un synonyme de « rapide » ?;Véloce;Lent;Lourd;Calme
+Français;2;Quel est le pluriel de « un œil » ?;Des yeux;Des oeillets;Des yeuxs;Des œuils
+Français;2;Quel est le pluriel de « un journal » ?;Des journaux;Des journals;Des journales;Des journeaux
+Français;2;Quel est le pluriel de « un festival » ?;Des festivals;Des festivaux;Des festivaus;Des festivales
+Français;2;Quel est le pluriel de « un hibou » ?;Des hiboux;Des hibous;Des hiboues;Des hibaux
+Français;2;Quel est le pluriel de « un bal » ?;Des bals;Des bales;Des baux;Des baus
+Français;2;Quel est le pluriel de « un pneu » ?;Des pneus;Des pneaux;Des pneuts;Des pneux
+Français;2;Quel est le pluriel de « un chou » ?;Des choux;Des chaux;Des chouxs;Des chous
+Français;2;Quel est le féminin de « acteur » ?;Actrice;Acteure;Acteuse;Actrisse
+Français;2;Quel est le féminin de « héros » ?;Héroïne;Héroe;Héroïse;Hérosse
+Français;2;Quel est le féminin de « comte » ?;Comtesse;Comtelle;Comterie;Comtine
+Français;2;Quel est le féminin de « dieu » ?;Déesse;Dieuse;Diette;Dieue
+Français;2;Quel est le féminin de « neveu » ?;Nièce;Nevette;Neveuse;Nevelle
+Français;2;Quel est le féminin de « parrain » ?;Marraine;Pairesse;Parraine;Parrainette
+Français;2;Quel est le féminin de « empereur » ?;Impératrice;Empereuse;Emperesse;Impériale
+Français;2;Quel est le féminin de « directeur » ?;Directrice;Directeure;Directeuse;Directresse
+Français;2;Quel est le contraire de « rapide » ?;Lent;Triste;Plein;Peureux
+Français;2;Quel est le contraire de « gagner » ?;Perdre;Plein;Fermer;Bruit
+Français;2;Quel est le contraire de « lourd » ?;Léger;Sortie;Fermer;Petit
+Français;2;Quel est le contraire de « courageux » ?;Peureux;Mou;Froid;Pauvre
+Français;2;Quel est le contraire de « ancien » ?;Moderne;Jamais;Petit;Fermer
+Français;2;Quel est le contraire de « silence » ?;Bruit;Nuit;Froid;Fin
+Français;2;Quel est le contraire de « entrée » ?;Sortie;Nuit;Mou;Plein
+Français;2;Quel est le contraire de « toujours » ?;Jamais;Triste;Moderne;Léger
+Français;2;Quel est le contraire de « dur » ?;Mou;Perdre;Froid;Triste
+Français;2;Quel est le contraire de « joyeux » ?;Triste;Lent;Fin;Jamais
+Français;2;Quel mot veut dire à peu près la même chose que « content » ?;Joyeux;Fatigué;Inquiet;Fâché
+Français;2;Quel mot veut dire à peu près la même chose que « débuter » ?;Commencer;Hésiter;Terminer;Attendre
+Français;2;Quel mot veut dire à peu près la même chose que « habitation » ?;Logement;Repas;Jardin;Voyage
+Français;2;Quel mot veut dire à peu près la même chose que « énorme » ?;Gigantesque;Fragile;Ordinaire;Minuscule
+Français;2;Quel mot veut dire à peu près la même chose que « effrayé » ?;Apeuré;Amusé;Endormi;Rassuré
+Français;2;Quel mot veut dire à peu près la même chose que « bavard » ?;Loquace;Distrait;Timide;Silencieux
+Français;2;Quel mot veut dire à peu près la même chose que « vite » ?;Rapidement;Rarement;Doucement;Lentement
+Français;2;Quel mot veut dire à peu près la même chose que « se rappeler » ?;Se souvenir;Oublier;S'inquiéter;Se tromper
+Français;2;Quel mot veut dire à peu près la même chose que « auto » ?;Voiture;Moto;Camion;Vélo
+Français;2;Quel mot veut dire à peu près la même chose que « malin » ?;Rusé;Paresseux;Maladroit;Naïf
+Français;2;Quel mot veut dire à peu près la même chose que « trouver » ?;Découvrir;Cacher;Perdre;Jeter
+Français;2;Quel mot veut dire à peu près la même chose que « aimable » ?;Gentil;Froid;Bougon;Méchant
+Français;2;Quel mot est un verbe ?;Courir;Rapide;Doucement;Maison
+Français;2;Quel mot est un adjectif ?;Joli;Hier;Table;Chanter
+Français;2;Quel mot est un nom commun ?;Chaise;Vite;Bleu;Manger
+Français;2;Comment s'écrit le participe passé du verbe « finir » ?;Fini;Finis toujours;Finit;Finie toujours
+Français;2;Quel est l'infinitif de « nous mangeons » ?;Manger;Mangeant;Mangé;Mangeons
+Français;3;Quel est le contraire de « généreux » ?;Avare;Gentil;Riche;Joyeux
+Français;3;Comment appelle-t-on un mot qui se lit pareil dans les deux sens, comme « kayak » ?;Un palindrome;Un synonyme;Un anagramme;Un homonyme
+Français;3;Quel temps est utilisé dans « je chanterai » ?;Le futur simple;Le passé simple;Le conditionnel présent;L'imparfait
+Français;3;Quel temps est utilisé dans « nous chantions » ?;L'imparfait;Le futur simple;Le passé composé;Le présent
+Français;3;Combien de syllabes dans le mot « éléphant » ?;3;4;2;5
+Français;3;Quel mot est un homonyme de « verre » ?;Vert;Vierge;Verte;Rêve
+Français;3;Comment appelle-t-on un mot formé des initiales d'autres mots, comme « SNCF » ?;Un sigle;Un palindrome;Un pléonasme;Un synonyme
+# ----- Arts -----
+Arts;1;Dans le conte, qui perd une pantoufle de verre ?;Cendrillon;Blanche-Neige;Raiponce;La Belle au bois dormant
+Arts;1;Combien y a-t-il de notes dans la gamme do, ré, mi… ?;7;5;8;12
+Arts;1;Quel instrument a des touches noires et blanches ?;Le piano;La guitare;La flûte;Le tambour
+Arts;1;Combien de notes dans la gamme do-ré-mi-fa-sol-la-si ?;7;8;5;12
+Arts;2;Quel instrument a généralement 88 touches ?;Le piano;La guitare;Le violon;L'accordéon
+Arts;2;Combien de cordes a une guitare classique ?;6;4;5;12
+Arts;2;Qui a écrit « Le Petit Prince » ?;Antoine de Saint-Exupéry;Jules Verne;Victor Hugo;Charles Perrault
+Arts;2;Dans quelle ville se trouve le musée du Louvre ?;Paris;Lyon;Londres;Rome
+Arts;2;Dans quel musée est exposée « La Joconde » ?;Le Louvre;Le musée d'Orsay;Le Prado;Le British Museum
+Arts;2;Qui a écrit les fables « Le Corbeau et le Renard » et « La Cigale et la Fourmi » ?;Jean de La Fontaine;Charles Perrault;Molière;Racine
+Arts;2;Qui a écrit « Le Petit Chaperon rouge » et « Cendrillon » en français ?;Charles Perrault;Jean de La Fontaine;Hans Christian Andersen;Victor Hugo
+Arts;2;Combien de cordes a un violon ?;4;6;5;3
+Arts;2;Combien de touches a un piano classique ?;88;72;100;64
+Arts;2;Dans quelle famille d'instruments range-t-on la trompette ?;Les cuivres;Les bois;Les cordes;Les percussions
+Arts;2;Dans quelle famille d'instruments range-t-on le violoncelle ?;Les cordes;Les cuivres;Les bois;Les percussions
+Arts;2;Qui dirige un orchestre ?;Le chef d'orchestre;Le soliste;Le metteur en scène;Le régisseur
+Arts;3;Qui a écrit « Les Misérables » ?;Victor Hugo;Émile Zola;Molière;Jules Verne
+Arts;3;Qui a écrit « Vingt mille lieues sous les mers » ?;Jules Verne;Alexandre Dumas;Victor Hugo;Molière
+Arts;3;Qui a composé l'opéra « La Flûte enchantée » ?;Mozart;Beethoven;Bach;Chopin
+Arts;3;Quel peintre s'est coupé une partie de l'oreille ?;Van Gogh;Monet;Picasso;Dalí
+Arts;3;Molière était surtout…;Un auteur de théâtre;Un peintre;Un compositeur;Un architecte
+Arts;3;Qui a peint « La Nuit étoilée » ?;Vincent van Gogh;Claude Monet;Paul Gauguin;Edvard Munch
+Arts;3;Qui a peint « Les Nymphéas » ?;Claude Monet;Auguste Renoir;Édouard Manet;Paul Cézanne
+Arts;3;Quel peintre espagnol est célèbre pour le cubisme et « Guernica » ?;Pablo Picasso;Salvador Dalí;Joan Miró;Francisco Goya
+Arts;3;Quel peintre a représenté des montres molles ?;Salvador Dalí;René Magritte;Pablo Picasso;Max Ernst
+Arts;3;Qui a peint « Le Cri » ?;Edvard Munch;Gustav Klimt;Vincent van Gogh;Egon Schiele
+Arts;3;Qui a peint le plafond de la chapelle Sixtine ?;Michel-Ange;Raphaël;Léonard de Vinci;Le Caravage
+Arts;3;Qui a sculpté « Le Penseur » ?;Auguste Rodin;Camille Claudel;Michel-Ange;Bartholdi
+Arts;3;Quel mouvement de peinture tire son nom du tableau « Impression, soleil levant » ?;L'impressionnisme;Le cubisme;Le surréalisme;Le romantisme
+Arts;3;Qui a écrit « Le Tour du monde en quatre-vingts jours » ?;Jules Verne;Alexandre Dumas;Guy de Maupassant;Émile Zola
+Arts;3;Qui a écrit « Les Trois Mousquetaires » ?;Alexandre Dumas;Victor Hugo;Molière;Balzac
+Arts;3;Qui a écrit « Le Comte de Monte-Cristo » ?;Alexandre Dumas;Victor Hugo;Gustave Flaubert;Stendhal
+Arts;3;Qui a écrit « Notre-Dame de Paris » ?;Victor Hugo;Alexandre Dumas;Émile Zola;Honoré de Balzac
+Arts;3;Qui a écrit « La Petite Sirène » ?;Hans Christian Andersen;Les frères Grimm;Charles Perrault;Lewis Carroll
+Arts;3;Quels frères allemands ont recueilli « Blanche-Neige » et « Hansel et Gretel » ?;Les frères Grimm;Les frères Lumière;Les frères Perrault;Les frères Goncourt
+Arts;3;Qui a écrit « Alice au pays des merveilles » ?;Lewis Carroll;Roald Dahl;J. M. Barrie;Rudyard Kipling
+Arts;3;Qui a écrit « Le Livre de la jungle » ?;Rudyard Kipling;Mark Twain;Jack London;Robert Louis Stevenson
+Arts;3;Qui a écrit « L'Île au trésor » ?;Robert Louis Stevenson;Daniel Defoe;Jules Verne;Jonathan Swift
+Arts;3;Qui a écrit « Robinson Crusoé » ?;Daniel Defoe;Jonathan Swift;Jules Verne;Mark Twain
+Arts;3;Qui a écrit « Charlie et la Chocolaterie » ?;Roald Dahl;Lewis Carroll;J. K. Rowling;Enid Blyton
+Arts;3;Qui a écrit « Roméo et Juliette » ?;William Shakespeare;Molière;Racine;Victor Hugo
+Arts;3;Qui a écrit « Le Malade imaginaire » et « L'Avare » ?;Molière;Corneille;Racine;Beaumarchais
+Arts;3;Quel écrivain a créé le détective Sherlock Holmes ?;Arthur Conan Doyle;Agatha Christie;Edgar Allan Poe;Maurice Leblanc
+Arts;3;Quel écrivain français a créé Arsène Lupin ?;Maurice Leblanc;Gaston Leroux;Georges Simenon;Jules Verne
+Arts;3;Quelle romancière a créé le détective Hercule Poirot ?;Agatha Christie;Mary Shelley;Jane Austen;Virginia Woolf
+Arts;3;Qui a écrit « Frankenstein » ?;Mary Shelley;Bram Stoker;Jane Austen;Emily Brontë
+Arts;3;Qui a écrit « Dracula » ?;Bram Stoker;Mary Shelley;Edgar Allan Poe;Oscar Wilde
+Arts;3;Quel compositeur est devenu sourd mais a continué à composer ?;Beethoven;Mozart;Chopin;Vivaldi
+Arts;3;Qui a composé « Les Quatre Saisons » ?;Vivaldi;Mozart;Bach;Haydn
+Arts;3;Qui a composé le « Boléro » ?;Maurice Ravel;Claude Debussy;Erik Satie;Georges Bizet
+Arts;3;Qui a composé l'opéra « Carmen » ?;Georges Bizet;Giuseppe Verdi;Charles Gounod;Jacques Offenbach
+Arts;3;Qui a composé « Le Lac des cygnes » ?;Tchaïkovski;Stravinsky;Rachmaninov;Prokofiev
+Arts;3;Quel compositeur polonais est célèbre pour ses pièces pour piano ?;Frédéric Chopin;Franz Liszt;Robert Schumann;Johannes Brahms
+Arts;3;Qui a composé « Pierre et le Loup » ?;Sergueï Prokofiev;Camille Saint-Saëns;Tchaïkovski;Mozart
+Arts;3;Qui a composé « Le Carnaval des animaux » ?;Camille Saint-Saëns;Sergueï Prokofiev;Maurice Ravel;Claude Debussy
+Arts;3;Dans quelle famille d'instruments range-t-on la flûte traversière (même en métal) ?;Les bois;Les cuivres;Les cordes;Les percussions
+Arts;3;Quel personnage de bande dessinée est un reporter accompagné de son chien Milou ?;Tintin;Spirou;Lucky Luke;Gaston
+Arts;3;Qui a créé Tintin ?;Hergé;Goscinny;Franquin;Morris
+Arts;3;Quel cow-boy « tire plus vite que son ombre » ?;Lucky Luke;Blueberry;Buffalo Bill;Jolly Jumper
+Arts;3;Comment s'appelle le chien d'Obélix ?;Idéfix;Milou;Rantanplan;Pif
+# ----- Cuisine -----
+Cuisine;1;De quel pays vient la pizza ?;L'Italie;La France;La Grèce;L'Espagne
+Cuisine;1;Quel légume fait souvent pleurer quand on le coupe ?;L'oignon;La carotte;La tomate;Le poireau
+Cuisine;1;De quelle couleur est l'intérieur d'un kiwi vert ?;Vert;Orange;Blanc;Rouge
+Cuisine;1;Quel fruit jaune se pèle et plaît beaucoup aux singes ?;La banane;La pomme;Le kiwi;La fraise
+Cuisine;1;Avec quel fruit fait-on du cidre ?;La pomme;Le raisin;La poire;L'orange
+Cuisine;1;Avec quel fruit fait-on le vin ?;Le raisin;La pomme;La cerise;La prune
+Cuisine;1;Quel légume est orange et fait plaisir aux lapins ?;La carotte;Le poivron;Le radis;La betterave
+Cuisine;1;De quel animal vient le lait le plus bu en France ?;La vache;La chèvre;La brebis;L'ânesse
+Cuisine;1;Quel aliment fabriquent les poules ?;Des œufs;Du lait;Du miel;Du fromage
+Cuisine;1;Avec quoi fait-on le pain ?;De la farine;Du sucre;Du riz;Du lait
+Cuisine;2;Quel fruit est la base du guacamole ?;L'avocat;La mangue;La poire;Le kiwi
+Cuisine;2;Quel fromage est célèbre pour ses trous ?;L'emmental;Le camembert;Le roquefort;Le brie
+Cuisine;2;Avec quel lait fait-on le roquefort ?;Le lait de brebis;Le lait de vache;Le lait de chèvre;Le lait de bufflonne
+Cuisine;2;Avec quel lait fait-on la vraie mozzarella di bufala ?;Le lait de bufflonne;Le lait de chèvre;Le lait de brebis;Le lait de jument
+Cuisine;2;De quel pays viennent les sushis ?;Le Japon;La Chine;La Corée;La Thaïlande
+Cuisine;2;De quel pays vient la paella ?;L'Espagne;Le Portugal;L'Italie;Le Mexique
+Cuisine;2;De quel pays viennent les tacos ?;Le Mexique;L'Espagne;Le Brésil;L'Argentine
+Cuisine;2;De quelle région française vient la choucroute ?;L'Alsace;La Bretagne;La Provence;La Normandie
+Cuisine;2;De quelle région viennent les crêpes et galettes de sarrasin ?;La Bretagne;L'Alsace;La Savoie;Le Pays basque
+Cuisine;2;De quelle région vient la fondue savoyarde ?;La Savoie;La Bretagne;La Provence;La Corse
+Cuisine;2;Avec quoi fait-on les frites ?;Des pommes de terre;Des carottes;Des navets;Des panais
+Cuisine;2;Avec quelle graine fait-on le pop-corn ?;Le maïs;Le blé;Le riz;L'orge
+Cuisine;2;Avec quelle plante fait-on le chocolat ?;Le cacaoyer;Le caféier;La canne à sucre;Le vanillier
+Cuisine;2;Quel fruit pousse sur un palmier et a de l'eau à l'intérieur ?;La noix de coco;La datte;L'ananas;La mangue
+Cuisine;2;Botaniquement, qu'est-ce que la tomate ?;Un fruit;Un légume racine;Une céréale;Une épice
+Cuisine;2;Quelle céréale est la base du riz au lait ?;Le riz;Le blé;L'avoine;Le maïs
+Cuisine;2;Quel gâteau français est fait de pâte à choux et de crème, en forme allongée ?;L'éclair;Le macaron;Le flan;La madeleine
+Cuisine;2;Quel petit gâteau a la forme d'un coquillage ?;La madeleine;Le macaron;Le financier;Le cannelé
+Cuisine;2;Quelle galette mange-t-on à l'Épiphanie ?;La galette des rois;La galette bretonne;La crêpe Suzette;La tarte Tatin
+Cuisine;2;Quel fruit a des pépins à l'extérieur ?;La fraise;La framboise;La cerise;Le melon
+Cuisine;2;Quel fruit exotique a une couronne de feuilles ?;L'ananas;La mangue;La papaye;Le kiwi
+Cuisine;3;De quelle ville vient la bouillabaisse ?;Marseille;Nice;Bordeaux;Lyon
+Cuisine;3;Quel plat provençal est fait de légumes mijotés : courgette, aubergine, poivron, tomate ?;La ratatouille;Le cassoulet;La piperade;Le pot-au-feu
+Cuisine;3;Quel plat du Sud-Ouest est fait de haricots blancs et de confit ?;Le cassoulet;La garbure;La potée;Le gratin
+Cuisine;3;Avec quoi fait-on le houmous ?;Des pois chiches;Des lentilles;Des haricots rouges;Des fèves
+Cuisine;3;Quelle épice donne sa couleur jaune au curry ?;Le curcuma;Le safran;Le paprika;Le cumin
+Cuisine;3;Quelle épice, la plus chère du monde, vient d'une fleur de crocus ?;Le safran;La vanille;La cannelle;La cardamome
+Cuisine;3;De quelle partie d'un arbre tire-t-on la cannelle ?;L'écorce;Les feuilles;Les racines;Les fleurs
+Cuisine;3;De quelle ville vient le cannelé ?;Bordeaux;Lyon;Paris;Nantes
+Cuisine;3;Quelle tarte aux pommes se cuit à l'envers ?;La tarte Tatin;La tarte normande;La tarte Bourdaloue;Le clafoutis
+Cuisine;3;Avec quel fruit fait-on traditionnellement le clafoutis ?;La cerise;La pomme;La poire;L'abricot
+Cuisine;3;Quel fromage français est surnommé « le roi des fromages » ?;Le brie;Le camembert;Le comté;Le roquefort
+Cuisine;3;De quelle région vient le camembert ?;La Normandie;La Bretagne;La Savoie;L'Auvergne

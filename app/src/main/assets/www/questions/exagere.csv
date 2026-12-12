@@ -1,0 +1,1006 @@
+﻿niveau;question;reponse;explication;type
+# Questions de T'exagères ! Une ligne = une question. niveau : facile ou difficile.
+# reponse : un nombre entier. type : « année » si la réponse est une année, sinon vide.
+# Les lignes qui commencent par # sont ignorées. Ne pas utiliser de point-virgule dans les textes.
+# ----- Questions faciles -----
+facile;Combien de pattes a une araignée ?;8;8 pattes;
+facile;Combien d'os compte le squelette d'un adulte ?;206;206 os;
+facile;Combien de touches a un piano classique ?;88;88 touches (52 blanches, 36 noires);
+facile;Combien de touches noires a un piano classique ?;36;36 touches noires;
+facile;Combien de cases a un échiquier ?;64;8 × 8 = 64 cases;
+facile;Combien de cartes dans un jeu de tarot ?;78;78 cartes;
+facile;Combien de cartes dans un jeu de belote ?;32;32 cartes;
+facile;Combien de cartes dans un jeu des 7 familles ?;42;7 familles × 6 cartes;
+facile;Combien de dents a un adulte (dents de sagesse comprises) ?;32;32 dents;
+facile;Combien de dents de lait a un enfant ?;20;20 dents de lait;
+facile;Combien de minutes dans une journée ?;1440;24 × 60 = 1 440 minutes;
+facile;Combien de secondes dans une heure ?;3600;3 600 secondes;
+facile;Combien de secondes dans une journée ?;86400;86 400 secondes;
+facile;Combien d'heures dans une semaine ?;168;7 × 24 = 168 heures;
+facile;Combien de départements en France métropolitaine ?;96;96 départements (101 avec l'outre-mer);
+facile;Combien de régions en France métropolitaine ?;13;13 régions (depuis 2016);
+facile;Combien d'étoiles sur le drapeau des États-Unis ?;50;une par État : 50;
+facile;Combien de cœurs a une pieuvre ?;3;3 cœurs;
+facile;Combien de kilomètres fait un marathon (sans les mètres) ?;42;42,195 km;
+facile;À combien de degrés (°C) l'eau bout-elle au niveau de la mer ?;100;100 °C;
+facile;Combien de jours dure une année bissextile ?;366;366 jours;
+facile;Combien de planètes dans le système solaire ?;8;8 planètes;
+facile;Combien de lettres dans l'alphabet ?;26;26 lettres;
+facile;Combien de lettres dans l'alphabet grec ?;24;24 lettres, d'alpha à oméga;
+facile;Combien de cordes a une guitare classique ?;6;6 cordes;
+facile;Combien de cordes a un violon ?;4;4 cordes;
+facile;Combien de joueurs d'une équipe de foot sont sur le terrain ?;11;11 joueurs;
+facile;Combien de joueurs d'une équipe de rugby à XV sont sur le terrain ?;15;15 joueurs;
+facile;Combien de joueurs d'une équipe de basket sont sur le terrain ?;5;5 joueurs;
+facile;Combien de joueurs d'une équipe de volley sont sur le terrain ?;6;6 joueurs;
+facile;Combien de joueurs d'une équipe de handball sont sur le terrain (gardien compris) ?;7;7 joueurs;
+facile;Combien de vertèbres a une girafe dans le cou ?;7;7, comme nous !;
+facile;Combien de pattes a un insecte ?;6;6 pattes;
+facile;Combien de chromosomes a un être humain ?;46;46 chromosomes (23 paires);
+facile;Distance Terre–Lune, en milliers de kilomètres (environ) ?;384;environ 384 000 km;
+facile;Tour de la Terre à l'équateur, en milliers de kilomètres (environ) ?;40;environ 40 000 km;
+facile;Diamètre de la Terre, en milliers de kilomètres (arrondi) ?;13;environ 12 742 km;
+facile;Vitesse de la lumière, en kilomètres par seconde (environ) ?;300000;environ 300 000 km/s;
+facile;Combien de cases sur une grille de sudoku ?;81;9 × 9 = 81 cases;
+facile;Combien de dominos dans un jeu classique (double-six) ?;28;28 dominos;
+facile;Combien de points au total sur tous les dominos d'un jeu double-six ?;168;168 points;
+facile;Combien de pièces au départ d'une partie d'échecs (les deux camps) ?;32;16 + 16 = 32 pièces;
+facile;Combien de pions par joueur au jeu de dames international ?;20;20 pions;
+facile;Combien de cases sur un damier de dames international ?;100;10 × 10 = 100 cases;
+facile;Combien de cases sur une grille de Puissance 4 ?;42;7 × 6 = 42 cases;
+facile;Combien de trous sur le plateau des dames chinoises ?;121;121 trous;
+facile;Combien de cases sur le plateau du Monopoly ?;40;40 cases;
+facile;Combien de cartes dans le jeu Colorama de cette appli ?;108;108 cartes;
+facile;Combien de symboles sur une carte de Dobble ?;8;8 symboles;
+facile;Quelle est la somme des points d'un dé à 6 faces ?;21;1+2+3+4+5+6 = 21;
+facile;Combien de jours en février 2028 ?;29;2028 est bissextile : 29 jours;
+facile;Combien de couleurs dans l'arc-en-ciel (traditionnellement) ?;7;7 couleurs;
+facile;Combien de minutes dure un match de foot (sans prolongations) ?;90;2 × 45 = 90 minutes;
+facile;Combien de pays en Afrique (membres de l'ONU) ?;54;54 pays;
+facile;Combien de pays sont membres de l'ONU ?;193;193 États membres;
+facile;Combien de pays dans l'Union européenne ?;27;27 pays;
+facile;Combien de mois de l'année ont 31 jours ?;7;janvier, mars, mai, juillet, août, octobre, décembre;
+facile;Combien de litres de sang dans le corps d'un adulte (environ) ?;5;environ 5 litres;
+facile;Combien de bras a la plupart des étoiles de mer ?;5;5 bras;
+facile;Combien de pattes a un crabe (pinces comprises) ?;10;10 pattes;
+facile;Combien de pattes a un homard (pinces comprises) ?;10;10 pattes;
+facile;Combien de degrés dans un tour complet ?;360;360°;
+facile;Combien de côtés a un hexagone ?;6;6 côtés;
+facile;Combien de faces a un icosaèdre ?;20;20 faces (comme un dé à 20 faces);
+facile;Combien de jours dans 10 ans sans année bissextile ?;3650;10 × 365 = 3 650 jours;
+facile;Combien de jours met la Terre pour faire le tour du Soleil (arrondi) ?;365;environ 365 jours et 6 heures;
+facile;Combien de mois dure la grossesse d'un éléphant (environ) ?;22;environ 22 mois;
+facile;Combien d'heures dort un koala par jour (environ) ?;20;environ 20 heures;
+facile;Combien de nains dans Blanche-Neige ?;7;7 nains;
+facile;Combien de mousquetaires dans le titre du roman d'Alexandre Dumas ?;3;« Les Trois Mousquetaires »;
+facile;Combien d'anneaux sur le drapeau olympique ?;5;5 anneaux;
+facile;En combien de jours Phileas Fogg fait-il le tour du monde ?;80;« Le Tour du monde en 80 jours »;
+facile;Combien de dalmatiens dans le célèbre dessin animé de Disney ?;101;« Les 101 Dalmatiens »;
+facile;Hauteur de la tour Eiffel en mètres (environ, antennes comprises) ?;330;environ 330 m;
+facile;Altitude de l'Everest en mètres (arrondie à la centaine) ?;8800;environ 8 849 m;
+facile;Altitude du mont Blanc en mètres (arrondie à la centaine) ?;4800;environ 4 805 m;
+facile;Combien de cases dans un calendrier de l'Avent classique ?;24;du 1er au 24 décembre;
+facile;Combien de lettres dans « anticonstitutionnellement » ?;25;25 lettres;
+facile;Combien de petits carrés colorés sur un Rubik's Cube 3×3 (toutes faces) ?;54;6 faces × 9 = 54;
+facile;Combien d'années a duré la guerre de Cent Ans ?;116;de 1337 à 1453 : 116 ans;
+facile;En quelle année a eu lieu la prise de la Bastille ?;1789;14 juillet 1789;
+facile;En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?;1969;juillet 1969, Apollo 11;
+facile;En quelle année a commencé la Première Guerre mondiale ?;1914;1914;
+facile;En quelle année Christophe Colomb a-t-il atteint l'Amérique ?;1492;1492;
+facile;Combien de bits dans un octet ?;8;8 bits;
+facile;Vitesse maximale sur autoroute en France par temps sec (km/h) ?;130;130 km/h;
+facile;Combien d'étapes compte le Tour de France cycliste ?;21;21 étapes;
+facile;Combien d'yeux a une abeille ?;5;2 gros yeux et 3 petits sur le dessus de la tête;
+facile;Combien de poches a l'estomac d'une vache ?;4;4 compartiments;
+facile;Combien de mètres de long mesure une piscine olympique ?;50;50 mètres;
+facile;Combien de joueurs d'une équipe de hockey sur glace sont sur la glace (gardien compris) ?;6;6 joueurs;
+facile;Combien de carats a l'or pur ?;24;24 carats;
+facile;Combien d'ailes a une libellule ?;4;4 ailes;
+facile;Combien d'années a vécu Louis XIV ?;76;de 1638 à 1715;
+facile;Quel est le plus grand numéro porté par un roi de France nommé Louis ?;18;Louis XVIII;
+facile;Combien de pattes dans une pièce avec 2 chats, 3 oiseaux et 1 araignée ?;22;2×4 + 3×2 + 8 = 22;
+facile;Combien de pattes ont 10 poules et 3 chiens ?;32;10×2 + 3×4 = 32;
+facile;Combien de minutes dans une semaine ?;10080;7 × 24 × 60 = 10 080;
+facile;Combien de mètres dans un kilomètre et demi ?;1500;1 500 m;
+facile;Combien de centimètres dans 3 mètres ?;300;300 cm;
+facile;Combien font 12 × 12 ?;144;144;
+facile;Combien font 25 × 4 × 10 ?;1000;1 000;
+facile;Combien de joueurs au maximum dans une partie de cette appli en WiFi ?;4;4 joueurs par salon;
+facile;En quelle année sommes-nous passés à l'an 2000 ?;2000;le 1er janvier 2000;année
+facile;En quelle année ont eu lieu les Jeux olympiques de Paris les plus récents ?;2024;à l'été 2024;année
+facile;En quelle année la Coupe du monde de football a-t-elle eu lieu au Qatar ?;2022;en 2022, gagnée par l'Argentine;année
+facile;Combien d'années dans un siècle ?;100;un siècle = 100 ans;
+facile;Combien d'années dans un millénaire ?;1000;un millénaire = 1 000 ans;
+facile;Combien d'années dans une décennie ?;10;une décennie = 10 ans;
+facile;Combien de jours dans une semaine ?;7;du lundi au dimanche;
+facile;Combien de jours dans une année normale ?;365;365 jours (366 les années bissextiles);
+facile;Combien de jours en juillet ?;31;juillet a 31 jours;
+facile;Combien de jours en avril ?;30;avril a 30 jours;
+facile;Combien de semaines dans une année (environ) ?;52;52 semaines et 1 jour;
+facile;Combien de saisons dans une année ?;4;printemps, été, automne, hiver;
+facile;Combien de mois de l'année ont 30 jours ?;4;avril, juin, septembre, novembre;
+facile;Combien d'heures dans une demi-journée ?;12;24 ÷ 2;
+facile;Combien de minutes dans un quart d'heure ?;15;60 ÷ 4;
+facile;Combien de minutes dans trois quarts d'heure ?;45;3 × 15;
+facile;Combien de secondes dans une minute ?;60;60 secondes;
+facile;Combien de doigts ont 5 personnes (mains et pieds) ?;100;5 × 20 doigts;
+facile;Combien d'yeux ont 12 chats ?;24;12 × 2;
+facile;Combien de doigts sur une main ?;5;5 doigts;
+facile;Combien d'orteils sur les deux pieds ?;10;5 + 5;
+facile;Combien de pattes a une fourmi ?;6;comme tous les insectes;
+facile;Combien de pattes a un scorpion ?;8;8 pattes, plus 2 pinces;
+facile;Combien de bras a une pieuvre ?;8;8 bras;
+facile;Combien de bras a un calmar (tentacules compris) ?;10;8 bras et 2 tentacules;
+facile;Combien de bosses a un chameau ?;2;deux bosses (le dromadaire en a une);
+facile;Combien de cornes a un rhinocéros blanc ?;2;deux cornes;
+facile;Combien de cornes avait un tricératops ?;3;tri = trois;
+facile;Combien de doigts a un cheval à chaque patte ?;1;un seul doigt, protégé par le sabot;
+facile;Combien de pattes a une chenille de papillon (vraies et fausses) ?;16;6 vraies pattes et le plus souvent 10 fausses;
+facile;Combien de paires d'ailes a un papillon ?;2;2 paires, soit 4 ailes;
+facile;Combien de joueurs dans une équipe de water-polo dans l'eau (gardien compris) ?;7;7 joueurs;
+facile;Combien de quilles au bowling ?;10;10 quilles en triangle;
+facile;Combien de boules dans un jeu de pétanque pour un joueur en tête-à-tête ?;3;3 boules chacun en tête-à-tête;
+facile;Combien de sets faut-il gagner pour remporter un match de tennis masculin en Grand Chelem ?;3;3 sets gagnants sur 5;
+facile;Combien de points vaut un essai au rugby ?;5;5 points, puis 2 pour la transformation;
+facile;Combien de points vaut une transformation au rugby ?;2;2 points;
+facile;Combien de points vaut un panier normal au basket ?;2;2 points (3 derrière la ligne, 1 pour un lancer franc);
+facile;Combien de points vaut un touchdown au football américain ?;6;6 points;
+facile;Combien de trous sur un parcours de golf classique ?;18;18 trous;
+facile;Combien de manches (innings) dans un match de baseball ?;9;9 manches;
+facile;Combien de joueurs dans une équipe de baseball sur le terrain en défense ?;9;9 joueurs;
+facile;Combien de joueurs dans une équipe de rugby à XIII sur le terrain ?;13;comme son nom l'indique;
+facile;Combien de joueurs sur le terrain dans une équipe de rugby à 7 ?;7;7 joueurs;
+facile;Combien de minutes dure un round de boxe professionnelle ?;3;3 minutes;
+facile;Combien de cases sur un plateau de morpion ?;9;3 × 3;
+facile;Combien de faces a un dé classique ?;6;6 faces;
+facile;Combien de points au total sur deux dés quand on fait un double six ?;12;6 + 6;
+facile;Combien de cartes dans un jeu classique sans jokers ?;52;4 couleurs × 13 cartes;
+facile;Combien de couleurs (cœur, pique…) dans un jeu de cartes ?;4;cœur, carreau, trèfle, pique;
+facile;Combien de rois dans un jeu de 52 cartes ?;4;un par couleur;
+facile;Combien de pions par joueur au Petit Cheval (jeu des petits chevaux) ?;4;4 chevaux par joueur;
+facile;Combien de cases sur un plateau d'Othello / Reversi ?;64;8 × 8;
+facile;Combien de pièces a chaque joueur aux échecs au départ ?;16;8 pions et 8 pièces;
+facile;Combien de pions par joueur au jeu de dames anglaises (8×8) ?;12;12 pions;
+facile;Combien de centimes dans un euro ?;100;100 centimes;
+facile;Combien de pièces de 2 € faut-il pour faire 20 € ?;10;20 ÷ 2;
+facile;Combien de pièces de 50 centimes faut-il pour faire 5 € ?;10;5 ÷ 0,50;
+facile;Combien de billets de 5 € faut-il pour faire 100 € ?;20;100 ÷ 5;
+facile;Combien de types de pièces en euros existe-t-il ?;8;1, 2, 5, 10, 20, 50 centimes, 1 € et 2 €;
+facile;Combien de roues a un tricycle ?;3;tri = trois;
+facile;Combien de roues a un monocycle ?;1;mono = un;
+facile;Combien de roues a une voiture (sans la roue de secours) ?;4;4 roues;
+facile;Combien de planètes sont plus proches du Soleil que la Terre ?;2;Mercure et Vénus;
+facile;Combien de planètes ont des anneaux dans le système solaire ?;4;Jupiter, Saturne, Uranus et Neptune (ceux de Saturne se voient le mieux);
+facile;Combien de lettres dans le mot « bonjour » ?;7;b-o-n-j-o-u-r;
+facile;Combien de voyelles dans l'alphabet français (avec le y) ?;6;a, e, i, o, u, y;
+facile;Combien de consonnes dans l'alphabet français (sans le y) ?;20;26 − 6;
+facile;Combien de lettres dans le mot « crocodile » ?;9;c-r-o-c-o-d-i-l-e;
+facile;Combien de lettres dans le mot « hippopotame » ?;11;h-i-p-p-o-p-o-t-a-m-e;
+facile;Combien de syllabes dans le mot « ordinateur » ?;4;or-di-na-teur;
+facile;Combien de syllabes dans le mot « papillon » ?;3;pa-pi-llon;
+facile;Combien de jours de la semaine finissent par « di » ?;6;lundi à samedi (dimanche commence par « di »);
+facile;Combien de mois de l'année ont un nom qui finit par « bre » ?;4;septembre, octobre, novembre, décembre;
+facile;Combien de lettres dans le mot « abracadabra » ?;11;a-b-r-a-c-a-d-a-b-r-a;
+facile;Combien de fois la lettre A apparaît-elle dans « abracadabra » ?;5;5 fois;
+facile;Combien de nains accompagnent Blanche-Neige ?;7;7 nains;
+facile;Combien de petits cochons dans le conte ?;3;les trois petits cochons;
+facile;Combien d'ours dans « Boucle d'or » ?;3;Boucle d'or et les trois ours;
+facile;Combien de chevreaux dans « Le Loup et les Sept Chevreaux » ?;7;7 chevreaux;
+facile;Combien de Dalton dans Lucky Luke ?;4;Joe, William, Jack et Averell;
+facile;Combien de notes dans la gamme (do, ré, mi…) ?;7;do, ré, mi, fa, sol, la, si;
+facile;Combien de lignes sur une portée de musique ?;5;5 lignes;
+facile;Combien de côtés a un pentagone ?;5;5 côtés;
+facile;Combien de côtés a un octogone ?;8;comme un panneau stop;
+facile;Combien de côtés a un panneau stop ?;8;un octogone;
+facile;Combien d'angles droits dans un rectangle ?;4;4 angles droits;
+facile;Combien de faces a un cube ?;6;6 faces carrées;
+facile;Combien d'arêtes a un cube ?;12;12 arêtes;
+facile;Combien de sommets a un cube ?;8;8 sommets;
+facile;Combien de couleurs sur le drapeau français ?;3;bleu, blanc, rouge;
+facile;Combien de bandes sur le drapeau français ?;3;3 bandes verticales;
+facile;Combien de dents a une fourchette classique ?;4;le plus souvent 4;
+facile;Combien d'œufs dans une douzaine ?;12;une douzaine = 12;
+facile;Combien d'œufs dans une demi-douzaine ?;6;6 œufs;
+facile;Combien d'aiguilles sur une horloge classique (avec la trotteuse) ?;3;heures, minutes, secondes;
+facile;Combien de nombres sur le cadran d'une horloge ?;12;de 1 à 12;
+facile;Combien de fois les aiguilles d'une horloge se superposent-elles en 12 heures ?;11;11 fois;
+facile;Combien de bougies sur le gâteau pour fêter ses 10 ans ?;10;une par année;
+facile;Combien de roues a un vélo tandem ?;2;deux roues, deux cyclistes;
+facile;Combien de pattes ont 3 trépieds ?;9;3 × 3;
+facile;Combien de feuilles a un trèfle porte-bonheur ?;4;le trèfle à quatre feuilles;
+facile;Quel est le numéro du département des Bouches-du-Rhône ?;13;Bouches-du-Rhône : 13, préfecture Marseille;
+facile;Quel est le numéro du département de la Gironde ?;33;Gironde : 33, préfecture Bordeaux;
+facile;Quel est le numéro du département du Nord ?;59;Nord : 59, préfecture Lille;
+facile;Quel est le numéro du département du Rhône ?;69;Rhône : 69, préfecture Lyon;
+facile;Quel est le numéro du département de Paris ?;75;Paris : 75;
+facile;Combien font 3 × 3 ?;9;3 × 3 = 9;
+facile;Combien font 3 × 5 ?;15;3 × 5 = 15;
+facile;Combien font 3 × 6 ?;18;3 × 6 = 18;
+facile;Combien font 3 × 7 ?;21;3 × 7 = 21;
+facile;Combien font 3 × 9 ?;27;3 × 9 = 27;
+facile;Combien font 3 × 10 ?;30;3 × 10 = 30;
+facile;Combien font 3 × 11 ?;33;3 × 11 = 33;
+facile;Combien font 3 × 12 ?;36;3 × 12 = 36;
+facile;Combien font 4 × 5 ?;20;4 × 5 = 20;
+facile;Combien font 4 × 6 ?;24;4 × 6 = 24;
+facile;Combien font 4 × 7 ?;28;4 × 7 = 28;
+facile;Combien font 4 × 8 ?;32;4 × 8 = 32;
+facile;Combien font 4 × 9 ?;36;4 × 9 = 36;
+facile;Combien font 4 × 10 ?;40;4 × 10 = 40;
+facile;Combien font 4 × 11 ?;44;4 × 11 = 44;
+facile;Combien font 4 × 12 ?;48;4 × 12 = 48;
+facile;Combien font 5 × 5 ?;25;5 × 5 = 25;
+facile;Combien font 5 × 6 ?;30;5 × 6 = 30;
+facile;Combien font 5 × 7 ?;35;5 × 7 = 35;
+facile;Combien font 5 × 8 ?;40;5 × 8 = 40;
+facile;Combien font 5 × 9 ?;45;5 × 9 = 45;
+facile;Combien font 5 × 10 ?;50;5 × 10 = 50;
+facile;Combien font 5 × 11 ?;55;5 × 11 = 55;
+facile;Combien font 5 × 12 ?;60;5 × 12 = 60;
+facile;Combien font 6 × 6 ?;36;6 × 6 = 36;
+facile;Combien font 6 × 8 ?;48;6 × 8 = 48;
+facile;Combien font 6 × 9 ?;54;6 × 9 = 54;
+facile;Combien font 6 × 11 ?;66;6 × 11 = 66;
+facile;Combien font 6 × 12 ?;72;6 × 12 = 72;
+facile;Combien font 7 × 7 ?;49;7 × 7 = 49;
+facile;Combien font 7 × 8 ?;56;7 × 8 = 56;
+facile;Combien font 7 × 9 ?;63;7 × 9 = 63;
+facile;Combien font 7 × 10 ?;70;7 × 10 = 70;
+facile;Combien font 7 × 11 ?;77;7 × 11 = 77;
+facile;Combien font 7 × 12 ?;84;7 × 12 = 84;
+facile;Combien font 8 × 9 ?;72;8 × 9 = 72;
+facile;Combien font 8 × 10 ?;80;8 × 10 = 80;
+facile;Combien font 8 × 11 ?;88;8 × 11 = 88;
+facile;Combien font 8 × 12 ?;96;8 × 12 = 96;
+facile;Combien font 9 × 10 ?;90;9 × 10 = 90;
+facile;Combien font 9 × 11 ?;99;9 × 11 = 99;
+facile;Combien font 9 × 12 ?;108;9 × 12 = 108;
+facile;Combien font 10 × 10 ?;100;10 × 10 = 100;
+facile;Combien font 10 × 12 ?;120;10 × 12 = 120;
+facile;Combien font 11 × 12 ?;132;11 × 12 = 132;
+facile;Combien de minutes dans 2 heures ?;120;2 × 60 = 120;
+facile;Combien de minutes dans 3 heures ?;180;3 × 60 = 180;
+facile;Combien de minutes dans 5 heures ?;300;5 × 60 = 300;
+facile;Combien de minutes dans 8 heures ?;480;8 × 60 = 480;
+facile;Combien de minutes dans 10 heures ?;600;10 × 60 = 600;
+facile;Combien d'heures dans 2 jours ?;48;2 × 24 = 48;
+facile;Combien d'heures dans 3 jours ?;72;3 × 24 = 72;
+facile;Combien d'heures dans 7 jours ?;168;7 × 24 = 168;
+facile;Combien d'heures dans 10 jours ?;240;10 × 24 = 240;
+facile;Combien d'heures dans 30 jours ?;720;30 × 24 = 720;
+facile;Combien de jours dans 3 semaines ?;21;3 × 7 = 21;
+facile;Combien de jours dans 4 semaines ?;28;4 × 7 = 28;
+facile;Combien de jours dans 6 semaines ?;42;6 × 7 = 42;
+facile;Combien de jours dans 10 semaines ?;70;10 × 7 = 70;
+facile;Combien de jours dans 52 semaines ?;364;52 × 7 = 364;
+facile;Combien de mois dans 2 ans ?;24;2 × 12 = 24;
+facile;Combien de mois dans 5 ans ?;60;5 × 12 = 60;
+facile;Combien de mois dans 10 ans ?;120;10 × 12 = 120;
+facile;Combien de mois dans 18 ans ?;216;18 × 12 = 216;
+facile;Combien de secondes dans 2 minutes ?;120;2 × 60 = 120;
+facile;Combien de secondes dans 5 minutes ?;300;5 × 60 = 300;
+facile;Combien de secondes dans 10 minutes ?;600;10 × 60 = 600;
+facile;Combien de secondes dans 15 minutes ?;900;15 × 60 = 900;
+facile;Combien de millimètres dans 3 centimètres ?;30;3 × 10 = 30;
+facile;Combien de millimètres dans 12 centimètres ?;120;12 × 10 = 120;
+facile;Combien de millimètres dans 50 centimètres ?;500;50 × 10 = 500;
+facile;Combien de grammes dans 2 kilogrammes ?;2000;2 × 1 000 = 2 000;
+facile;Combien de grammes dans 5 kilogrammes ?;5000;5 × 1 000 = 5 000;
+facile;Combien de pattes ont 5 oies et 4 vaches ensemble ?;26;5 × 2 + 4 × 4 = 26;
+facile;Combien de pattes ont 5 poules et 4 chats ensemble ?;26;5 × 2 + 4 × 4 = 26;
+facile;Combien de pattes ont 3 poules et 7 vaches ensemble ?;34;3 × 2 + 7 × 4 = 34;
+facile;Combien de pattes ont 7 fourmis et 8 chats ensemble ?;74;7 × 6 + 8 × 4 = 74;
+facile;Combien de pattes ont 11 oies et 5 chiens ensemble ?;42;11 × 2 + 5 × 4 = 42;
+facile;Combien de pattes ont 2 canards et 7 araignées ensemble ?;60;2 × 2 + 7 × 8 = 60;
+facile;Combien de pattes ont 8 fourmis et 3 chevaux ensemble ?;60;8 × 6 + 3 × 4 = 60;
+facile;Combien de pattes ont 2 moutons et 6 araignées ensemble ?;56;2 × 4 + 6 × 8 = 56;
+facile;Combien de pattes ont 7 oies et 4 chevaux ensemble ?;30;7 × 2 + 4 × 4 = 30;
+facile;Combien de pattes ont 11 fourmis et 7 oies ensemble ?;80;11 × 6 + 7 × 2 = 80;
+facile;Combien de pattes ont 5 oies et 4 chats ensemble ?;26;5 × 2 + 4 × 4 = 26;
+facile;Combien de pattes ont 7 fourmis et 4 chiens ensemble ?;58;7 × 6 + 4 × 4 = 58;
+facile;Combien de pattes ont 8 araignées et 8 fourmis ensemble ?;112;8 × 8 + 8 × 6 = 112;
+facile;Combien de pattes ont 6 canards et 9 chats ensemble ?;48;6 × 2 + 9 × 4 = 48;
+facile;Combien de pattes ont 6 poules et 9 araignées ensemble ?;84;6 × 2 + 9 × 8 = 84;
+facile;Combien de pattes ont 10 chevaux et 7 oies ensemble ?;54;10 × 4 + 7 × 2 = 54;
+facile;Combien de pattes ont 7 chats et 4 araignées ensemble ?;60;7 × 4 + 4 × 8 = 60;
+facile;Combien de pattes ont 11 poules et 6 fourmis ensemble ?;58;11 × 2 + 6 × 6 = 58;
+facile;Combien de pattes ont 6 chiens et 3 canards ensemble ?;30;6 × 4 + 3 × 2 = 30;
+facile;Combien de pattes ont 7 chiens et 8 poules ensemble ?;44;7 × 4 + 8 × 2 = 44;
+facile;Combien de pattes ont 9 chiens et 2 fourmis ensemble ?;48;9 × 4 + 2 × 6 = 48;
+facile;Combien de pattes ont 5 chiens et 3 oies ensemble ?;26;5 × 4 + 3 × 2 = 26;
+facile;Combien de pattes ont 8 vaches et 4 oies ensemble ?;40;8 × 4 + 4 × 2 = 40;
+facile;Combien de pattes ont 4 araignées et 6 poules ensemble ?;44;4 × 8 + 6 × 2 = 44;
+facile;Combien de pattes ont 7 chats et 3 oies ensemble ?;34;7 × 4 + 3 × 2 = 34;
+facile;Combien de roues ont 14 vélos et 8 voitures ?;60;14 × 2 + 8 × 4 = 60;
+facile;Combien de roues ont 15 motos et 5 voitures ?;50;15 × 2 + 5 × 4 = 50;
+facile;Combien de roues ont 12 tricycles et 8 voitures ?;68;12 × 3 + 8 × 4 = 68;
+facile;Combien de roues ont 7 voitures et 7 vélos ?;42;7 × 4 + 7 × 2 = 42;
+facile;Combien de roues ont 9 voitures et 4 tricycles ?;48;9 × 4 + 4 × 3 = 48;
+facile;Combien de roues ont 7 voitures et 8 motos ?;44;7 × 4 + 8 × 2 = 44;
+facile;Combien de roues ont 4 tricycles et 3 motos ?;18;4 × 3 + 3 × 2 = 18;
+facile;Combien de roues ont 6 tricycles et 2 vélos ?;22;6 × 3 + 2 × 2 = 22;
+# ----- Questions difficiles -----
+difficile;En quelle année Charlemagne a-t-il été couronné empereur ?;800;le 25 décembre 800;année
+difficile;En quelle année a eu lieu la bataille d'Hastings ?;1066;1066, Guillaume le Conquérant;année
+difficile;En quelle année Jeanne d'Arc est-elle morte ?;1431;à Rouen, en 1431;année
+difficile;En quelle année Constantinople est-elle tombée aux mains des Ottomans ?;1453;1453;année
+difficile;En quelle année a eu lieu la bataille de Marignan ?;1515;1515, François Iᵉʳ;année
+difficile;En quelle année Henri IV a-t-il signé l'édit de Nantes ?;1598;1598;année
+difficile;En quelle année Louis XIV a-t-il révoqué l'édit de Nantes ?;1685;1685;année
+difficile;En quelle année est né Mozart ?;1756;le 27 janvier 1756, à Salzbourg;année
+difficile;En quelle année a été signée la Déclaration d'indépendance des États-Unis ?;1776;le 4 juillet 1776;année
+difficile;En quelle année a eu lieu le premier vol habité en montgolfière ?;1783;1783, à Paris;année
+difficile;En quelle année Louis XVI a-t-il été guillotiné ?;1793;le 21 janvier 1793;année
+difficile;En quelle année le Louvre a-t-il ouvert comme musée ?;1793;1793;année
+difficile;En quelle année est né Napoléon Bonaparte ?;1769;le 15 août 1769, à Ajaccio;année
+difficile;En quelle année Napoléon a-t-il été sacré empereur ?;1804;le 2 décembre 1804;année
+difficile;En quelle année a eu lieu la bataille de Waterloo ?;1815;le 18 juin 1815;année
+difficile;En quelle année est né Victor Hugo ?;1802;1802, à Besançon;année
+difficile;En quelle année Laennec a-t-il inventé le stéthoscope ?;1816;1816;année
+difficile;En quelle année l'esclavage a-t-il été définitivement aboli en France ?;1848;1848;année
+difficile;En quelle année sont parus « Les Misérables » de Victor Hugo ?;1862;1862;année
+difficile;En quelle année Graham Bell a-t-il breveté le téléphone ?;1876;1876;année
+difficile;En quelle année Pasteur a-t-il réussi la première vaccination contre la rage ?;1885;1885;année
+difficile;En quelle année la tour Eiffel a-t-elle été inaugurée ?;1889;pour l'Exposition universelle de 1889;année
+difficile;En quelle année les frères Lumière ont-ils fait leur première projection publique ?;1895;le 28 décembre 1895;année
+difficile;En quelle année ont eu lieu les premiers Jeux olympiques modernes ?;1896;à Athènes, en 1896;année
+difficile;En quelle année Becquerel a-t-il découvert la radioactivité ?;1896;1896;année
+difficile;En quelle année le premier prix Nobel a-t-il été décerné ?;1901;1901;année
+difficile;En quelle année a eu lieu le premier vol des frères Wright ?;1903;le 17 décembre 1903;année
+difficile;En quelle année a eu lieu le premier Tour de France ?;1903;1903;année
+difficile;En quelle année Marie Curie a-t-elle reçu son premier prix Nobel ?;1903;prix Nobel de physique 1903;année
+difficile;En quelle année le Titanic a-t-il coulé ?;1912;dans la nuit du 14 au 15 avril 1912;année
+difficile;En quelle année Fleming a-t-il découvert la pénicilline ?;1928;1928;année
+difficile;En quelle année Mickey Mouse est-il apparu pour la première fois ?;1928;« Steamboat Willie », 1928;année
+difficile;En quelle année est paru le premier album de Tintin ?;1929;Tintin est né en 1929;année
+difficile;En quelle année a eu lieu la première Coupe du monde de football ?;1930;en Uruguay, 1930;année
+difficile;En quelle année Pluton a-t-elle été découverte ?;1930;1930;année
+difficile;En quelle année le Monopoly a-t-il été édité par Parker Brothers ?;1935;1935;année
+difficile;En quelle année est sorti « Blanche-Neige et les Sept Nains » de Disney ?;1937;1937;année
+difficile;En quelle année a commencé la Seconde Guerre mondiale ?;1939;1939;année
+difficile;En quelle année « Le Petit Prince » a-t-il été publié ?;1943;1943;année
+difficile;En quelle année les Françaises ont-elles obtenu le droit de vote ?;1944;1944 (premier vote en 1945);année
+difficile;En quelle année l'ONU a-t-elle été créée ?;1945;1945;année
+difficile;En quelle année la structure en double hélice de l'ADN a-t-elle été découverte ?;1953;1953;année
+difficile;En quelle année la brique LEGO moderne a-t-elle été brevetée ?;1958;1958;année
+difficile;En quelle année Astérix est-il apparu pour la première fois ?;1959;1959, dans le journal Pilote;année
+difficile;En quelle année Youri Gagarine est-il allé dans l'espace ?;1961;le 12 avril 1961;année
+difficile;En quelle année ont été signés les accords d'Évian ?;1962;1962;année
+difficile;En quelle année a eu lieu la première greffe du cœur ?;1967;1967, en Afrique du Sud;année
+difficile;En quelle année le Concorde a-t-il volé pour la première fois ?;1969;1969;année
+difficile;En quelle année le Rubik's Cube a-t-il été inventé ?;1974;1974;année
+difficile;En quelle année est sorti le premier film Star Wars ?;1977;1977;année
+difficile;En quelle année la peine de mort a-t-elle été abolie en France ?;1981;1981;année
+difficile;En quelle année le TGV a-t-il été mis en service ?;1981;Paris–Lyon, 1981;année
+difficile;En quelle année est sortie la première Game Boy ?;1989;1989;année
+difficile;En quelle année le mur de Berlin est-il tombé ?;1989;le 9 novembre 1989;année
+difficile;En quelle année le premier site web a-t-il été mis en ligne ?;1991;1991, au CERN;année
+difficile;En quelle année Disneyland Paris a-t-il ouvert ?;1992;1992;année
+difficile;En quelle année le premier SMS a-t-il été envoyé ?;1992;1992 : « Merry Christmas »;année
+difficile;En quelle année la première PlayStation est-elle sortie ?;1994;au Japon, en 1994;année
+difficile;En quelle année le tunnel sous la Manche a-t-il été inauguré ?;1994;1994;année
+difficile;En quelle année est sorti le premier livre Harry Potter ?;1997;1997;année
+difficile;En quelle année Google a-t-il été fondé ?;1998;1998;année
+difficile;En quelle année Wikipédia a-t-elle été créée ?;2001;2001;année
+difficile;En quelle année les pièces et billets en euros sont-ils arrivés ?;2002;le 1ᵉʳ janvier 2002;année
+difficile;En quelle année Facebook a-t-il été créé ?;2004;2004;année
+difficile;En quelle année le premier iPhone a-t-il été présenté ?;2007;2007;année
+difficile;En quelle année Notre-Dame de Paris a-t-elle brûlé ?;2019;le 15 avril 2019;année
+difficile;En quelle année l'Empire romain d'Occident a-t-il pris fin ?;476;476;année
+difficile;En quelle année commence le calendrier musulman (l'Hégire) ?;622;622;année
+difficile;Combien d'années a duré le règne de Louis XIV ?;72;de 1643 à 1715 : 72 ans;
+difficile;Longueur de la Seine, en kilomètres ?;777;environ 777 km;
+difficile;Distance Paris–Marseille à vol d'oiseau, en kilomètres ?;660;environ 660 km;
+difficile;Distance Paris–Lyon à vol d'oiseau, en kilomètres ?;390;environ 390 km;
+difficile;Distance Paris–New York à vol d'oiseau, en kilomètres ?;5840;environ 5 840 km;
+difficile;Longueur du Transsibérien (Moscou–Vladivostok), en kilomètres ?;9288;9 288 km;
+difficile;Longueur du canal de Suez, en kilomètres ?;193;environ 193 km;
+difficile;Longueur du tunnel sous la Manche, en kilomètres ?;50;environ 50 km;
+difficile;Longueur du viaduc de Millau, en mètres ?;2460;2 460 m;
+difficile;Superficie de la France métropolitaine, en milliers de km² ?;552;environ 552 000 km²;
+difficile;Altitude du puy de Dôme, en mètres ?;1465;1 465 m;
+difficile;Altitude du Kilimandjaro, en mètres ?;5895;5 895 m;
+difficile;Altitude de l'Aconcagua, plus haut sommet des Amériques, en mètres ?;6961;6 961 m;
+difficile;Profondeur maximale du lac Baïkal, en mètres ?;1642;1 642 m, le lac le plus profond du monde;
+difficile;Profondeur de la fosse des Mariannes, en mètres ?;10994;environ 10 994 m;
+difficile;Profondeur moyenne des océans, en mètres ?;3700;environ 3 700 m;
+difficile;Hauteur du Burj Khalifa, plus haute tour du monde, en mètres ?;828;828 m;
+difficile;Hauteur de la tour Montparnasse, en mètres ?;210;environ 210 m;
+difficile;Hauteur de la statue de la Liberté, du sol au flambeau, en mètres ?;93;93 m;
+difficile;Hauteur de l'Arc de triomphe, en mètres ?;50;environ 50 m;
+difficile;Hauteur d'origine de la pyramide de Khéops, en mètres ?;146;environ 146 m (138 m aujourd'hui);
+difficile;Nombre de marches pour monter au 2ᵉ étage de la tour Eiffel ?;674;674 marches;
+difficile;Poids de la structure métallique de la tour Eiffel, en tonnes ?;7300;environ 7 300 tonnes;
+difficile;Nombre de rivets de la tour Eiffel ?;2500000;environ 2,5 millions;
+difficile;Nombre de pièces du château de Versailles ?;2300;environ 2 300 pièces;
+difficile;Longueur de la galerie des Glaces de Versailles, en mètres ?;73;73 m;
+difficile;Nombre de miroirs de la galerie des Glaces ?;357;357 miroirs;
+difficile;Hauteur de la Joconde, en centimètres ?;77;77 cm × 53 cm;
+difficile;Nombre de députés à l'Assemblée nationale ?;577;577 députés;
+difficile;Nombre de sénateurs en France ?;348;348 sénateurs;
+difficile;Nombre d'articles de la Déclaration des droits de l'homme de 1789 ?;17;17 articles;
+difficile;Nombre d'intersections sur un plateau de jeu de go ?;361;19 × 19 = 361;
+difficile;Nombre de pays traversés par le Danube ?;10;10 pays, record du monde;
+difficile;Nombre de fuseaux horaires en Russie ?;11;11 fuseaux horaires;
+difficile;Nombre de pays qui ont une frontière terrestre avec la France métropolitaine ?;8;Belgique, Luxembourg, Allemagne, Suisse, Italie, Monaco, Andorre, Espagne;
+difficile;Nombre d'os dans une main humaine ?;27;27 os;
+difficile;Nombre de vertèbres de la colonne vertébrale humaine ?;33;33 vertèbres (dont certaines soudées);
+difficile;Nombre de dents d'un chien adulte ?;42;42 dents;
+difficile;Nombre de dents d'un chat adulte ?;30;30 dents;
+difficile;Nombre de neurones dans le cerveau humain, en milliards ?;86;environ 86 milliards;
+difficile;Poids moyen d'un cerveau humain adulte, en grammes ?;1400;environ 1,4 kg;
+difficile;Durée de vie d'un globule rouge, en jours ?;120;environ 120 jours;
+difficile;Nombre d'œufs qu'une reine abeille peut pondre en un jour ?;2000;jusqu'à environ 2 000;
+difficile;Poids d'un éléphanteau d'Afrique à la naissance, en kilos ?;100;environ 100 kg;
+difficile;Longueur d'une grande baleine bleue, en mètres ?;30;jusqu'à environ 30 m;
+difficile;Vitesse d'un faucon pèlerin en piqué, en km/h ?;390;environ 390 km/h;
+difficile;Record de vitesse d'un TGV (2007), en km/h ?;574;574,8 km/h;
+difficile;Record du monde du saut en hauteur masculin, en centimètres ?;245;2,45 m, Javier Sotomayor (1993);
+difficile;Vitesse du son dans l'air, en mètres par seconde ?;340;environ 340 m/s;
+difficile;Vitesse de rotation de la Terre à l'équateur, en km/h ?;1670;environ 1 670 km/h;
+difficile;Vitesse de la Terre autour du Soleil, en km/h ?;107000;environ 107 000 km/h;
+difficile;Distance Terre–Soleil, en millions de kilomètres ?;150;environ 150 millions de km;
+difficile;Diamètre du Soleil, en milliers de kilomètres ?;1392;environ 1 392 000 km;
+difficile;Température à la surface du Soleil, en °C ?;5500;environ 5 500 °C;
+difficile;Temps mis par la lumière du Soleil pour arriver sur Terre, en secondes ?;500;environ 8 min 20 s;
+difficile;Âge de l'Univers, en milliards d'années (arrondi) ?;14;environ 13,8 milliards d'années;
+difficile;En quelle année Jules César a-t-il été assassiné (avant J.-C., donnez le nombre) ?;44;aux ides de mars, en 44 av. J.-C.;
+difficile;En quelle année a eu lieu la bataille d'Alésia (avant J.-C., donnez le nombre) ?;52;en 52 av. J.-C., victoire de César sur Vercingétorix;
+difficile;En quelle année le Vésuve a-t-il enseveli Pompéi ?;79;en 79 après J.-C.;année
+difficile;En quelle année Clovis a-t-il été baptisé (date traditionnelle) ?;496;vers 496, à Reims;année
+difficile;En quelle année a eu lieu la bataille de Poitiers menée par Charles Martel ?;732;en 732;année
+difficile;En quelle année Hugues Capet est-il devenu roi ?;987;en 987, début des Capétiens;année
+difficile;En quelle année a commencé la première croisade ?;1096;en 1096;année
+difficile;En quelle année a été signée la Magna Carta en Angleterre ?;1215;en 1215;année
+difficile;En quelle année est mort Saint Louis (Louis IX) ?;1270;en 1270, devant Tunis;année
+difficile;En quelle année Marco Polo est-il revenu à Venise de son voyage en Chine ?;1295;en 1295;année
+difficile;En quelle année a commencé la guerre de Cent Ans ?;1337;en 1337;année
+difficile;En quelle année la guerre de Cent Ans s'est-elle terminée ?;1453;en 1453, bataille de Castillon;année
+difficile;En quelle année a commencé la grande épidémie de peste noire en Europe ?;1347;en 1347;année
+difficile;En quelle année Jeanne d'Arc a-t-elle libéré Orléans ?;1429;en 1429;année
+difficile;En quelle année Gutenberg a-t-il imprimé sa célèbre Bible ?;1455;vers 1455;année
+difficile;En quelle année Vasco de Gama a-t-il atteint l'Inde par la mer ?;1498;en 1498;année
+difficile;En quelle année est né Léonard de Vinci ?;1452;en 1452, à Vinci;année
+difficile;En quelle année Léonard de Vinci est-il mort, en France ?;1519;en 1519, à Amboise;année
+difficile;En quelle année a commencé le tour du monde de Magellan ?;1519;en 1519;année
+difficile;En quelle année Michel-Ange a-t-il terminé le plafond de la chapelle Sixtine ?;1512;en 1512;année
+difficile;En quelle année Jacques Cartier a-t-il exploré le Canada pour la première fois ?;1534;en 1534;année
+difficile;En quelle année a été signée l'ordonnance de Villers-Cotterêts (le français remplace le latin) ?;1539;en 1539;année
+difficile;En quelle année a eu lieu le massacre de la Saint-Barthélemy ?;1572;en 1572;année
+difficile;En quelle année Henri IV a-t-il été assassiné ?;1610;en 1610, par Ravaillac;année
+difficile;En quelle année le Mayflower a-t-il accosté en Amérique ?;1620;en 1620;année
+difficile;En quelle année l'Académie française a-t-elle été fondée ?;1635;en 1635, par Richelieu;année
+difficile;En quelle année Louis XIV est-il né ?;1638;en 1638;année
+difficile;En quelle année Louis XIV est-il mort ?;1715;en 1715;année
+difficile;En quelle année Louis XIV s'est-il installé à Versailles avec la cour ?;1682;en 1682;année
+difficile;En quelle année Newton a-t-il publié ses lois de la gravitation (Principia) ?;1687;en 1687;année
+difficile;En quelle année est né Jean-Sébastien Bach ?;1685;en 1685;année
+difficile;En quelle année est né Molière ?;1622;en 1622;année
+difficile;En quelle année est mort Molière ?;1673;en 1673, après une représentation du Malade imaginaire;année
+difficile;En quelle année est né Ludwig van Beethoven ?;1770;en 1770, à Bonn;année
+difficile;En quelle année Mozart est-il mort ?;1791;en 1791, à Vienne;année
+difficile;En quelle année la Déclaration des droits de l'homme et du citoyen a-t-elle été adoptée ?;1789;le 26 août 1789;année
+difficile;En quelle année la monarchie a-t-elle été abolie en France (Ire République) ?;1792;en septembre 1792;année
+difficile;En quelle année Marie-Antoinette a-t-elle été guillotinée ?;1793;en octobre 1793;année
+difficile;En quelle année a été adopté le système métrique en France ?;1795;en 1795 (loi du 18 germinal an III);année
+difficile;En quelle année Napoléon Bonaparte a-t-il pris le pouvoir par un coup d'État ?;1799;le 18 Brumaire 1799;année
+difficile;En quelle année a eu lieu la bataille d'Austerlitz ?;1805;en 1805;année
+difficile;En quelle année a eu lieu la bataille de Trafalgar ?;1805;en 1805;année
+difficile;En quelle année Napoléon est-il mort à Sainte-Hélène ?;1821;en 1821;année
+difficile;En quelle année Champollion a-t-il déchiffré les hiéroglyphes ?;1822;en 1822;année
+difficile;En quelle année la plus ancienne photographie connue a-t-elle été prise par Niépce ?;1827;vers 1826-1827;année
+difficile;En quelle année Louis Braille a-t-il publié son alphabet pour les aveugles ?;1829;en 1829;année
+difficile;En quelle année la première ligne de chemin de fer de voyageurs a-t-elle ouvert en France (Paris–Saint-Germain) ?;1837;en 1837;année
+difficile;En quelle année Samuel Morse a-t-il envoyé le premier télégramme public ?;1844;en 1844;année
+difficile;En quelle année Darwin a-t-il publié « L'Origine des espèces » ?;1859;en 1859;année
+difficile;En quelle année a commencé la guerre de Sécession aux États-Unis ?;1861;en 1861;année
+difficile;En quelle année Abraham Lincoln a-t-il été assassiné ?;1865;en 1865;année
+difficile;En quelle année le canal de Suez a-t-il été inauguré ?;1869;en 1869;année
+difficile;En quelle année Mendeleïev a-t-il publié son tableau périodique ?;1869;en 1869;année
+difficile;En quelle année Jules Verne a-t-il publié « Le Tour du monde en quatre-vingts jours » ?;1872;en 1872;année
+difficile;En quelle année Edison a-t-il présenté son ampoule électrique ?;1879;en 1879;année
+difficile;En quelle année l'école est-elle devenue gratuite, laïque et obligatoire en France (lois Ferry) ?;1882;en 1881-1882;année
+difficile;En quelle année la statue de la Liberté a-t-elle été inaugurée à New York ?;1886;en 1886;année
+difficile;En quelle année Karl Benz a-t-il breveté la première automobile à essence ?;1886;en 1886;année
+difficile;En quelle année Röntgen a-t-il découvert les rayons X ?;1895;en 1895;année
+difficile;En quelle année le métro de Paris a-t-il ouvert ?;1900;en 1900, pour l'Exposition universelle;année
+difficile;En quelle année Paris a-t-il accueilli les Jeux olympiques pour la première fois ?;1900;en 1900;année
+difficile;En quelle année a été votée la loi de séparation des Églises et de l'État en France ?;1905;en 1905;année
+difficile;En quelle année Einstein a-t-il publié la relativité restreinte ?;1905;en 1905;année
+difficile;En quelle année Roald Amundsen a-t-il atteint le pôle Sud ?;1911;en décembre 1911;année
+difficile;En quelle année Louis Blériot a-t-il traversé la Manche en avion ?;1909;en 1909;année
+difficile;En quelle année l'armistice de la Première Guerre mondiale a-t-il été signé ?;1918;le 11 novembre 1918;année
+difficile;En quelle année a eu lieu la bataille de Verdun ?;1916;en 1916;année
+difficile;En quelle année a eu lieu la révolution russe ?;1917;en 1917;année
+difficile;En quelle année a été découvert le tombeau de Toutânkhamon ?;1922;en 1922, par Howard Carter;année
+difficile;En quelle année ont eu lieu les premiers Jeux olympiques d'hiver, à Chamonix ?;1924;en 1924;année
+difficile;En quelle année Lindbergh a-t-il traversé l'Atlantique en avion sans escale ?;1927;en 1927;année
+difficile;En quelle année ont été créés les congés payés en France ?;1936;en 1936;année
+difficile;En quelle année a eu lieu le débarquement de Normandie ?;1944;le 6 juin 1944;année
+difficile;En quelle année Paris a-t-il été libéré ?;1944;en août 1944;année
+difficile;En quelle année la Seconde Guerre mondiale s'est-elle terminée en Europe ?;1945;le 8 mai 1945;année
+difficile;En quelle année l'Inde a-t-elle obtenu son indépendance ?;1947;en 1947;année
+difficile;En quelle année a été adoptée la Déclaration universelle des droits de l'homme ?;1948;en 1948, à Paris;année
+difficile;En quelle année l'Everest a-t-il été gravi pour la première fois ?;1953;en 1953, par Hillary et Tensing;année
+difficile;En quelle année a été signé le traité de Rome, qui a créé la CEE ?;1957;en 1957;année
+difficile;En quelle année Spoutnik, premier satellite artificiel, a-t-il été lancé ?;1957;en 1957;année
+difficile;En quelle année la Ve République a-t-elle été instaurée ?;1958;en 1958;année
+difficile;En quelle année le mur de Berlin a-t-il été construit ?;1961;en 1961;année
+difficile;En quelle année John F. Kennedy a-t-il été assassiné ?;1963;en 1963, à Dallas;année
+difficile;En quelle année Martin Luther King a-t-il prononcé « I have a dream » ?;1963;en 1963;année
+difficile;En quelle année ont eu lieu les événements de Mai 68 ?;1968;en 1968, comme son nom l'indique;année
+difficile;En quelle année la majorité est-elle passée de 21 à 18 ans en France ?;1974;en 1974;année
+difficile;En quelle année Nelson Mandela a-t-il été libéré ?;1990;en 1990;année
+difficile;En quelle année Nelson Mandela est-il devenu président de l'Afrique du Sud ?;1994;en 1994;année
+difficile;En quelle année l'URSS a-t-elle disparu ?;1991;en décembre 1991;année
+difficile;En quelle année a été signé le traité de Maastricht ?;1992;en 1992;année
+difficile;En quelle année la France a-t-elle gagné sa première Coupe du monde de football ?;1998;en 1998, au Stade de France;année
+difficile;En quelle année la France a-t-elle gagné sa deuxième Coupe du monde de football ?;2018;en 2018, en Russie;année
+difficile;En quelle année ont eu lieu les attentats du 11 septembre à New York ?;2001;en 2001;année
+difficile;En quelle année YouTube a-t-il été créé ?;2005;en 2005;année
+difficile;En quelle année Barack Obama a-t-il été élu président des États-Unis pour la première fois ?;2008;en 2008;année
+difficile;En quelle année Pluton a-t-elle été déclassée en planète naine ?;2006;en 2006;année
+difficile;En quelle année le télescope spatial Hubble a-t-il été lancé ?;1990;en 1990;année
+difficile;En quelle année le télescope spatial James Webb a-t-il été lancé ?;2021;le 25 décembre 2021;année
+difficile;En quelle année la sonde Rosetta a-t-elle posé le robot Philae sur une comète ?;2014;en 2014;année
+difficile;En quelle année la station spatiale internationale a-t-elle reçu ses premiers occupants permanents ?;2000;en novembre 2000;année
+difficile;En quelle année la navette spatiale américaine a-t-elle volé pour la dernière fois ?;2011;en 2011;année
+difficile;En quelle année Notre-Dame de Paris a-t-elle rouvert après l'incendie ?;2024;en décembre 2024;année
+difficile;En quelle année Paris a-t-il accueilli les Jeux olympiques pour la deuxième fois ?;1924;en 1924;année
+difficile;En quelle année la Joconde a-t-elle été volée au Louvre ?;1911;en 1911, retrouvée en 1913;année
+difficile;En quelle année la pyramide du Louvre a-t-elle été inaugurée ?;1989;en 1989;année
+difficile;En quelle année le Centre Pompidou a-t-il ouvert ?;1977;en 1977;année
+difficile;En quelle année le viaduc de Millau a-t-il été inauguré ?;2004;en 2004;année
+difficile;En quelle année l'Arc de triomphe de l'Étoile a-t-il été inauguré ?;1836;en 1836;année
+difficile;En quelle année est né Jules Verne ?;1828;en 1828, à Nantes;année
+difficile;En quelle année est né Louis Pasteur ?;1822;en 1822, à Dole;année
+difficile;En quelle année est née Marie Curie ?;1867;en 1867, à Varsovie;année
+difficile;En quelle année est né Albert Einstein ?;1879;en 1879, à Ulm;année
+difficile;En quelle année est né Isaac Newton ?;1643;en 1643 (calendrier grégorien);année
+difficile;En quelle année est né Galilée ?;1564;en 1564, à Pise;année
+difficile;En quelle année est né William Shakespeare ?;1564;en 1564;année
+difficile;En quelle année est né Vincent van Gogh ?;1853;en 1853;année
+difficile;En quelle année est né Pablo Picasso ?;1881;en 1881, à Malaga;année
+difficile;En quelle année est né Claude Monet ?;1840;en 1840, à Paris;année
+difficile;En quelle année est né Charles de Gaulle ?;1890;en 1890, à Lille;année
+difficile;En quelle année est né Antoine de Saint-Exupéry ?;1900;en 1900, à Lyon;année
+difficile;En quelle année est né Walt Disney ?;1901;en 1901;année
+difficile;En quelle année est né Charlie Chaplin ?;1889;en 1889;année
+difficile;En quelle année est né Hergé, le créateur de Tintin ?;1907;en 1907;année
+difficile;En quelle année est né Frédéric Chopin ?;1810;en 1810;année
+difficile;En quelle année est né Alexandre Dumas (père) ?;1802;en 1802, la même année que Victor Hugo;année
+difficile;En quelle année est né Jean de La Fontaine ?;1621;en 1621;année
+difficile;En quelle année est née Jeanne d'Arc (date traditionnelle) ?;1412;vers 1412, à Domrémy;année
+difficile;En quelle année est né Christophe Colomb (date la plus admise) ?;1451;en 1451, à Gênes;année
+difficile;En quelle année est né Abraham Lincoln ?;1809;en 1809;année
+difficile;En quelle année est né Charles Darwin ?;1809;en 1809, comme Lincoln;année
+difficile;En quelle année est né Gandhi ?;1869;en 1869;année
+difficile;En quelle année est né Nelson Mandela ?;1918;en 1918;année
+difficile;En quelle année est mort Victor Hugo ?;1885;en 1885;année
+difficile;En quelle année est mort Napoléon III ?;1873;en 1873, en Angleterre;année
+difficile;En quelle année est sorti le premier film de la saga Harry Potter ?;2001;en 2001;année
+difficile;En quelle année est sorti le film « Le Roi lion » de Disney (dessin animé) ?;1994;en 1994;année
+difficile;En quelle année est sorti « Toy Story », premier long-métrage en images de synthèse ?;1995;en 1995;année
+difficile;En quelle année est sorti le film « Titanic » de James Cameron ?;1997;en 1997;année
+difficile;En quelle année est sorti le film « La Reine des neiges » de Disney ?;2013;en 2013;année
+difficile;En quelle année est sortie la console Nintendo Switch ?;2017;en mars 2017;année
+difficile;En quelle année est sorti le jeu Tetris ?;1984;en 1984, en URSS;année
+difficile;En quelle année est sorti le premier jeu Super Mario Bros. ?;1985;en 1985;année
+difficile;En quelle année est sorti le jeu Pac-Man ?;1980;en 1980;année
+difficile;En quelle année sont sortis les premiers jeux Pokémon (au Japon) ?;1996;en 1996;année
+difficile;En quelle année est sorti le jeu Minecraft (version complète) ?;2011;en 2011;année
+difficile;En quelle année Apple a-t-il été fondé ?;1976;en 1976;année
+difficile;En quelle année Microsoft a-t-il été fondé ?;1975;en 1975;année
+difficile;En quelle année Amazon a-t-il été fondé ?;1994;en 1994;année
+difficile;En quelle année Instagram a-t-il été lancé ?;2010;en 2010;année
+difficile;En quelle année le premier iPad a-t-il été présenté ?;2010;en 2010;année
+difficile;En quelle année a été lancé le Minitel en France (généralisation) ?;1982;en 1982;année
+difficile;En quelle année la Game Boy Color est-elle sortie ?;1998;en 1998;année
+difficile;En quelle année la Nintendo DS est-elle sortie ?;2004;en 2004;année
+difficile;En quelle année le Tour de France a-t-il fêté sa 100e édition ?;2013;en 2013;année
+difficile;En quelle année a été créé le Festival de Cannes (première édition tenue) ?;1946;en 1946;année
+difficile;En quelle année a été créée la fête de la Musique ?;1982;en 1982;année
+difficile;En quelle année le Concorde a-t-il effectué son dernier vol commercial ?;2003;en 2003;année
+difficile;En quelle année la tour Eiffel a-t-elle fêté ses 100 ans ?;1989;1889 + 100;année
+difficile;Combien de pattes a le mille-pattes record, Eumillipes persephone ?;1306;1 306 pattes, découvert en Australie en 2021;
+difficile;Combien d'estomacs (poches) a un dromadaire ?;3;3 poches, contre 4 chez la vache;
+difficile;Combien de kilos pèse un éléphant d'Afrique mâle adulte (environ) ?;6000;environ 6 tonnes;
+difficile;Combien de tonnes pèse une baleine bleue adulte (environ) ?;150;jusqu'à 150 à 170 tonnes;
+difficile;Combien de mètres mesure une baleine bleue adulte (environ) ?;25;jusqu'à 25 à 30 mètres;
+difficile;Combien de mètres mesure une girafe adulte (environ) ?;5;jusqu'à 5 à 6 mètres;
+difficile;Combien de kilomètres par heure peut atteindre un guépard en pointe ?;110;environ 100 à 120 km/h;
+difficile;Combien de kilomètres par heure peut atteindre un faucon pèlerin en piqué ?;390;plus de 380 km/h en piqué;
+difficile;Combien de kilomètres par heure court une autruche en pointe ?;70;environ 70 km/h;
+difficile;À combien de mètres par heure avance un escargot (environ) ?;50;environ 50 mètres par heure;
+difficile;Combien de battements d'ailes par seconde fait un colibri (environ) ?;50;environ 50, parfois bien plus;
+difficile;Combien d'œufs pond une poule par an (environ) ?;300;environ 250 à 300 pour une pondeuse;
+difficile;Combien de jours dure la couvaison d'un œuf de poule ?;21;21 jours;
+difficile;Combien de mois dure la grossesse d'une vache (environ) ?;9;environ 9 mois, comme chez l'humain;
+difficile;Combien de jours dure la gestation d'une chatte (environ) ?;65;environ 63 à 67 jours;
+difficile;Combien de jours dure la gestation d'un lapin (environ) ?;31;environ un mois;
+difficile;Combien de mois dure la gestation d'une girafe (environ) ?;15;environ 15 mois;
+difficile;Combien d'années peut vivre une tortue géante des Seychelles (record connu) ?;190;Jonathan, né vers 1832, a dépassé 190 ans;
+difficile;Combien d'abeilles vivent dans une ruche en été (environ, en milliers) ?;50;entre 30 000 et 60 000 abeilles;
+difficile;Combien de kilos de bambou mange un panda géant par jour (environ) ?;15;de 10 à 20 kg selon les tiges ou les feuilles;
+difficile;Combien d'heures par jour dort un chat (environ) ?;15;de 12 à 16 heures;
+difficile;Combien d'heures par jour dort un paresseux (environ) ?;15;une quinzaine d'heures;
+difficile;Combien d'espèces de manchots existe-t-il (environ) ?;18;environ 18 espèces;
+difficile;Combien de cornes a un narval mâle (la longue « défense ») ?;1;c'est une dent, le plus souvent unique;
+difficile;Combien d'os a un chat (environ) ?;240;environ 230 à 250 os;
+difficile;Combien de vertèbres compte la colonne d'un humain adulte (en moyenne) ?;33;33 vertèbres, dont certaines soudées;
+difficile;Combien de muscles compte le corps humain (environ) ?;640;environ 640 muscles squelettiques;
+difficile;Combien d'os compte la main humaine (poignet compris) ?;27;27 os;
+difficile;Combien d'os compte le crâne humain (face comprise) ?;22;22 os;
+difficile;Combien de fois le cœur bat-il par minute au repos (environ, chez l'adulte) ?;70;entre 60 et 80 battements;
+difficile;Combien de respirations par minute fait un adulte au repos (environ) ?;15;entre 12 et 20;
+difficile;Quelle est la température normale du corps humain, en degrés (arrondie) ?;37;environ 37 °C;
+difficile;Combien de cheveux a-t-on sur la tête (environ, en milliers) ?;100;environ 100 000 à 150 000;
+difficile;Combien de cheveux perd-on par jour en moyenne (environ) ?;70;entre 50 et 100;
+difficile;Combien de litres d'air respire-t-on par jour (environ, en milliers) ?;12;environ 12 000 litres;
+difficile;Combien de mètres mesure l'intestin grêle d'un adulte (environ) ?;7;entre 6 et 7 mètres;
+difficile;Combien de kilomètres de vaisseaux sanguins dans un corps adulte (environ, en milliers) ?;100;environ 100 000 km;
+difficile;Combien de litres de salive produit-on par jour (environ) ?;1;entre 1 et 1,5 litre;
+difficile;Combien de grammes pèse un cerveau humain adulte (environ) ?;1400;environ 1,3 à 1,4 kg;
+difficile;Combien de grammes pèse un cœur humain adulte (environ) ?;300;environ 250 à 350 g;
+difficile;Combien de papilles gustatives a-t-on sur la langue (environ, en milliers) ?;10;environ 10 000;
+difficile;Combien de mois dure une grossesse humaine (environ) ?;9;environ 9 mois;
+difficile;Combien de minutes dure un match de handball (hors prolongations) ?;60;2 mi-temps de 30 minutes;
+difficile;Combien de minutes dure un match de basket NBA (hors prolongations) ?;48;4 quarts-temps de 12 minutes;
+difficile;Combien de minutes dure un match de basket FIBA (hors prolongations) ?;40;4 quarts-temps de 10 minutes;
+difficile;Combien de minutes dure un match de hockey sur glace (temps de jeu) ?;60;3 périodes de 20 minutes;
+difficile;Combien de mètres mesure un terrain de football (longueur maximale autorisée internationale) ?;110;entre 100 et 110 m en match international;
+difficile;Combien de mètres mesure un terrain de basket (longueur FIBA) ?;28;28 mètres sur 15;
+difficile;Combien de mètres mesure un court de tennis (longueur) ?;24;23,77 mètres;
+difficile;Combien de mètres de hauteur mesure un panier de basket (arrondi) ?;3;3,05 mètres;
+difficile;Combien de centimètres de haut mesure un filet de tennis au centre ?;91;91,4 cm;
+difficile;Combien de mètres de large mesure une cage de football (arrondi) ?;7;7,32 mètres;
+difficile;Combien de mètres mesure un tour de piste d'athlétisme ?;400;400 mètres;
+difficile;Combien de mètres mesure le saut en longueur record du monde masculin (arrondi) ?;9;8,95 m, Mike Powell en 1991;
+difficile;Combien de secondes pour le record du monde du 100 m masculin (arrondi) ?;10;9,58 s, Usain Bolt en 2009;
+difficile;Combien de mètres pour le record du monde du saut à la perche masculin (arrondi au mètre) ?;6;plus de 6 mètres (Armand Duplantis);
+difficile;Combien de kilomètres fait le Tour de France en général (environ, en milliers) ?;3;environ 3 300 à 3 500 km;
+difficile;Combien de médailles d'or Michael Phelps a-t-il gagnées aux Jeux olympiques ?;23;23 médailles d'or (28 au total);
+difficile;Combien de fois Rafael Nadal a-t-il gagné Roland-Garros ?;14;14 titres;
+difficile;Combien de titres olympiques individuels Teddy Riner a-t-il remportés ?;3;2012, 2016 et 2024;
+difficile;Combien de médailles d'or individuelles Léon Marchand a-t-il remportées aux JO de Paris 2024 ?;4;4 titres individuels;
+difficile;Combien de Coupes du monde de football le Brésil a-t-il remportées ?;5;1958, 1962, 1970, 1994, 2002;
+difficile;Combien d'équipes participent à la Coupe du monde de football 2026 ?;48;48 équipes (32 auparavant);
+difficile;Combien de pays participaient aux Jeux olympiques de Paris 2024 (délégations, environ) ?;206;206 délégations, plus l'équipe des réfugiés;
+difficile;Combien de lettres dans une main au Scrabble ?;7;7 lettres sur le chevalet;
+difficile;Combien de jetons au total dans un Scrabble français ?;102;102 jetons, dont 2 blancs;
+difficile;Combien de points vaut la lettre Z au Scrabble français ?;10;10 points (comme K, W, X, Y);
+difficile;Combien de cases sur un plateau de Scrabble ?;225;15 × 15;
+difficile;Combien de pièces dans un jeu de Mikado (environ) ?;41;41 baguettes dans la version classique;
+difficile;Combien de tuiles dans un jeu de mahjong classique ?;144;144 tuiles;
+difficile;Combien de pièces différentes au Tetris ?;7;7 tétriminos;
+difficile;Combien de cases sur un plateau de Jeu de l'oie classique ?;63;63 cases;
+difficile;Combien de cases sur le plateau du Serpents et échelles classique ?;100;10 × 10;
+difficile;Combien de billets de 500 € faut-il pour faire un million d'euros ?;2000;1 000 000 ÷ 500;
+difficile;Combien de types de billets en euros sont émis aujourd'hui ?;6;5, 10, 20, 50, 100, 200 € (le 500 € n'est plus émis);
+difficile;Combien de roues a un camion semi-remorque classique (environ) ?;18;souvent 18 roues;
+difficile;Combien de passagers peut transporter un Airbus A380 (configuration maximale) ?;853;jusqu'à 853 passagers;
+difficile;Combien de kilomètres par heure roule un TGV en service commercial (vitesse maximale) ?;320;320 km/h sur les lignes les plus rapides;
+difficile;Combien de kilomètres par heure pour le record du monde de vitesse sur rail (TGV, 2007) ?;575;574,8 km/h;
+difficile;Combien de kilomètres par heure volait le Concorde (vitesse de croisière, environ) ?;2150;environ Mach 2, soit 2 150 km/h;
+difficile;Combien de kilomètres par heure vole un avion de ligne en croisière (environ) ?;900;environ 850 à 950 km/h;
+difficile;Combien de kilomètres d'altitude vole un avion de ligne en croisière (environ) ?;11;environ 10 à 12 km;
+difficile;Combien de kilomètres d'altitude se trouve la Station spatiale internationale (environ) ?;400;environ 400 km;
+difficile;Combien de minutes met l'ISS pour faire le tour de la Terre (environ) ?;90;environ 90 minutes;
+difficile;Combien de levers de soleil voient les astronautes de l'ISS par jour (environ) ?;16;environ 16;
+difficile;Combien de jours dure une année sur Mars (environ, en jours terrestres) ?;687;environ 687 jours;
+difficile;Combien d'années met Neptune pour faire le tour du Soleil (environ) ?;165;environ 165 ans;
+difficile;Combien d'années met Jupiter pour faire le tour du Soleil (environ) ?;12;environ 12 ans;
+difficile;Combien de jours met Mercure pour faire le tour du Soleil (environ) ?;88;88 jours;
+difficile;Combien de jours met la Lune pour faire le tour de la Terre (environ) ?;27;environ 27,3 jours (29,5 entre deux pleines lunes);
+difficile;Combien de jours entre deux pleines lunes (environ) ?;29;environ 29,5 jours;
+difficile;Combien de fois la Terre tiendrait dans le Soleil, en volume (environ, en milliers) ?;1300;environ 1,3 million de fois;
+difficile;Combien de millions de kilomètres entre la Terre et le Soleil (environ) ?;150;environ 150 millions de km;
+difficile;Combien de degrés fait-il à la surface du Soleil (environ) ?;5500;environ 5 500 °C;
+difficile;Combien de degrés fait-il à la surface de Vénus (environ) ?;460;environ 460 °C;
+difficile;Combien de degrés au-dessous de zéro est le zéro absolu (arrondi, en °C) ?;273;−273,15 °C;
+difficile;Combien de milliards d'années a l'Univers (environ) ?;14;environ 13,8 milliards d'années;
+difficile;Combien de millions d'années depuis la disparition des dinosaures (environ) ?;66;environ 66 millions d'années;
+difficile;Combien d'astronautes ont marché sur la Lune ?;12;12 astronautes entre 1969 et 1972;
+difficile;Combien de missions Apollo ont posé des hommes sur la Lune ?;6;Apollo 11, 12, 14, 15, 16 et 17;
+difficile;Combien de lunes connues a Mars ?;2;Phobos et Déimos;
+difficile;Combien de constellations officielles dans le ciel ?;88;88 constellations reconnues;
+difficile;Combien d'étoiles principales dessinent la Grande Ourse (la casserole) ?;7;7 étoiles;
+difficile;Combien de secondes met la lumière de la Lune pour nous parvenir (environ) ?;1;environ 1,3 seconde;
+difficile;Combien de minutes met la lumière du Soleil pour nous parvenir (environ) ?;8;environ 8 minutes 20;
+difficile;Combien de kilomètres mesure le diamètre de la Lune (environ) ?;3474;3 474 km;
+difficile;Combien de fois Jupiter est-elle plus large que la Terre (diamètre, environ) ?;11;environ 11 fois;
+difficile;Altitude du mont Fuji, en mètres ?;3776;3 776 m;
+difficile;Altitude du K2, deuxième plus haut sommet du monde, en mètres ?;8611;8 611 m;
+difficile;Altitude du Cervin, en mètres ?;4478;4 478 m;
+difficile;Altitude du mont Ventoux, en mètres ?;1910;1 910 m;
+difficile;Altitude du pic du Midi de Bigorre, en mètres ?;2877;2 877 m;
+difficile;Altitude du Vignemale, plus haut sommet des Pyrénées françaises, en mètres ?;3298;3 298 m;
+difficile;Altitude du Teide, sur l'île de Tenerife, en mètres ?;3715;3 715 m;
+difficile;Altitude du mont Olympe en Grèce, en mètres ?;2918;2 918 m;
+difficile;Altitude de l'Elbrouz, plus haut sommet du Caucase, en mètres ?;5642;5 642 m;
+difficile;Altitude du Denali, plus haut sommet d'Amérique du Nord, en mètres ?;6190;6 190 m;
+difficile;Altitude du Vésuve, en mètres ?;1281;1 281 m;
+difficile;Altitude du Piton des Neiges, à La Réunion, en mètres ?;3070;3 070 m;
+difficile;Altitude du Ballon de Guebwiller (Grand Ballon), plus haut sommet des Vosges, en mètres ?;1424;1 424 m;
+difficile;Altitude du crêt de la Neige, plus haut sommet du Jura, en mètres ?;1720;1 720 m;
+difficile;Altitude du puy de Sancy, plus haut sommet du Massif central, en mètres ?;1885;1 885 m;
+difficile;Longueur du Nil, en kilomètres (environ) ?;6650;environ 6 650 km;
+difficile;Longueur de l'Amazone, en kilomètres (environ) ?;6400;environ 6 400 km (certains calculs la donnent plus longue que le Nil);
+difficile;Longueur de la Loire, en kilomètres ?;1006;environ 1 006 km;
+difficile;Longueur du Rhin, en kilomètres (environ) ?;1230;environ 1 230 km;
+difficile;Longueur du Danube, en kilomètres (environ) ?;2850;environ 2 850 km;
+difficile;Longueur du Rhône, en kilomètres (environ) ?;812;environ 812 km, dont 545 en France;
+difficile;Longueur de la Garonne, en kilomètres (environ) ?;529;environ 529 km;
+difficile;Longueur du Mississippi, en kilomètres (environ) ?;3730;environ 3 730 km;
+difficile;Longueur de la Tamise, en kilomètres (environ) ?;346;environ 346 km;
+difficile;Longueur de la Grande Muraille de Chine, toutes sections, en kilomètres (environ, en milliers) ?;21;environ 21 000 km selon le relevé chinois de 2012;
+difficile;Longueur des côtes de la France métropolitaine, en kilomètres (environ) ?;5500;environ 5 500 km;
+difficile;Distance Paris–Londres à vol d'oiseau, en kilomètres ?;344;environ 344 km;
+difficile;Distance Paris–Rome à vol d'oiseau, en kilomètres ?;1106;environ 1 100 km;
+difficile;Distance Paris–Bordeaux à vol d'oiseau, en kilomètres ?;500;environ 500 km;
+difficile;Distance Paris–Lille à vol d'oiseau, en kilomètres ?;204;environ 204 km;
+difficile;Distance Paris–Strasbourg à vol d'oiseau, en kilomètres ?;397;environ 397 km;
+difficile;Distance Paris–Nice à vol d'oiseau, en kilomètres ?;686;environ 686 km;
+difficile;Distance Paris–Brest à vol d'oiseau, en kilomètres ?;505;environ 505 km;
+difficile;Distance Paris–Madrid à vol d'oiseau, en kilomètres ?;1053;environ 1 050 km;
+difficile;Distance Paris–Berlin à vol d'oiseau, en kilomètres ?;878;environ 880 km;
+difficile;Distance Paris–Bruxelles à vol d'oiseau, en kilomètres ?;264;environ 264 km;
+difficile;Distance Paris–Tokyo à vol d'oiseau, en kilomètres (environ) ?;9700;environ 9 700 km;
+difficile;Distance Paris–Montréal à vol d'oiseau, en kilomètres (environ) ?;5520;environ 5 500 km;
+difficile;Distance du pôle Nord à l'équateur, en kilomètres (environ) ?;10000;environ 10 000 km : c'est ainsi qu'a été défini le mètre;
+difficile;Superficie de la Corse, en km² (environ) ?;8680;environ 8 680 km²;
+difficile;Superficie de Paris intra-muros, en km² (environ) ?;105;environ 105 km²;
+difficile;Superficie de la Russie, en millions de km² (environ) ?;17;environ 17 millions de km²;
+difficile;Combien de fois la Russie est-elle plus grande que la France métropolitaine (environ) ?;31;environ 31 fois;
+difficile;Superficie du Vatican, en hectares (environ) ?;44;environ 44 hectares;
+difficile;Profondeur maximale de la mer Méditerranée, en mètres (environ) ?;5267;environ 5 267 m, fosse de Calypso;
+difficile;Hauteur des chutes du Niagara (chutes du Fer-à-Cheval), en mètres (environ) ?;51;environ 51 m;
+difficile;Hauteur du Salto Angel, plus haute chute d'eau du monde, en mètres (environ) ?;979;environ 979 m;
+difficile;Combien de pays traverse l'équateur (environ) ?;13;13 pays;
+difficile;Combien d'océans compte-t-on sur la Terre ?;5;Pacifique, Atlantique, Indien, Arctique et Austral;
+difficile;Combien de pays en Amérique du Sud ?;12;12 pays indépendants;
+difficile;Combien de pays partagent une frontière terrestre avec la France métropolitaine ?;8;Belgique, Luxembourg, Allemagne, Suisse, Italie, Monaco, Espagne, Andorre;
+difficile;Combien d'États compte les États-Unis ?;50;50 États;
+difficile;Combien de cantons compte la Suisse ?;26;26 cantons;
+difficile;Combien de fuseaux horaires couvre la France avec l'outre-mer ?;12;12 fuseaux, record mondial;
+difficile;Combien de communes en France (environ, en milliers) ?;35;environ 35 000 communes;
+difficile;Combien d'arrondissements à Paris ?;20;20 arrondissements;
+difficile;Combien d'arrondissements à Marseille ?;16;16 arrondissements;
+difficile;Combien d'arrondissements à Lyon ?;9;9 arrondissements;
+difficile;Combien de lignes de métro numérotées à Paris (hors 3 bis et 7 bis) ?;14;14 lignes (16 avec les bis, et le Grand Paris Express en chantier);
+difficile;Combien de ponts traversent la Seine dans Paris (environ) ?;37;37 ponts;
+difficile;Combien de marches pour monter au sommet de l'Arc de triomphe ?;284;284 marches;
+difficile;Combien de marches pour monter en haut des tours de Notre-Dame de Paris ?;422;422 marches;
+difficile;Hauteur de la flèche de Notre-Dame de Paris, en mètres (environ) ?;96;environ 96 m;
+difficile;Hauteur des tours de Notre-Dame de Paris, en mètres ?;69;69 m;
+difficile;Hauteur de la tour de Pise, en mètres (environ) ?;56;environ 56 m;
+difficile;Hauteur de Big Ben (la tour Elizabeth), en mètres (environ) ?;96;environ 96 m;
+difficile;Hauteur de l'Empire State Building sans antenne, en mètres ?;381;381 m (443 m avec l'antenne);
+difficile;Hauteur du Christ Rédempteur de Rio, socle compris, en mètres ?;38;38 m (30 m pour la statue);
+difficile;Hauteur du Colisée de Rome, en mètres (environ) ?;48;environ 48 m;
+difficile;Hauteur du Mont-Saint-Michel, statue de l'archange comprise, en mètres (environ) ?;170;environ 170 m au-dessus de la mer;
+difficile;Combien de places assises compte le Stade de France (environ, en milliers) ?;80;environ 80 000 places;
+difficile;Combien de mois a duré la construction de la tour Eiffel (environ) ?;26;environ 2 ans et 2 mois;
+difficile;Combien de fois la tour Eiffel a-t-elle été repeinte depuis sa construction (environ) ?;20;une vingtaine de fois;
+difficile;Combien de tonnes de peinture faut-il pour repeindre la tour Eiffel (environ) ?;60;environ 60 tonnes;
+difficile;Combien de visiteurs par an accueille le Louvre (environ, en millions) ?;9;environ 9 millions avant et après la pandémie;
+difficile;Combien d'œuvres sont exposées au Louvre (environ, en milliers) ?;35;environ 35 000 œuvres exposées;
+difficile;Combien de vitraux a la Sainte-Chapelle (verrières, environ) ?;15;15 grandes verrières;
+difficile;Combien de pièces compte le château de Chambord (environ) ?;426;426 pièces;
+difficile;Combien de cheminées compte le château de Chambord (environ) ?;282;282 cheminées;
+difficile;Combien d'escaliers en double révolution au centre de Chambord ?;1;un seul, célèbre, où deux personnes ne se croisent jamais;
+difficile;Combien de mots environ dans le dictionnaire Petit Larousse (en milliers) ?;63;environ 63 000 mots;
+difficile;Combien de membres compte l'Académie française ?;40;40 « immortels »;
+difficile;Combien de pays ont le français comme langue officielle (environ) ?;29;29 pays;
+difficile;Combien de personnes parlent français dans le monde (environ, en millions) ?;320;environ 320 millions;
+difficile;Combien de lettres dans l'alphabet russe (cyrillique) ?;33;33 lettres;
+difficile;Combien de lettres dans l'alphabet hawaïen ?;13;13 lettres;
+difficile;Combien de caractères utilise le japonais pour l'alphabet hiragana (de base) ?;46;46 caractères de base;
+difficile;Combien de chapitres dans « Le Petit Prince » ?;27;27 chapitres;
+difficile;Combien de planètes visite le Petit Prince avant la Terre ?;6;6 planètes, la Terre est la septième;
+difficile;Combien de fables a écrit Jean de La Fontaine (environ) ?;243;243 fables;
+difficile;Combien de livres dans la saga Harry Potter (principale) ?;7;7 livres;
+difficile;Combien d'albums de Tintin Hergé a-t-il terminés ?;23;23 albums terminés, plus « Tintin et l'Alph-Art », inachevé;
+difficile;Combien de voyages fait Sinbad le marin ?;7;7 voyages;
+difficile;Combien de nuits dans « Les Mille et Une Nuits » ?;1001;comme le titre l'indique;
+difficile;Combien de travaux doit accomplir Hercule ?;12;les 12 travaux;
+difficile;Combien de têtes a l'Hydre de Lerne au départ (version la plus courante) ?;9;9 têtes qui repoussent;
+difficile;Combien de têtes a Cerbère, le chien des Enfers ?;3;3 têtes;
+difficile;Combien de dieux principaux sur l'Olympe ?;12;les 12 Olympiens;
+difficile;Combien de merveilles du monde antique ?;7;les 7 merveilles;
+difficile;Combien de merveilles du monde antique existent encore ?;1;seule la pyramide de Khéops subsiste;
+difficile;Combien de mètres mesurait le phare d'Alexandrie (environ) ?;100;environ 100 à 135 m selon les estimations;
+difficile;Combien de demi-tons dans une octave ?;12;12 demi-tons;
+difficile;Combien de touches blanches sur un piano classique ?;52;52 blanches et 36 noires;
+difficile;Combien de cordes a une harpe de concert (environ) ?;47;47 cordes;
+difficile;Combien de cordes a un ukulélé ?;4;4 cordes;
+difficile;Combien de cordes a une basse électrique classique ?;4;4 cordes;
+difficile;Combien de musiciens dans un quatuor ?;4;4 musiciens;
+difficile;Combien de musiciens dans un octuor ?;8;8 musiciens;
+difficile;Combien de symphonies a composé Beethoven ?;9;9 symphonies;
+difficile;Combien de symphonies a composé Mozart (environ) ?;41;41 numérotées;
+difficile;Combien de musiciens environ dans un grand orchestre symphonique ?;90;entre 80 et 100;
+difficile;Combien de saisons dans « Les Quatre Saisons » de Vivaldi ?;4;printemps, été, automne, hiver;
+difficile;Combien de temps dure le « Boléro » de Ravel, en minutes (environ) ?;15;environ 15 minutes;
+difficile;Combien de secondes dure la pièce silencieuse « 4′33″ » de John Cage ?;273;4 min 33 s = 273 s;
+difficile;Combien de faces a un dodécaèdre ?;12;12 faces pentagonales;
+difficile;Combien de faces a un octaèdre ?;8;8 faces triangulaires;
+difficile;Combien de faces a une pyramide à base carrée (base comprise) ?;5;4 triangles + 1 carré;
+difficile;Combien d'arêtes a un tétraèdre ?;6;6 arêtes;
+difficile;Combien de diagonales a un hexagone ?;9;n × (n − 3) ÷ 2 = 9;
+difficile;Combien de diagonales a un pentagone ?;5;5 diagonales qui dessinent une étoile;
+difficile;Combien de diagonales a un carré ?;2;2 diagonales;
+difficile;Combien de degrés dans chaque angle d'un triangle équilatéral ?;60;180 ÷ 3;
+difficile;Combien de degrés dans chaque angle d'un hexagone régulier ?;120;720 ÷ 6;
+difficile;Combien de degrés dans chaque angle d'un pentagone régulier ?;108;540 ÷ 5;
+difficile;Combien de carrés de toutes tailles sur un échiquier ?;204;64 + 49 + 36 + 25 + 16 + 9 + 4 + 1;
+difficile;Combien de poignées de main si 10 personnes se saluent toutes une fois ?;45;10 × 9 ÷ 2;
+difficile;Combien de matchs dans un tournoi où 8 équipes se rencontrent toutes une fois ?;28;8 × 7 ÷ 2;
+difficile;Combien de matchs faut-il pour désigner un vainqueur parmi 64 joueurs à élimination directe ?;63;chaque match élimine un joueur;
+difficile;Combien de façons de ranger 4 livres différents sur une étagère ?;24;4 × 3 × 2 × 1;
+difficile;Combien de façons de ranger 5 livres différents sur une étagère ?;120;5 × 4 × 3 × 2 × 1;
+difficile;Combien de grains de riz sur la 10e case si on double à chaque case en partant de 1 ?;512;2^9 = 512;
+difficile;Quelle est la somme des nombres de 1 à 100 ?;5050;100 × 101 ÷ 2;
+difficile;Quelle est la somme des nombres de 1 à 10 ?;55;10 × 11 ÷ 2;
+difficile;Combien de nombres premiers entre 1 et 100 ?;25;2, 3, 5, 7, 11… 97;
+difficile;Quel est le plus petit nombre premier à deux chiffres ?;11;11;
+difficile;Quel est le plus grand nombre premier à deux chiffres ?;97;97;
+difficile;Combien de diviseurs a le nombre 12 ?;6;1, 2, 3, 4, 6, 12;
+difficile;Combien de diviseurs a le nombre 100 ?;9;1, 2, 4, 5, 10, 20, 25, 50, 100;
+difficile;Combien de zéros dans un million ?;6;1 000 000;
+difficile;Combien de zéros dans un milliard ?;9;1 000 000 000;
+difficile;Combien de zéros dans un billion (au sens français) ?;12;1 000 milliards;
+difficile;Quels sont les 4 premiers chiffres de π, sans la virgule ?;3141;π ≈ 3,1415…;
+difficile;Combien font 1 000 − 7 ?;993;993;
+difficile;Combien font 15 % de 200 ?;30;200 × 0,15;
+difficile;Combien font 20 % de 450 ?;90;450 ÷ 5;
+difficile;Combien font 50 % de 1 234 ?;617;1 234 ÷ 2;
+difficile;Combien font 75 % de 80 ?;60;80 × 3 ÷ 4;
+difficile;Combien de minutes dans 2 heures et demie ?;150;2 × 60 + 30;
+difficile;Combien de secondes dans un quart d'heure ?;900;15 × 60;
+difficile;Combien d'heures dans le mois de janvier ?;744;31 × 24;
+difficile;Combien de jours dans un siècle sans années bissextiles (365 × 100) ?;36500;365 × 100;
+difficile;Combien de semaines dans 1 000 jours (arrondi) ?;143;1 000 ÷ 7 ≈ 142,9;
+difficile;Combien de mètres carrés dans un carré de 15 mètres de côté ?;225;15 × 15;
+difficile;Combien de mètres de clôture pour entourer un champ carré de 25 m de côté ?;100;4 × 25;
+difficile;Combien de litres dans un mètre cube ?;1000;1 m³ = 1 000 L;
+difficile;Combien de mètres carrés dans un are ?;100;1 are = 100 m²;
+difficile;Combien de grammes pèse un litre d'eau (environ) ?;1000;1 kg;
+difficile;Combien de kilomètres parcourt-on en 3 heures à 90 km/h ?;270;3 × 90;
+difficile;Combien de minutes pour parcourir 10 km à 60 km/h ?;10;1 km par minute;
+difficile;Combien de mètres parcourt-on en 1 minute à 30 km/h ?;500;30 000 m ÷ 60;
+difficile;Combien de kilomètres par heure fait 100 mètres par seconde ?;360;100 × 3,6;
+difficile;Combien de mètres par seconde fait 36 km/h ?;10;36 ÷ 3,6;
+difficile;Combien de grammes dans une livre (ancienne mesure française) ?;500;une livre = 500 g;
+difficile;Combien de centimètres dans un pouce (arrondi) ?;3;2,54 cm;
+difficile;Combien de centimètres dans un pied anglais (environ) ?;30;30,48 cm;
+difficile;Combien de mètres dans un mile terrestre (environ) ?;1609;1 609 m;
+difficile;Combien de mètres dans un mille marin ?;1852;1 852 m;
+difficile;Combien de litres dans un gallon américain (arrondi) ?;4;3,785 L;
+difficile;Combien de grammes dans une once (environ) ?;28;28,35 g;
+difficile;Combien de kilos dans une tonne ?;1000;1 000 kg;
+difficile;Combien de watts dans un kilowatt ?;1000;1 000 W;
+difficile;Combien d'octets dans un kilooctet (sens international) ?;1000;1 000 octets (1 024 pour le kibioctet);
+difficile;Combien de mégaoctets dans un gigaoctet (sens international) ?;1000;1 000 Mo;
+difficile;Combien de pixels dans une image Full HD, en milliers (1920 × 1080) ?;2074;2 073 600 pixels;
+difficile;Combien de touches sur un clavier d'ordinateur français classique (environ) ?;105;environ 105 touches;
+difficile;Combien de couleurs différentes peut afficher un écran en 24 bits (en millions, environ) ?;17;16,7 millions;
+difficile;Combien de bandes horizontales sur le drapeau des États-Unis ?;13;13 bandes, pour les 13 colonies;
+difficile;Combien d'étoiles sur le drapeau européen ?;12;12 étoiles en cercle;
+difficile;Combien d'étoiles sur le drapeau de la Chine ?;5;5 étoiles;
+difficile;Combien de branches a la feuille d'érable du drapeau canadien (pointes) ?;11;11 pointes;
+difficile;Combien de couleurs sur le drapeau olympique (fond blanc compris) ?;6;bleu, jaune, noir, vert, rouge sur fond blanc;
+difficile;Combien de rayons a la roue sur le drapeau de l'Inde ?;24;24 rayons;
+difficile;Combien d'étoiles sur le drapeau du Brésil ?;27;27 étoiles;
+difficile;Combien de trèfles à 3 feuilles pour un trèfle à 4 feuilles (environ) ?;5000;environ 1 sur 5 000 à 10 000;
+difficile;Combien de grains de café dans une tasse d'expresso (environ) ?;50;environ 50 grains pour 7 g;
+difficile;Combien de litres d'eau pour produire 1 kg de bœuf (environ, en milliers) ?;15;environ 15 000 litres selon les estimations courantes;
+difficile;Combien de pommes faut-il pour faire 1 litre de jus (environ) ?;8;environ 1,5 kg de pommes, soit 6 à 10 pommes;
+difficile;Combien de litres de lait faut-il pour faire 1 kg de comté (environ) ?;12;environ 12 litres;
+difficile;Combien de baguettes mange-t-on en France chaque jour (environ, en millions) ?;16;environ 16 millions, soit 6 milliards par an;
+difficile;Combien de grammes pèse une baguette de pain classique ?;250;environ 250 g;
+difficile;Combien de kilocalories dans un gramme de lipides (gras) ?;9;9 kcal;
+difficile;Combien de kilocalories dans un gramme de sucre ?;4;4 kcal;
+difficile;Combien de fromages différents en France (environ) ?;1200;plus de 1 000 variétés;
+difficile;Combien de kilos de fromage mange un Français par an (environ) ?;26;environ 26 kg;
+difficile;Combien de pépins dans une pomme (environ) ?;8;en général 5 à 10;
+difficile;Combien de graines sur une fraise (environ) ?;200;environ 200 akènes;
+difficile;Combien de grains de maïs sur un épi (environ) ?;600;environ 500 à 800;
+difficile;Combien de litres de sève d'érable pour faire 1 litre de sirop (environ) ?;40;environ 40 litres;
+difficile;Combien de fleurs de crocus pour 1 kg de safran (environ, en milliers) ?;150;environ 150 000 fleurs;
+difficile;Combien de mètres peut mesurer un séquoia géant (environ) ?;90;jusqu'à 90 m environ;
+difficile;Combien de mètres mesure le plus grand arbre connu (Hyperion, séquoia) ?;116;environ 116 m;
+difficile;Combien d'années vit un chêne (au plus, environ) ?;1000;plusieurs siècles, parfois 1 000 ans;
+difficile;Combien d'arbres en France métropolitaine (environ, en milliards) ?;11;environ 11 milliards d'arbres;
+difficile;Quel pourcentage du territoire français est couvert de forêt (environ) ?;31;environ 31 %;
+difficile;Quel pourcentage de la surface de la Terre est couvert d'eau (environ) ?;71;environ 71 %;
+difficile;Quel pourcentage de l'eau de la Terre est de l'eau douce (environ) ?;3;environ 2,5 à 3 %;
+difficile;Quel pourcentage de l'air est de l'oxygène (environ) ?;21;environ 21 %;
+difficile;Quel pourcentage de l'air est de l'azote (environ) ?;78;environ 78 %;
+difficile;Quel pourcentage du corps humain est de l'eau (adulte, environ) ?;60;environ 60 %;
+difficile;Combien de grammes de sel dans un litre d'eau de mer (environ) ?;35;environ 35 g;
+difficile;À quelle température (°C) l'eau de mer gèle-t-elle environ (en dessous de zéro, donnez le nombre) ?;2;vers −1,9 °C;
+difficile;Combien de mètres mesure la plus haute vague surfée (environ) ?;26;environ 26 m, à Nazaré;
+difficile;Combien d'éclairs frappent la Terre chaque seconde (environ) ?;50;environ 40 à 50;
+difficile;Combien de degrés peut atteindre un éclair (environ, en milliers) ?;30;environ 30 000 °C;
+difficile;À combien de km/h commence un ouragan (vent moyen) ?;118;118 km/h;
+difficile;Combien de secondes compte-t-on par kilomètre entre l'éclair et le tonnerre (environ) ?;3;le son parcourt environ 1 km en 3 secondes;
+difficile;Vitesse du son dans l'air, en mètres par seconde (environ) ?;340;environ 340 m/s;
+difficile;Quelle est la température record la plus froide mesurée sur Terre (en dessous de zéro, donnez le nombre) ?;89;−89,2 °C en Antarctique (station Vostok, 1983);
+difficile;Quelle est la température record la plus chaude mesurée en France (arrondie) ?;46;46,0 °C en 2019;
+difficile;Combien de volcans actifs sur Terre (environ, émergés) ?;1350;environ 1 350 volcans potentiellement actifs;
+difficile;Combien de tremblements de terre chaque année dans le monde (environ, en milliers, détectés) ?;500;environ 500 000 détectés;
+difficile;Quel est le numéro du département du Cantal ?;15;Cantal : 15, préfecture Aurillac;
+difficile;Quel est le numéro du département du Finistère ?;29;Finistère : 29, préfecture Quimper;
+difficile;Quel est le numéro du département du Jura ?;39;Jura : 39, préfecture Lons-le-Saunier;
+difficile;Quel est le numéro du département du Lot-et-Garonne ?;47;Lot-et-Garonne : 47, préfecture Agen;
+difficile;Quel est le numéro atomique de l'hydrogène (nombre de protons) ?;1;L'hydrogène a 1 proton;
+difficile;Quel est le numéro atomique de l'hélium (nombre de protons) ?;2;L'hélium a 2 protons;
+difficile;Quel est le numéro atomique de le lithium (nombre de protons) ?;3;Le lithium a 3 protons;
+difficile;Quel est le numéro atomique de le carbone (nombre de protons) ?;6;Le carbone a 6 protons;
+difficile;Quel est le numéro atomique de le néon (nombre de protons) ?;10;Le néon a 10 protons;
+difficile;Quel est le numéro atomique de le phosphore (nombre de protons) ?;15;Le phosphore a 15 protons;
+difficile;Quel est le numéro atomique de le potassium (nombre de protons) ?;19;Le potassium a 19 protons;
+difficile;Quel est le numéro atomique de le calcium (nombre de protons) ?;20;Le calcium a 20 protons;
+difficile;Quel est le numéro atomique de le titane (nombre de protons) ?;22;Le titane a 22 protons;
+difficile;Quel est le numéro atomique de le chrome (nombre de protons) ?;24;Le chrome a 24 protons;
+difficile;Quel est le numéro atomique de le fer (nombre de protons) ?;26;Le fer a 26 protons;
+difficile;Quel est le numéro atomique de le nickel (nombre de protons) ?;28;Le nickel a 28 protons;
+difficile;Quel est le numéro atomique de le zinc (nombre de protons) ?;30;Le zinc a 30 protons;
+difficile;Quel est le numéro atomique de le brome (nombre de protons) ?;35;Le brome a 35 protons;
+difficile;Quel est le numéro atomique de l'argent (nombre de protons) ?;47;L'argent a 47 protons;
+difficile;Quel est le numéro atomique de l'étain (nombre de protons) ?;50;L'étain a 50 protons;
+difficile;Quel est le numéro atomique de le platine (nombre de protons) ?;78;Le platine a 78 protons;
+difficile;Quel est le numéro atomique de le plutonium (nombre de protons) ?;94;Le plutonium a 94 protons;
+difficile;Combien vaut 13 au carré (13 × 13) ?;169;13 × 13 = 169;
+difficile;Combien vaut 14 au carré (14 × 14) ?;196;14 × 14 = 196;
+difficile;Combien vaut 17 au carré (17 × 17) ?;289;17 × 17 = 289;
+difficile;Combien vaut 18 au carré (18 × 18) ?;324;18 × 18 = 324;
+difficile;Combien vaut 19 au carré (19 × 19) ?;361;19 × 19 = 361;
+difficile;Combien vaut 22 au carré (22 × 22) ?;484;22 × 22 = 484;
+difficile;Combien vaut 2 puissance 6 (2 multiplié 6 fois par lui-même) ?;64;2^6 = 64;
+difficile;Combien vaut 2 puissance 11 (2 multiplié 11 fois par lui-même) ?;2048;2^11 = 2 048;
+difficile;Combien vaut 2 puissance 16 (2 multiplié 16 fois par lui-même) ?;65536;2^16 = 65 536;
+difficile;Combien vaut 4 au cube (4 × 4 × 4) ?;64;4³ = 64;
+difficile;Combien vaut 8 au cube (8 × 8 × 8) ?;512;8³ = 512;
+difficile;Quelle est la somme des angles d'un quadrilatère, en degrés ?;360;(4 − 2) × 180 = 360°;
+difficile;Quelle est la somme des angles d'un pentagone, en degrés ?;540;(5 − 2) × 180 = 540°;
+difficile;Quelle est la somme des angles d'un hexagone, en degrés ?;720;(6 − 2) × 180 = 720°;
+difficile;Quelle est la somme des angles d'un heptagone, en degrés ?;900;(7 − 2) × 180 = 900°;
+difficile;Quelle est la somme des angles d'un octogone, en degrés ?;1080;(8 − 2) × 180 = 1 080°;
+difficile;Quelle est la somme des angles d'un décagone, en degrés ?;1440;(10 − 2) × 180 = 1 440°;
+difficile;Quelle est la somme des angles d'un dodécagone, en degrés ?;1800;(12 − 2) × 180 = 1 800°;
+difficile;Combien de centilitres dans 2 litres ?;200;2 × 100 = 200;
+difficile;Combien de centilitres dans 5 litres ?;500;5 × 100 = 500;
+difficile;Combien de secondes dans 2 heures ?;7200;2 × 3 600 = 7 200;
+difficile;Combien de secondes dans 5 heures ?;18000;5 × 3 600 = 18 000;
+difficile;Combien de secondes dans 10 heures ?;36000;10 × 3 600 = 36 000;
+difficile;Combien de minutes dans 2 jours ?;2880;2 × 1 440 = 2 880;
+difficile;Combien de minutes dans 7 jours ?;10080;7 × 1 440 = 10 080;
+difficile;Quel est le numéro du département des Alpes-de-Haute-Provence ?;4;Alpes-de-Haute-Provence : 04, préfecture Digne-les-Bains;
+difficile;Quel est le numéro du département de l'Ardèche ?;7;Ardèche : 07, préfecture Privas;
+difficile;Quel est le numéro du département du Cher ?;18;Cher : 18, préfecture Bourges;
+difficile;Quel est le numéro du département de la Côte-d'Or ?;21;Côte-d'Or : 21, préfecture Dijon;
+difficile;Quel est le numéro du département de la Creuse ?;23;Creuse : 23, préfecture Guéret;
+difficile;Quel est le numéro du département du Gers ?;32;Gers : 32, préfecture Auch;
+difficile;Quel est le numéro du département de la Loire ?;42;Loire : 42, préfecture Saint-Étienne;
+difficile;Quel est le numéro du département de la Haute-Loire ?;43;Haute-Loire : 43, préfecture Le Puy-en-Velay;
+difficile;Quel est le numéro du département du Lot ?;46;Lot : 46, préfecture Cahors;
+difficile;Quel est le numéro du département des Pyrénées-Atlantiques ?;64;Pyrénées-Atlantiques : 64, préfecture Pau;
+difficile;Quel est le numéro du département des Deux-Sèvres ?;79;Deux-Sèvres : 79, préfecture Niort;
+difficile;Quel est le numéro du département de l'Essonne ?;91;Essonne : 91, préfecture Évry-Courcouronnes;
+difficile;Quel est le numéro du département du Val-de-Marne ?;94;Val-de-Marne : 94, préfecture Créteil;
+difficile;Quel est le numéro atomique de l'azote (nombre de protons) ?;7;L'azote a 7 protons;
+difficile;Quel est le numéro atomique de le sodium (nombre de protons) ?;11;Le sodium a 11 protons;
+difficile;Quel est le numéro atomique de le magnésium (nombre de protons) ?;12;Le magnésium a 12 protons;
+difficile;Quel est le numéro atomique de le cuivre (nombre de protons) ?;29;Le cuivre a 29 protons;
+difficile;Quel est le numéro atomique de le krypton (nombre de protons) ?;36;Le krypton a 36 protons;
+difficile;Quel est le numéro atomique de l'or (nombre de protons) ?;79;L'or a 79 protons;
+difficile;Quel est le numéro atomique de l'uranium (nombre de protons) ?;92;L'uranium a 92 protons;
+difficile;Combien vaut 20 au carré (20 × 20) ?;400;20 × 20 = 400;
+difficile;Combien vaut 2 puissance 9 (2 multiplié 9 fois par lui-même) ?;512;2^9 = 512;
+difficile;Combien vaut 2 puissance 10 (2 multiplié 10 fois par lui-même) ?;1024;2^10 = 1 024;
+difficile;Combien vaut 2 puissance 12 (2 multiplié 12 fois par lui-même) ?;4096;2^12 = 4 096;
+difficile;Combien vaut 2 puissance 13 (2 multiplié 13 fois par lui-même) ?;8192;2^13 = 8 192;
+difficile;Combien vaut 6 au cube (6 × 6 × 6) ?;216;6³ = 216;
+difficile;Combien vaut 9 au cube (9 × 9 × 9) ?;729;9³ = 729;

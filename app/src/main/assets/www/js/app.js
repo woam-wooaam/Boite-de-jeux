@@ -268,6 +268,8 @@ function optionsBlock(g, opts, onChange, readOnly) {
 
 function setupLocal(id) {
   if (id === 'mots' && window.loadMots) window.loadMots();   // dictionnaire chargé à l'avance
+  if (id === 'quiz' && window.loadQuiz) window.loadQuiz();
+  if (id === 'exagere' && window.loadExagere) window.loadExagere();
   const g = GAMES[id];
   const saved = Store.get('setup_' + id, null);
   const st = saved || { humans: 1, bots: Math.max(0, g.seats.min - 1), opts: {} };

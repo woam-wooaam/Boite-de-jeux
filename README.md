@@ -28,7 +28,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🔴 Puissance 4 | 2–4 | oui | Grille plus grande à 3–4 joueurs |
 | ⚪ Othello | 2 | oui | Robot en 3 niveaux |
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
-| 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 125 questions difficiles (années, distances, records…) + 100 faciles pour les enfants |
+| 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 1 000 questions (années, distances, records, départements, calcul…), faciles ou difficiles |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
@@ -40,7 +40,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
 | 🥷 Ninja Grimpe | 1–4 | oui | Tous sur la même tour : saute de mur en mur et tranche les ennemis ; pièges, bonus, attaques, 4 décors ; 3 vitesses ; dernier debout ou meilleur score |
-| 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; questions enfants, tout public ou difficiles |
+| 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; 1 000 questions enfants, tout public ou difficiles |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
@@ -60,6 +60,24 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🪜 Serpents & échelles | 2–4 | oui | |
 
 « 1 joueur » = toi contre un ou plusieurs robots (pour les jeux qui se jouent à au moins 2).
+
+## Ajouter ou corriger des questions
+
+Les questions du **Grand Quiz** et de **T'exagères !** sont dans deux fichiers texte du dépôt, faciles à modifier :
+
+- `app/src/main/assets/www/questions/quiz.csv`
+- `app/src/main/assets/www/questions/exagere.csv`
+
+Une ligne = une question, colonnes séparées par des points-virgules `;`. Les lignes qui commencent par `#` sont des commentaires.
+
+| Fichier | Colonnes |
+|---|---|
+| `quiz.csv` | `theme;niveau;question;bonne_reponse;mauvaise_1;mauvaise_2;mauvaise_3` — niveau `1` enfants, `2` tout public, `3` difficile ; l'ordre des réponses est mélangé par le jeu |
+| `exagere.csv` | `niveau;question;reponse;explication;type` — niveau `facile` ou `difficile` ; réponse = nombre entier ; type `année` si la réponse est une année, sinon vide |
+
+On peut éditer directement sur GitHub (icône crayon), ou dans Excel / LibreOffice (ouvrir en CSV, séparateur point-virgule, encodage UTF-8). Pas de point-virgule dans les textes.
+
+À chaque envoi, GitHub vérifie automatiquement les fichiers (`tools/verifier-questions.js` : colonnes, niveaux, réponses en double, questions en double…) puis publie un nouvel APK. En cas d'erreur, le numéro de ligne fautive est indiqué. On peut aussi lancer la vérification soi-même : `node tools/verifier-questions.js`.
 
 ## Jouer en WiFi
 

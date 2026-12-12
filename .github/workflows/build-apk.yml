@@ -36,6 +36,10 @@ jobs:
             echo "::warning::Secrets KEYSTORE_B64 / KEYSTORE_PASSWORD absents : APK signé avec une clé de test, aucune release publiée."
           fi
 
+      # Une ligne mal écrite dans le fichier des questions arrête tout, avec son numéro de ligne
+      - name: Vérifier les questions (Grand Quiz et T'exagères !)
+        run: node tools/verifier-questions.js
+
       - name: Compiler
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
