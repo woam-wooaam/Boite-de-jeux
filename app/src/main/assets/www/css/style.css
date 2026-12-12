@@ -1162,3 +1162,11 @@ body.paper {
 .nj-smoke.hidden, .nj-att.hidden { display: none; }
 @keyframes njsmoke { to { transform: scale(1.06) translateY(-6px); opacity: .85; } }
 .nj-att { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); z-index: 3; pointer-events: none; background: #e63946; color: #fff; font-weight: 900; font-size: 16px; padding: 6px 14px; border-radius: 99px; box-shadow: 0 6px 16px #0007; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; animation: tpfzt .3s ease-in-out infinite alternate; }
+
+/* ===== Petites scènes illustrées des cartes de jeux ===== */
+.scene, .scene svg { display: block; width: 100%; height: 100%; }
+.game-card .ge.sc { display: block; width: calc(100% + 20px); margin: -10px -10px 6px; height: auto; aspect-ratio: 160 / 84; border: 0; border-bottom: 3px solid var(--ink); overflow: hidden; font-size: 0; }
+.game-grid.compact .game-card .ge.sc { margin: -10px -10px 4px; }
+.draw-card .de.sc { width: 100%; aspect-ratio: 160 / 84; overflow: hidden; border-bottom: 3px solid var(--ink); font-size: 0; }
+.paper .draw-card { overflow: hidden; justify-content: flex-start; }
+.paper .draw-card .dn { margin-top: auto; margin-bottom: auto; }

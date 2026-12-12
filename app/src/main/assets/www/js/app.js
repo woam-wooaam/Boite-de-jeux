@@ -229,7 +229,7 @@ function gameCard(id, onclick, selected, extra) {
   const g = GAMES[id], x = extra || {};
   const seats = '1–' + g.seats.max;
   return U.h('button.game-card' + (selected ? '.sel' : '') + (x.chosen ? '.chosen' : '') + (x.disabled ? '.off' : ''), { style: { '--gc': g.color }, onclick, disabled: x.disabled },
-    U.h('span.ge', null, ICONS.el(id, 52)), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
+    window.SCENES && SCENES.has(id) ? U.h('span.ge.sc', null, SCENES.el(id)) : U.h('span.ge', null, ICONS.el(id, 52)), U.h('span.gn', null, g.name), U.h('span.gt', null, g.tag),
     U.h('span.gp', null, x.disabled ? g.seats.max + ' max' : (g.seats.max === 1 ? '1 joueur' : (g.seats.min === g.seats.max ? g.seats.max + ' joueurs' : seats + ' joueurs'))),
     x.voters && x.voters.length ? U.h('span.gv', null, x.voters.map(v => U.h('i', { style: { '--pc': v.color } }, v.avatar))) : null,
     x.chosen ? U.h('span.gch', null, '🎯') : null);
@@ -624,7 +624,7 @@ function showDraw(pool, result, onDone) {
     const g = GAMES[id]; if (!g) return;
     card.innerHTML = '';
     card.style.setProperty('--gc', g.color);
-    card.append(U.h('span.de', null, ICONS.el(id, 64)), U.h('span.dn', null, g.name));
+    card.append(window.SCENES && SCENES.has(id) ? U.h('span.de.sc', null, SCENES.el(id)) : U.h('span.de', null, ICONS.el(id, 64)), U.h('span.dn', null, g.name));
     card.classList.toggle('won', !!final);
   };
   const next = () => {
