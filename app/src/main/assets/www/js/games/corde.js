@@ -6,6 +6,7 @@
   function botNext(s, now) { return now + 1000 / ((RATE[s.lvl] || 6.5) * (0.75 + Math.random() * 0.5)); }
 
   registerGame({
+    side: (s, p) => s.team[p],
     id: 'corde', name: 'Tir à la corde', emoji: '🪢', color: '#e76f51',
     tag: 'Tape plus vite que les autres !', seats: { min: 2, max: 4 },
     options: [{ key: 'lvl', label: 'Robots', choices: [['1', 'Mollassons'], ['2', 'Costauds'], ['3', 'Champions']], def: '2' }],

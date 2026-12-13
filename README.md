@@ -61,6 +61,15 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 
 « 1 joueur » = toi contre un ou plusieurs robots (pour les jeux qui se jouent à au moins 2).
 
+## Capituler
+
+Dans chaque jeu, le drapeau 🏳️ en haut à gauche permet d'abandonner la partie (avec confirmation) :
+
+- à 2 joueurs, ou s'il ne reste plus qu'un camp (équipes du tir à la corde et de Chefs en folie en versus), l'adversaire gagne tout de suite ;
+- à 3 ou 4, celui qui capitule ne peut plus gagner et un robot termine la partie à sa place ;
+- en solo ou en coopération (Chefs en folie), la partie s'arrête et compte comme perdue ;
+- sur un seul téléphone avec plusieurs joueurs, l'appli demande qui capitule. En salon, chacun capitule depuis son téléphone. En tournoi, la manche compte normalement.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.

@@ -336,6 +336,8 @@
   }
 
   registerGame({
+    side: (s, p) => s.vs ? p % 2 : 0,
+    coop: s => !s.vs,
     id: 'cuisine', name: 'Chefs en folie', emoji: '👩‍🍳', color: '#ff9f1c',
     tag: 'Cuisinez en équipe (façon Overcooked)', seats: { min: 1, max: 4 },
     options: [

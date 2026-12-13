@@ -1255,3 +1255,13 @@ body.paper {
 .tr-step.s2 .tr-blk { height: 64px; background: #dee2e6; }
 .tr-step.s3 .tr-blk { height: 46px; background: #f4c095; }
 .tr-step.empty { visibility: hidden; }
+
+/* ===== Capituler ===== */
+.game-head { grid-template-columns: 92px 1fr 92px; }
+.head-l, .head-r { display: flex; gap: 4px; align-items: center; }
+.head-r { justify-content: flex-end; }
+.resign-btn { font-size: 19px; }
+.resign-modal p { font-size: 18px; max-width: 340px; margin: 0; }
+.resign-who { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+.resign-who .btn { border-left: 8px solid var(--pc); }
+.btn.danger { background: #e0413a; color: #fff; }

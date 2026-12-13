@@ -135,10 +135,32 @@ class Session {
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
   act(p, a) {
     const s = this.state; if (!s || p == null || p < 0) return;
+    if (a && a.$resign) return this.resign(p);
     if (s.over && !(a && a.force)) return;
+    if (s.players[p] && s.players[p].resigned) return;
     let ok = false;
     try { ok = this.game.act(s, p, a, Date.now()); } catch (e) { console.error(e); }
     if (ok) this.emit();
+  }
+  /* Un joueur capitule. S'il ne reste qu'un camp, la partie s'arrête et ce camp gagne ;
+     sinon un robot finit la partie à sa place, sans pouvoir gagner pour lui. */
+  resign(p) {
+    const s = this.state, g = this.game;
+    if (!s || s.over || !s.players[p] || s.players[p].resigned) return;
+    const pl = s.players[p];
+    pl.resigned = true; fx(s, 'bad');
+    s.resignNote = '🏳️ ' + pl.avatar + ' ' + pl.name + ' a capitulé';
+    const alive = s.players.map((_, i) => i).filter(i => !s.players[i].resigned);
+    const side = i => g.side ? g.side(s, i) : i;
+    const coop = g.coop ? g.coop(s) : false;
+    if (coop || s.players.length === 1 || !alive.length) {
+      s.over = true; s.draw = false; s.winners = []; s.msg = s.resignNote + (coop && s.players.length > 1 ? '<br>L\'équipe a perdu.' : '');
+    } else if (new Set(alive.map(side)).size <= 1) {
+      s.over = true; s.draw = false; s.winners = alive; s.msg = s.resignNote;
+    } else {
+      pl.bot = true;   // un robot termine la partie pour lui
+    }
+    this.emit();
   }
   setBot(p, bot) { if (this.state && this.state.players[p]) { this.state.players[p].bot = bot; this.emit(); } }
   tick() {
@@ -161,6 +183,23 @@ class Session {
   }
   emit() {
     const s = this.state;
+    // fin normale avec des joueurs qui ont capitulé : ils ne peuvent pas gagner
+    if (s.over && s.resolvedNo !== s.gameNo && s.players.some(p => p.resigned)) {
+      s.resolvedNo = s.gameNo;
+      const ok = i => !s.players[i].resigned;
+      if ((s.winners || []).some(i => !ok(i))) {
+        let w = s.winners.filter(ok);
+        if (!w.length) {
+          const alive = s.players.map((_, i) => i).filter(ok);
+          const sc = i => parseFloat(this.game.score ? this.game.score(s, i) : NaN);
+          if (alive.length && alive.every(i => !isNaN(sc(i)))) { const m = Math.max(...alive.map(sc)); w = alive.filter(i => sc(i) === m); }
+          else if (alive.length > 1) s.draw = true;
+          else w = alive;
+        }
+        s.winners = w;
+      }
+      if (s.resignNote && !(s.msg || '').includes(s.resignNote)) s.msg = (s.msg ? s.msg + '<br>' : '') + s.resignNote;
+    }
     s.now = Date.now(); s.seq = (s.seq || 0) + 1;
     if (this.onEmit) this.onEmit(s);
     s.fx = [];
@@ -184,12 +223,39 @@ class GameView {
     this.overlay = U.h('div.overlay.hidden');
     const quit = U.h('button.icon-btn', { onclick: () => cfg.onQuit(), title: 'Quitter' }, '✕');
     const help = U.h('button.icon-btn', { onclick: () => this.showHelp(), title: 'Règles' }, '?');
-    this.head.append(quit, U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), help);
+    this.flag = U.h('button.icon-btn.resign-btn.hidden', { onclick: () => this.askResign(), title: 'Capituler' }, '🏳️');
+    this.head.append(U.h('div.head-l', null, quit, this.flag), U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), U.h('div.head-r', null, help));
     this.toast = U.h('div.turn-toast.hidden');
     this.el.append(this.head, this.chips, this.status, this.body, this.toast, this.cover, this.overlay);
     root.append(this.el);
   }
   now() { return Date.now() + this.clockOff; }
+  resigners(s) {
+    if (!s || s.over) return [];
+    const m = this.cfg.me === 'humans' ? s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0) : (this.cfg.me || []);
+    return m.filter(i => s.players[i] && !s.players[i].resigned);
+  }
+  askResign() {
+    const s = this.state, who = this.resigners(s);
+    if (!who.length) return;
+    const g = this.game, n = s.players.length;
+    const alive = s.players.filter(p => !p.resigned).length;
+    const what = (g.coop && g.coop(s)) ? 'La partie s\'arrête : toute l\'équipe perd.'
+      : n === 1 ? 'La partie s\'arrête et compte comme perdue.'
+      : alive > 2 && !g.side ? 'Tu ne pourras plus gagner : un robot finit la partie à ta place.'
+      : 'Ton adversaire gagne la partie.';
+    const close = () => box.remove();
+    const pick = p => { close(); Sfx.play('bad'); this.cfg.onAct(p, { $resign: true }); };
+    const box = U.h('div.modal.resign-modal', null,
+      U.h('div.over-emoji', null, '🏳️'),
+      U.h('h2', null, who.length > 1 ? 'Qui capitule ?' : 'Capituler ?'),
+      U.h('p', null, what),
+      who.length > 1
+        ? U.h('div.resign-who', null, who.map(i => U.h('button.btn.big', { style: { '--pc': s.players[i].color }, onclick: () => pick(i) }, s.players[i].avatar + ' ' + s.players[i].name)))
+        : U.h('button.btn.big.danger', { onclick: () => pick(who[0]) }, '🏳️ Je capitule'),
+      U.h('button.btn.ghost', { onclick: close }, 'Continuer à jouer'));
+    this.el.append(box);
+  }
   showHelp() {
     const g = this.game;
     const box = U.h('div.modal', null,
@@ -226,11 +292,13 @@ class GameView {
     this.chips.innerHTML = '';
     s.players.forEach((p, i) => {
       const sc = g.score ? g.score(s, i) : null;
-      const chip = U.h('div.chip' + (active.includes(i) && !s.over ? '.active' : '') + (p.out ? '.out' : ''), { style: { '--pc': p.color } },
-        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.bot ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
+      const chip = U.h('div.chip' + (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''), { style: { '--pc': p.color } },
+        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.resigned ? ' 🏳️' : p.bot ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
         sc != null ? U.h('span.sc', null, String(sc)) : null);
       this.chips.append(chip);
     });
+    this.flag.classList.toggle('hidden', !this.resigners(s).length);
+    if (s.over) { const m = this.el.querySelector('.resign-modal'); if (m) m.remove(); }
     const st = g.status ? g.status(s, this.view) : (s.turn != null ? 'Au tour de ' + pname(s, s.turn) : '');
     this.status.innerHTML = st || '';
     this.status.style.display = st ? '' : 'none';
@@ -306,7 +374,7 @@ class GameView {
     if (!this.cfg.canRestart && !this.cfg.tour) btns.prepend(U.h('div.wait-host', null, this.cfg.tourWait ? '⏳ Manche terminée : l\'hôte affiche le classement du tournoi…' : '⏳ L\'hôte choisit la suite : rejouer ou revenir au salon…'));
     const ranking = (this.game.score) ? U.h('div.ranking', null,
       s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
-        .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name), U.h('b', null, String(o.sc))))) : null;
+        .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name + (o.p.resigned ? ' 🏳️' : '')), U.h('b', null, String(o.sc))))) : null;
     this.overlay.append(U.h('div.over-box', null,
       U.h('div.over-emoji', null, emoji), U.h('h2', null, title),
       s.msg ? U.h('p.over-msg', { html: s.msg }) : null,
