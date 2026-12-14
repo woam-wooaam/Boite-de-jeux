@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**34 jeux** : Le Grand Quiz · Ninja Grimpe · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**33 jeux** : Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -39,7 +39,6 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
-| 🥷 Ninja Grimpe | 1–4 | oui | Tous sur la même tour : saute de mur en mur et tranche les ennemis ; pièges, bonus, attaques, 4 décors ; 3 vitesses ; dernier debout ou meilleur score |
 | 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; 1 000 questions enfants, tout public ou difficiles |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |

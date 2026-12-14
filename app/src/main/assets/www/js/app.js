@@ -457,7 +457,7 @@ function startHosting(room, r) {
       } else if (m.t === 'vote') {
         const pl = L.players.find(p => p.cid === cid);
         if (!pl || (m.gameId && !GAMES[m.gameId])) return;
-        pl.vote = m.gameId || undefined;
+        pl.vote = GAMES[m.gameId] ? m.gameId : undefined;
         hostBroadcastLobby();
         if (!L.inGame) renderHostLobby();
       } else if (m.t === 'act') {

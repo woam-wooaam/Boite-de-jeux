@@ -141,6 +141,7 @@ function tourSummary(st) {
 function tourSetup() {
   stopAll();
   const st = Object.assign({ humans: 2, bots: 0, n: 5, shuffle: false, games: [] }, Store.get('tourSetup', {}));
+  st.games = st.games.filter(id => GAMES[id]);
   const names = Store.get('localNames', []), avs = Store.get('localAvatars', []);
   names[0] = App.profile.name; avs[0] = App.profile.avatar;
   for (let i = 1; i < 4; i++) { if (!names[i]) names[i] = 'Joueur ' + (i + 1); if (!avs[i]) avs[i] = AVATARS[(AVATARS.indexOf(avs[0]) + i * 3) % AVATARS.length]; }
@@ -196,6 +197,10 @@ function tourSetup() {
 /* Écran entre deux manches : classement + prochain jeu */
 function tourIntro(t) {
   stopAll();
+  // jeux retirés de l'appli depuis le début du tournoi : on les remplace
+  t.games = t.games.filter(id => GAMES[id]);
+  if (!t.games.length) { Store.set('tour', null); return tourSetup(); }
+  t.list = t.list.map(id => GAMES[id] ? id : U.choice(t.games));
   if (t.done) return tourFinal(t);
   const quit = async () => { if (await ask('Quitter le tournoi ? Tu pourras le reprendre plus tard.', 'Quitter')) tourSetup(); };
   const s = screen('tour', quit);
