@@ -10,11 +10,11 @@
 
   /* ---------- lutteurs (mode Arènes) ---------- */
   const FIGHTERS = [
-    { id: 'taro', name: 'Taro', tag: 'Équilibré', r: 0.11, m: 1, a: 1, d: 1.35, c: 400, e: 1.05, skin: '#f1c27d', hair: '#222' },
-    { id: 'kenji', name: 'Kenji', tag: 'Poids lourd', r: 0.14, m: 1.9, a: 0.72, d: 1.15, c: 560, e: 0.95, skin: '#e0ac69', hair: '#111' },
-    { id: 'yuki', name: 'Yuki', tag: 'Poids plume', r: 0.085, m: 0.6, a: 1.4, d: 1.65, c: 280, e: 1.1, skin: '#ffdbac', hair: '#5a3825' },
-    { id: 'boing', name: 'Boing', tag: 'Ressort', r: 0.105, m: 0.9, a: 1.05, d: 1.3, c: 380, e: 1.65, skin: '#f7c6a3', hair: '#c0392b' },
-    { id: 'roc', name: 'Roc', tag: 'Tank', r: 0.13, m: 2.6, a: 0.55, d: 0.85, c: 650, e: 0.8, skin: '#c68642', hair: '#333', grip: 2.2 },
+    { id: 'taro', name: 'Taro', tag: 'Équilibré', r: 0.11, m: 1.15, a: 1.1, d: 1.48, c: 370, k: 1.12, skin: '#f1c27d', hair: '#222' },
+    { id: 'kenji', name: 'Kenji', tag: 'Poids lourd', r: 0.135, m: 1.6, a: 0.68, d: 1.12, c: 540, k: 1, skin: '#e0ac69', hair: '#111' },
+    { id: 'yuki', name: 'Yuki', tag: 'Poids plume', r: 0.085, m: 0.85, a: 1.5, d: 1.7, c: 240, k: 1.25, skin: '#ffdbac', hair: '#5a3825', grip: 1.15 },
+    { id: 'boing', name: 'Boing', tag: 'Ressort', r: 0.105, m: 0.95, a: 1.05, d: 1.3, c: 380, k: 1.35, skin: '#f7c6a3', hair: '#c0392b' },
+    { id: 'roc', name: 'Roc', tag: 'Tank', r: 0.125, m: 1.8, a: 0.8, d: 0.95, c: 600, k: 0.85, skin: '#c68642', hair: '#333', grip: 1.2 },
   ];
   const CLASSIC = { r: TR, m: 1, a: 1, d: DASH, c: COOL, e: 1.12 };
 
@@ -23,21 +23,21 @@
     { id: 'dohyo', name: 'Le dohyo', floor: ['#fefae0', '#e9c46a'], add: [{ c: [0, 0, 1] }], spawn: 0.55 },
     { id: 'carre', name: 'Le ring carré', floor: ['#e3f2fd', '#90caf9'], add: [{ b: [0, 0, 0.92, 0.92] }], spawn: 0.6,
       pil: [[-0.45, -0.45, 0.075], [0.45, -0.45, 0.075], [-0.45, 0.45, 0.075], [0.45, 0.45, 0.075]] },
-    { id: 'anneau', name: 'L\'anneau', floor: ['#f3e5f5', '#ce93d8'], add: [{ c: [0, 0, 1] }], sub: [{ c: [0, 0, 0.3] }], spawn: 0.66,
-      boost: [[0.65, 0, Math.PI / 2], [-0.65, 0, -Math.PI / 2], [0, 0.65, Math.PI], [0, -0.65, 0]] },
-    { id: 'huit', name: 'Le huit', floor: ['#e8f5e9', '#a5d6a7'], add: [{ c: [0, -0.5, 0.56] }, { c: [0, 0.5, 0.56] }], spawn: 0.5,
-      ice: [{ c: [0, -0.5, 0.42] }], mud: [{ c: [0, 0.5, 0.36] }], bmp: [[-0.36, 0, 0.07], [0.36, 0, 0.07]] },
-    { id: 'manege', name: 'Le manège', floor: ['#fff3e0', '#ffb74d'], add: [{ c: [0, 0, 1] }], spawn: 0.55, spin: 0.55,
-      bmp: [[0.5, 0, 0.08], [-0.25, 0.433, 0.08], [-0.25, -0.433, 0.08]] },
+    { id: 'anneau', name: 'L\'anneau', floor: ['#f3e5f5', '#ce93d8'], add: [{ c: [0, 0, 1] }], sub: [{ c: [0, 0, 0.25] }], spawn: 0.64,
+      boost: [[0.65, 0, Math.PI / 2], [-0.65, 0, -Math.PI / 2], [0, 0.65, Math.PI], [0, -0.65, 0]], boostP: 0.8 },
+    { id: 'huit', name: 'Le huit', floor: ['#e8f5e9', '#a5d6a7'], add: [{ c: [0, -0.5, 0.6] }, { c: [0, 0.5, 0.6] }], spawn: 0.5,
+      ice: [{ c: [0, -0.5, 0.42] }], mud: [{ c: [0, 0.5, 0.34] }] },
+    { id: 'manege', name: 'Le manège', floor: ['#fff3e0', '#ffb74d'], add: [{ c: [0, 0, 1] }], spawn: 0.66, spin: 0.4,
+      bmp: [[0.3, 0, 0.075], [-0.15, 0.26, 0.075], [-0.15, -0.26, 0.075]] },
     { id: 'moulin', name: 'Le moulin', floor: ['#fffde7', '#dce775'], add: [{ c: [0, 0, 1] }], spawn: 0.8,
       arm: { len: 0.62, w: 0.035, om: 0.8 }, pil: [[0, 0, 0.1]] },
     { id: 'iles', name: 'Les îlots', floor: ['#e0f7fa', '#80deea'], spawn: 0,
-      add: [{ c: [0, -0.62, 0.36] }, { c: [0.537, 0.31, 0.36] }, { c: [-0.537, 0.31, 0.36] }, { c: [0, 0, 0.26] }, { b: [0, -0.3, 0.09, 0.3] }, { b: [0.26, 0.15, 0.3, 0.09, -Math.PI / 6] }, { b: [-0.26, 0.15, 0.3, 0.09, Math.PI / 6] }],
+      add: [{ c: [0, -0.62, 0.38] }, { c: [0.537, 0.31, 0.38] }, { c: [-0.537, 0.31, 0.38] }, { c: [0, 0, 0.28] }, { b: [0, -0.3, 0.16, 0.3] }, { b: [0.26, 0.15, 0.3, 0.16, -Math.PI / 6] }, { b: [-0.26, 0.15, 0.3, 0.16, Math.PI / 6] }],
       spawns: [[0, -0.62], [0.537, 0.31], [-0.537, 0.31], [0, 0]],
-      belt: [{ b: [0, -0.3, 0.09, 0.3], dir: [0, 1] }] },
+      belt: [{ b: [0, -0.3, 0.16, 0.3], dir: [0, 1] }] },
     { id: 'glace', name: 'La patinoire', floor: ['#f1f8ff', '#bbdefb'], add: [{ b: [0, 0, 0.95, 0.85] }], spawn: 0.5,
       spawns: [[-0.3, -0.3], [0.3, 0.3], [0.3, -0.3], [-0.3, 0.3]],
-      ice: [{ b: [0, 0, 0.95, 0.85] }], bmp: [[0, -0.4, 0.08], [0, 0.4, 0.08]],
+      ice: [{ b: [0, 0, 0.95, 0.85] }], bmp: [[0, -0.4, 0.08], [0, 0.4, 0.08]], blk: [[0, -0.81, 0.62, 0.035], [0, 0.81, 0.62, 0.035]],
       belt: [{ b: [-0.66, 0, 0.1, 0.6], dir: [0, -1] }, { b: [0.66, 0, 0.1, 0.6], dir: [0, 1] }] },
   ];
 
@@ -125,7 +125,7 @@
       const a = t[i]; if (a.out) continue;
       const F = statsOf(s, i);
       const ice = inZone(A.ice, a.x, a.y, k), mud = inZone(A.mud, a.x, a.y, k);
-      const acc = ACC * F.a * (a.turbo > now ? 1.6 : 1) * (mud ? 0.55 : 1) * (ice ? 0.6 : 1);
+      const acc = ACC * F.a * (a.turbo > now ? 1.6 : 1) * (mud ? 0.7 : 1) * (ice ? 0.6 : 1);
       if (s.joy) { a.vx += a.in[0] * acc * DT; a.vy += a.in[1] * acc * DT; if (a.in[0] || a.in[1]) a.ang = Math.atan2(a.in[1], a.in[0]); }
       else a.ang += SPIN * a.dir * DT;
       // tapis roulants
@@ -133,13 +133,13 @@
       // accélérateurs
       for (const B of A.boost || []) {
         if (Math.hypot(a.x - B[0] * k, a.y - B[1] * k) < 0.09 * k + F.r * 0.5 && now > a.bz) {
-          a.vx += Math.cos(B[2]) * 1.25; a.vy += Math.sin(B[2]) * 1.25; a.bz = now + 700; fx(s, 'up');
+          a.vx += Math.cos(B[2]) * (A.boostP || 1.1); a.vy += Math.sin(B[2]) * (A.boostP || 1.1); a.bz = now + 700; fx(s, 'up');
         }
       }
       // plateau tournant : il emporte les lutteurs
       if (A.spin) { const [nx, ny] = rot(a.x, a.y, A.spin * DT); a.x = nx; a.y = ny; }
       a.x += a.vx * DT; a.y += a.vy * DT;
-      const fr = (ice ? 0.85 : mud ? 4.2 : 1.5) * (F.grip && !ice ? F.grip : 1);
+      const fr = (ice ? 1 : mud ? 3 : 1.5) * (F.grip && !ice ? F.grip : 1);
       const f = Math.max(0, 1 - fr * DT); a.vx *= f; a.vy *= f;
       const r = radius(s, i);
       // piliers et bumpers (ils tournent avec le manège)
@@ -148,11 +148,19 @@
         if (d < pr + r && d > 1e-6) {
           const nx = dx / d, ny = dy / d; a.x = px + nx * (pr + r); a.y = py + ny * (pr + r);
           const vn = a.vx * nx + a.vy * ny;
-          if (bmp) { const out = Math.max(Math.abs(vn) * 1.3, 1.5); a.vx += (out - vn) * nx; a.vy += (out - vn) * ny; fx(s, 'pew'); }
+          if (bmp) { const out = Math.max(Math.abs(vn) * 1.05, 0.85); a.vx += (out - vn) * nx; a.vy += (out - vn) * ny; fx(s, 'pew'); }
           else if (vn < 0) { a.vx -= 1.6 * vn * nx; a.vy -= 1.6 * vn * ny; }
         }
       };
       for (const P of A.pil || []) bounceOff(P[0] * k, P[1] * k, P[2] * k, false);
+      for (const B of A.blk || []) {
+        const qx = U.clamp(a.x, (B[0] - B[2]) * k, (B[0] + B[2]) * k), qy = U.clamp(a.y, (B[1] - B[3]) * k, (B[1] + B[3]) * k);
+        const dx = a.x - qx, dy = a.y - qy, d = Math.hypot(dx, dy);
+        if (d < r && d > 1e-6) {
+          const nx = dx / d, ny = dy / d; a.x = qx + nx * r; a.y = qy + ny * r;
+          const vn = a.vx * nx + a.vy * ny; if (vn < 0) { a.vx -= 1.7 * vn * nx; a.vy -= 1.7 * vn * ny; }
+        }
+      }
       for (const P of A.bmp || []) { const [px, py] = A.spin ? rot(P[0], P[1], th) : [P[0], P[1]]; bounceOff(px * k, py * k, P[2] * k, true); }
       // bras du moulin
       if (A.arm) {
@@ -165,7 +173,7 @@
             const nx = dx / d, ny = dy / d; a.x = qx + nx * w; a.y = qy + ny * w;
             // vitesse du bras à cet endroit + petite poussée
             const vx = -A.arm.om * qy, vy = A.arm.om * qx, vn = (a.vx - vx) * nx + (a.vy - vy) * ny;
-            if (vn < 0) { a.vx -= 1.5 * vn * nx; a.vy -= 1.5 * vn * ny; s.bump = (s.bump || 0) + 1; }
+            if (vn < 0) { a.vx -= 1.25 * vn * nx; a.vy -= 1.25 * vn * ny; s.bump = (s.bump || 0) + 1; }
           }
         }
       }
@@ -181,9 +189,9 @@
         a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib); b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
         const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (rel > 0) {
-          const e = Math.max(statsOf(s, i).e, statsOf(s, j).e);
-          const jj = (1 + e) * rel / (ia + ib);
-          a.vx -= jj * ia * nx; a.vy -= jj * ia * ny; b.vx += jj * ib * nx; b.vy += jj * ib * ny;
+          const jj = 2.05 * rel / (ia + ib), ka = statsOf(s, i).k || 1, kb = statsOf(s, j).k || 1;
+          a.vx -= jj * ia * kb * nx; a.vy -= jj * ia * kb * ny; b.vx += jj * ib * ka * nx; b.vy += jj * ib * ka * ny;
+          a.hit = [j, now]; b.hit = [i, now];   // qui a poussé qui (pour les statistiques)
           s.bump = (s.bump || 0) + 1;
         }
       }
@@ -224,8 +232,26 @@
     const F = statsOf(s, i);
     if (s.mode !== 'arenes') return F.d / 1.5;
     const A = ARENAS[s.arena], ice = inZone(A.ice, x, y, s.k), mud = inZone(A.mud, x, y, s.k);
-    return F.d * (s.joy ? 0.85 : 1) * (ice ? 0.7 : 1) / ((ice ? 0.85 : mud ? 4.2 : 1.5) * (F.grip && !ice ? F.grip : 1));
+    return F.d * (s.joy ? 0.85 : 1) * (ice ? 0.7 : 1) / ((ice ? 1 : mud ? 3 : 1.5) * (F.grip && !ice ? F.grip : 1));
   }
+  function nearBumper(s, i, x, y) {
+    if (s.mode !== 'arenes') return false;
+    const A = ARENAS[s.arena];
+    const th = (s.now0 - s.roundStart) / 1000 * (A.spin || 0), r = radius(s, i);
+    if ((A.boost || []).some(B => Math.hypot(x - B[0] * s.k, y - B[1] * s.k) < (0.09 * s.k + r) * 1.1)) return true;
+    if (!A.bmp) return false;
+    return A.bmp.some(P => { const [px, py] = A.spin ? rot(P[0], P[1], th) : P; return Math.hypot(x - px * s.k, y - py * s.k) < (P[2] * s.k + r) * 1.3; });
+  }
+  function pathSafe(s, i, x, y, ux, uy, dist) {
+    for (const f of [0.35, 0.7, 1]) {
+      if (nearBumper(s, i, x + ux * dist * f, y + uy * dist * f)) return false;
+      let px = x + ux * dist * f, py = y + uy * dist * f;
+      if (s.mode === 'arenes' && ARENAS[s.arena].spin) [px, py] = rot(px, py, ARENAS[s.arena].spin * 0.6 * f);
+      if (!(f < 1 ? safeAtM(s, i, px, py, radius(s, i) * 0.3) : safeAt(s, i, px, py))) return false;
+    }
+    return true;
+  }
+  function safeAtM(s, i, x, y, m) { return s.mode !== 'arenes' ? Math.hypot(x, y) < s.R - m : inside(ARENAS[s.arena], x, y, s.k, m); }
   function safeAt(s, i, x, y) {
     if (s.mode !== 'arenes') return Math.hypot(x, y) < s.R * 0.82;
     return inside(ARENAS[s.arena], x, y, s.k, radius(s, i) * 1.4);
@@ -251,7 +277,7 @@
       a.in = [Math.round(dx * sp * 100) / 100, Math.round(dy * sp * 100) / 100];
       const tr = travel(s, i, a.x, a.y) * 0.85;
       const late = now - s.roundStart > 30000;   // une manche qui traîne : les robots prennent des risques
-      if (best && now >= a.cool && bd < 0.42 && (late || safeAt(s, i, a.x + dx * tr, a.y + dy * tr)) && Math.random() < (lvl === '3' ? 0.5 : lvl === '2' ? 0.3 : 0.12)) dash(s, i, now);
+      if (best && now >= a.cool && bd < 0.42 && (late || pathSafe(s, i, a.x, a.y, dx, dy, tr)) && Math.random() < (lvl === '3' ? 0.5 : lvl === '2' ? 0.3 : 0.12)) dash(s, i, now);
       return;
     }
     if (now < a.cool) return;
@@ -278,7 +304,7 @@
     const chance = lvl === '3' ? 0.5 : lvl === '2' ? 0.3 : 0.15;
     if (aim > thr && Math.random() < chance) {
       const tr = travel(s, i, a.x, a.y) * 0.85;
-      if (safeAt(s, i, a.x + dx * tr, a.y + dy * tr) || (bd < 0.4 && safeAt(s, i, a.x + dx * tr * 0.5, a.y + dy * tr * 0.5))) dash(s, i, now);
+      if (pathSafe(s, i, a.x, a.y, dx, dy, tr) || (bd < 0.4 && pathSafe(s, i, a.x, a.y, dx, dy, tr * 0.5))) dash(s, i, now);
     }
   }
   // point sûr le plus proche (grille de points de l'arène)
@@ -474,6 +500,12 @@
       ctx.beginPath(); ctx.arc(x + 4, y + 6, r, 0, 7); ctx.fillStyle = '#0004'; ctx.fill();
       const pg = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 2, x, y, r); pg.addColorStop(0, '#d7ccc8'); pg.addColorStop(1, '#6d4c41');
       ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = pg; ctx.fill();
+    });
+    // bandes
+    (A.blk || []).forEach(B => {
+      ctx.fillStyle = '#0004'; ctx.fillRect(cx + (B[0] - B[2]) * S + 3, cx + (B[1] - B[3]) * S + 5, B[2] * 2 * S, B[3] * 2 * S);
+      ctx.fillStyle = '#e63946'; ctx.fillRect(cx + (B[0] - B[2]) * S, cx + (B[1] - B[3]) * S, B[2] * 2 * S, B[3] * 2 * S);
+      ctx.fillStyle = '#fff'; for (let q = -B[2]; q < B[2]; q += 0.16) ctx.fillRect(cx + (B[0] + q) * S, cx + (B[1] - B[3]) * S, 0.08 * S, B[3] * 2 * S);
     });
     // bras du moulin
     if (A.arm) {
