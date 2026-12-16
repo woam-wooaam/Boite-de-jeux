@@ -26,7 +26,7 @@ const ICONS = (function () {
     pendu: '<path d="M3 21h10M6 21V3h9v3"/><circle cx="15" cy="8.5" r="2.2" stroke="R"/><path d="M15 11v5M15 13l-2 2M15 13l2 2M15 16l-2 3M15 16l2 3" stroke="R"/>',
     mots: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="L2"/><path d="M6 6l6 6 6-6M12 12l0 6" stroke="R" stroke-width="2.4"/><circle cx="6" cy="6" r="1.4" fill="R" stroke="R"/>',
     motmystere: '<rect x="2.5" y="7" width="5" height="5" rx=".6" fill="R" stroke="R"/><rect x="9.5" y="7" width="5" height="5" rx=".6"/><circle cx="19" cy="9.5" r="2.5" fill="Y" stroke="Y2"/><path d="M3 16h18"/><path d="M3 19h12" stroke="G"/>',
-    tourinf: '<path d="M4 21h16"/><rect x="8" y="15" width="8" height="4"/><rect x="9.5" y="11" width="8" height="4" stroke="R"/><rect x="7" y="7" width="8" height="4" stroke="G"/><path d="M11 2v3" stroke="Y2"/><path d="M3 2h18"/>',
+    tourinf: '<path d="M3 21h18"/><path d="M5 18h12v-3H5z" stroke="R"/><path d="M7 15v-3h3v-3h3v6" stroke="G"/><rect x="12.5" y="4" width="6" height="6" transform="rotate(18 15.5 7)" stroke="Y2"/>',
     petitbac: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M10 3v18"/><path d="M6 5.5h2" stroke="R"/><path d="M12.5 12.5l4.5-4.5 1.5 1.5-4.5 4.5-2 .5z" stroke="G"/><path d="M6 11h2M6 14h2M6 17h2" stroke="R"/>',
     dessine: '<path d="M4 20l1.2-4.4L15.6 5.2a2 2 0 0 1 2.9 2.9L8.1 18.5z"/><path d="M14 6.8l2.9 2.9" stroke="R"/><path d="M3 21c3-1 6 1 9-1s5-2 9-1" stroke="G"/><circle cx="19" cy="4" r="1.3" fill="Y" stroke="Y2"/>',
     exagere: '<path d="M4 5h16v10H11l-5 4v-4H4z"/><path d="M10 8v3" stroke="R" stroke-width="2.4"/><circle cx="10" cy="13" r=".6" fill="R" stroke="R"/><path d="M14 8.5a1.6 1.6 0 1 1 1.6 1.6v1" stroke="G"/>',

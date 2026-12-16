@@ -1,225 +1,518 @@
-/* Tour infernale — 1 à 4 joueurs : chacun son tour, lâche un bloc qui se balance au bout de la grue.
-   Un bloc raté ou une tour qui s'écroule coûte une vie. Le dernier en jeu gagne (en solo : bats ton record). */
+/* Tour infernale — 1 à 4 joueurs, façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris.
+   Vraie physique des corps rigides (planck.js, portage JavaScript de Box2D) : les pièces glissent, pivotent,
+   la tour penche et peut s'écrouler. Course : premier à tenir au-dessus de la ligne. Survie : chaque pièce tombée coûte un cœur. */
 'use strict';
 (function () {
-  const BW = 1, BH = 0.42, BASE = 1.5, FALL_MS = 520, AFTER_MS = 900, PERFECT = 0.07;
-  const JIT = { '1': 95, '2': 60, '3': 38 };   // imprécision des robots (en millisecondes de réflexe)
-
-  const swingA = s => 1.55 + Math.min(0.6, s.turns * 0.02);
-  const swingT = s => Math.max(0.85, 2.3 - s.turns * 0.045);                 // ça accélère au fil de la partie
-  const swingX = (s, t) => swingA(s) * Math.sin(2 * Math.PI * (t - s.swing0) / 1000 / swingT(s));
-  const topX = s => s.blocks.length ? s.blocks[s.blocks.length - 1].x : 0;
-  const topW = s => s.blocks.length ? BW : BASE;
-  const alive = s => s.players.map((_, i) => i).filter(i => s.lives[i] > 0);
-
-  function nextTurn(s, now) {
-    const al = alive(s);
-    if (s.players.length > 1 ? al.length <= 1 : al.length === 0) return endGame(s);
-    let t = s.turn;
-    for (let k = 0; k < s.players.length; k++) { t = (t + 1) % s.players.length; if (s.lives[t] > 0) break; }
-    s.turn = t; s.phase = 'swing'; s.swing0 = now + 400; s.turns++;
-    s.aim = null;
-  }
-  function endGame(s) {
-    s.over = true;
-    if (s.players.length === 1) { s.winners = []; s.msg = '🏗️ ' + s.best + ' étage' + (s.best > 1 ? 's' : '') + ' au plus haut · ' + s.placed[0] + ' blocs posés'; s.overDelay = 1200; return; }
-    const al = alive(s);
-    s.winners = al.length ? al : [];
-    if (!al.length) { const m = Math.max(...s.placed); s.winners = s.players.map((_, i) => i).filter(i => s.placed[i] === m); }
-    s.msg = s.players.map((pl, i) => pl.avatar + ' ' + U.esc(pl.name) + ' : ' + s.placed[i] + ' blocs' + (s.perfect[i] ? ' · ' + s.perfect[i] + ' parfaits' : '')).join('<br>');
-  }
-
-  // la tour tient-elle ? pour chaque bloc, le centre de gravité de ce qu'il porte doit rester au-dessus de lui
-  function weakLevel(blocks) {
-    let sum = 0, n = 0;
-    for (let k = blocks.length - 1; k >= 1; k--) {
-      sum += blocks[k].x; n++;
-      const com = sum / n, below = blocks[k - 1];
-      if (Math.abs(com - below.x) > BW / 2) return k;   // tout ce qui est au-dessus du bloc k-1 bascule
+  const PL = () => (typeof window !== 'undefined' && window.planck) || (typeof globalThis !== 'undefined' && globalThis.planck) || null;
+  const BASE_HW = 2.5;              // demi-largeur du socle (en cases)
+  const DT = 1 / 60, STEPS = 3;     // 3 pas de physique par tour de boucle (50 ms)
+  const FAST = 7, LOST_Y = -8, HOLD_MS = 2000, SPAWN_GAP = 5.5;
+  const COLORS = { I: '#4cc9f0', O: '#ffd60a', T: '#c77dff', L: '#f77f00', J: '#3a86ff', S: '#52b788', Z: '#ef476f' };
+  // cases de chaque pièce, centrées sur son centre de gravité
+  const SHAPES = (() => {
+    const raw = {
+      I: [[-1.5, 0], [-0.5, 0], [0.5, 0], [1.5, 0]], O: [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]],
+      T: [[-1, 0], [0, 0], [1, 0], [0, 1]], L: [[-1, 0], [0, 0], [1, 0], [1, 1]], J: [[-1, 0], [0, 0], [1, 0], [-1, 1]],
+      S: [[-1, 0], [0, 0], [0, 1], [1, 1]], Z: [[-1, 1], [0, 1], [0, 0], [1, 0]],
+    };
+    const out = {};
+    for (const k in raw) {
+      const c = raw[k], mx = c.reduce((a, p) => a + p[0], 0) / 4, my = c.reduce((a, p) => a + p[1], 0) / 4;
+      out[k] = c.map(p => [p[0] - mx, p[1] - my]);
     }
-    sum += blocks[0] ? blocks[0].x : 0; n++;
-    if (blocks.length && Math.abs(sum / n) > BASE / 2) return 0;
-    return -1;
+    return out;
+  })();
+  const KINDS = Object.keys(SHAPES);
+  const COLS = Array.from({ length: 10 }, (_, i) => -2.25 + i * 0.5);   // demi-colonnes au-dessus du socle
+  const R3 = v => Math.round(v * 1000) / 1000;
+  const rotCells = (kind, rot) => SHAPES[kind].map(([x, y]) => { for (let k = 0; k < rot; k++) [x, y] = [-y, x]; return [x, y]; });
+
+  /* ---------- mondes physiques (seulement sur le téléphone qui fait tourner la partie) ---------- */
+  const WORLDS = new Map();   // id de partie → [un monde par joueur]
+  function newWorld() {
+    const P = PL();
+    const w = new P.World({ gravity: P.Vec2(0, -10) });
+    const base = w.createBody({ type: 'static', position: P.Vec2(0, -0.5) });
+    base.createFixture(P.Box(BASE_HW, 0.5), { friction: 0.9 });
+    const T = { w, bodies: new Map(), active: null, contact: false, nextId: 1 };
+    w.on('begin-contact', c => {
+      const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
+      if (T.active && (a === T.active.body || b === T.active.body)) T.contact = true;
+    });
+    return T;
+  }
+  function makePiece(T, kind, x, y, ang, active, id) {
+    const P = PL();
+    const body = T.w.createBody({ type: 'dynamic', position: P.Vec2(x, y), angle: ang || 0, fixedRotation: !!active, gravityScale: active ? 0 : 1 });
+    SHAPES[kind].forEach(c => body.createFixture(P.Box(0.495, 0.495, P.Vec2(c[0], c[1]), 0), { density: 1, friction: 0.8, restitution: 0 }));
+    body.setAngularDamping(0.4);
+    id = id || T.nextId++; T.nextId = Math.max(T.nextId, id + 1);
+    body.setUserData({ id, kind });
+    T.bodies.set(id, body);
+    return body;
+  }
+  // les mondes existent-ils encore ? (partie reprise après une coupure : on reconstruit depuis l'état)
+  function worldsOf(s) {
+    let W = WORLDS.get(s.gid);
+    if (W || !PL()) return W || null;
+    W = s.players.map((_, p) => {
+      const T = newWorld();
+      (s.tw[p].pc || []).forEach(q => {
+        const b = makePiece(T, q[1], q[2], q[3], q[4], !!q[5], q[0]);
+        if (q[5]) T.active = { body: b, kind: q[1], rot: s.tw[p].rot || 0 };
+      });
+      return T;
+    });
+    WORLDS.set(s.gid, W);
+    if (WORLDS.size > 6) WORLDS.delete(WORLDS.keys().next().value);
+    return W;
+  }
+  // la pièce chevaucherait-elle quelque chose à cette position ?
+  function overlaps(T, kind, x, y, ang, skip, half) {
+    const P = PL(), xf = P.Transform(P.Vec2(x, y), ang), hw = half || 0.47;
+    const probe = SHAPES[kind].map(c => P.Box(hw, hw, P.Vec2(c[0], c[1]), 0));
+    let hit = false;
+    T.w.queryAABB(P.AABB(P.Vec2(x - 2.6, y - 2.6), P.Vec2(x + 2.6, y + 2.6)), fx => {
+      if (fx.getBody() === skip) return true;
+      for (const sh of probe) if (P.testOverlap(sh, 0, fx.getShape(), 0, xf, fx.getBody().getTransform())) { hit = true; return false; }
+      return true;
+    });
+    return hit;
+  }
+  // hauteur de la tour : le haut des pièces posées et immobiles, au-dessus du socle
+  function towerTop(T) {
+    let top = 0;
+    T.bodies.forEach(b => {
+      if (T.active && b === T.active.body) return;
+      if (b.getLinearVelocity().length() > 0.6) return;
+      for (let f = b.getFixtureList(); f; f = f.getNext()) {
+        const ab = f.getAABB(0);
+        if (ab.lowerBound.y > -0.6 && Math.abs(ab.lowerBound.x + ab.upperBound.x) / 2 < BASE_HW + 2) top = Math.max(top, ab.upperBound.y);
+      }
+    });
+    return top;
+  }
+  function highestAny(T) {
+    let top = 0;
+    T.bodies.forEach(b => {
+      if (T.active && b === T.active.body) return;
+      for (let f = b.getFixtureList(); f; f = f.getNext()) top = Math.max(top, f.getAABB(0).upperBound.y);
+    });
+    return top;
   }
 
-  function land(s, p, x, now) {
-    const tx = topX(s), half = (topW(s) + BW) / 2;
-    s.drop = { x, p, at: now };
-    if (Math.abs(x - tx) >= half * 0.97) {
-      s.res = { k: 'miss', p, x }; s.lives[p]--; fx(s, 'down');
-    } else {
-      let perfect = false;
-      if (s.blocks.length && Math.abs(x - tx) < PERFECT) { x = tx; perfect = true; }
-      s.blocks.push({ x, p });
-      const w = weakLevel(s.blocks);
-      if (w >= 0) {
-        const fallen = s.blocks.splice(w);
-        s.res = { k: 'fall', p, n: fallen.length, fallen }; s.lives[p]--; fx(s, 'boom');
-      } else {
-        s.placed[p]++; if (perfect) { s.perfect[p]++; fx(s, 'crown'); } else fx(s, 'tap');
-        s.res = { k: perfect ? 'perfect' : 'ok', p };
+  /* ---------- déroulement ---------- */
+  function spawn(s, p, now) {
+    const T = worldsOf(s)[p], t = s.tw[p];
+    const kind = t.next;
+    if (!s.bag[p].length) s.bag[p] = U.shuffle(KINDS.slice());
+    t.next = s.bag[p].pop();
+    const body = makePiece(T, kind, 0, Math.max(highestAny(T), t.h) + SPAWN_GAP, 0, true);
+    T.active = { body, kind, rot: 0 }; T.contact = false;
+    t.fast = false; t.rot = 0; t.spawnAt = now;
+    t.speed = s.mode === 'survie' ? Math.min(4, 1.4 + t.placed * 0.035) : 1.5;
+  }
+  function release(s, p, now) {
+    const T = worldsOf(s)[p], A = T.active; if (!A) return;
+    A.body.setFixedRotation(false); A.body.setGravityScale(1);
+    const v = A.body.getLinearVelocity();
+    A.body.setLinearVelocity(PL().Vec2(v.x * 0.3, Math.max(v.y, -0.6)));   // la pièce se pose, elle ne s'écrase pas
+    T.active = null; s.tw[p].placed++; s.tw[p].wait = now + 300;
+  }
+  function snapshot(s, p) {
+    const T = worldsOf(s)[p], pc = [];
+    T.bodies.forEach((b, id) => { const q = b.getPosition(); pc.push([id, b.getUserData().kind, R3(q.x), R3(q.y), R3(b.getAngle()), T.active && T.active.body === b ? 1 : 0]); });
+    s.tw[p].pc = pc;
+  }
+  function doMove(s, p, d) {
+    const T = worldsOf(s)[p], A = T.active; if (!A) return false;
+    const q = A.body.getPosition(), nx = q.x + d * 0.5;
+    if (Math.abs(nx) > 6 || overlaps(T, A.kind, nx, q.y, A.body.getAngle(), A.body)) return false;
+    A.body.setPosition(PL().Vec2(nx, q.y)); A.body.setAwake(true);
+    return true;
+  }
+  function doRotate(s, p) {
+    const T = worldsOf(s)[p], A = T.active; if (!A) return false;
+    const q = A.body.getPosition(), na = A.body.getAngle() + Math.PI / 2;
+    for (const dx of [0, 0.5, -0.5, 1, -1]) {
+      if (overlaps(T, A.kind, q.x + dx, q.y, na, A.body)) continue;
+      A.body.setTransform(PL().Vec2(q.x + dx, q.y), na); A.body.setAwake(true);
+      A.rot = (A.rot + 1) % 4; s.tw[p].rot = A.rot;
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- robots : ils regardent le dessus de leur tour, puis essaient les places possibles
+     « pour de faux » dans une copie du monde physique, quelques-unes à chaque instant ---------- */
+  function surface(T, x) {
+    const P = PL(); let best = -99;
+    T.w.rayCast(P.Vec2(x, 80), P.Vec2(x, -1.2), (fx, pt, n, frac) => {
+      if (T.active && fx.getBody() === T.active.body) return -1;
+      best = Math.max(best, pt.y); return frac;
+    });
+    return best;
+  }
+  // toutes les places possibles (rotation, colonne), avec où la pièce se poserait
+  function candidates(T, kind) {
+    const memo = {};
+    const H = x => { const k = Math.round(x * 100); return k in memo ? memo[k] : (memo[k] = surface(T, k / 100)); };
+    const rots = kind === 'O' ? [0] : 'ISZ'.includes(kind) ? [0, 1] : [0, 1, 2, 3];
+    const H0 = x => Math.max(0, H(x - 0.2), H(x + 0.2));
+    const out = [];
+    for (const rot of rots) {
+      const cells = rotCells(kind, rot), cols = {};
+      cells.forEach(([cx, cy]) => { const k = R3(cx); if (!(k in cols) || cy < cols[k]) cols[k] = cy; });
+      for (let x = -3; x <= 3; x += 0.5) {
+        let land = -99; const under = [];
+        for (const k in cols) {
+          const cx = +k; let h = -99, lo = 99;
+          for (const dx of [-0.47, -0.25, 0, 0.25, 0.47]) { const v = H(x + cx + dx); h = Math.max(h, v); lo = Math.min(lo, v); }
+          under.push([cols[k], h, lo]); land = Math.max(land, h - cols[k] + 0.5);
+        }
+        if (land < -50) continue;
+        let gaps = 0, bumpy = 0, off = 0;
+        under.forEach(([cy, h, lo]) => { if (h < -50) { off++; return; } gaps += Math.min(2, land + cy - 0.5 - h); bumpy += Math.min(1.5, h - lo); });
+        const over = cells.filter(([cx]) => Math.abs(x + cx) > BASE_HW).length;   // cases au-delà du socle
+        // dessus de la tour après la pose, par demi-colonnes : on le veut bas, plat et large
+        const hs = COLS.map(H0);
+        cells.forEach(([cx, cy]) => COLS.forEach((cxx, i) => { if (Math.abs(cxx - (x + cx)) < 0.5) hs[i] = Math.max(hs[i], land + cy + 0.5); }));
+        let agg = 0, bump = 0, mx = 0;
+        hs.forEach((h, i) => { agg += h; mx = Math.max(mx, h); if (i) bump += Math.abs(h - hs[i - 1]); });
+        const tall = Math.max(...cells.map(c => c[1])) - Math.min(...cells.map(c => c[1]));
+        out.push({ x, rot, land, base: agg / hs.length * 1.2 + mx * 0.4 + bump * 0.3 + gaps * 1.5 + bumpy * 0.6 + off * 4 + over * 2 + tall * 0.5 + Math.abs(x) * 0.1 });
       }
     }
-    s.best = Math.max(s.best, s.blocks.length);
-    s.phase = 'after'; s.nextAt = now + FALL_MS + AFTER_MS;
+    return out.sort((a, b) => a.base - b.base);
   }
+  // essai dans une copie du monde : la pièce reste-t-elle en place, la tour bouge-t-elle ?
+  function trial(T, kind, c) {
+    const P = PL(), w = new P.World({ gravity: P.Vec2(0, -10) });
+    w.createBody({ type: 'static', position: P.Vec2(0, -0.5) }).createFixture(P.Box(BASE_HW, 0.5), { friction: 0.9 });
+    const copies = [];
+    T.bodies.forEach(b => {
+      if (T.active && b === T.active.body) return;
+      const q = b.getPosition(), far = q.y < c.land - 2.5 || Math.abs(q.x - c.x) > 4.5;
+      const nb = w.createBody({ type: far ? 'static' : 'dynamic', position: P.Vec2(q.x, q.y), angle: b.getAngle(), linearVelocity: b.getLinearVelocity(), angularVelocity: b.getAngularVelocity() });
+      for (let f = b.getFixtureList(); f; f = f.getNext()) nb.createFixture(f.getShape(), { density: 1, friction: 0.8 });
+      if (!far) { nb.setAwake(b.isAwake()); copies.push([nb, q.x, q.y, b.getAngle()]); }
+    });
+    const a0 = c.rot * Math.PI / 2, y0 = c.land + 0.05;
+    // petite poussée vers l'extérieur : une pièce en équilibre fragile finira par tomber
+    const pc = w.createBody({ type: 'dynamic', position: P.Vec2(c.x, y0), angle: a0, linearVelocity: P.Vec2(0, -0.4), angularVelocity: c.x > 0 ? -0.5 : 0.5 });
+    SHAPES[kind].forEach(q => pc.createFixture(P.Box(0.495, 0.495, P.Vec2(q[0], q[1]), 0), { density: 1, friction: 0.8 }));
+    pc.setAngularDamping(0.4);
+    for (let k = 0; k < 60; k++) w.step(DT, 5, 2);
+    const cp = pc.getPosition();
+    if (cp.y < y0 - 1.5) return 40;   // la pièce tombe de la tour
+    let moved = 0;
+    copies.forEach(([b, x1, y1, a1]) => { const q = b.getPosition(); moved += Math.max(0, Math.abs(q.x - x1) + Math.abs(q.y - y1) + Math.abs(b.getAngle() - a1) * 0.7 - 0.04); });
+    return Math.min(1, Math.abs(pc.getAngle() - a0) / 0.2) * 10 + Math.min(1, Math.abs(cp.x - c.x) / 0.3) * 5 + Math.min(12, moved * 4);
+  }
+  const BOT = {   // essais au total, essais par instant, réflexe (ms), chance de se tromper de place
+    '1': { tries: 3, react: 380, miss: 0.45 },
+    '2': { tries: 12, react: 260, miss: 0.12 },
+    '3': { tries: 32, react: 140, miss: 0 },
+  };
+  const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  let tickT0 = 0;   // les essais des robots ne prennent pas plus de 4 ms par instant, pour ne pas ralentir le jeu
+  function botStep(s, p, now) {
+    const T = worldsOf(s)[p], t = s.tw[p], A = T.active; if (!A) return;
+    const L = BOT[s.lvl] || BOT['2'];
+    // réfléchir : quelques essais à chaque instant
+    if (!T.plan || T.plan.body !== A.body) T.plan = { body: A.body, cands: candidates(T, A.kind).slice(0, L.tries), i: 0, pick: null };
+    const pl = T.plan;
+    if (!pl.pick) {
+      // s'il reste peu de temps avant que la pièce touche, on se contente des essais déjà faits
+      const hurry = pl.cands.length && A.body.getPosition().y - pl.cands[0].land < 2.2 + (t.speed || 1.5);
+      while (pl.i < pl.cands.length && !hurry && (pl.i < 1 || clock() - tickT0 < 4)) { const c = pl.cands[pl.i]; c.score = c.base + trial(T, A.kind, c); pl.i++; }
+      if (pl.i < pl.cands.length && !hurry) return;
+      const done = pl.cands.slice(0, Math.max(1, pl.i));
+      const best = done.reduce((b, c) => (!b || (c.score != null ? c.score : c.base + 99) < (b.score != null ? b.score : b.base + 99) ? c : b), null) || { x: 0, rot: 0 };
+      pl.pick = { x: best.x, rot: best.rot };
+      if (Math.random() < L.miss) pl.pick.x += (Math.random() < 0.5 ? -0.5 : 0.5) * (Math.random() < 0.4 ? 2 : 1);
+    }
+    if (now < (t.botAt || 0) || now - t.spawnAt < 400) return;
+    t.botAt = now + L.react;
+    const g = pl.pick;
+    if (A.rot !== g.rot) { if (!doRotate(s, p)) g.rot = A.rot; return; }
+    const x = A.body.getPosition().x;
+    if (Math.abs(x - g.x) > 0.2) { if (!doMove(s, p, g.x > x ? 1 : -1)) g.x = x; return; }
+    if (s.lvl === '3' || (s.lvl === '2' && now - t.spawnAt > 1600)) t.fast = true;
+  }
+
+  if (typeof window !== 'undefined') window.__tourinf = { WORLDS, candidates, trial, newWorld, makePiece };   // pour les tests
+
+  function finish(s, winners, msg) { s.over = true; s.winners = winners; s.msg = msg; }
 
   registerGame({
     id: 'tourinf', name: 'Tour infernale', emoji: '🏗️', color: '#f77f00',
-    tag: 'Empile les blocs sans tout faire tomber', seats: { min: 1, max: 4 },
+    tag: 'Empile les pièces sans tout faire tomber', seats: { min: 1, max: 4 },
     options: [
-      { key: 'lives', label: 'Vies', choices: [['1', '1'], ['2', '2'], ['3', '3']], def: '2' },
-      { key: 'lvl', label: 'Robots', choices: [['1', 'Tremblants'], ['2', 'Habiles'], ['3', 'Architectes']], def: '2' },
+      { key: 'mode', label: 'Mode', choices: [['course', 'Course'], ['survie', 'Survie']], def: 'course' },
+      { key: 'goal', label: 'Ligne d\'arrivée', choices: [['8', 'Basse'], ['13', 'Moyenne'], ['20', 'Haute']], def: '13', when: ['mode', 'course'] },
+      { key: 'lives', label: 'Cœurs', choices: [['1', '1'], ['3', '3'], ['5', '5']], def: '3', when: ['mode', 'survie'] },
+      { key: 'lvl', label: 'Robots', choices: [['1', 'Maladroits'], ['2', 'Habiles'], ['3', 'Architectes']], def: '2' },
     ],
-    rules: '<p>Un bloc se balance au bout de la grue. <b>Touche l\'écran</b> pour le lâcher au bon moment, bien au-dessus de la tour.</p>' +
-      '<p>Un bloc mal centré fait <b>pencher</b> la tour : si trop de blocs débordent du même côté, le haut de la tour <b>s\'écroule</b> ! Un bloc pile au centre (« Parfait ! ») ne fait pas pencher.</p>' +
-      '<p>Bloc raté ou tour écroulée : tu perds une vie. Chacun son tour ; la grue va de plus en plus vite. Le dernier joueur en jeu gagne. En solo, monte le plus haut possible !</p>',
+    rules: '<p>Des pièces de Tetris descendent au-dessus de <b>ta tour</b>. Déplace-les avec <b>◀ ▶</b>, tourne-les avec <b>⟳</b> et garde <b>⬇</b> appuyé pour les faire tomber plus vite. Au clavier : flèches et espace.</p>' +
+      '<p>C\'est de la <b>vraie physique</b> : une pièce posée de travers glisse ou bascule, la tour penche… et peut s\'écrouler. Pose les pièces bien à plat et garde le poids au milieu du socle !</p>' +
+      '<p><b>Course</b> : le premier dont la tour reste au-dessus de la ligne 🏁 pendant 2 secondes gagne.<br>' +
+      '<b>Survie</b> : chaque pièce qui tombe de ta tour coûte un cœur, et les pièces descendent de plus en plus vite. Le dernier en jeu gagne ; en solo, pose le plus de pièces possible.</p>' +
+      '<p>Chacun construit sa tour en même temps. Les tours des autres sont affichées à côté de la tienne.</p>',
     init(players, o, now) {
       now = now || Date.now();
-      const L = +o.lives || 2;
-      const s = { players, lives: players.map(() => L), maxLives: L, placed: players.map(() => 0), perfect: players.map(() => 0), blocks: [], turn: players.length - 1, turns: -1, best: 0, lvl: o.lvl || '2', over: false };
-      nextTurn(s, now + 800);
+      const s = {
+        players, mode: o.mode === 'survie' ? 'survie' : 'course', goal: +o.goal || 13, lives: +o.lives || 3, lvl: o.lvl || '2',
+        gid: Math.random().toString(36).slice(2), startAt: now + 3000, over: false,
+      };
+      s.bag = players.map(() => U.shuffle(KINDS.slice()));
+      s.tw = players.map((_, p) => ({ pc: [], next: s.bag[p].pop(), placed: 0, fallen: 0, hearts: s.lives, h: 0, out: false, fast: false, speed: 1.5, wait: now + 3000, goalAt: 0, rot: 0 }));
+      if (!PL()) s.noPhys = true;
       return s;
     },
-    active: s => s.over ? [] : [s.turn],
-    score: (s, p) => (s.players.length === 1 ? s.blocks.length + '🏢 ' : '') + '❤'.repeat(Math.max(0, s.lives[p])),
+    score: (s, p) => s.mode === 'survie' ? (s.tw[p].out ? '💀' : '❤'.repeat(Math.max(0, s.tw[p].hearts))) : Math.min(s.goal, Math.floor(s.tw[p].h)) + '/' + s.goal,
+    active: s => s.players.map((_, i) => i).filter(i => !s.tw[i].out),
+    noTurnCue: () => true,
     act(s, p, a, now) {
-      if (s.over || s.phase !== 'swing' || p !== s.turn || !a || a.drop == null || now < s.swing0) return false;
-      // position vue par le joueur (décalage du réseau toléré)
-      let x = +a.drop; const real = swingX(s, now);
-      if (!isFinite(x) || Math.abs(x - real) > swingA(s) * 0.7) x = real;
-      land(s, p, U.clamp(x, -swingA(s), swingA(s)), now);
-      return true;
+      if (s.over || !a || s.noPhys || !s.tw[p] || s.tw[p].out || now < s.startAt || !worldsOf(s)) return false;
+      if (a.mv) doMove(s, p, a.mv > 0 ? 1 : -1);
+      else if (a.rot) doRotate(s, p);
+      else if (a.fast != null) s.tw[p].fast = !!a.fast;
+      return false;   // la boucle de jeu renvoie l'état 20 fois par seconde
     },
     tick(s, now) {
-      if (s.over) return false;
-      if (s.phase === 'after') { if (now >= s.nextAt) { s.res = null; s.drop = null; nextTurn(s, now); return true; } return false; }
-      // robot : il vise le haut de la tour, avec une erreur selon son niveau
-      if (s.players[s.turn].bot && now >= s.swing0 + 700) {
-        if (s.aim == null) {
-          // les bons robots recentrent la tour quand elle penche
-          const corr = s.lvl === '3' ? 0.6 : s.lvl === '2' ? 0.3 : 0, tx = topX(s);
-          const want = U.clamp(tx * (1 - corr), tx - 0.4, tx + 0.4);
-          // plus la grue va vite, plus une petite erreur de timing décale le bloc
-          const speed = swingA(s) * 2 * Math.PI / swingT(s);
-          s.aim = want + (Math.random() * 2 - 1) * (JIT[s.lvl] || 60) / 1000 * speed;
+      if (s.over || s.noPhys) return false;
+      const worlds = worldsOf(s); if (!worlds) return false;
+      if (now < s.startAt) { const cd = Math.ceil((s.startAt - now) / 1000); if (cd !== s.cd) { s.cd = cd; fx(s, 'count'); } return true; }
+      if (s.cd) { s.cd = 0; fx(s, 'go'); }
+      const P = PL();
+      tickT0 = clock();
+      s.players.forEach((pl, p) => {
+        const t = s.tw[p], T = worlds[p];
+        if (!t.out) {
+          if (!T.active && now >= t.wait) spawn(s, p, now);
+          if (pl.bot) botStep(s, p, now);
         }
-        const x = swingX(s, now), xn = swingX(s, now + 50);
-        if ((x - s.aim) * (xn - s.aim) <= 0 || Math.abs(x - s.aim) < 0.03) { land(s, s.turn, U.clamp(s.aim, -swingA(s), swingA(s)), now); return true; }
-      }
-      return false;
-    },
-    status(s, v) {
-      if (s.over) return '';
-      return turnStatus(s, v, '· ' + s.blocks.length + ' étage' + (s.blocks.length > 1 ? 's' : ''));
-    },
-    render(root, s, v) {
-      root._s = s; root._v = v; root._t = performance.now();
-      const mine = v.me.filter(i => !s.players[i].bot);
-      const key = s.gameNo + '|' + mine.join(',');
-      if (root._key === key) return;
-      root._key = key; root.innerHTML = '';
-      const cv = U.h('canvas.ti-cv', { width: 540, height: 760 });
-      const btn = U.h('button.btn.big.ti-drop', null, '⬇️ Lâcher !');
-      root.append(U.h('div.ti-wrap', null, cv), btn);
-      const send = () => {
-        const st = root._s, vv = root._v;
-        if (st.phase !== 'swing' || !vv.me.includes(st.turn) || st.players[st.turn].bot) return;
-        const now = vv.now();
-        if (now < st.swing0) return;
-        vv.send(st.turn, { drop: Math.round(swingX(st, now) * 1000) / 1000 });
-      };
-      U.tap(cv, send); U.tap(btn, send);
-      if (window.__tiKey) document.removeEventListener('keydown', window.__tiKey);
-      window.__tiKey = e => { if (root.isConnected && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); send(); } };
-      document.addEventListener('keydown', window.__tiKey);
-      const ctx = cv.getContext('2d');
-      let cam = 0, wob = 0, wobV = 0, lastRes = null;
-      const loop = () => {
-        if (!cv.isConnected || root._key !== key) return;
-        const st = root._s, vv = root._v, now = vv.now();
-        const W = cv.width, H = cv.height, U1 = 120;   // 1 unité = 120 px
-        const myTurn = st.phase === 'swing' && vv.me.includes(st.turn) && !st.players[st.turn].bot;
-        btn.disabled = !myTurn; btn.style.setProperty('--pc', st.players[st.turn].color);
-        btn.textContent = myTurn ? '⬇️ Lâcher !' + (vv.me.filter(i => !st.players[i].bot).length > 1 ? ' (' + st.players[st.turn].name + ')' : '') : '⏳ ' + st.players[st.turn].name;
-        const nB = st.blocks.length;
-        // caméra : le haut de la tour reste au tiers inférieur
-        const want = Math.max(0, nB * BH - 2.4);
-        cam += (want - cam) * 0.08;
-        // ciel : de jour vers le soir puis les étoiles
-        const h = U.clamp(nB / 40, 0, 1);
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, `hsl(${210 - h * 30},${70 - h * 30}%,${62 - h * 50}%)`); g.addColorStop(1, `hsl(${200 - h * 160},${70}%,${80 - h * 50}%)`);
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-        if (h > 0.5) { ctx.fillStyle = '#ffffffaa'; for (let k = 0; k < 40; k++) { const sx = (k * 137) % W, sy = (k * 91 + cam * 20) % H; ctx.fillRect(sx, sy, 2, 2); } }
-        const gy = H - 60 + cam * U1;        // niveau du sol à l'écran
-        const X = x => W / 2 + x * U1, Y = y => gy - y * U1;
-        // nuages
-        ctx.fillStyle = '#ffffff55';
-        for (let k = 0; k < 4; k++) { const cy = ((k * 210 + cam * 40) % (H + 100)) - 50, cx2 = (k * 170 + now / 60) % (W + 200) - 100; ctx.beginPath(); ctx.ellipse(cx2, cy, 60, 18, 0, 0, 7); ctx.fill(); }
-        // sol et socle
-        if (gy < H + 40) {
-          ctx.fillStyle = '#5a8f3c'; ctx.fillRect(0, gy, W, H);
-          ctx.fillStyle = '#6d6875'; ctx.fillRect(X(-BASE / 2), gy - 14, BASE * U1, 14);
-        }
-        // oscillation de la tour : elle penche selon son déséquilibre
-        let sum = 0; st.blocks.forEach(b => { sum += b.x; });
-        const lean = nB ? (sum / nB) * 0.06 : 0;
-        if (st.res && st.res !== lastRes) { lastRes = st.res; if (st.res.k !== 'miss') wobV += (st.res.k === 'fall' ? 0.06 : 0.025) * (st.drop && st.drop.x < 0 ? -1 : 1); }
-        wobV += -wob * 0.08; wobV *= 0.93; wob += wobV;
-        ctx.save(); ctx.translate(X(0), gy - 14); ctx.rotate(lean + wob * 0.4); ctx.translate(-X(0), -(gy - 14));
-        st.blocks.forEach((b, k) => drawBlock(ctx, X(b.x - BW / 2), Y((k + 1) * BH) - 14, BW * U1, BH * U1, st.players[b.p].color, k));
-        ctx.restore();
-        // bloc qui tombe / blocs qui s'écroulent
-        const ft = st.drop ? (now - st.drop.at) / FALL_MS : 0;
-        if (st.res && st.drop) {
-          if (st.res.k === 'fall') {
-            st.res.fallen.forEach((b, j) => {
-              const k = nB + j, t = Math.min(2, ft), dir = Math.sign(b.x - (nB ? st.blocks[nB - 1].x : 0)) || 1;
-              ctx.save(); ctx.translate(X(b.x + dir * t * t * 1.5), Y((k + 1) * BH) - 14 + t * t * 300);
-              ctx.rotate(dir * t * 1.6); drawBlock(ctx, -BW * U1 / 2, 0, BW * U1, BH * U1, st.players[b.p].color, k); ctx.restore();
-            });
-          } else if (st.res.k === 'miss') {
-            const t = Math.min(2, ft);
-            drawBlock(ctx, X(st.drop.x - BW / 2), Y(nB * BH + 2.4) + t * t * 520, BW * U1, BH * U1, st.players[st.drop.p].color, nB);
+        for (let k = 0; k < STEPS; k++) {
+          const A = T.active;
+          if (A) {
+            // la pièce descend ; si elle va toucher quelque chose, on la pose en douceur à cet endroit
+            const v = t.fast ? FAST : t.speed, q = A.body.getPosition(), ang = A.body.getAngle(), dy = v * DT;
+            if (overlaps(T, A.kind, q.x, q.y - dy, ang, A.body, 0.49)) {
+              let lo = 0, hi = dy;
+              for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (overlaps(T, A.kind, q.x, q.y - m, ang, A.body, 0.49)) hi = m; else lo = m; }
+              A.body.setPosition(P.Vec2(q.x, q.y - lo)); A.body.setLinearVelocity(P.Vec2(0, -0.4));
+              T.contact = true;
+            } else { A.body.setLinearVelocity(P.Vec2(0, -v)); A.body.setAngularVelocity(0); }
           }
-          // message
-          const msg = { perfect: 'Parfait !', ok: '', miss: 'Raté !', fall: 'Ça s\'écroule !' }[st.res.k];
-          if (msg) { ctx.font = '900 40px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = '#0008'; ctx.strokeText(msg, W / 2, 130); ctx.fillStyle = st.res.k === 'perfect' ? '#ffd60a' : '#fff'; ctx.fillText(msg, W / 2, 130); }
+          if (T.active && T.contact) { release(s, p, now); fx(s, 'tap'); }
+          T.w.step(DT, 8, 3);
+          if (T.active && T.contact) { release(s, p, now); fx(s, 'tap'); }
         }
-        // grue : câble et bloc qui se balance
-        if (st.phase === 'swing') {
-          const t = Math.max(now, st.swing0), x = swingX(st, t);
-          const hookY = Y(nB * BH + 2.4) - 14;
-          ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(X(x), hookY); ctx.stroke();
-          ctx.fillStyle = '#ffbe0b'; ctx.fillRect(0, 0, W, 10);
-          drawBlock(ctx, X(x - BW / 2), hookY, BW * U1, BH * U1, st.players[st.turn].color, nB);
-          // repère : le haut de la tour
-          ctx.setLineDash([6, 8]); ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 2;
-          const tx = nB ? st.blocks[nB - 1].x : 0;
-          ctx.beginPath(); ctx.moveTo(X(tx), hookY + BH * U1 + 6); ctx.lineTo(X(tx), Y(nB * BH) - 18); ctx.stroke(); ctx.setLineDash([]);
+        // pièces tombées dans le vide
+        T.bodies.forEach((b, id) => {
+          if (b.getPosition().y > LOST_Y) return;
+          if (T.active && T.active.body === b) T.active = null;
+          T.w.destroyBody(b); T.bodies.delete(id); t.fallen++;
+          if (t.out) return;
+          fx(s, 'down');
+          if (s.mode === 'survie') { t.hearts--; if (t.hearts <= 0) { t.out = true; T.active = null; fx(s, 'lose'); } }
+        });
+        t.h = R3(towerTop(T));
+        if (s.mode === 'course' && !s.over) {
+          if (t.h >= s.goal) { if (!t.goalAt) t.goalAt = now; } else t.goalAt = 0;
+          if (t.goalAt && now - t.goalAt >= HOLD_MS) {
+            fx(s, 'win');
+            const secs = Math.round((now - s.startAt) / 1000);
+            finish(s, [p], '🏁 ' + U.esc(pl.avatar + ' ' + pl.name) + ' franchit la ligne en ' + secs + ' s (' + t.placed + ' pièces, ' + t.fallen + ' tombée' + (t.fallen > 1 ? 's' : '') + ')');
+            if (s.players.length === 1) {
+              const key = 'tourinf_c' + s.goal, rec = Store.get(key, 0);
+              if (!rec || secs < rec) { Store.set(key, secs); s.msg += '<br>🏆 Nouveau record !'; } else s.msg += '<br>Record : ' + rec + ' s';
+            }
+          }
         }
-        // hauteur (et record en solo)
-        ctx.font = '900 22px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('🏢 ' + nB, 14, 40);
-        if (st.players.length === 1) {
-          const rec = Store.get('tourinf_best', 0);
-          if (st.best > rec && st.over) Store.set('tourinf_best', st.best);
-          ctx.textAlign = 'right'; ctx.fillText('Record : ' + Math.max(rec, st.over ? st.best : 0), W - 14, 40);
+        snapshot(s, p);
+      });
+      if (s.mode === 'survie' && !s.over) {
+        const alive = s.players.map((_, i) => i).filter(i => !s.tw[i].out);
+        const kept = i => s.tw[i].placed - s.tw[i].fallen;
+        if (s.players.length === 1 && !alive.length) {
+          const n = kept(0), rec = Store.get('tourinf_best', 0);
+          if (n > rec) Store.set('tourinf_best', n);
+          finish(s, [], '🏗️ ' + s.tw[0].placed + ' pièces posées' + (n > rec ? '<br>🏆 Nouveau record !' : '<br>Record : ' + rec));
+        } else if (s.players.length > 1 && alive.length <= 1) {
+          const w = alive.length ? alive : (m => s.players.map((_, i) => i).filter(i => s.tw[i].placed === m))(Math.max(...s.tw.map(t => t.placed)));
+          finish(s, w, s.players.map((pl, i) => U.esc(pl.avatar + ' ' + pl.name) + ' : ' + s.tw[i].placed + ' pièces posées').join('<br>'));
         }
-        root._raf = requestAnimationFrame(loop);
-      };
-      cancelAnimationFrame(root._raf); loop();
+      }
+      return true;
     },
+    status(s) {
+      if (s.over) return '';
+      if (s.noPhys) return '⚠️ Moteur physique introuvable';
+      if (s.now < s.startAt) return 'Prêts ? <b>' + Math.ceil((s.startAt - s.now) / 1000) + '</b>';
+      return s.mode === 'course' ? '🏁 Premier au-dessus de la ligne !' : '❤️ Ne laisse rien tomber !';
+    },
+    render(root, s, v) { renderTowers(root, s, v); },
   });
 
-  // un étage d'immeuble aux couleurs du joueur
-  function drawBlock(ctx, x, y, w, h, col, k) {
-    ctx.fillStyle = '#0003'; ctx.fillRect(x + 4, y + 4, w, h);
-    ctx.fillStyle = col; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#ffffff22'; ctx.fillRect(x, y, w, h * 0.22);
-    ctx.fillStyle = '#00000022'; ctx.fillRect(x, y + h * 0.82, w, h * 0.18);
-    ctx.fillStyle = k % 3 === 0 ? '#ffe8a3' : '#cfe8ff';
-    for (let q = 0; q < 4; q++) ctx.fillRect(x + w * (0.1 + q * 0.22), y + h * 0.32, w * 0.12, h * 0.36);
-    ctx.strokeStyle = '#0005'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+  /* ---------- affichage ---------- */
+  function renderTowers(root, s, v) {
+    root._s = s; root._v = v;
+    // deux derniers états reçus, pour lisser le mouvement entre deux mises à jour
+    if (s.seq !== root._seq) {
+      root._seq = s.seq; root._prev = root._cur || null;
+      root._cur = s.tw.map(t => new Map(t.pc.map(q => [q[0], q]))); root._at = performance.now();
+    }
+    const humans = v.me.filter(i => !s.players[i].bot);
+    const key = s.gameNo + '|' + humans.join(',');
+    if (root._key === key) return;
+    root._key = key; root.innerHTML = '';
+    const cv = U.h('canvas.ti-cv', { width: 720, height: 960 });
+    root.append(U.h('div.ti-wrap.n' + Math.min(3, humans.length), null, cv));
+    // une manette par joueur de cet appareil
+    const pad = p => {
+      const pl = s.players[p];
+      const btn = (lab, a, cls) => {
+        const el = U.h('button.ti-b' + (cls ? '.' + cls : ''), null, lab);
+        const stop = () => { clearTimeout(el._d); clearInterval(el._r); if (a === 'fast' && el._on) { el._on = false; root._v.send(p, { fast: false }); } };
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault(); stop();
+          if (a === 'fast') { el._on = true; root._v.send(p, { fast: true }); return; }
+          root._v.send(p, a);
+          if (a.mv) el._d = setTimeout(() => { el._r = setInterval(() => root._v.send(p, a), 90); }, 260);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));
+        el.addEventListener('contextmenu', e => e.preventDefault());
+        return el;
+      };
+      return U.h('div.ti-pad', { style: { '--pc': pl.color } },
+        humans.length > 1 ? U.h('span.ti-av', null, pl.avatar) : null,
+        btn('◀', { mv: -1 }), btn('▶', { mv: 1 }), btn('⟳', { rot: 1 }, 'rot'), btn('⬇', 'fast', 'down'));
+    };
+    if (humans.length) root.append(U.h('div.ti-pads' + (humans.length > 2 ? '.two' : ''), null, humans.map(pad)));
+    // clavier : flèches + espace
+    if (window.__tiKey) { document.removeEventListener('keydown', window.__tiKey); document.removeEventListener('keyup', window.__tiKey); }
+    if (humans.length) {
+      const p = humans[0];
+      window.__tiKey = e => {
+        if (!root.isConnected) return;
+        const k = e.key, down = e.type === 'keydown';
+        if (k === 'ArrowLeft') { if (down) root._v.send(p, { mv: -1 }); }
+        else if (k === 'ArrowRight') { if (down) root._v.send(p, { mv: 1 }); }
+        else if (k === 'ArrowUp' || k === ' ') { if (down && !e.repeat) root._v.send(p, { rot: 1 }); }
+        else if (k === 'ArrowDown') { if (!e.repeat) root._v.send(p, { fast: down }); }
+        else return;
+        e.preventDefault();
+      };
+      document.addEventListener('keydown', window.__tiKey); document.addEventListener('keyup', window.__tiKey);
+    }
+    const ctx = cv.getContext('2d'), cams = [];
+    const loop = () => {
+      if (!cv.isConnected || root._key !== key) return;
+      const st = root._s, vv = root._v, W = cv.width, H = cv.height;
+      ctx.fillStyle = '#0b132b'; ctx.fillRect(0, 0, W, H);
+      const n = st.players.length, mine = vv.me.filter(i => !st.players[i].bot);
+      // ma tour en grand si je suis seul sur cet appareil, sinon des colonnes égales
+      let cols;
+      if (mine.length === 1 && n > 1) {
+        const me = mine[0], others = st.players.map((_, i) => i).filter(i => i !== me), sw = W * 0.3;
+        cols = [{ p: me, x: 0, y: 0, w: W - sw - 4, h: H, big: true }];
+        others.forEach((p, k) => cols.push({ p, x: W - sw, y: k * H / others.length, w: sw, h: H / others.length - (k < others.length - 1 ? 4 : 0) }));
+      } else cols = st.players.map((_, p) => ({ p, x: p * W / n, y: 0, w: W / n - (p < n - 1 ? 4 : 0), h: H, big: n === 1 }));
+      const f = U.clamp((performance.now() - root._at) / 55, 0, 1);
+      cols.forEach(c => drawTower(ctx, st, vv, c, root._prev, root._cur, f, cams));
+      // compte à rebours
+      const now = vv.now();
+      if (now < st.startAt) {
+        const t = String(Math.ceil((st.startAt - now) / 1000));
+        ctx.font = '900 200px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 14; ctx.strokeStyle = '#0008';
+        ctx.strokeText(t, W / 2, H / 2); ctx.fillStyle = '#fff'; ctx.fillText(t, W / 2, H / 2);
+      }
+      root._raf = requestAnimationFrame(loop);
+    };
+    cancelAnimationFrame(root._raf); loop();
+  }
+
+  function drawTower(ctx, st, vv, c, prev, cur, f, cams) {
+    const t = st.tw[c.p], pl = st.players[c.p];
+    const unit = Math.min(c.w / 7.2, c.h / (c.big ? 12 : 11));
+    const visH = c.h / unit;
+    // pièces à l'écran, position lissée entre les deux derniers états
+    const Pm = prev && prev[c.p];
+    let act = null;
+    const pcs = t.pc.map(q => {
+      let x = q[2], y = q[3], a = q[4];
+      const o = Pm && Pm.get(q[0]);
+      if (o && Math.abs(o[4] - a) < 1.6) { x = o[2] + (x - o[2]) * f; y = o[3] + (y - o[3]) * f; a = o[4] + (a - o[4]) * f; }
+      const r = { k: q[1], x, y, a, act: q[5] };
+      if (q[5]) act = r;
+      return r;
+    });
+    // caméra : suit le haut de la tour et garde la pièce qui descend visible
+    let want = Math.max(0, t.h - visH * 0.4);
+    if (act) want = Math.max(want, act.y + 2.2 - visH);
+    if (st.mode === 'course') want = Math.min(want, Math.max(0, st.goal + 2 - visH * 0.5));
+    if (act) want = Math.max(want, act.y + 2.2 - visH);
+    cams[c.p] = cams[c.p] == null ? want : cams[c.p] + (want - cams[c.p]) * 0.08;
+    const cam = cams[c.p];
+    ctx.save(); ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
+    // ciel : de plus en plus sombre en montant
+    const hh = U.clamp(cam / 25, 0, 1), g = ctx.createLinearGradient(0, c.y, 0, c.y + c.h);
+    g.addColorStop(0, `hsl(${212 - hh * 25},60%,${55 - hh * 38}%)`); g.addColorStop(1, `hsl(${200 - hh * 40},65%,${78 - hh * 45}%)`);
+    ctx.fillStyle = g; ctx.fillRect(c.x, c.y, c.w, c.h);
+    const ox = c.x + c.w / 2, oy = c.y + c.h - unit * 1.3 + cam * unit;
+    const X = x => ox + x * unit, Y = y => oy - y * unit;
+    // repères de hauteur tous les 5 étages
+    ctx.fillStyle = '#ffffff30'; ctx.font = '800 ' + Math.round(Math.max(11, unit * 0.32)) + 'px Nunito, sans-serif'; ctx.textAlign = 'left';
+    for (let h = 5; h < cam + visH + 1; h += 5) { const y = Y(h); if (y < c.y - 10 || y > c.y + c.h) continue; ctx.fillRect(c.x, y, unit * 0.35, 2); ctx.fillText(h, c.x + 3, y - 3); }
+    // ligne d'arrivée
+    if (st.mode === 'course') {
+      const gy = Y(st.goal), sq = Math.max(6, unit * 0.25);
+      for (let k = 0, x = c.x; x < c.x + c.w; x += sq, k++) { ctx.fillStyle = k % 2 ? '#111' : '#fff'; ctx.fillRect(x, gy - sq, sq, sq); ctx.fillStyle = k % 2 ? '#fff' : '#111'; ctx.fillRect(x, gy, sq, sq); }
+      if (t.goalAt) {
+        const left = Math.max(0, HOLD_MS - (st.now - t.goalAt)) / HOLD_MS;
+        ctx.fillStyle = '#52d681'; ctx.fillRect(c.x, gy + sq, c.w * (1 - left), sq * 0.8);
+      }
+    }
+    // sol, pilier et socle
+    ctx.fillStyle = '#2b2d42'; ctx.fillRect(X(-0.9), Y(-1), 1.8 * unit, unit * 30);
+    ctx.fillStyle = '#6c757d'; ctx.fillRect(X(-BASE_HW), Y(0), BASE_HW * 2 * unit, unit);
+    ctx.fillStyle = '#adb5bd'; ctx.fillRect(X(-BASE_HW), Y(0), BASE_HW * 2 * unit, unit * 0.18);
+    // ombre de la pièce qui descend : où elle va tomber
+    if (act) {
+      const cells = SHAPES[act.k].map(([x, y]) => { const ca = Math.cos(act.a), sa = Math.sin(act.a); return [act.x + x * ca - y * sa, act.y + x * sa + y * ca]; });
+      const xs = cells.map(q => q[0]), lo = Math.min(...xs) - 0.5, hi = Math.max(...xs) + 0.5;
+      ctx.fillStyle = '#ffffff18'; ctx.fillRect(X(lo), Y(act.y), (hi - lo) * unit, Y(t.h - 3) - Y(act.y));
+    }
+    // les pièces
+    pcs.forEach(r => {
+      ctx.save(); ctx.translate(X(r.x), Y(r.y)); ctx.rotate(-r.a);
+      SHAPES[r.k].forEach(([cx, cy]) => drawCell(ctx, (cx - 0.5) * unit, -(cy + 0.5) * unit, unit, COLORS[r.k]));
+      if (r.act) { ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, unit * 0.07); SHAPES[r.k].forEach(([cx, cy]) => ctx.strokeRect((cx - 0.5) * unit, -(cy + 0.5) * unit, unit, unit)); }
+      ctx.restore();
+    });
+    // en-tête : joueur, hauteur ou cœurs, prochaine pièce
+    const hb = Math.max(26, Math.min(44, unit * 0.8));
+    ctx.fillStyle = '#0008'; ctx.fillRect(c.x, c.y, c.w, hb);
+    ctx.fillStyle = pl.color; ctx.fillRect(c.x, c.y + hb - 3, c.w, 3);
+    ctx.font = '900 ' + Math.round(hb * 0.55) + 'px Nunito, sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
+    const info = st.mode === 'survie' ? (t.out ? '💀' : '❤️'.repeat(Math.max(0, t.hearts))) : '🏢 ' + Math.min(st.goal, Math.floor(t.h)) + '/' + st.goal;
+    ctx.fillText(pl.avatar + ' ' + info, c.x + 6, c.y + hb * 0.7);
+    if (t.next && !t.out) {
+      const s2 = hb * 0.2, nx = c.x + c.w - s2 * 3, ny = c.y + hb / 2;
+      SHAPES[t.next].forEach(([cx, cy]) => { ctx.fillStyle = COLORS[t.next]; ctx.fillRect(nx + (cx - 0.5) * s2, ny - (cy + 0.5) * s2, s2 - 1, s2 - 1); });
+    }
+    if (t.out) {
+      ctx.fillStyle = '#0009'; ctx.fillRect(c.x, c.y, c.w, c.h);
+      ctx.font = '900 ' + Math.round(Math.min(c.w, c.h) * 0.25) + 'px Nunito'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('💀', c.x + c.w / 2, c.y + c.h / 2);
+    }
+    ctx.restore();
+  }
+  function drawCell(ctx, x, y, u, col) {
+    ctx.fillStyle = col; ctx.fillRect(x, y, u, u);
+    ctx.fillStyle = '#ffffff55'; ctx.fillRect(x, y, u, u * 0.16); ctx.fillRect(x, y, u * 0.16, u);
+    ctx.fillStyle = '#00000038'; ctx.fillRect(x, y + u * 0.84, u, u * 0.16); ctx.fillRect(x + u * 0.84, y, u * 0.16, u);
+    ctx.strokeStyle = '#0007'; ctx.lineWidth = Math.max(1, u * 0.04); ctx.strokeRect(x, y, u, u);
   }
 })();

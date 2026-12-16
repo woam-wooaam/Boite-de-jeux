@@ -1392,10 +1392,21 @@ body.paper {
 .mm-rr b { color: #ffbe0b; text-align: right; }
 
 /* ===== Tour infernale ===== */
-.ti-wrap { width: min(94vw, 58vh * 540 / 760); aspect-ratio: 540 / 760; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px #0006; }
+.ti-wrap { width: min(96vw, 60vh * 720 / 960); aspect-ratio: 720 / 960; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px #0006; margin: 0 auto; }
+.ti-wrap.n2 { width: min(96vw, 50vh * 720 / 960); }
+.ti-wrap.n3 { width: min(96vw, 42vh * 720 / 960); }
 .ti-cv { width: 100%; height: 100%; display: block; touch-action: none; }
-.ti-drop { margin-top: 10px; min-width: 220px; background: var(--pc, #ffbe0b); color: #fff; text-shadow: 0 2px 0 #0004; }
-.ti-drop:disabled { opacity: .55; }
+.ti-pads { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; width: min(96vw, 560px); margin-left: auto; margin-right: auto; }
+.ti-pads.two .ti-pad { flex: 1 1 calc(50% - 8px); }
+.ti-pad { flex: 1 1 100%; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 16px; background: color-mix(in srgb, var(--pc) 22%, #0000); border: 2px solid var(--pc); }
+.ti-av { font-size: 1.3rem; min-width: 1.6rem; text-align: center; }
+.ti-b { flex: 1; min-width: 0; min-height: 58px; border: 0; border-radius: 12px; background: #ffffff1f; color: #fff; font-size: 1.7rem; font-weight: 900; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 3px 0 #0005; }
+.ti-b:active { transform: translateY(2px); box-shadow: none; background: var(--pc); }
+.ti-b.rot { background: #ffffff33; }
+.ti-b.down { background: color-mix(in srgb, var(--pc) 55%, #0000); }
+.ti-pads.two .ti-b { min-height: 46px; font-size: 1.3rem; }
+.ti-pads.two .ti-pad { gap: 4px; padding: 4px; }
+.ti-pads.two .ti-av { font-size: 1rem; min-width: 1.1rem; }
 
 /* ===== Menu des jeux : rayons, favoris, filtre ===== */
 .pick-n { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; }

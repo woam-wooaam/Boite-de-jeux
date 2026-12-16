@@ -30,7 +30,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
 | 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 1 000 questions (années, distances, records, départements, calcul…), faciles ou difficiles |
 | 🟥 Mot mystère | 1–4 | oui | Façon Motus : 5, 6 ou 7 lettres en 6 essais (rouge = bien placée, jaune = mal placée) ; mode Course (chacun sa grille) ou Chacun son tour (même grille). Mots dans `js/data/motmystere-fr.js` |
-| 🏗️ Tour infernale | 1–4 | oui | Lâche le bloc qui se balance au bout de la grue ; un bloc mal centré fait pencher la tour, qui peut s'écrouler. La grue accélère. Solo : bats ton record |
+| 🏗️ Tour infernale | 1–4 | oui | Façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris, en vraie physique (les pièces glissent, la tour penche et peut s'écrouler). Course jusqu'à la ligne d'arrivée ou Survie avec des cœurs |
 | 📝 Petit bac | 1–4 | oui | Une lettre, 6 ou 8 catégories, bouton STOP, vérification à plusieurs (on peut refuser une réponse) ; tour par tour sur un seul téléphone. Mots connus dans `js/data/petitbac-fr.js` |
 | 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
@@ -200,4 +200,5 @@ minSdk 24 (Android 7.0) · targetSdk 35 · Java 17 · AGP 8.7.3 · Gradle 8.14.3
 
 ### Crédits
 - Dictionnaire de « Chasse aux mots » : [an-array-of-french-words](https://github.com/words/an-array-of-french-words) (licence MIT, © Zeke Sikelianos)
+- Moteur physique de « Tour infernale » : [planck.js](https://github.com/piqnt/planck.js) v1.4.2, portage JavaScript de Box2D (licence MIT, © Erin Catto, Ali Shakiba ; licence dans `www/js/lib/planck-LICENSE.txt`)
 - Polices des menus : Caveat et Patrick Hand (SIL Open Font License, fichiers de licence dans `www/fonts/`)
