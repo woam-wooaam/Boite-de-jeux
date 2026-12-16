@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**33 jeux** : Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**35 jeux** : Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -29,6 +29,8 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | ⚪ Othello | 2 | oui | Robot en 3 niveaux |
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
 | 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 1 000 questions (années, distances, records, départements, calcul…), faciles ou difficiles |
+| 📝 Petit bac | 1–4 | oui | Une lettre, 6 ou 8 catégories, bouton STOP, vérification à plusieurs (on peut refuser une réponse) ; tour par tour sur un seul téléphone. Mots connus dans `js/data/petitbac-fr.js` |
+| 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |

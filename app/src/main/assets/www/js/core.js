@@ -278,7 +278,7 @@ class GameView {
     // Information cachée sur un seul appareil : on passe le téléphone
     if (this.cfg.mono && g.privateFor && me.length > 1 && !s.over) {
       const pf = g.privateFor(s);
-      if (pf >= 0) {
+      if (pf != null && pf >= 0) {
         me = [pf];
         if (pf !== this.shownFor) {
           this.coverFor(s, pf);
