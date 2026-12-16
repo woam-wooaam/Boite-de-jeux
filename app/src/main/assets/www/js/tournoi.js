@@ -229,7 +229,7 @@ function tourIntro(t) {
 }
 
 function tourPlay(t, opts) {
-  stopAll();
+  stopAll(); noteRecent(Tour.current(t));
   const id = Tour.current(t);
   screen('play');
   const back = async () => { if (await ask('Quitter cette manche ? Elle ne comptera pas.', 'Quitter')) { stopAll(); tourIntro(t); } };

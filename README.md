@@ -73,6 +73,13 @@ Dans chaque jeu, le drapeau 🏳️ en haut à gauche permet d'abandonner la par
 - en solo ou en coopération (Chefs en folie), la partie s'arrête et compte comme perdue ;
 - sur un seul téléphone avec plusieurs joueurs, l'appli demande qui capitule. En salon, chacun capitule depuis son téléphone. En tournoi, la manche compte normalement.
 
+## Menu des jeux
+
+Les jeux sont rangés en 5 familles : 🎉 Ambiance · 🏃 Action · 🧠 Plateau et stratégie · 🔤 Mots et calcul · 🎲 Dés et cartes (liste `FAMILIES` dans `js/app.js`).
+
+- Onglet « tous » : une étagère par famille, plus les rangées **Récents**, **Favoris** (étoile sur chaque carte) et **Nouveaux** (badge tant qu'on n'y a pas joué).
+- Filtre **Joueurs** : n'affiche que les jeux jouables au nombre choisi.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.
