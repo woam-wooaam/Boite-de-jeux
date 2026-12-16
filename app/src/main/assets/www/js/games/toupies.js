@@ -73,6 +73,8 @@
     });
   }
   const statsOf = (s, i) => s.mode === 'arenes' ? (FIGHTERS[s.pick[i]] || FIGHTERS[0]) : CLASSIC;
+  // vitesse de la flèche : plus le lutteur est rapide, plus elle tourne vite
+  const spinOf = (s, i) => s.mode === 'arenes' ? SPIN * U.clamp((FIGHTERS[s.pick[i]] || FIGHTERS[0]).a / 1.1, 0.7, 1.35) : SPIN;
 
   function newRound(s, now) {
     const n = s.players.length;
@@ -127,7 +129,7 @@
       const ice = inZone(A.ice, a.x, a.y, k), mud = inZone(A.mud, a.x, a.y, k);
       const acc = ACC * F.a * (a.turbo > now ? 1.6 : 1) * (mud ? 0.7 : 1) * (ice ? 0.6 : 1);
       if (s.joy) { a.vx += a.in[0] * acc * DT; a.vy += a.in[1] * acc * DT; if (a.in[0] || a.in[1]) a.ang = Math.atan2(a.in[1], a.in[0]); }
-      else a.ang += SPIN * a.dir * DT;
+      else a.ang += spinOf(s, i) * a.dir * DT;
       // tapis roulants
       for (const B of A.belt || []) if (inPrim(B, a.x / k, a.y / k)) { a.vx += B.dir[0] * 0.9 * DT; a.vy += B.dir[1] * 0.9 * DT; }
       // accélérateurs
@@ -292,16 +294,18 @@
       if (dx * ox + dy * oy > thr && Math.random() < chance) { const nx = a.x + dx * 0.5, ny = a.y + dy * 0.5; if (Math.hypot(nx, ny) < s.R * 0.95 || bd < 0.4) dash(s, i, now); }
       return;
     }
+    // une flèche rapide est plus dure à viser : le robot rate plus souvent le bon moment
+    const hard = SPIN / spinOf(s, i);
     // sauvetage : en danger et flèche vers un endroit sûr
     if (!safeAt(s, i, a.x, a.y) || !safeAt(s, i, a.x + a.vx * 0.3, a.y + a.vy * 0.3)) {
       const h = safePoint(s, i, a.x, a.y), hx = h[0] - a.x, hy = h[1] - a.y, hn = Math.hypot(hx, hy) || 1;
-      if ((dx * hx + dy * hy) / hn > 0.9) return dash(s, i, now);
+      if ((dx * hx + dy * hy) / hn > 0.9 && Math.random() < Math.min(1.25, hard * hard)) return dash(s, i, now);
     }
     if (!best) return;
     const ox = (best.x - a.x) / bd, oy = (best.y - a.y) / bd;
     const aim = dx * ox + dy * oy;
     const thr = lvl === '3' ? 0.96 : lvl === '2' ? 0.93 : 0.85;
-    const chance = lvl === '3' ? 0.5 : lvl === '2' ? 0.3 : 0.15;
+    const chance = (lvl === '3' ? 0.5 : lvl === '2' ? 0.3 : 0.15) * Math.min(1.25, hard * hard);
     if (aim > thr && Math.random() < chance) {
       const tr = travel(s, i, a.x, a.y) * 0.85;
       if (pathSafe(s, i, a.x, a.y, dx, dy, tr) || (bd < 0.4 && pathSafe(s, i, a.x, a.y, dx, dy, tr * 0.5))) dash(s, i, now);
@@ -345,7 +349,7 @@
     rules: '<p><b>But :</b> pousse les autres <b>hors de l\'arène</b> sans tomber toi-même. Le dernier debout gagne la manche.</p>' +
       '<p><b>Un bouton :</b> une <b>flèche tourne</b> autour de toi ; appuie pour foncer dans sa direction (elle change de sens après chaque élan).<br><b>Joystick :</b> déplace-toi avec le joystick, et appuie sur <b>Foncer</b> pour un coup d\'élan (il se recharge).</p>' +
       '<p><b>Mode Classique :</b> des toupies sur un dohyo qui rétrécit.</p>' +
-      '<p><b>Mode Arènes et lutteurs :</b> choisis ton lutteur — <b>Taro</b> l\'équilibré, <b>Kenji</b> le poids lourd, <b>Yuki</b> la poids plume (rapide mais légère), <b>Boing</b> le ressort (rebondit fort), <b>Roc</b> le tank (lent mais presque impossible à bouger). Une arène différente à chaque manche : ring carré avec piliers, anneau avec accélérateurs, huit avec glace et boue, manège qui tourne, moulin à bras tournant, îlots reliés par des ponts, patinoire avec tapis roulants. Bonus : 💪 deux élans surpuissants, 🍙 géant et lourd, ⚡ turbo. Après 25 secondes, l\'arène rétrécit !</p>',
+      '<p><b>Mode Arènes et lutteurs :</b> choisis ton lutteur — <b>Taro</b> l\'équilibré, <b>Kenji</b> le poids lourd, <b>Yuki</b> la poids plume (rapide mais légère), <b>Boing</b> le ressort (rebondit fort), <b>Roc</b> le tank (lent mais presque impossible à bouger). Avec un bouton, la flèche tourne plus vite autour des lutteurs rapides et plus lentement autour des lourds. Une arène différente à chaque manche : ring carré avec piliers, anneau avec accélérateurs, huit avec glace et boue, manège qui tourne, moulin à bras tournant, îlots reliés par des ponts, patinoire avec tapis roulants. Bonus : 💪 deux élans surpuissants, 🍙 géant et lourd, ⚡ turbo. Après 25 secondes, l\'arène rétrécit !</p>',
     init(players, o, now) {
       now = now || Date.now();
       const mode = o.mode === 'arenes' ? 'arenes' : 'classique';
@@ -611,7 +615,7 @@
           const F = statsOf(st, i), big = t.big > st.now ? 1.45 : 1;
           const X = cx + x * sc, Y = cx + y * sc, r = F.r * big * sc * scale;
           const col = st.players[i].color;
-          const ang = st.joy ? t.ang : t.ang + SPIN * t.dir * dt;
+          const ang = st.joy ? t.ang : t.ang + spinOf(st, i) * t.dir * dt;
           if (st.mode === 'arenes') {
             if (t.turbo > st.now) { ctx.beginPath(); ctx.arc(X, Y, r * 1.35, 0, 7); ctx.fillStyle = '#ffd60a55'; ctx.fill(); }
             if (t.pw > 0) { ctx.beginPath(); ctx.arc(X, Y, r * 1.25, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = '#ff006e'; ctx.stroke(); }
