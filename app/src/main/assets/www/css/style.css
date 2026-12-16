@@ -195,6 +195,30 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .ttt-grid.my .ttt-cell:not(:disabled):active { transform: scale(.94); }
 .ttt-cell.last span { animation: popin .3s cubic-bezier(.3, 1.6, .5, 1); }
 .ttt-cell.win { background: #ffffff55; animation: pulse 1s infinite; }
+/* Morpion : ardoise et craie */
+.slate { position: relative; padding: 4.2%; padding-bottom: 7%; border-radius: 16px; margin: 0 auto;
+  background: linear-gradient(90deg, #00000022, #0000 12%, #0000 88%, #00000022), repeating-linear-gradient(8deg, #a0653a 0 7px, #8e5631 7px 11px, #a86c3f 11px 19px), #9a5f36;
+  box-shadow: 0 10px 26px #0007, inset 0 0 0 2px #00000030, inset 0 3px 0 #ffffff30; }
+.slate-in { position: relative; border-radius: 6px; padding: 2.5%; overflow: hidden;
+  background: radial-gradient(ellipse at 30% 20%, #3f4d47 0%, #2d3934 55%, #26302c 100%);
+  box-shadow: inset 0 0 18px #000a, inset 0 0 0 2px #0006; }
+.slate-in::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: screen;
+  background: radial-gradient(circle at 18% 72%, #ffffff10 0 14%, #0000 30%), radial-gradient(circle at 76% 30%, #ffffff0c 0 12%, #0000 28%); }
+.slate-lines, .slate-win { position: absolute; inset: 2.5%; width: 95%; height: 95%; pointer-events: none; }
+.slate-win { z-index: 2; }
+.ttt-grid.chalk { position: relative; width: 100%; gap: 0; z-index: 1; }
+.ttt-grid.chalk .ttt-cell { background: transparent; border-radius: 0; }
+.ttt-grid.chalk.my .ttt-cell:not(:disabled):hover, .ttt-grid.chalk.my .ttt-cell:not(:disabled):active { background: #ffffff0d; }
+.ttt-grid.chalk .ttt-cell.win { background: transparent; animation: none; }
+.ttt-grid.chalk .ttt-cell.win .chalk-sym { animation: chalkglow 1.2s ease-in-out infinite; }
+.chalk-sym { width: 80%; height: 80%; overflow: visible; }
+.chalk-sym .draw, .slate-win .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chalkdraw .32s ease-out forwards; }
+@keyframes chalkdraw { to { stroke-dashoffset: 0; } }
+@keyframes chalkglow { 50% { transform: scale(1.08); filter: drop-shadow(0 0 6px #ffffffaa); } }
+.slate-ledge { position: absolute; left: 6%; right: 6%; bottom: 1.6%; height: 3.6%; }
+.chalk-stick { position: absolute; left: 8%; bottom: 0; width: 14%; height: 100%; min-height: 6px; border-radius: 3px; background: linear-gradient(#fffef6, #d9d6c8); box-shadow: 0 2px 2px #0005; transform: rotate(-3deg); }
+.chalk-stick.b { left: 26%; width: 9%; background: linear-gradient(#ffe3ec, #e4b9c7); transform: rotate(4deg); }
+.slate-sponge { position: absolute; right: 6%; bottom: 0; width: 18%; height: 170%; min-height: 10px; border-radius: 4px; background: linear-gradient(#3f5fae 0 45%, #f0d9a8 45%); box-shadow: 0 2px 3px #0006; }
 
 /* ---------- Bataille navale ---------- */
 .bn-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; justify-content: center; }
@@ -265,8 +289,10 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 /* ---------- Points et carrés ---------- */
 .pt-wrap { width: min(94vw, 62vh, 560px); }
 .pt-svg { width: 100%; height: auto; display: block; }
-.pt-svg.my .pt-line.free:hover .vis { stroke: #ffffff66; }
-.pt-line.last .vis { animation: blink .5s 3; }
+.pt-page { border-radius: 4px 10px 10px 4px; overflow: hidden; transform: rotate(-.6deg); box-shadow: 0 1px 0 #e6e2d3, 0 3px 0 #f4f1e6, 0 5px 0 #dcd7c6, 0 12px 26px #0006; }
+.pt-svg.my .pt-line.free:hover .vis, .pt-svg.my .pt-line.free:active .vis { stroke-opacity: .55; stroke-dasharray: none; stroke-width: 5; }
+.pt-line .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: chalkdraw .3s ease-out forwards; }
+.pt-init { font-family: 'Caveat', 'Patrick Hand', cursive; font-weight: 700; font-size: 40px; }
 @keyframes blink { 50% { opacity: .3; } }
 
 /* ---------- Memory ---------- */
@@ -336,13 +362,46 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .up-msg { margin: 0; min-height: 1.2em; font-weight: 700; }
 
 /* ---------- Puissance 4 ---------- */
-.p4-grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 4px; padding: 8px; border-radius: 18px; background: linear-gradient(180deg, #2f6fe0, #1d4fb8); box-shadow: 0 8px 0 #12357c, 0 14px 30px #0007; width: min(94vw, calc(58vh * var(--cols) / var(--rows)), 620px); }
-.p4-col { display: grid; grid-template-rows: repeat(var(--rows), 1fr); gap: 4px; padding: 2px; border-radius: 12px; }
-.p4-grid.my .p4-col:not(:disabled):hover, .p4-grid.my .p4-col:not(:disabled):active { background: color-mix(in srgb, var(--pc) 30%, transparent); }
-.p4-hole { aspect-ratio: 1; border-radius: 50%; background: #0d2a66; box-shadow: inset 0 4px 6px #0008; position: relative; overflow: hidden; }
-.p4-tok { position: absolute; inset: 6%; border-radius: 50%; box-shadow: inset 0 -4px 0 #0003, inset 0 3px 0 #fff5; }
-.p4-tok.drop { animation: p4drop .35s cubic-bezier(.5, 0, .7, 1.4); }
-.p4-tok.win { animation: pulse .8s infinite; box-shadow: 0 0 0 3px #fff, inset 0 -4px 0 #0003; }
+/* Puissance 4 : jeu en bois */
+.p4-wood { position: relative; isolation: isolate; width: min(94vw, calc(56vh * var(--cols) / (var(--rows) + 1.3)), 620px); padding: 0 3.2% 4.5%; margin: 0 auto 10px; }
+.p4-rail { height: 0; padding-bottom: calc(100% / var(--cols) * .95); border-radius: 10px 10px 0 0;
+  background: linear-gradient(#0000 58%, #b47c46 58% 74%, #1e1006 74% 84%, #a87241 84%), repeating-linear-gradient(90deg, #0000 0 12px, #00000010 12px 14px); }
+.p4-field { position: relative; aspect-ratio: calc(var(--cols)) / calc(var(--rows)); border-radius: 0 0 10px 10px; }
+.p4-back { position: absolute; inset: 0; background: linear-gradient(#2a170a, #3b2412); border-radius: inherit; }
+.p4-tok { position: absolute; width: calc(100% / var(--cols)); height: calc(100% / var(--rows)); display: grid; place-items: center; }
+.p4-slide, .p4-fall { display: grid; place-items: center; width: 100%; height: 100%; }
+.p4-disc { display: block; width: 84%; height: 84%; border-radius: 50%; position: relative; box-shadow: inset 0 0 0 2px #0000002e, inset 0 -3px 4px #0004, inset 0 3px 3px #fff4; }
+.p4-disc::after { content: ''; position: absolute; inset: 24%; border-radius: 50%; box-shadow: inset 0 1px 2px #0005, 0 1px 0 #fff3; }
+.p4-slide { animation: p4slide .2s ease-in-out both; }
+.p4-fall { animation: p4fall .4s both; }
+@keyframes p4slide { from { transform: translateX(calc(var(--dx) * 100%)); } }
+@keyframes p4fall {
+  0% { transform: translateY(calc(-100% * (var(--y) + 1.05))); animation-timing-function: cubic-bezier(.45, 0, 1, .6); }
+  72% { transform: translateY(0); animation-timing-function: ease-out; }
+  84% { transform: translateY(-11%); animation-timing-function: ease-in; }
+  100% { transform: translateY(0); } }
+.p4-tok.win .p4-disc { animation: p4win 1s .6s ease-in-out infinite; }
+@keyframes p4win { 50% { transform: scale(1.1); box-shadow: 0 0 0 3px #fff8e1, 0 0 14px #fff8e1, inset 0 -3px 4px #0004; } }
+/* la planche percée : bois, cernes, ombres autour des trous */
+.p4-front { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(closest-side, #0000 74%, #0008 77%, #0003 84%, #0000 92%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
+    radial-gradient(closest-side, #0000 82%, #ffffff22 86%, #0000 95%) 0 1px / calc(100% / var(--cols)) calc(100% / var(--rows)),
+    repeating-linear-gradient(1.2deg, #0000 0 7px, #5a32140f 7px 9px, #0000 9px 15px, #ffffff0a 15px 16px),
+    repeating-linear-gradient(-.8deg, #0000 0 23px, #4a280f14 23px 26px),
+    linear-gradient(90deg, #b9824c, #cf9a62 30%, #c08850 60%, #b47c46);
+  -webkit-mask: radial-gradient(closest-side, #0000 76%, #000 77.5%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
+          mask: radial-gradient(closest-side, #0000 76%, #000 77.5%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
+  box-shadow: inset 0 0 0 3px #7a4a22; }
+.p4-wood::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% / var(--cols) * .5); bottom: 3%; border-radius: 14px; z-index: -1;
+  background: repeating-linear-gradient(90deg, #8e5a2c 0 6px, #81502a 6px 9px), #8b5a2b; box-shadow: 0 10px 24px #0007, inset 0 2px 0 #ffffff30, inset 0 -4px 0 #0003; }
+.p4-cols { position: absolute; left: 3.2%; right: 3.2%; top: 0; bottom: 4.5%; display: grid; grid-template-columns: repeat(var(--cols), 1fr); }
+.p4-col { position: relative; border: 0; background: none; padding: 0; border-radius: 10px; }
+.p4-ghost { position: absolute; left: 8%; right: 8%; top: 0; aspect-ratio: 1; border-radius: 50%; opacity: 0; transition: opacity .12s, transform .12s; box-shadow: inset 0 0 0 2px #0003, 0 3px 4px #0005; transform: translateY(-15%); }
+.p4-wood.my .p4-col:not(:disabled):hover .p4-ghost, .p4-wood.my .p4-col:not(:disabled):active .p4-ghost { opacity: .95; transform: none; }
+.p4-wood.my .p4-col:not(:disabled):hover, .p4-wood.my .p4-col:not(:disabled):active { background: linear-gradient(#0000 calc(100% / (var(--rows) + 1)), color-mix(in srgb, var(--pc) 16%, #0000)); }
+.p4-foot { position: absolute; bottom: 0; width: 16%; height: 6%; background: linear-gradient(#7a4a22, #5c3518); border-radius: 4px 4px 8px 8px; box-shadow: 0 4px 8px #0006; }
+.p4-foot.l { left: 2%; } .p4-foot.r { right: 2%; }
 @keyframes p4drop { from { transform: translateY(calc(-110% * (var(--y) + 1))); } }
 .p4-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; box-shadow: 0 0 0 2px #fff6; }
 

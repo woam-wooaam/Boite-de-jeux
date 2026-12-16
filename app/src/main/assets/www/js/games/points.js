@@ -81,30 +81,60 @@
     render(root, s, v) {
       root.innerHTML = '';
       const my = canPlay(s, v, s.turn);
-      const G = 60, pad = 18, W = s.W, H = s.H;
-      const svg = U.svg('svg', { viewBox: `0 0 ${W * G + pad * 2} ${H * G + pad * 2}`, class: 'pt-svg' + (my ? ' my' : '') });
-      const col = p => s.players[p].color;
-      // carrés
+      const G = 60, pad = 34, W = s.W, H = s.H, VW = W * G + pad * 2, VH = H * G + pad * 2;
+      const svg = U.svg('svg', { viewBox: `0 0 ${VW} ${VH}`, class: 'pt-svg' + (my ? ' my' : '') });
+      const ink = p => mixHex(s.players[p].color, '#1b1f4a', 0.28);
+      // la page : petits carreaux bleus, marge rouge, trous de classeur
+      const defs = U.svg('defs');
+      const grid = U.svg('pattern', { id: 'pt-sq', width: 15, height: 15, patternUnits: 'userSpaceOnUse', x: pad, y: pad });
+      grid.append(U.svg('path', { d: 'M15 0H0V15', fill: 'none', stroke: '#8fb8e3', 'stroke-width': 0.9, opacity: 0.75 }));
+      defs.append(grid);
+      s.players.forEach((_, p) => {
+        const h = U.svg('pattern', { id: 'pt-h' + p, width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(' + [45, -45, 30, -30][p % 4] + ')' });
+        h.append(U.svg('line', { x1: 0, y1: 3.5, x2: 7, y2: 3.5, stroke: s.players[p].color, 'stroke-width': 2.6, opacity: 0.55 }));
+        defs.append(h);
+      });
+      svg.append(defs);
+      svg.append(U.svg('rect', { x: 0, y: 0, width: VW, height: VH, fill: '#fdfcf6' }));
+      svg.append(U.svg('rect', { x: 0, y: 0, width: VW, height: VH, fill: 'url(#pt-sq)' }));
+      svg.append(U.svg('line', { x1: 15, y1: 0, x2: 15, y2: VH, stroke: '#e0413a', 'stroke-width': 1.6, opacity: 0.7 }));
+      for (let k = 0; k < 3; k++) svg.append(U.svg('circle', { cx: 7, cy: VH * (0.2 + k * 0.3), r: 4.2, fill: '#2a2550', opacity: 0.18 }));
+      // carrés gagnés : hachures au crayon de couleur et initiale écrite à la main
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const o = s.boxes[y * W + x];
         if (o == null) continue;
-        svg.append(U.svg('rect', { x: pad + x * G + 3, y: pad + y * G + 3, width: G - 6, height: G - 6, rx: 8, fill: col(o), opacity: 0.35 }));
-        const t = U.svg('text', { x: pad + x * G + G / 2, y: pad + y * G + G / 2 + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': 28 });
-        t.textContent = s.players[o].avatar; svg.append(t);
+        const x0 = pad + x * G, y0 = pad + y * G, w = wob(y * W + x, 1);
+        svg.append(U.svg('rect', { x: x0 + 6, y: y0 + 6, width: G - 12, height: G - 12, fill: 'url(#pt-h' + o + ')', transform: `rotate(${(w * 2).toFixed(1)} ${x0 + G / 2} ${y0 + G / 2})` }));
+        const t = U.svg('text', { x: x0 + G / 2, y: y0 + G / 2 + 3, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'pt-init', fill: ink(o), transform: `rotate(${(w * 9).toFixed(1)} ${x0 + G / 2} ${y0 + G / 2})` });
+        t.textContent = (s.players[o].name || '?').trim().charAt(0).toUpperCase(); svg.append(t);
       }
+      // traits au feutre (un peu tremblés), cases libres en pointillés de crayon
       const line = (k, i, x1, y1, x2, y2) => {
         const o = s[k][i], last = s.last && s.last.k === k && s.last.i === i;
         const g = U.svg('g', { class: 'pt-line' + (o == null ? ' free' : '') + (last ? ' last' : '') });
-        g.append(U.svg('line', { x1, y1, x2, y2, class: 'vis', stroke: o == null ? 'rgba(255,255,255,.13)' : col(o), 'stroke-width': o == null ? 6 : 9, 'stroke-linecap': 'round', 'stroke-dasharray': o == null ? '2 10' : null }));
-        if (o == null && my) {
-          g.append(U.svg('line', { x1, y1, x2, y2, stroke: 'transparent', 'stroke-width': 34, 'pointer-events': 'stroke', onclick: () => v.send(s.turn, { k, i }) }));
+        if (o == null) g.append(U.svg('line', { x1, y1, x2, y2, class: 'vis', stroke: '#23307a', 'stroke-opacity': my ? 0.16 : 0.08, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '1 7' }));
+        else {
+          const seed = (k === 'h' ? 0 : 999) + i, nx = (y2 - y1) / G, ny = (x1 - x2) / G, b = wob(seed, 2) * 2.2;
+          const mx = (x1 + x2) / 2 + nx * b, my2 = (y1 + y2) / 2 + ny * b;
+          g.append(U.svg('path', { d: `M${x1 + wob(seed, 3)} ${y1 + wob(seed, 4)} Q${mx.toFixed(1)} ${my2.toFixed(1)} ${x2 + wob(seed, 5)} ${y2 + wob(seed, 6)}`, class: 'vis' + (last ? ' draw' : ''), pathLength: 1, fill: 'none', stroke: ink(o), 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.92 }));
         }
+        if (o == null && my) g.append(U.svg('line', { x1, y1, x2, y2, stroke: 'transparent', 'stroke-width': 34, 'pointer-events': 'stroke', onclick: () => v.send(s.turn, { k, i }) }));
         svg.append(g);
       };
       for (let y = 0; y <= H; y++) for (let x = 0; x < W; x++) line('h', y * W + x, pad + x * G, pad + y * G, pad + (x + 1) * G, pad + y * G);
       for (let y = 0; y < H; y++) for (let x = 0; x <= W; x++) line('v', y * (W + 1) + x, pad + x * G, pad + y * G, pad + x * G, pad + (y + 1) * G);
-      for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) svg.append(U.svg('circle', { cx: pad + x * G, cy: pad + y * G, r: 7, fill: '#fff' }));
-      root.append(U.h('div.pt-wrap', null, svg));
+      // points à l'encre, pas tout à fait ronds
+      for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) {
+        const k = y * (W + 1) + x;
+        svg.append(U.svg('ellipse', { cx: pad + x * G + wob(k, 7) * 0.8, cy: pad + y * G + wob(k, 8) * 0.8, rx: 5.2 + wob(k, 9) * 0.6, ry: 4.6 + wob(k, 10) * 0.6, fill: '#23307a', transform: `rotate(${(wob(k, 11) * 40).toFixed(0)} ${pad + x * G} ${pad + y * G})` }));
+      }
+      root.append(U.h('div.pt-wrap', null, U.h('div.pt-page', null, svg)));
     },
   });
+
+  const wob = (seed, k) => { const x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  function mixHex(a, b, t) {
+    const c = h => [1, 3, 5].map(k => parseInt(h.substr(k, 2), 16)), A = c(a), B = c(b);
+    return 'rgb(' + A.map((v, k) => Math.round(v * (1 - t) + B[k] * t)).join(',') + ')';
+  }
 })();

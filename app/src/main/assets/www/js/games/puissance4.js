@@ -105,21 +105,38 @@
     status(s, v) { return turnStatus(s, v, '<span class="p4-dot" style="background:' + s.players[s.turn].color + '"></span>'); },
     render(root, s, v) {
       root.innerHTML = '';
-      const my = canPlay(s, v, s.turn);
-      const grid = U.h('div.p4-grid' + (my ? '.my' : ''));
-      grid.style.setProperty('--cols', s.W); grid.style.setProperty('--rows', s.H);
-      for (let c = 0; c < s.W; c++) {
-        const full = drop(s.board, s.W, s.H, c) < 0;
-        const col = U.h('button.p4-col', { disabled: !my || full, onclick: () => v.send(s.turn, { c }), style: { '--pc': s.players[s.turn].color } });
-        for (let y = 0; y < s.H; y++) {
-          const i = y * s.W + c, o = s.board[i];
-          const hole = U.h('span.p4-hole');
-          if (o != null) hole.append(U.h('i.p4-tok' + (i === s.last ? '.drop' : '') + (s.line && s.line.includes(i) ? '.win' : ''), { style: { background: s.players[o].color, '--y': y } }));
-          col.append(hole);
+      const my = canPlay(s, v, s.turn), { W, H } = s;
+      const box = U.h('div.p4-wood' + (my ? '.my' : ''), { style: { '--cols': W, '--rows': H, '--pc': s.players[s.turn].color } });
+      // jetons, derrière la planche : on ne les voit qu'à travers les trous
+      const field = U.h('div.p4-field');
+      field.append(U.h('div.p4-back'));
+      s.board.forEach((o, i) => {
+        if (o == null) return;
+        const c = i % W, y = (i / W) | 0, fresh = i === s.last;
+        const disc = U.h('i.p4-disc', { style: woodDisc(s.players[o].color) });
+        let el = disc;
+        if (fresh) {
+          // il glisse sur le rail du haut jusqu'à sa colonne, puis tombe et rebondit
+          const dx = (W - 1) / 2 - c, tx = Math.min(0.4, 0.1 + Math.abs(dx) * 0.05), ty = 0.16 + Math.sqrt(y + 1.3) * 0.13;
+          el = U.h('span.p4-slide', { style: { '--dx': dx, animationDuration: tx + 's' } },
+            U.h('span.p4-fall', { style: { '--y': y, animationDuration: ty + 's', animationDelay: tx + 's' } }, disc));
         }
-        grid.append(col);
+        field.append(U.h('span.p4-tok' + (fresh ? '.fresh' : '') + (s.line && s.line.includes(i) ? '.win' : ''), { style: { left: (c * 100 / W) + '%', top: (y * 100 / H) + '%' } }, el));
+      });
+      field.append(U.h('div.p4-front'));
+      // colonnes à toucher (avec un jeton fantôme sur le rail)
+      const cols = U.h('div.p4-cols');
+      for (let c = 0; c < W; c++) {
+        const full = drop(s.board, W, H, c) < 0;
+        cols.append(U.h('button.p4-col', { disabled: !my || full, 'aria-label': 'Colonne ' + (c + 1), onclick: () => v.send(s.turn, { c }) }, U.h('i.p4-ghost', { style: woodDisc(s.players[s.turn].color) })));
       }
-      root.append(grid);
+      box.append(U.h('div.p4-rail'), field, cols, U.h('div.p4-foot.l'), U.h('div.p4-foot.r'));
+      root.append(box);
     },
   });
+
+  // un jeton en bois teinté : cernes du bois, bord biseauté
+  function woodDisc(col) {
+    return { background: 'repeating-radial-gradient(circle at 42% 38%, #ffffff12 0 1.5px, #0000 1.5px 4px, #00000010 4px 5px), radial-gradient(circle at 34% 28%, color-mix(in srgb, ' + col + ' 60%, #fff), ' + col + ' 55%, color-mix(in srgb, ' + col + ' 70%, #000))' };
+  }
 })();
