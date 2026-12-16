@@ -129,6 +129,20 @@ function tourOrderBlock(st, onChange) {
       U.h('button.seg-b' + (st.shuffle === v ? '.on' : ''), { onclick: () => { st.shuffle = v; Sfx.play('tap'); onChange(); } }, l))));
 }
 
+/* Décor « tournoi » sur les écrans de menu (papier doré, étoiles, bandeau) */
+function tourTheme(on) { document.body.classList.toggle('tour-on', !!on); }
+
+/* Ce que voient les invités pendant que l'hôte prépare le tournoi */
+function tourPrepBlock(s, tp) {
+  const games = (tp.games || []).filter(id => GAMES[id]);
+  s.append(U.h('div.tp-card', null,
+    U.h('div.tp-cup', null, '🏆'),
+    U.h('div.tp-t', null, 'L\'hôte prépare un tournoi !'),
+    U.h('div.tp-s', null, games.length ? tourSummary({ n: tp.n, shuffle: tp.shuffle, games }) : 'Il choisit les jeux…'),
+    games.length ? U.h('div.tp-games', null, games.map(id => U.h('span.tp-g', { style: { '--gc': GAMES[id].color } }, ICONS.el(id, 26), U.h('span', null, GAMES[id].name)))) : null));
+  s.append(U.h('div.waiting', null, U.h('span.dots', null, '⏳'), ' Le tournoi commence dès que l\'hôte le lance.'));
+}
+
 function tourSummary(st) {
   const k = st.games.length;
   if (!k) return '👉 Touche les jeux du tournoi (au moins un).';
@@ -152,6 +166,7 @@ function tourSetup() {
     if (st.humans + st.bots < 2) st.bots = 2 - st.humans;
     const total = st.humans + st.bots;
     s.innerHTML = '';
+    tourTheme(true);
     s.append(header('Tournoi', home));
     if (saved && !saved.done && saved.local) {
       s.append(U.h('button.menu-btn.c4.tr-resume', { onclick: () => { Sfx.play('tap'); tourIntro(saved); } },
@@ -211,6 +226,7 @@ function tourIntro(t) {
   if (id === 'exagere' && window.loadExagere) window.loadExagere();
   const draw = () => {
     s.innerHTML = '';
+    tourTheme(true);
     s.append(header('Tournoi', quit));
     s.append(Tour.nextCard(t));
     s.append(U.h('button.btn.big.play', { onclick: () => {
@@ -255,6 +271,7 @@ function tourPlay(t, opts) {
 function tourFinal(t) {
   stopAll();
   const s = screen('tour', tourSetup);
+  tourTheme(true);
   s.append(header('Tournoi terminé', home));
   s.append(Tour.podiumEl(t), U.h('h3', null, 'Classement final'), Tour.standingsEl(t));
   s.append(U.h('div.tr-end-btns', null,
@@ -273,20 +290,32 @@ function tourKey(p) { return p.bot ? 'b:' + p.name : 'c:' + p.cid; }
 function hostTourSetup() {
   const L = App.lobby; if (!L) return home();
   const st = Object.assign({ n: 5, shuffle: false, games: [] }, Store.get('tourSalon', {}));
-  const back = () => renderHostLobby();
+  st.games = st.games.filter(id => GAMES[id]);
+  // les autres joueurs voient que l'hôte prépare un tournoi (et ne peuvent plus voter pendant ce temps)
+  const share = () => { L.tourPrep = { n: st.n, shuffle: st.shuffle, games: st.games.slice() }; hostBroadcastLobby(); };
+  const back = () => { L.tourPrep = null; hostBroadcastLobby(); renderHostLobby(); };
   const s = screen('tour-setup', back);
+  tourTheme(true);
+  share();
   const draw = () => {
     const total = L.players.length;
     s.innerHTML = '';
     s.append(header('Tournoi du salon', back));
-    s.append(U.h('p.tagline', null, total + ' joueurs dans le salon : ' + L.players.map(p => p.avatar).join(' ') + '. Ajoute des robots dans le salon avant de lancer si tu veux.'));
+    s.append(U.h('p.tagline', null, total + ' joueur' + (total > 1 ? 's' : '') + ' dans le salon : ' + L.players.map(p => p.avatar).join(' ')));
+    if (total < 4) s.append(U.h('button.btn.alt.small-btn', { onclick: () => {
+      const used = L.players.filter(p => p.bot).map(p => p.name);
+      L.players.push({ cid: null, name: BOT_NAMES.find(n => !used.includes(n)) || 'Robot', avatar: '🤖', bot: true });
+      Sfx.play('tap'); hostBroadcastLobby(); draw();
+    } }, '+ Ajouter un robot'));
+    s.append(U.h('p.tp-note', null, '👀 Les autres joueurs voient que tu prépares un tournoi.'));
     if (total < 2) { s.append(U.h('p.note', null, 'Il faut au moins 2 joueurs (ajoute un robot).')); return; }
     const info = U.h('p.tr-sum'), go = U.h('button.btn.big.play', null, '🏆 Lancer le tournoi');
-    const refresh = () => { info.textContent = tourSummary(st); go.disabled = !st.games.length; Store.set('tourSalon', st); };
+    const refresh = () => { info.textContent = tourSummary(st); go.disabled = !st.games.length; Store.set('tourSalon', st); share(); };
     s.append(tourCountBlock(st, refresh), tourOrderBlock(st, refresh));
     s.append(U.h('h3', null, 'Jeux du tournoi'), tourGamePicker(st.games, total, refresh), info, go);
     go.onclick = () => {
       if (!st.games.length) return;
+      L.tourPrep = null;
       L.tour = Tour.create(L.players.map(p => ({ key: tourKey(p), name: p.name, avatar: p.avatar, bot: p.bot })), st.games, st.n, st.shuffle);
       L.gameId = Tour.current(L.tour); L.opts = {}; L.drawn = null;
       const id0 = L.gameId; if (id0 === 'quiz' && window.loadQuiz) window.loadQuiz(); if (id0 === 'exagere' && window.loadExagere) window.loadExagere(); if (id0 === 'mots' && window.loadMots) window.loadMots();

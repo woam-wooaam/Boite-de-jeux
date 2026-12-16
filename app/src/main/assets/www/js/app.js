@@ -30,6 +30,7 @@ function screen(cls, back) {
   const s = U.h('div.screen.' + cls);
   App.root.append(s);
   App.root.scrollTop = 0;
+  document.body.classList.remove('tour-on');   // décor tournoi : remis par les écrans du tournoi
   if (same && (keep || keepDoc)) requestAnimationFrame(() => { App.root.scrollTop = keep; if (document.scrollingElement) document.scrollingElement.scrollTop = keepDoc; });
   return s;
 }
@@ -510,6 +511,7 @@ function startHosting(room, r) {
           net.send(cid, { t: 'state', s: App.session.state });
         } else renderHostLobby();
       } else if (m.t === 'vote') {
+        if (L.tour || L.tourPrep) return;   // pas de vote pendant un tournoi ou sa préparation
         const pl = L.players.find(p => p.cid === cid);
         if (!pl || (m.gameId && !GAMES[m.gameId])) return;
         pl.vote = GAMES[m.gameId] ? m.gameId : undefined;
@@ -527,7 +529,7 @@ function startHosting(room, r) {
 
 function hostBroadcastLobby() {
   const L = App.lobby; if (!L || !App.net) return;
-  App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, tour: L.tour || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
+  App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, tour: L.tour || null, tourPrep: L.tourPrep || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
 /* Comment rejoindre : appli, adresse, QR code pour le navigateur, conseils point d'accès */
@@ -590,6 +592,7 @@ function lobbyView(s, L, isHost, myCid, onVote) {
     }, '+ Ajouter un robot'));
   }
 
+  if (L.tourPrep && !isHost) { tourPrepBlock(s, L.tourPrep); return; }
   if (L.tour) { tourLobbyBlock(s, L, isHost); return; }
   if (isHost) s.append(U.h('button.btn.ghost.small-btn.tr-open', { onclick: () => { Sfx.play('tap'); hostTourSetup(); } }, '🏆 Organiser un tournoi'));
 
@@ -632,6 +635,8 @@ function lobbyView(s, L, isHost, myCid, onVote) {
 
 function renderHostLobby() {
   const L = App.lobby; if (!L) return;
+  // l'hôte prépare un tournoi : on reste sur cet écran (il se met à jour si quelqu'un arrive ou part)
+  if (L.tourPrep && !L.inGame) return hostTourSetup();
   if (!L.tour && !L.players[0].vote && !L.drawn) {
     const pool = votePool(L), uniq = [...new Set(pool)];
     if (uniq.length === 1 && L.gameId !== uniq[0]) { L.gameId = uniq[0]; L.opts = {}; setTimeout(hostBroadcastLobby, 0); }
@@ -642,6 +647,7 @@ function renderHostLobby() {
     : async () => { if (await ask('Fermer le salon ? Tout le monde sera déconnecté.', 'Fermer')) { stopAll(); home(); } };
   const s = screen('lobby', leave);
   s.append(header('Salon', leave));
+  tourTheme(!!L.tour);
   lobbyView(s, L, true, 0, (id) => {
     L.players[0].vote = id || undefined;
     if (id && !L.drawn) { L.gameId = id; L.opts = {}; Store.set('lobbyGame', id); }
@@ -836,6 +842,7 @@ function clientSession(makeNet, label, cfg) {
           C.view = null; App.view = null;
           const sc = screen('lobby', leave);
           sc.append(header(m.online ? 'Partie en ligne' : 'Salon', leave));
+          tourTheme(!!(m.tour || m.tourPrep));
           lobbyView(sc, m, false, C.cid, (id) => net.send({ t: 'vote', gameId: id }));
         }
       } else if (m.t === 'draw') {

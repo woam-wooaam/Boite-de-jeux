@@ -1484,3 +1484,22 @@ body.paper {
 .gfav.on { color: #f2a900; text-shadow: 0 1px 0 #23307a55; }
 .gnew { position: absolute; top: 4px; left: -4px; background: var(--red, #e0413a); color: #fff; font-family: 'Patrick Hand', cursive; font-size: 15px; padding: 0 8px; transform: rotate(-6deg); z-index: 2; box-shadow: 0 2px 0 #0003; }
 .pick-body .game-grid .gwrap { min-width: 0; }
+
+/* Décor « tournoi » : papier doré, étoiles, bandeau dans le coin */
+body.paper.tour-on {
+  --paperc: #fff5d6;
+  background-image:
+    radial-gradient(ellipse 120% 60% at 50% -10%, #ffcf4d66, #0000 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23e0a100' opacity='.22'%3E%3Cpath d='M20 8l3 7 7 .5-5.5 4.5 2 7-6.5-4-6.5 4 2-7L10 15.5l7-.5z'/%3E%3Cpath d='M86 64l2 4.6 4.8.4-3.7 3 1.3 4.7-4.4-2.7-4.4 2.7 1.3-4.7-3.7-3 4.8-.4z'/%3E%3Ccircle cx='70' cy='18' r='2'/%3E%3Ccircle cx='28' cy='92' r='2.5'/%3E%3Ccircle cx='104' cy='104' r='1.6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(90deg, transparent 26px, #d4a017 26px, #d4a017 28px, transparent 28px),
+    repeating-linear-gradient(0deg, #f0dca0 0, #f0dca0 1px, transparent 1px, transparent 8px);
+}
+body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px; right: -38px; z-index: 50; transform: rotate(40deg); width: 150px; text-align: center; padding: 4px 0;
+  font: 700 15px 'Caveat', cursive; letter-spacing: 1px; color: #3b2300; background: linear-gradient(#ffd75e, #f2b705); box-shadow: 0 3px 8px #0004; pointer-events: none; }
+.tp-card { margin: 14px auto 6px; width: min(96vw, 520px); padding: 16px; border-radius: 18px; text-align: center; background: #fffbea; border: 2px solid #e0a100; box-shadow: 4px 4px 0 #e0a10055; }
+.tp-cup { font-size: 46px; animation: popin .5s; }
+.tp-t { font-family: 'Caveat', cursive; font-size: 30px; font-weight: 700; }
+.tp-s { margin: 4px 0 10px; color: var(--muted); }
+.tp-games { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tp-g { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 99px; background: color-mix(in srgb, var(--gc) 16%, #fff); border: 1.5px solid var(--gc); font-size: 15px; animation: popin .3s; }
+.tp-note { text-align: center; color: #b07d00; font-weight: 700; margin: 0 0 6px; }
