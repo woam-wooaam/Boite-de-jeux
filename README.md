@@ -38,7 +38,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s |
 | ➗ Duel de calcul | 1–4 | oui | 3 niveaux (CP → tables et divisions) |
 | 🎨 Bataille de peinture | 1–4 | oui | Joystick, tirs de peinture qui étourdissent, encre à recharger, 3 arènes avec obstacles, bonus 💣⭐⚡ |
-| 🌀 Toupies sumo | 2–4 | oui | Un seul bouton : foncer dans la direction de la flèche |
+| 🌀 Toupies sumo | 2–4 | oui | Mode **Classique** (toupies, dohyo qui rétrécit) ou **Arènes et lutteurs** : 5 lutteurs (équilibré, poids lourd, poids plume, ressort, tank), 8 arènes (ring carré à piliers, anneau à accélérateurs, huit avec glace et boue, manège qui tourne, moulin à bras tournant, îlots, patinoire à tapis roulants…), bonus. Commandes : un bouton ou joystick |
 | 🏒 Air hockey | 2 | oui | Un joueur à chaque bout du téléphone |
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
 | 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; 1 000 questions enfants, tout public ou difficiles |

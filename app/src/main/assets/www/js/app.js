@@ -263,6 +263,7 @@ function optionsBlock(g, opts, onChange, readOnly) {
   if (!g.options || !g.options.length) return null;
   return U.h('div.opts', null, g.options.map(o => {
     if (opts[o.key] == null) opts[o.key] = o.def;
+    if (o.when && opts[o.when[0]] !== o.when[1]) return null;   // réglage propre à un mode
     return U.h('div.opt', null, U.h('label', null, o.label),
       U.h('div.seg', null, o.choices.map(([v, l]) =>
         U.h('button.seg-b' + (opts[o.key] === v ? '.on' : ''), { disabled: readOnly && opts[o.key] !== v, onclick: () => { if (readOnly) return; opts[o.key] = v; Sfx.play('tap'); onChange(); } }, l))));

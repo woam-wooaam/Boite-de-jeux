@@ -1336,3 +1336,21 @@ body.paper {
 .dd-re { font-size: 64px; }
 .dd-rw { font-size: 34px; font-weight: 1000; color: #ffbe0b; text-transform: uppercase; }
 .dd-rf { margin-top: 6px; font-weight: 900; }
+
+/* ===== Toupies sumo : arènes et lutteurs ===== */
+.su-banner { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); padding: 8px 18px; border-radius: 99px; background: #000b; font-weight: 1000; font-size: 22px; white-space: nowrap; pointer-events: none; animation: popin .4s; z-index: 4; }
+.su-title { font-size: 24px; font-weight: 1000; margin: 4px 0 10px; }
+.su-grid { width: min(96vw, 560px); display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.su-card { background: #ffffff12; border-radius: 18px; padding: 8px 10px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.su-mini { width: 84px; height: 84px; }
+.su-nm { font-weight: 1000; font-size: 19px; }
+.su-tg { font-weight: 800; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.su-bar { width: 100%; display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.su-bar i { height: 8px; border-radius: 8px; background: #ffffff1a; overflow: hidden; }
+.su-bar b { display: block; height: 100%; background: linear-gradient(90deg, #52d681, #ffbe0b); }
+.su-who { font-size: 20px; min-height: 26px; }
+.su-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.su-pickb { min-width: 44px; padding: 7px 12px; border-radius: 12px; background: #ffffff1f; color: #fff; font-weight: 900; border: 2px solid var(--pc); }
+.su-pickb.on { background: var(--pc); }
+.su-wait { margin-top: 10px; font-weight: 800; color: var(--muted); text-align: center; }
+.su-go.wait { opacity: .45; }
