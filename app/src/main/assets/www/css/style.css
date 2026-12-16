@@ -1354,3 +1354,45 @@ body.paper {
 .su-pickb.on { background: var(--pc); }
 .su-wait { margin-top: 10px; font-weight: 800; color: var(--muted); text-align: center; }
 .su-go.wait { opacity: .45; }
+
+/* ===== Mot mystère ===== */
+.mm-gw { width: min(94vw, 440px); }
+.mm-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; padding: 6px; border-radius: 14px; background: #0f2a7a; box-shadow: 0 6px 0 #0005; }
+.mm-c { aspect-ratio: 1; max-height: 9vh; display: grid; place-items: center; background: #1e40af; border-radius: 6px; font-weight: 1000; font-size: clamp(18px, 5.4vw, 30px); color: #fff; position: relative; overflow: hidden; }
+.mm-c span { position: relative; z-index: 1; }
+.mm-c.ok { background: #e63946; }
+
+.mm-c.mis::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: #ffbe0b; }
+.mm-c.no { background: #1e3a8a; }
+.mm-c.flip { animation: mmflip .45s both; }
+.mm-c.skip { background: #0b1f5c; }
+.mm-c.typ { background: #2f56d6; box-shadow: inset 0 0 0 2px #ffffff66; }
+.mm-c.hint { color: #ffffff88; }
+.mm-c.cur { background: #2445b8; }
+@keyframes mmflip { 0% { transform: rotateX(90deg); } 100% { transform: none; } }
+.mm-msg { min-height: 26px; margin: 8px 0 4px; font-weight: 900; text-align: center; }
+.mm-msg.err { color: #ff8fa3; } .mm-msg.ok { color: #52d681; }
+.mm-kb { width: min(96vw, 460px); display: flex; flex-direction: column; gap: 5px; }
+.mm-kr { display: flex; gap: 4px; justify-content: center; }
+.mm-k { flex: 1; max-width: 42px; height: 46px; border-radius: 8px; background: #ffffff2a; color: #fff; font-weight: 1000; font-size: 17px; }
+.mm-k.wide { max-width: 64px; flex: 1.6; }
+.mm-k.ok { background: #e63946; } .mm-k.mis { background: #e0a100; } .mm-k.no { background: #ffffff0d; color: #ffffff55; }
+.mm-k:disabled { opacity: .5; }
+.mm-oth { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; min-height: 8px; }
+.mm-o { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--pc) 25%, transparent); }
+.mm-od { display: flex; gap: 3px; }
+.mm-od i { width: 8px; height: 8px; border-radius: 2px; background: #ffffff22; }
+.mm-od i.on { background: #ffbe0b; } .mm-od i.ok { background: #52d681; }
+.mm-who { font-size: 18px; letter-spacing: 2px; }
+.mm-rev { text-align: center; width: min(94vw, 440px); }
+.mm-rw { display: flex; gap: 4px; justify-content: center; margin-bottom: 14px; }
+.mm-rw span { width: 44px; height: 52px; display: grid; place-items: center; background: #e63946; border-radius: 8px; font-weight: 1000; font-size: 28px; animation: mmflip .45s both; }
+.mm-rg { display: flex; flex-direction: column; gap: 6px; }
+.mm-rr { display: grid; grid-template-columns: 1fr auto 50px; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: #ffffff12; border-left: 5px solid var(--pc); font-weight: 900; text-align: left; }
+.mm-rr b { color: #ffbe0b; text-align: right; }
+
+/* ===== Tour infernale ===== */
+.ti-wrap { width: min(94vw, 58vh * 540 / 760); aspect-ratio: 540 / 760; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px #0006; }
+.ti-cv { width: 100%; height: 100%; display: block; touch-action: none; }
+.ti-drop { margin-top: 10px; min-width: 220px; background: var(--pc, #ffbe0b); color: #fff; text-shadow: 0 2px 0 #0004; }
+.ti-drop:disabled { opacity: .55; }

@@ -21,6 +21,8 @@
     });
     return loading;
   };
+  // pour les autres jeux (Mot mystère) : le mot existe-t-il ? null si le dictionnaire n'est pas encore chargé
+  window.motsHas = w => DSET ? DSET.has(w) : null;
   // y a-t-il au moins un mot qui commence par ce préfixe ? (recherche dichotomique)
   function hasPrefix(p) {
     let lo = 0, hi = DICT.length;
