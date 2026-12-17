@@ -154,7 +154,10 @@ window.__onUpdateState = (json) => {
 
 /* ======================= ACCUEIL ======================= */
 function home() {
-  stopAll();
+  // si on a déjà un compte en ligne, on reste connecté sur l'accueil pour voir ses amis en ligne
+  const acct = !!(Store.get('acct', {}).uid);
+  stopAll(acct);
+  if (acct) { Online.leaveRoom(); Online.profile = () => ({ name: App.profile.name, av: App.profile.avatar }); Online.start(); }
   const s = screen('home');
   const nameIn = U.h('input.name-in', { value: App.profile.name, placeholder: 'Ton prénom', maxlength: 14 });
   nameIn.addEventListener('input', () => { App.profile.name = nameIn.value.trim(); saveProfile(); });
@@ -174,6 +177,7 @@ function home() {
       underline,
       U.h('div.logo-sub', null, U.h('mark', null, GAME_ORDER.length + ' jeux'), ' pour jouer de 1 à 4')),
     U.h('div.profile', null, avBtn, nameIn, sndBtn),
+    acct ? U.h('div.home-friends') : null,
     U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
       U.h('span.mi', null, mIcon('phone', 32)), U.h('span', null, U.h('b', null, 'Jouer sur ce téléphone'), U.h('small', null, 'seul contre des robots ou à plusieurs'))),
     U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); wifiHub(); } },
@@ -195,6 +199,8 @@ function home() {
       U.h('button.link', { onclick: () => Updater.check(true) }, 'Vérifier les mises à jour')));
     if (!Updater.checked) setTimeout(() => Updater.check(false), 800);
   }
+
+  fillHomeFriends();
 
   // Jeu web servi par le relais en ligne (iPhone, PC…) : le mode en ligne en premier
   if (!Bridge && location.protocol === 'https:') { const ob = s.querySelector('.menu-btn.c5'); if (ob) s.insertBefore(ob, s.querySelector('.menu-btn')); }
@@ -935,6 +941,35 @@ function onlineStatusText() {
 }
 
 /* ---------- amis ---------- */
+// accueil : les amis en ligne, à inviter d'un geste
+function fillHomeFriends() {
+  const el = document.querySelector('.home-friends'); if (!el) return;
+  const F = Online.friends, n = F ? F.inReq.length : 0;
+  const on = F ? F.friends.filter(f => f.on).sort((a, b) => (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo)) : [];
+  el.innerHTML = '';
+  const open = U.h('button.hf-all', { onclick: () => { Sfx.play('tap'); friendsScreen(home); } }, 'Mes amis', n ? U.h('span.fr-badge.on', null, String(n)) : null, ' ›');
+  el.append(U.h('div.hf-head', null, U.h('b', null, '👥 Amis en ligne', on.length ? ' (' + on.length + ')' : ''), open));
+  const row = U.h('div.hf-row');
+  if (!Online.ok) row.append(U.h('span.hf-empty', null, Online.state === 'retry' && Online.fails > 0 ? 'Serveur injoignable…' : 'Connexion…'));
+  else if (!F) row.append(U.h('span.hf-empty', null, 'Chargement…'));
+  else if (!on.length) row.append(U.h('span.hf-empty', null, F.friends.length ? 'Aucun ami en ligne pour l\'instant' : 'Ajoute des amis pour les voir ici'));
+  on.forEach(f => {
+    const pend = Online.pending.has(f.pid);
+    row.append(U.h('button.hf-chip' + (f.busy ? '.busy' : '') + (pend ? '.pend' : ''), {
+      onclick: async () => {
+        Sfx.play('tap');
+        if (f.busy) { toast((f.name || f.pseudo) + ' est en pleine partie'); return; }
+        if (f.v != null && f.v !== ONLINE_V) { toast((f.name || f.pseudo) + ' n\'a pas la même version de l\'appli'); return; }
+        if (pend) { Online.send({ t: 'cancel', to: f.pid }); Online.pending.delete(f.pid); fillHomeFriends(); return; }
+        if (!(await ask('Inviter ' + (f.name || f.pseudo) + ' à jouer ? S\'il accepte, vous arrivez dans ton salon en ligne.', 'Inviter'))) return;
+        if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); }
+        if (Online.send({ t: 'invite', to: f.pid })) { Online.pending.add(f.pid); toast('Invitation envoyée à ' + (f.name || f.pseudo)); fillHomeFriends(); }
+      },
+    }, U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, pend ? '⏳ invité' : f.busy ? 'en partie' : 'inviter')));
+  });
+  el.append(row);
+}
+
 // bouton « Inviter » pour un ami (le même système d'invitation que pour les joueurs connectés)
 function friendInviteBtn(f) {
   if (!f.on) return U.h('span.ol-tag', null, 'hors ligne');
@@ -955,9 +990,10 @@ function fillFriendInvites(el) {
   fs.sort((a, b) => (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
     .forEach(f => el.append(U.h('div.ol-row' + (f.busy ? '.busy' : ''), null, frDot(f), U.h('span.av-small', null, f.av || '🙂'), frName(f), friendInviteBtn(f))));
 }
-function friendsScreen() {
-  const s = screen('friends', onlineHub);
-  s.append(header('Mes amis', onlineHub));
+function friendsScreen(back) {
+  back = back || onlineHub;
+  const s = screen('friends', back);
+  s.append(header('Mes amis', back));
   const st = U.h('div.ol-status');
   // mon pseudo et ma visibilité
   const me = U.h('div.fr-me');
@@ -1149,15 +1185,15 @@ function showInvite(m) {
 }
 
 Online.ui = {
-  status: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); if (Online.ui.friendsView && App._cls === 'friends') Online.ui.friendsView.draw(); refreshOnlineLists(); netBanner(); },
+  status: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); if (Online.ui.friendsView && App._cls === 'friends') Online.ui.friendsView.draw(); refreshOnlineLists(); fillHomeFriends(); netBanner(); },
   list: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); Online.pending.forEach(id => { if (!Online.list.some(p => p.id === id)) Online.pending.delete(id); }); refreshOnlineLists(); },
   invite: showInvite,
   cancelled: (m) => { document.querySelectorAll('.inv-modal').forEach(x => { if (+x.dataset.from === m.from) { x.remove(); toast('Invitation annulée'); } }); },
-  declined: (m) => { Online.pending.delete(m.from); if (m.name) toast(m.name + ' ne peut pas jouer maintenant'); refreshOnlineLists(); },
+  declined: (m) => { Online.pending.delete(m.from); if (m.name) toast(m.name + ' ne peut pas jouer maintenant'); refreshOnlineLists(); fillHomeFriends(); },
   accepted: (m) => { Online.pending.delete(m.from); refreshOnlineLists(); },
   room: (m) => { document.querySelectorAll('.inv-modal').forEach(x => x.remove()); Online.pending.clear(); if (m.role === 'host') startOnlineHost(); else startOnlineClient(); },
   err: (m) => toast(m.msg || 'Erreur', 3500),
-  friends: () => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.draw(); refreshOnlineLists(); },
+  friends: () => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.draw(); refreshOnlineLists(); fillHomeFriends(); },
   found: (m) => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.found(m); },
   freqIn: (m) => { Sfx.play('turn'); toast('🤝 @' + m.from.pseudo + ' veut être ton ami', 3500); },
   freqOk: (m) => { Sfx.play('good'); toast('🤝 ' + (m.from.name || m.from.pseudo) + ' a accepté : vous êtes amis !', 3500); },

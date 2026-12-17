@@ -1546,3 +1546,18 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .fr-blocked summary { cursor: pointer; font-weight: 700; opacity: .75; padding: 6px 0; }
 .fr-sheet { display: flex; flex-direction: column; gap: 8px; }
 .btn.danger { color: #e0413a; border-color: #e0413a; }
+/* Accueil : amis en ligne */
+.home-friends { margin: 0 0 14px; padding: 8px 10px 10px; background: #fff; border-radius: 4px; box-shadow: 0 2px 8px #23307a22; }
+.hf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hf-head b { font: 700 24px 'Caveat', cursive; }
+.hf-all { display: inline-flex; align-items: center; gap: 2px; font-weight: 800; font-size: 14px; color: #3b82c4; background: none; padding: 4px 2px; }
+.hf-row { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 2px; scrollbar-width: none; }
+.hf-row::-webkit-scrollbar { display: none; }
+.hf-empty { font-size: 14px; opacity: .65; padding: 4px 0; }
+.hf-chip { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 74px; padding: 6px 4px; border-radius: 14px; background: #2f9e4412; border: 2px solid #2f9e4455; }
+.hf-chip.busy { background: #f2b10012; border-color: #f2b10055; }
+.hf-chip.pend { border-style: dashed; }
+.hf-av { position: relative; font-size: 30px; line-height: 1.1; }
+.hf-av .fr-dot { position: absolute; right: -3px; bottom: 2px; border: 2px solid #fff; }
+.hf-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 19px 'Caveat', cursive; }
+.hf-chip small { font-size: 11px; font-weight: 800; opacity: .7; }

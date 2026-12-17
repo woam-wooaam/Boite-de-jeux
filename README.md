@@ -136,6 +136,7 @@ Dans **Jouer en ligne ▸ 👥 Mes amis** :
 - Liste des amis avec 🟢 en ligne, 🟡 en partie, gris hors ligne, et **Inviter**. Dans un salon en ligne, la section *Inviter mes amis* montre ceux qui sont connectés.
 - **⋯** : retirer de mes amis, ou bloquer. Un joueur bloqué ne te trouve plus et ne peut plus t'inviter.
 - **👁️ Visible / 🙈 Invisible** : invisible, on n'apparaît plus dans la recherche ni dans la liste des joueurs connectés (sauf pour ses amis).
+- **Sur l'accueil** : le bloc *👥 Amis en ligne* montre les amis connectés ; touche l'un d'eux pour l'inviter (s'il accepte, vous arrivez dans ton salon en ligne). L'appli reste connectée au serveur tant qu'on est sur l'accueil, dès qu'on a utilisé une fois le mode en ligne.
 - Pas de messagerie : seulement des invitations à jouer.
 
 Pas de compte à créer : l'appli garde un identifiant et une clé secrète sur le téléphone. Si on efface les données de l'appli, on repart avec un nouveau pseudo et une liste d'amis vide.
