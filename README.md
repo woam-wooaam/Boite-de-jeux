@@ -47,7 +47,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
-| 💣 Bombes | 2–4 | oui | Façon Bomberman : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
+| 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
 | 🔠 Chasse aux mots | 1–4 | oui | Façon Boggle : relie les lettres voisines, dictionnaire français de 315 000 mots (hors ligne) |
@@ -201,5 +201,6 @@ minSdk 24 (Android 7.0) · targetSdk 35 · Java 17 · AGP 8.7.3 · Gradle 8.14.3
 
 ### Crédits
 - Dictionnaire de « Chasse aux mots » : [an-array-of-french-words](https://github.com/words/an-array-of-french-words) (licence MIT, © Zeke Sikelianos)
+- Moteur 3D de « Bombes » : [three.js](https://threejs.org) r159 (licence MIT, © three.js authors ; licence dans `www/js/lib/three-LICENSE.txt`), chargé seulement quand on lance ce jeu
 - Moteur physique de « Tour infernale » : [planck.js](https://github.com/piqnt/planck.js) v1.4.2, portage JavaScript de Box2D (licence MIT, © Erin Catto, Ali Shakiba ; licence dans `www/js/lib/planck-LICENSE.txt`)
 - Polices des menus : Caveat et Patrick Hand (SIL Open Font License, fichiers de licence dans `www/fonts/`)
