@@ -160,14 +160,14 @@ function tourSetup() {
   names[0] = App.profile.name; avs[0] = App.profile.avatar;
   for (let i = 1; i < 4; i++) { if (!names[i]) names[i] = 'Joueur ' + (i + 1); if (!avs[i]) avs[i] = AVATARS[(AVATARS.indexOf(avs[0]) + i * 3) % AVATARS.length]; }
   const saved = Store.get('tour', null);
-  const s = screen('tour-setup', home);
+  const s = screen('tour-setup', pickGame);
   const draw = () => {
     st.humans = U.clamp(st.humans, 1, 4); st.bots = U.clamp(st.bots, 0, 4 - st.humans);
     if (st.humans + st.bots < 2) st.bots = 2 - st.humans;
     const total = st.humans + st.bots;
     s.innerHTML = '';
     tourTheme(true);
-    s.append(header('Tournoi', home));
+    s.append(header('Tournoi', pickGame));
     if (saved && !saved.done && saved.local) {
       s.append(U.h('button.menu-btn.c4.tr-resume', { onclick: () => { Sfx.play('tap'); tourIntro(saved); } },
         U.h('span.mi', null, '🏆'), U.h('span', null, U.h('b', null, 'Reprendre le tournoi'), U.h('small', null, 'manche ' + (saved.idx + 1) + ' / ' + saved.n + ' · ' + saved.players.map(p => p.avatar).join(' ')))));

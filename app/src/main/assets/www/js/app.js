@@ -176,12 +176,8 @@ function home() {
     U.h('div.profile', null, avBtn, nameIn, sndBtn),
     U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
       U.h('span.mi', null, mIcon('phone', 32)), U.h('span', null, U.h('b', null, 'Jouer sur ce téléphone'), U.h('small', null, 'seul contre des robots ou à plusieurs'))),
-    U.h('button.menu-btn.c6', { onclick: () => { needName(); Sfx.play('tap'); tourSetup(); } },
-      U.h('span.mi', null, mIcon('cup', 32)), U.h('span', null, U.h('b', null, 'Mode tournoi'), U.h('small', null, 'plusieurs jeux, un classement général'))),
-    U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); createRoom(); } },
-      U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Créer un salon WiFi'), U.h('small', null, 'chacun joue sur son téléphone'))),
-    U.h('button.menu-btn.c3', { onclick: () => { needName(); Sfx.play('tap'); joinRoom(); } },
-      U.h('span.mi', null, mIcon('door', 32)), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'sur le même WiFi que l\'hôte'))),
+    U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); wifiHub(); } },
+      U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Jouer en WiFi'), U.h('small', null, 'chacun son téléphone, dans la même maison'))),
     U.h('button.menu-btn.c5', { onclick: () => { needName(); Sfx.play('tap'); onlineHub(); } },
       U.h('span.mi', null, mIcon('globe', 32)), U.h('span', null, U.h('b', null, 'Jouer en ligne'), U.h('small', null, 'en 4G ou de loin, avec un code ou une invitation'))),
     U.h('button.mini-list', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); }, 'aria-label': 'Voir tous les jeux' },
@@ -211,6 +207,19 @@ function home() {
     s.insertBefore(U.h('button.menu-btn.c4', { onclick: () => { needName(); connectTo(location.host); } },
       U.h('span.mi', null, mIcon('bolt', 32)), U.h('span', null, U.h('b', null, 'Rejoindre ce salon'), U.h('small', null, location.host))), s.querySelector('.menu-btn'));
   }
+}
+
+/* Jouer en WiFi : créer ou rejoindre un salon (chacun sur son téléphone, même réseau) */
+function wifiHub() {
+  stopAll();
+  const s = screen('wifi-hub', home);
+  s.append(header('Jouer en WiFi', home),
+    U.h('p.tagline', null, 'Chacun joue sur son téléphone. Tout le monde doit être sur le même WiFi (ou sur le partage de connexion de celui qui crée le salon).'),
+    U.h('button.menu-btn.c2', { onclick: () => { Sfx.play('tap'); createRoom(); } },
+      U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Créer un salon'), U.h('small', null, 'tu choisis les jeux, les autres te rejoignent'))),
+    U.h('button.menu-btn.c3', { onclick: () => { Sfx.play('tap'); joinRoom(); } },
+      U.h('span.mi', null, mIcon('door', 32)), U.h('span', null, U.h('b', null, 'Rejoindre un salon'), U.h('small', null, 'le salon apparaît tout seul dans la liste'))),
+    U.h('p.note', null, '🏆 Une fois dans le salon, celui qui l\'a créé peut aussi organiser un tournoi.'));
 }
 
 function stopAll(keepOnline) {
@@ -310,7 +319,12 @@ function pickGame() {
     }
     if (!body.childNodes.length) body.append(U.h('p.note', null, 'Aucun jeu pour ' + n + ' joueurs.'));
   };
-  s.append(header('Choisis un jeu', home), nrow, tabs, body);
+  const inTour = Store.get('tour', null);
+  const tourBtn = U.h('button.pick-tour', { onclick: () => { Sfx.play('tap'); tourSetup(); } },
+    U.h('span.pt-i', null, mIcon('cup', 30)),
+    U.h('span.pt-t', null, U.h('b', null, inTour ? 'Reprendre le tournoi' : 'Organiser un tournoi'), U.h('small', null, 'plusieurs jeux à la suite, un classement général')),
+    U.h('span.pt-go', null, '›'));
+  s.append(header('Choisis un jeu', home), tourBtn, nrow, tabs, body);
   draw();
 }
 
@@ -407,8 +421,8 @@ function playLocal(id, players, opts) {
 /* ======================= SALON : HÔTE ======================= */
 function createRoom() {
   stopAll();
-  const s = screen('create', home);
-  s.append(header('Créer un salon', home));
+  const s = screen('create', wifiHub);
+  s.append(header('Créer un salon', wifiHub));
   if (!Bridge || !Bridge.startHost) {
     s.append(U.h('div.info-box', null,
       U.h('p', null, '📡 La création de salon WiFi fonctionne dans l\'application Android.'),
@@ -761,8 +775,8 @@ function backToLobby() {
 /* ======================= SALON : INVITÉ ======================= */
 function joinRoom() {
   stopAll();
-  const s = screen('join', home);
-  s.append(header('Rejoindre', home));
+  const s = screen('join', wifiHub);
+  s.append(header('Rejoindre un salon', wifiHub));
   const list = U.h('div.room-list', null, U.h('div.searching', null, U.h('span.spin', null, '📡'), ' Recherche des salons sur le WiFi…'));
   s.append(list);
   const draw = (rooms) => {

@@ -85,7 +85,7 @@ Les jeux sont rangés en 5 familles : 🎉 Ambiance · 🏃 Action · 🧠 Plate
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.
 
-- **Sur un téléphone** : accueil ▸ *Mode tournoi*. Choisis les joueurs et les robots, le **nombre de manches** (2 à 20) et **les jeux** (touche-les dans l'ordre voulu, ou *Tout* / *5 au hasard*), puis l'ordre : dans l'ordre choisi ou au hasard. S'il y a plus de manches que de jeux, des jeux reviennent. Seuls les jeux jouables au nombre de joueurs choisi sont proposés. Entre deux manches : classement, réglages du prochain jeu, et *Changer ce jeu*. Un tournoi interrompu se reprend plus tard.
+- **Sur un téléphone** : *Jouer sur ce téléphone* ▸ *🏆 Organiser un tournoi* (en haut de la liste des jeux). Choisis les joueurs et les robots, le **nombre de manches** (2 à 20) et **les jeux** (touche-les dans l'ordre voulu, ou *Tout* / *5 au hasard*), puis l'ordre : dans l'ordre choisi ou au hasard. S'il y a plus de manches que de jeux, des jeux reviennent. Seuls les jeux jouables au nombre de joueurs choisi sont proposés. Entre deux manches : classement, réglages du prochain jeu, et *Changer ce jeu*. Un tournoi interrompu se reprend plus tard.
 - **En salon (WiFi ou en ligne)** : l'hôte touche *Organiser un tournoi* dans le salon ; chacun voit le classement entre les manches et le podium final.
 
 ## Ajouter ou corriger des questions
@@ -109,8 +109,8 @@ On peut éditer directement sur GitHub (icône crayon), ou dans Excel / LibreOff
 ## Jouer en WiFi
 
 1. Tous les téléphones sont sur **le même WiFi** (ou sur le partage de connexion du téléphone hôte).
-2. L'hôte : **Créer un salon WiFi** → donne un nom → **Ouvrir le salon**.
-3. Les autres : **Rejoindre un salon** → le salon apparaît tout seul dans la liste. Sinon, saisis l'adresse IP affichée chez l'hôte.
+2. L'hôte : **Jouer en WiFi** ▸ **Créer un salon** → donne un nom → **Ouvrir le salon**.
+3. Les autres : **Jouer en WiFi** ▸ **Rejoindre un salon** → le salon apparaît tout seul dans la liste. Sinon, saisis l'adresse IP affichée chez l'hôte.
 4. **Chacun vote** pour le jeu de son choix (les avatars s'affichent sur les jeux choisis).
 5. L'hôte lance le **🎲 Tirage au sort** : une roulette s'affiche sur tous les téléphones et désigne le jeu (un vote = un ticket, un jeu choisi par plusieurs a plus de chances).
 6. L'hôte peut ajouter des robots, régler les options puis **Lancer**. Les votes sont remis à zéro à chaque partie.
