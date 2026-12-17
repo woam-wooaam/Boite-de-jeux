@@ -396,16 +396,7 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .p4-tok.win .p4-disc { animation: p4win 1s .6s ease-in-out infinite; }
 @keyframes p4win { 50% { transform: scale(1.1); box-shadow: 0 0 0 3px #fff8e1, 0 0 14px #fff8e1, inset 0 -3px 4px #0004; } }
 /* la planche percée : bois, cernes, ombres autour des trous */
-.p4-front { position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background:
-    radial-gradient(closest-side, #0000 74%, #0008 77%, #0003 84%, #0000 92%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows)),
-    radial-gradient(closest-side, #0000 82%, #ffffff22 86%, #0000 95%) 0 1px / calc(100% / var(--cols)) calc(100% / var(--rows)),
-    repeating-linear-gradient(1.2deg, #0000 0 7px, #5a32140f 7px 9px, #0000 9px 15px, #ffffff0a 15px 16px),
-    repeating-linear-gradient(-.8deg, #0000 0 23px, #4a280f14 23px 26px),
-    linear-gradient(90deg, #b9824c, #cf9a62 30%, #c08850 60%, #b47c46);
-  -webkit-mask: radial-gradient(closest-side, #0000 76%, #000 77.5%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
-          mask: radial-gradient(closest-side, #0000 76%, #000 77.5%) 0 0 / calc(100% / var(--cols)) calc(100% / var(--rows));
-  box-shadow: inset 0 0 0 3px #7a4a22; }
+.p4-front { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; border-radius: inherit; }
 .p4-wood::before { content: ''; position: absolute; left: 0; right: 0; top: calc(100% / var(--cols) * .5); bottom: 3%; border-radius: 14px; z-index: -1;
   background: repeating-linear-gradient(90deg, #8e5a2c 0 6px, #81502a 6px 9px), #8b5a2b; box-shadow: 0 10px 24px #0007, inset 0 2px 0 #ffffff30, inset 0 -4px 0 #0003; }
 .p4-cols { position: absolute; left: 3.2%; right: 3.2%; top: 0; bottom: 4.5%; display: grid; grid-template-columns: repeat(var(--cols), 1fr); }

@@ -123,7 +123,7 @@
         }
         field.append(U.h('span.p4-tok' + (fresh ? '.fresh' : '') + (s.line && s.line.includes(i) ? '.win' : ''), { style: { left: (c * 100 / W) + '%', top: (y * 100 / H) + '%' } }, el));
       });
-      field.append(U.h('div.p4-front'));
+      field.insertAdjacentHTML('beforeend', frontSvg(W, H));
       // colonnes à toucher (avec un jeton fantôme sur le rail)
       const cols = U.h('div.p4-cols');
       for (let c = 0; c < W; c++) {
@@ -134,6 +134,37 @@
       root.append(box);
     },
   });
+
+  // La planche percée, dessinée en SVG : nette sur tous les écrans (l'ancien masque CSS devenait flou sur téléphone).
+  const FRONT = {};
+  function frontSvg(W, H) {
+    const k = W + 'x' + H;
+    if (FRONT[k]) return FRONT[k];
+    const w = W * 100, h = H * 100, r = 38;
+    let holes = '', rings = '';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const cx = x * 100 + 50, cy = y * 100 + 50;
+      holes += 'M' + (cx - r) + ' ' + cy + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + -2 * r + ' 0z';
+      rings += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 1.5) + '"/>';
+    }
+    // veines du bois, toujours les mêmes (pseudo-hasard fixe)
+    let grain = '', seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let yy = 6; yy < h; yy += 7 + rnd() * 9) {
+      let d = 'M0 ' + yy.toFixed(1);
+      for (let xx = 0; xx <= w; xx += 50) d += 'L' + xx + ' ' + (yy + Math.sin(xx / 90 + yy) * 2.2 + (rnd() - 0.5) * 1.4).toFixed(1);
+      grain += '<path d="' + d + '" stroke-width="' + (1 + rnd() * 1.8).toFixed(1) + '" stroke-opacity="' + (0.05 + rnd() * 0.1).toFixed(2) + '"/>';
+    }
+    return FRONT[k] = '<svg class="p4-front" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="p4wd" x1="0" x2="1"><stop offset="0" stop-color="#b9824c"/><stop offset=".3" stop-color="#cf9a62"/><stop offset=".6" stop-color="#c08850"/><stop offset="1" stop-color="#b47c46"/></linearGradient>' +
+      '<clipPath id="p4cl' + k + '"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H' + w + 'V' + h + 'H0Z' + holes + '"/></clipPath></defs>' +
+      '<g clip-path="url(#p4cl' + k + ')"><rect width="' + w + '" height="' + h + '" fill="url(#p4wd)"/>' +
+      '<g fill="none" stroke="#5a3214">' + grain + '</g>' +
+      // ombre au bord des trous, et un liseré clair en bas pour le relief
+      '<g fill="none" stroke="#000" stroke-opacity=".45" stroke-width="7">' + rings + '</g>' +
+      '<g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2" transform="translate(0 2.5)">' + rings + '</g></g>' +
+      '<rect x="1.5" y="1.5" width="' + (w - 3) + '" height="' + (h - 3) + '" rx="12" fill="none" stroke="#7a4a22" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>';
+  }
 
   // un jeton en bois teinté : cernes du bois, bord biseauté
   function woodDisc(col) {
