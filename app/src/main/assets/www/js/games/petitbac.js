@@ -38,9 +38,42 @@
     return L;
   }
 
+  // catégories de la manche : elles changent à chaque fois (une seule par famille, jamais deux prénoms)
+  const metaOf = k => (window.PETITBAC_META || {})[k] || { g: k };
+  function pickCats(s) {
+    const P = window.PETITBAC || {};
+    if (s.mode === 'classique') {
+      const base = (window.PETITBAC_SETS || {}).classique || ['pays', 'ville', 'animal', 'prenom', 'metier', 'fruit'];
+      s.cats = base.map(k => Array.isArray(k) ? U.choice(k) : k).filter(k => P[k]);
+      s.letter = pickLetter(s);
+      return;
+    }
+    const n = s.mode === 'grand' ? 8 : 6;
+    let pool = Object.keys(P).filter(k => !metaOf(k).off && (s.mode !== 'enfants' || metaOf(k).k));
+    // lettre d'abord, puis des catégories où l'on connaît des mots pour cette lettre
+    const left = LETTERS.split('').filter(L => !s.used.includes(L));
+    const letters = U.shuffle(left.length ? left : LETTERS.split(''));
+    let best = null;
+    for (const L of letters) {
+      const fresh = U.shuffle(pool.filter(k => !s.seenCats.includes(k))), old = U.shuffle(pool.filter(k => s.seenCats.includes(k)));
+      const cats = [], fams = new Set();
+      for (const k of fresh.concat(old)) {
+        if (cats.length >= n) break;
+        if (fams.has(metaOf(k).g) || wordsFor(k, L).length < 2) continue;
+        cats.push(k); fams.add(metaOf(k).g);
+      }
+      if (!best || cats.length > best.cats.length) best = { L, cats };
+      if (cats.length >= n) break;
+    }
+    s.letter = best.L; s.used.push(best.L);
+    s.cats = U.shuffle(best.cats);
+    s.cats.forEach(k => { if (!s.seenCats.includes(k)) s.seenCats.push(k); });
+    if (pool.every(k => s.seenCats.includes(k))) s.seenCats = s.cats.slice();   // tout vu : on recommence
+  }
+
   function newRound(s, now) {
     s.round++;
-    s.letter = pickLetter(s);
+    pickCats(s);
     s.ans = s.players.map(() => s.cats.map(() => ''));
     s.phase = 'write'; s.stopBy = null; s.rej = {}; s.ready = []; s.roundPts = null;
     s.cur = 0;
@@ -105,23 +138,23 @@
     id: 'petitbac', name: 'Petit bac', emoji: '📝', color: '#e76f51',
     tag: 'Une lettre, des catégories : vite !', seats: { min: 1, max: 4 },
     options: [
-      { key: 'cats', label: 'Catégories', choices: [['classique', 'Classiques (6)'], ['grand', 'Grand jeu (8)'], ['enfants', 'Enfants (6)'], ['hasard', 'Au hasard (6)']], def: 'classique' },
+      { key: 'cats', label: 'Catégories', choices: [['hasard', 'Surprise (6)'], ['classique', 'Classiques (6)'], ['enfants', 'Enfants (6)'], ['grand', 'Grand jeu (8)']], def: 'hasard' },
       { key: 'rounds', label: 'Manches', choices: [['3', '3'], ['5', '5'], ['8', '8']], def: '5' },
       { key: 'dur', label: 'Temps', choices: [['60', '1 min'], ['90', '1 min 30'], ['120', '2 min']], def: '90' },
       { key: 'stop', label: 'Bouton STOP', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Distraits'], ['2', 'Malins'], ['3', 'Incollables']], def: '2' },
     ],
-    rules: '<p>Une <b>lettre</b> est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b> (un pays, un animal, un prénom…).</p>' +
+    rules: '<p>Une <b>lettre</b> est tirée au sort. Trouve un mot qui commence par cette lettre pour <b>chaque catégorie</b> (un prénom féminin, une ville d\'Europe, une marque…).</p>' +
+      '<p>Les catégories <b>changent à chaque manche</b> : lis-les bien avant d\'écrire !</p>' +
       '<p>Avec le bouton <b>STOP</b> : dès que tu as tout rempli, tu peux arrêter la manche… il reste 5 secondes aux autres !</p>' +
       '<p>Ensuite on vérifie ensemble : touche une réponse d\'un autre joueur pour la <b>refuser</b> si elle ne va pas. Une réponse est refusée si la moitié des autres joueurs le pensent. ✓ = mot connu, ? = mot à vérifier.</p>' +
       '<p>Points : <b>2</b> pour une bonne réponse que personne d\'autre n\'a donnée, <b>1</b> si quelqu\'un a la même, 0 sinon. Les articles (le, la, l\'), les accents et les majuscules ne comptent pas.</p>' +
       '<p>Sur un seul téléphone à plusieurs, chacun écrit à son tour, puis on vérifie tous ensemble.</p>',
     init(players, o, now) {
-      const D = window.PETITBAC_SETS || {};
-      let cats = o.cats === 'hasard' ? U.shuffle(Object.keys(window.PETITBAC || {})).slice(0, 6) : (D[o.cats] || D.classique || ['pays', 'ville', 'animal', 'prenom', 'metier', 'fruit']).slice();
+      const mode = ['hasard', 'classique', 'enfants', 'grand'].includes(o.cats) ? o.cats : 'hasard';
       const humans = players.filter(p => !p.bot).length;
       const s = {
-        players, cats, rounds: +o.rounds || 5, round: 0, dur: (+o.dur || 90) * 1000, stopOpt: o.stop !== '0', lvl: o.lvl || '2',
+        players, mode, cats: [], seenCats: [], rounds: +o.rounds || 5, round: 0, dur: (+o.dur || 90) * 1000, stopOpt: o.stop !== '0', lvl: o.lvl || '2',
         tour: !!o.$local && humans > 1, used: [], total: players.map(() => 0), over: false,
       };
       newRound(s, now || Date.now());
