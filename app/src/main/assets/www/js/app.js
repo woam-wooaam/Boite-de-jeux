@@ -537,7 +537,7 @@ function startHosting(room, r) {
       } else if (m.t === 'act') {
         if (!L.inGame || !App.session) return;
         const gi = L.gamePlayers.findIndex(p => p.cid === cid);
-        if (gi >= 0) App.session.act(gi, m.a);
+        if (gi >= 0 && !(m.a && m.a.$go)) App.session.act(gi, m.a);   // seul l'hôte peut lancer sans attendre
       }
     },
   };

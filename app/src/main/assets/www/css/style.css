@@ -1568,3 +1568,17 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .cb-pads { display: flex; gap: 6px; width: min(96vw, 560px); margin: 8px auto 0; }
 .cb-pad { flex: 1; height: 72px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--pc) 25%, #0000); border: 2px solid var(--pc); touch-action: none; user-select: none; -webkit-user-select: none; color: #fff; font-weight: 800; font-size: 14px; opacity: .95; }
 .cb-pad span { pointer-events: none; opacity: .8; }
+/* Règles avant chaque partie */
+.gate-modal { max-height: 88vh; display: flex; flex-direction: column; gap: 8px; }
+.gate-modal .rules { overflow-y: auto; max-height: 46vh; text-align: left; }
+.gate-sc { width: 100%; max-width: 260px; margin: 0 auto; border-radius: 14px; overflow: hidden; }
+.gate-sc svg { display: block; width: 100%; height: auto; }
+.gate-modal h2 { margin: 2px 0 0; }
+.gate-name { font-weight: 800; opacity: .75; margin-top: -4px; }
+.gate-who { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.gate-who:empty { display: none; }
+.gate-p { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 99px; border: 2px solid var(--pc); font-size: 20px; opacity: .55; }
+.gate-p.ok { opacity: 1; background: color-mix(in srgb, var(--pc) 18%, transparent); }
+.gate-p b { font-size: 14px; }
+.gate-act { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.gate-wait { text-align: center; font-weight: 700; opacity: .8; margin: 4px 0; }

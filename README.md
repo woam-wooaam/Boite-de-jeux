@@ -82,6 +82,10 @@ Les jeux sont rangés en 5 familles : 🎉 Ambiance · 🏃 Action · 🧠 Plate
 - Onglet « tous » : une étagère par famille, plus les rangées **Récents**, **Favoris** (étoile sur chaque carte) et **Nouveaux** (badge tant qu'on n'y a pas joué).
 - Filtre **Joueurs** : n'affiche que les jeux jouables au nombre choisi.
 
+## Règles avant chaque partie
+
+Au début de chaque partie, une fenêtre « Comment jouer ? » montre les règles du jeu à tous les joueurs. La partie démarre quand **tout le monde** a touché « J'ai compris ✓ ». En salon, on voit qui est prêt ; si quelqu'un ne répond plus, l'hôte peut **Lancer sans attendre** au bout de 15 secondes. Le bouton **?** en haut à droite permet de relire les règles pendant la partie.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.

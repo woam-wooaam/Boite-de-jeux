@@ -121,8 +121,21 @@ class Session {
     this.game = GAMES[gameId]; this.gameId = gameId;
     this.players = players.map((p, i) => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: PCOLORS[i] }));
     this.opts = opts || {}; this.onEmit = onEmit; this.botAt = {};
+    // Avant chaque partie : les règles s'affichent chez tout le monde, et on attend que chacun ait fermé la fenêtre
+    this.gate = typeof document !== 'undefined';
   }
   start() {
+    this.stop();
+    if (this.gate) {
+      this.gameNo = (this.gameNo || 0) + 1;
+      this.state = { $rules: true, gameNo: this.gameNo, players: JSON.parse(JSON.stringify(this.players)), ready: this.players.map(p => !!p.bot), since: Date.now(), fx: [] };
+      this.emit();
+      return this.gateCheck();
+    }
+    this.begin();
+  }
+  gateCheck() { const s = this.state; if (s && s.$rules && s.ready.every((r, i) => r || s.players[i].bot)) this.begin(); }
+  begin() {
     this.stop();
     this.state = this.game.init(JSON.parse(JSON.stringify(this.players)), this.opts, Date.now());
     this.state.players = this.state.players || JSON.parse(JSON.stringify(this.players));
@@ -135,6 +148,11 @@ class Session {
   stop() { if (this.timer) clearInterval(this.timer); this.timer = null; }
   act(p, a) {
     const s = this.state; if (!s || p == null || p < 0) return;
+    if (s.$rules) {   // fenêtre des règles : « j'ai compris », ou l'hôte lance sans attendre
+      if (a && a.$ready && s.players[p]) { s.ready[p] = true; this.emit(); this.gateCheck(); }
+      else if (a && a.$go) this.begin();
+      return;
+    }
     if (a && a.$resign) return this.resign(p);
     if (s.over && !(a && a.force)) return;
     if (s.players[p] && s.players[p].resigned) return;
@@ -162,7 +180,7 @@ class Session {
     }
     this.emit();
   }
-  setBot(p, bot) { if (this.state && this.state.players[p]) { this.state.players[p].bot = bot; this.emit(); } }
+  setBot(p, bot) { if (this.state && this.state.players[p]) { this.state.players[p].bot = bot; this.emit(); this.gateCheck(); } }
   tick() {
     const s = this.state; if (!s) return;
     const now = Date.now(); let ch = false;
@@ -264,6 +282,53 @@ class GameView {
       U.h('button.btn.big', { onclick: () => box.remove() }, 'Compris !'));
     this.el.append(box);
   }
+  /* Avant la partie : les règles, et qui est prêt. La partie démarre quand tout le monde a touché « J'ai compris ». */
+  showGate(s) {
+    const g = this.game, me = this.me(s);
+    this.overlay.classList.add('hidden'); this.cover.classList.add('hidden');
+    this.status.style.display = 'none';
+    this.chips.innerHTML = '';
+    s.players.forEach((p, i) => this.chips.append(U.h('div.chip' + (s.ready[i] || p.bot ? '' : '.active'), { style: { '--pc': p.color } },
+      U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.bot ? ' 🤖' : '')), U.h('span.sc', null, s.ready[i] || p.bot ? '✓' : '⏳'))));
+    this.flag.classList.add('hidden');
+    if (!this.gateBox || this.gateNo !== s.gameNo) {
+      if (this.gateBox) this.gateBox.remove();
+      this.gateNo = s.gameNo;
+      // zone de jeu neuve : la partie précédente (et ses animations) ne laisse rien derrière elle
+      const nb = U.h('div.game-body.g-' + this.cfg.gameId); this.body.replaceWith(nb); this.body = nb;
+      this.el.querySelectorAll('.modal:not(.gate-modal)').forEach(m => m.remove());
+      this.gateBtn = U.h('div.gate-act');
+      this.gateWho = U.h('div.gate-who');
+      this.gateBox = U.h('div.modal.gate-modal', null,
+        U.h('div.gate-sc', null, window.SCENES && SCENES.has(this.cfg.gameId) ? SCENES.el(this.cfg.gameId) : ICONS.el(this.cfg.gameId, 64)),
+        U.h('h2', null, 'Comment jouer ?'),
+        U.h('div.gate-name', null, g.emoji + ' ' + g.name),
+        U.h('div.rules', { html: g.rules }),
+        this.gateWho, this.gateBtn);
+      this.el.append(this.gateBox);
+    }
+    const mine = me.filter(i => s.players[i] && !s.players[i].bot), ready = mine.every(i => s.ready[i]);
+    const waiting = s.players.map((p, i) => i).filter(i => !s.ready[i] && !s.players[i].bot);
+    this.gateWho.innerHTML = '';
+    if (s.players.filter(p => !p.bot).length > 1 && !this.cfg.mono) this.gateWho.append(...s.players.filter(p => !p.bot).map((p, i0) => {
+      const i = s.players.indexOf(p);
+      return U.h('span.gate-p' + (s.ready[i] ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar, U.h('b', null, s.ready[i] ? '✓' : '…'));
+    }));
+    this.gateBtn.innerHTML = '';
+    if (mine.length && !ready) {
+      this.gateBtn.append(U.h('button.btn.big', { onclick: () => { Sfx.play('tap'); mine.forEach(i => this.cfg.onAct(i, { $ready: 1 })); } }, 'J\'ai compris ✓'));
+    } else {
+      const names = waiting.map(i => s.players[i].avatar + ' ' + s.players[i].name).join(', ');
+      this.gateBtn.append(U.h('p.gate-wait', null, U.h('span.dots', null, '⏳'), ' On attend ' + (names || 'les autres') + '…'));
+      // l'hôte peut lancer sans attendre quelqu'un qui ne répond plus
+      if (this.cfg.canRestart && !this.cfg.mono) {
+        const late = Date.now() + this.clockOff - (s.since || 0) > 15000;
+        const b = U.h('button.btn.ghost', { onclick: () => this.cfg.onAct(me[0] || 0, { $go: 1 }) }, 'Lancer sans attendre');
+        if (!late) { b.classList.add('hidden'); clearTimeout(this.gateT); this.gateT = setTimeout(() => { if (this.state === s) this.showGate(s); }, 15500 - (Date.now() + this.clockOff - (s.since || 0))); }
+        this.gateBtn.append(b);
+      }
+    }
+  }
   me(s) {
     const m = this.cfg.me;
     if (m === 'humans') return s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
@@ -273,6 +338,8 @@ class GameView {
     this.state = s;
     if (s.now) this.clockOff = s.now - Date.now();
     if (s.fx && s.fx.length && s.seq !== this.lastFxSeq) { this.lastFxSeq = s.seq; s.fx.forEach(n => Sfx.play(n)); }
+    if (s.$rules) return this.showGate(s);
+    if (this.gateBox) { this.gateBox.remove(); this.gateBox = null; }
     const g = this.game;
     let me = this.me(s);
     // Information cachée sur un seul appareil : on passe le téléphone
