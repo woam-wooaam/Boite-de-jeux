@@ -149,7 +149,7 @@ class Session {
   act(p, a) {
     const s = this.state; if (!s || p == null || p < 0) return;
     if (s.$rules) {   // fenêtre des règles : « j'ai compris », ou l'hôte lance sans attendre
-      if (a && a.$ready && s.players[p]) { s.ready[p] = true; this.emit(); this.gateCheck(); }
+      if (a && a.$ready != null && s.players[p]) { s.ready[p] = !!a.$ready; this.emit(); this.gateCheck(); }
       else if (a && a.$go) this.begin();
       return;
     }
@@ -309,24 +309,32 @@ class GameView {
     }
     const mine = me.filter(i => s.players[i] && !s.players[i].bot), ready = mine.every(i => s.ready[i]);
     const waiting = s.players.map((p, i) => i).filter(i => !s.ready[i] && !s.players[i].bot);
-    this.gateWho.innerHTML = '';
-    if (s.players.filter(p => !p.bot).length > 1 && !this.cfg.mono) this.gateWho.append(...s.players.filter(p => !p.bot).map((p, i0) => {
-      const i = s.players.indexOf(p);
-      return U.h('span.gate-p' + (s.ready[i] ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar, U.h('b', null, s.ready[i] ? '✓' : '…'));
-    }));
-    this.gateBtn.innerHTML = '';
-    if (mine.length && !ready) {
+    const humans = s.players.filter(p => !p.bot).length;
+    this.gateBox.classList.toggle('multi', humans > 1);
+    this.gateWho.innerHTML = ''; this.gateBtn.innerHTML = '';
+    if (humans > 1) {
+      // à plusieurs : la liste de tout le monde, prêt ou pas prêt, et un bouton « Prêt » pour chaque joueur de cet appareil
+      this.gateWho.append(U.h('div.gate-t', null, 'Qui est prêt ?'));
+      s.players.forEach((p, i) => {
+        const ok = s.ready[i] || p.bot, local = mine.includes(i);
+        const btn = !local ? U.h('span.gate-st', null, ok ? '✓ Prêt' : '⏳ Pas prêt')
+          : U.h('button.gate-rb' + (ok ? '.on' : ''), { onclick: () => { Sfx.play(ok ? 'tap' : 'good'); this.cfg.onAct(i, { $ready: ok ? 0 : 1 }); } }, ok ? '✓ Prêt' : 'Je suis prêt');
+        this.gateWho.append(U.h('div.gate-row' + (ok ? '.ok' : '') + (local ? '.me' : ''), { style: { '--pc': p.color } },
+          U.h('span.gate-av', null, p.avatar), U.h('span.gate-nm', null, p.name + (p.bot ? ' 🤖' : '') + (local && !this.cfg.mono ? ' (moi)' : '')), btn));
+      });
+      const n = s.players.filter((p, i) => s.ready[i] || p.bot).length;
+      this.gateBtn.append(U.h('p.gate-wait', null, waiting.length ? (n + ' / ' + s.players.length + ' prêts · on attend ' + waiting.map(i => s.players[i].name).join(', ') + '…') : 'C\'est parti !'));
+    } else if (mine.length && !ready) {
       this.gateBtn.append(U.h('button.btn.big', { onclick: () => { Sfx.play('tap'); mine.forEach(i => this.cfg.onAct(i, { $ready: 1 })); } }, 'J\'ai compris ✓'));
     } else {
-      const names = waiting.map(i => s.players[i].avatar + ' ' + s.players[i].name).join(', ');
-      this.gateBtn.append(U.h('p.gate-wait', null, U.h('span.dots', null, '⏳'), ' On attend ' + (names || 'les autres') + '…'));
-      // l'hôte peut lancer sans attendre quelqu'un qui ne répond plus
-      if (this.cfg.canRestart && !this.cfg.mono) {
-        const late = Date.now() + this.clockOff - (s.since || 0) > 15000;
-        const b = U.h('button.btn.ghost', { onclick: () => this.cfg.onAct(me[0] || 0, { $go: 1 }) }, 'Lancer sans attendre');
-        if (!late) { b.classList.add('hidden'); clearTimeout(this.gateT); this.gateT = setTimeout(() => { if (this.state === s) this.showGate(s); }, 15500 - (Date.now() + this.clockOff - (s.since || 0))); }
-        this.gateBtn.append(b);
-      }
+      this.gateBtn.append(U.h('p.gate-wait', null, U.h('span.dots', null, '⏳'), ' On attend ' + (waiting.map(i => s.players[i].avatar + ' ' + s.players[i].name).join(', ') || 'les autres') + '…'));
+    }
+    // l'hôte peut lancer sans attendre quelqu'un qui ne répond plus
+    if (this.cfg.canRestart && !this.cfg.mono && waiting.some(i => !mine.includes(i))) {
+      const late = Date.now() + this.clockOff - (s.since || 0) > 15000;
+      const b = U.h('button.btn.ghost', { onclick: () => this.cfg.onAct(me[0] || 0, { $go: 1 }) }, 'Lancer sans attendre');
+      if (!late) { b.classList.add('hidden'); clearTimeout(this.gateT); this.gateT = setTimeout(() => { if (this.state === s) this.showGate(s); }, 15500 - (Date.now() + this.clockOff - (s.since || 0))); }
+      this.gateBtn.append(b);
     }
   }
   me(s) {

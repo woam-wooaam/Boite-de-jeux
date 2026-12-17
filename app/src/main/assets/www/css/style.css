@@ -1582,3 +1582,16 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .gate-p b { font-size: 14px; }
 .gate-act { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .gate-wait { text-align: center; font-weight: 700; opacity: .8; margin: 4px 0; }
+
+.gate-modal.multi .rules { max-height: 30vh; }
+.gate-who { flex-direction: column; align-items: stretch; gap: 6px; }
+.gate-t { font-weight: 900; text-align: center; margin-top: 2px; }
+.gate-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--pc) 60%, transparent); background: #ffffff0a; }
+.gate-row.ok { background: color-mix(in srgb, #2f9e44 22%, transparent); border-color: #2f9e44; }
+.gate-av { font-size: 26px; }
+.gate-nm { flex: 1; font-weight: 800; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gate-st { font-weight: 800; font-size: 14px; opacity: .75; }
+.gate-row.ok .gate-st { color: #8ce99a; opacity: 1; }
+.gate-rb { padding: 8px 14px; border-radius: 12px; font-weight: 900; font-size: 15px; background: #ffd43b; color: #3b2300; box-shadow: 0 3px 0 #c99a00; animation: rdypulse 1.2s ease-in-out infinite; }
+@keyframes rdypulse { 50% { transform: scale(1.06); } }
+.gate-rb.on { background: #2f9e44; color: #fff; box-shadow: 0 3px 0 #1b6b2c; animation: none; }
