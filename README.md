@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**38 jeux** : Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**39 jeux** : Casse-brique · Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -48,6 +48,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
 | 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
+| 🧱 Casse-brique | 1–4 | oui | Chacun son mur, tous en même temps : on glisse le doigt pour la raquette ; 10 niveaux (briques à 1, 2 ou 3 coups, briques dorées), bonus (raquette large, multi-balle, balle de feu, ralenti, vie). Course aux niveaux ou meilleur score ; seul : record |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
 | 🔠 Chasse aux mots | 1–4 | oui | Façon Boggle : relie les lettres voisines, dictionnaire français de 315 000 mots (hors ligne) |
