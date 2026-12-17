@@ -180,9 +180,6 @@ function home() {
       U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Jouer en WiFi'), U.h('small', null, 'chacun son téléphone, dans la même maison'))),
     U.h('button.menu-btn.c5', { onclick: () => { needName(); Sfx.play('tap'); onlineHub(); } },
       U.h('span.mi', null, mIcon('globe', 32)), U.h('span', null, U.h('b', null, 'Jouer en ligne'), U.h('small', null, 'en 4G ou de loin, avec un code ou une invitation'))),
-    U.h('button.mini-list', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); }, 'aria-label': 'Voir tous les jeux' },
-      U.h('span.ml-t', null, '→ voir tous les jeux'),
-      U.h('span.ml-i', null, GAME_ORDER.slice(0, 8).map(id => ICONS.el(id, 34)))),
     U.h('button.share-btn', { onclick: () => { Sfx.play('tap'); shareApp(); } }, mIcon('qr', 26), U.h('span', null, 'Partager l\'appli', U.h('small', null, 'QR code de téléchargement'))));
 
   // WebView trop ancienne (Android 7 non mis à jour) : prévenir
