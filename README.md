@@ -86,6 +86,10 @@ Les jeux sont rangés en 5 familles : 🎉 Ambiance · 🏃 Action · 🧠 Plate
 
 Au début de chaque partie, une fenêtre « Comment jouer ? » montre les règles du jeu à tous les joueurs. Seul contre des robots : « J'ai compris ✓ ». À plusieurs : la liste « Qui est prêt ? » montre chaque joueur (✓ Prêt ou ⏳ Pas prêt) et chacun touche **Je suis prêt** sur sa ligne (sur un seul téléphone, une ligne par joueur ; on peut se remettre « pas prêt »). La partie démarre quand **tout le monde** est prêt ; si quelqu'un ne répond plus, l'hôte peut **Lancer sans attendre** au bout de 15 secondes. Le bouton **?** en haut à droite permet de relire les règles pendant la partie.
 
+## Face à face
+
+Chaque fois qu'au moins deux joueurs (pas des robots) finissent une partie ensemble, le résultat entre eux est noté : qui a gagné, ou égalité. Le score s'affiche à la fin de la partie (« Face à face : Lucie 4 – 2 Tom »), et l'écran **Face à face** de l'accueil montre tous les duels, joueur par joueur et jeu par jeu. Les joueurs sont reconnus par leur prénom. Les stats restent sur le téléphone et peuvent être effacées depuis cet écran.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.

@@ -91,6 +91,7 @@ const MI = {
   globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c3 3 4.2 6.2 4.2 9.5s-1.2 6.5-4.2 9.5c-3-3-4.2-6.2-4.2-9.5s1.2-6.5 4.2-9.5z"/>',
   son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  duel: '<path d="M4 20l9-9M13 11l2-2 3 3-2 2zM6 4l2 2M20 20l-9-9M11 11l-2-2-3 3 2 2zM18 4l-2 2"/>',
   palette: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-1 1.4-2.1-.7-1.2.1-2.9 1.6-2.9H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
 };
 
@@ -166,6 +167,55 @@ window.__onUpdateState = (json) => {
   if (r.state === 'installing') m._bar.firstChild.style.width = '100%';
 };
 
+/* ======================= FACE À FACE ======================= */
+function duelsScreen(filter) {
+  const s = screen('duels', home);
+  s.append(header('Face à face', home));
+  const db = H2H.all(), nm = H2H.names();
+  const ids = Object.keys(db).sort((a, b) => db[b].last - db[a].last);
+  if (!ids.length) {
+    s.append(U.h('div.note.h2h-empty', null, 'Pas encore de duel ! Dès que deux joueurs (pas des robots) finissent une partie ensemble, leur score s\'écrit ici.'));
+    return;
+  }
+  const who = k => nm[k] || { n: k, a: '🙂' };
+  // joueurs, du plus actif au moins actif
+  const count = {};
+  ids.forEach(id => id.split('|').forEach(k => { count[k] = (count[k] || 0) + db[id].t[3]; }));
+  const players = Object.keys(count).sort((a, b) => count[b] - count[a]);
+  if (filter && !count[filter]) filter = null;
+  s.append(U.h('div.h2h-filter', null,
+    U.h('button.h2h-f' + (filter ? '' : '.sel'), { onclick: () => duelsScreen(null) }, 'Tous'),
+    players.map(k => U.h('button.h2h-f' + (filter === k ? '.sel' : ''), { onclick: () => { Sfx.play('tap'); duelsScreen(k); } }, who(k).a + ' ' + who(k).n))));
+  const list = U.h('div.h2h-list');
+  ids.forEach(id => {
+    let [k1, k2] = id.split('|');
+    if (filter && k1 !== filter && k2 !== filter) return;
+    if (filter === k2) [k1, k2] = [k2, k1];
+    const t = H2H.pair(k1, k2), A = who(k1), B = who(k2), d = db[id];
+    const dec = t[0] + t[1] + t[2];
+    const det = U.h('div.h2h-det.hidden', null,
+      Object.keys(d.g).sort((a, b) => d.g[b][3] - d.g[a][3]).map(g => {
+        const r = k1 < k2 ? d.g[g] : [d.g[g][1], d.g[g][0], d.g[g][2], d.g[g][3]], G = GAMES[g];
+        return U.h('div.h2h-g', null, U.h('span', null, (G ? G.emoji + ' ' + G.name : g)),
+          U.h('b', null, r[0] + ' – ' + r[1]), U.h('small', null, r[2] ? r[2] + (r[2] > 1 ? ' nuls' : ' nul') : ''));
+      }));
+    const lead = t[0] > t[1] ? 'l' : t[1] > t[0] ? 'r' : '';
+    list.append(U.h('button.h2h-card', { onclick: () => { Sfx.play('tap'); det.classList.toggle('hidden'); } },
+      U.h('div.h2h-top', null,
+        U.h('span.h2h-p' + (lead === 'l' ? '.lead' : ''), null, U.h('span.h2h-av', null, A.a), U.h('span.h2h-n', null, A.n)),
+        U.h('span.h2h-sc', null, U.h('b.l', null, String(t[0])), ' – ', U.h('b.r', null, String(t[1]))),
+        U.h('span.h2h-p.r' + (lead === 'r' ? '.lead' : ''), null, U.h('span.h2h-av', null, B.a), U.h('span.h2h-n', null, B.n))),
+      U.h('div.h2h-bar', null,
+        U.h('i.l', { style: { flexGrow: dec ? t[0] : 1 } }), t[2] ? U.h('i.d', { style: { flexGrow: t[2] } }) : null, U.h('i.r', { style: { flexGrow: dec ? t[1] : 1 } })),
+      U.h('div.h2h-sub', null, t[3] + (t[3] > 1 ? ' parties ensemble' : ' partie ensemble') + (t[2] ? ' · ' + t[2] + (t[2] > 1 ? ' nuls' : ' nul') : '') + ' · touche pour le détail'),
+      det));
+  });
+  s.append(list);
+  s.append(U.h('button.link.h2h-reset', { onclick: async () => {
+    if (await ask('Effacer tous les scores des face à face sur ce téléphone ?', 'Effacer')) { Store.set('h2h', {}); Store.set('h2hNames', {}); duelsScreen(); }
+  } }, 'Effacer les statistiques'));
+}
+
 /* ======================= ACCUEIL ======================= */
 function home() {
   // si on a déjà un compte en ligne, on reste connecté sur l'accueil pour voir ses amis en ligne
@@ -191,13 +241,14 @@ function home() {
       underline,
       U.h('div.logo-sub', null, U.h('mark', null, GAME_ORDER.length + ' jeux'), ' pour jouer de 1 à 4')),
     U.h('div.profile', null, avBtn, nameIn, U.h('button.icon-btn.small', { 'aria-label': 'Fond des parties', onclick: () => { Sfx.play('tap'); bgPicker(); } }, mIcon('palette', 26)), sndBtn),
-    acct ? U.h('div.home-friends') : null,
+    ...(acct ? [U.h('div.home-friends')] : []),
     U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
       U.h('span.mi', null, mIcon('phone', 32)), U.h('span', null, U.h('b', null, 'Jouer sur ce téléphone'), U.h('small', null, 'seul contre des robots ou à plusieurs'))),
     U.h('button.menu-btn.c2', { onclick: () => { needName(); Sfx.play('tap'); wifiHub(); } },
       U.h('span.mi', null, mIcon('wifi', 32)), U.h('span', null, U.h('b', null, 'Jouer en WiFi'), U.h('small', null, 'chacun son téléphone, dans la même maison'))),
     U.h('button.menu-btn.c5', { onclick: () => { needName(); Sfx.play('tap'); onlineHub(); } },
       U.h('span.mi', null, mIcon('globe', 32)), U.h('span', null, U.h('b', null, 'Jouer en ligne'), U.h('small', null, 'en 4G ou de loin, avec un code ou une invitation'))),
+    U.h('button.share-btn.duel-btn', { onclick: () => { Sfx.play('tap'); duelsScreen(); } }, mIcon('duel', 26), U.h('span', null, 'Face à face', U.h('small', null, 'qui a gagné le plus contre qui'))),
     U.h('button.share-btn', { onclick: () => { Sfx.play('tap'); shareApp(); } }, mIcon('qr', 26), U.h('span', null, 'Partager l\'appli', U.h('small', null, 'QR code de téléchargement'))));
 
   // WebView trop ancienne (Android 7 non mis à jour) : prévenir

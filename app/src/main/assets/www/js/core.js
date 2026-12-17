@@ -227,6 +227,41 @@ class Session {
 /* =========================================================
    GameView : affiche une partie (local, hôte ou invité)
    ========================================================= */
+/* Face à face : victoires entre deux joueurs (humains), gardées sur ce téléphone */
+const H2H = {
+  key(n) { return String(n || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' '); },
+  all() { return Store.get('h2h', {}); },
+  names() { return Store.get('h2hNames', {}); },
+  // résultat entre deux joueurs : 0 = le 1er gagne, 1 = le 2e gagne, 2 = égalité, -1 = rien à compter
+  outcome(s, i, j) {
+    if (s.draw) return 2;
+    const w = s.winners || [], a = w.includes(i), b = w.includes(j);
+    return a && !b ? 0 : b && !a ? 1 : -1;
+  },
+  record(gameId, s) {
+    const seen = {}, hum = [];
+    s.players.forEach((p, i) => { const k = this.key(p.name); if (!p.bot && k && !seen[k]) { seen[k] = 1; hum.push({ p, i, k }); } });
+    if (hum.length < 2) return;
+    const db = this.all(), nm = this.names(), now = Date.now();
+    hum.forEach(o => { nm[o.k] = { n: o.p.name, a: o.p.avatar }; });
+    for (let x = 0; x < hum.length; x++) for (let y = x + 1; y < hum.length; y++) {
+      const [A, B] = hum[x].k < hum[y].k ? [hum[x], hum[y]] : [hum[y], hum[x]];
+      const id = A.k + '|' + B.k, d = db[id] || (db[id] = { t: [0, 0, 0, 0], g: {}, last: 0 });
+      const gg = d.g[gameId] || (d.g[gameId] = [0, 0, 0, 0]);
+      const r = this.outcome(s, A.i, B.i);
+      d.t[3]++; gg[3]++; if (r >= 0) { d.t[r]++; gg[r]++; }
+      d.last = now;
+    }
+    Store.set('h2h', db); Store.set('h2hNames', nm);
+  },
+  // bilan vu depuis le joueur k1 : [victoires k1, victoires k2, nuls, parties]
+  pair(k1, k2) {
+    const swap = k1 > k2, d = this.all()[swap ? k2 + '|' + k1 : k1 + '|' + k2];
+    if (!d) return null;
+    return swap ? [d.t[1], d.t[0], d.t[2], d.t[3]] : d.t.slice();
+  }
+};
+
 /* Encadré d'un joueur en partie, façon Mario Party : avatar dans un cadre à sa couleur,
    médaille de classement, prénom en bandeau, score avec une étoile. */
 const CHIP_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>';
@@ -513,13 +548,33 @@ class GameView {
       if (!this.el.querySelector('.over-reopen')) this.el.append(U.h('button.over-reopen', { onclick: e => { e.currentTarget.remove(); this.overlay.classList.remove('hidden'); } }, '🏁 Résultats'));
     } }, '👀 Voir le plateau'));
     if (!this.cfg.canRestart && !this.cfg.tour) btns.prepend(U.h('div.wait-host', null, this.cfg.tourWait ? '⏳ Manche terminée : l\'hôte affiche le classement du tournoi…' : '⏳ L\'hôte choisit la suite : rejouer ou revenir au salon…'));
+    // face à face entre humains (enregistré une fois par partie, pas dans la démo ni en coopération)
+    let duels = null;
+    if (!this.cfg.demo && !(this.game.coop && this.game.coop(s))) {
+      try {
+        H2H.record(this.cfg.gameId, s);
+        const hum = s.players.map((p, i) => ({ p, i, k: H2H.key(p.name) })).filter(o => !o.p.bot && o.k);
+        const pairs = [];
+        for (let x = 0; x < hum.length; x++) for (let y = x + 1; y < hum.length; y++) {
+          if (hum[x].k === hum[y].k) continue;
+          let [A, B] = [hum[x], hum[y]];
+          if (!this.cfg.mono && me.length) { if (B.i === me[0]) [A, B] = [B, A]; else if (A.i !== me[0]) continue; }
+          const t = H2H.pair(A.k, B.k); if (t) pairs.push({ A, B, t });
+        }
+        if (pairs.length) duels = U.h('div.over-duels', null, U.h('div.od-t', null, 'Face à face'),
+          pairs.slice(0, 6).map(({ A, B, t }) => U.h('div.od-row', null,
+            U.h('span.od-p', null, A.p.avatar + ' ' + A.p.name),
+            U.h('b.od-sc', null, t[0] + ' – ' + t[1]),
+            U.h('span.od-p.r', null, B.p.name + ' ' + B.p.avatar))));
+      } catch (e) { console.error(e); }
+    }
     const ranking = (this.game.score) ? U.h('div.ranking', null,
       s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
         .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name + (o.p.resigned ? ' 🏳️' : '')), U.h('b', null, String(o.sc))))) : null;
     this.overlay.append(U.h('div.over-box', null,
       U.h('div.over-emoji', null, emoji), U.h('h2', null, title),
       s.msg ? U.h('p.over-msg', { html: s.msg }) : null,
-      ranking, btns));
+      ranking, duels, btns));
     // petit délai pour voir le dernier coup
     setTimeout(() => { if (this.state && this.state.over) this.overlay.classList.remove('hidden'); }, s.overDelay || 900);
     confetti(this.el, win);
