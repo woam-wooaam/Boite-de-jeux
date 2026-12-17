@@ -91,7 +91,21 @@ const MI = {
   globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c3 3 4.2 6.2 4.2 9.5s-1.2 6.5-4.2 9.5c-3-3-4.2-6.2-4.2-9.5s1.2-6.5 4.2-9.5z"/>',
   son: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-1 1.4-2.1-.7-1.2.1-2.9 1.6-2.9H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
 };
+
+/* Fond des parties, au choix */
+const BGS = [['violet', 'Violet'], ['confettis', 'Confettis'], ['ciel', 'Ciel'], ['bonbons', 'Bonbons'], ['memphis', 'Memphis'], ['arcade', 'Arcade'], ['espace', 'Espace']];
+function applyBg() { const b = Store.get('bg', 'violet'); document.body.dataset.bg = BGS.some(x => x[0] === b) ? b : 'violet'; }
+function bgPicker() {
+  const cur = Store.get('bg', 'violet');
+  const m = U.h('div.modal', null, U.h('h2', null, 'Fond des parties'),
+    U.h('div.bg-grid', null, BGS.map(([k, n]) => U.h('button.bg-btn' + (k === cur ? '.sel' : ''), { 'aria-label': 'Fond ' + n, onclick: () => { Store.set('bg', k); applyBg(); Sfx.play('tap'); m.remove(); } },
+      U.h('span.bgp', { 'data-bg': k }), U.h('span', null, n)))),
+    U.h('button.btn', { onclick: () => m.remove() }, 'Fermer'));
+  document.body.append(m);
+}
+applyBg();
 function mIcon(k, size, col) {
   const sp = document.createElement('span'); sp.className = 'mico';
   sp.innerHTML = '<svg width="' + (size || 30) + '" height="' + (size || 30) + '" viewBox="0 0 24 24" fill="none" stroke="' + (col || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MI[k] + '</svg>';
@@ -176,7 +190,7 @@ function home() {
       U.h('div.logo-t', null, 'La Boîte', U.h('br'), 'à Jeux'),
       underline,
       U.h('div.logo-sub', null, U.h('mark', null, GAME_ORDER.length + ' jeux'), ' pour jouer de 1 à 4')),
-    U.h('div.profile', null, avBtn, nameIn, sndBtn),
+    U.h('div.profile', null, avBtn, nameIn, U.h('button.icon-btn.small', { 'aria-label': 'Fond des parties', onclick: () => { Sfx.play('tap'); bgPicker(); } }, mIcon('palette', 26)), sndBtn),
     acct ? U.h('div.home-friends') : null,
     U.h('button.menu-btn.c1', { onclick: () => { needName(); Sfx.play('tap'); pickGame(); } },
       U.h('span.mi', null, mIcon('phone', 32)), U.h('span', null, U.h('b', null, 'Jouer sur ce téléphone'), U.h('small', null, 'seul contre des robots ou à plusieurs'))),
