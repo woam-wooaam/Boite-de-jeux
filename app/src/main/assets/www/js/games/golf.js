@@ -202,7 +202,7 @@
   }
 
   registerGame({
-    id: 'golf', name: 'Mini-golf', emoji: '⛳', color: '#52b788',
+    id: 'golf', name: 'Mini-golf', emoji: '⛳', color: '#52b788', lowWins: true,
     tag: '3 parcours : jardin, plage et château', seats: { min: 1, max: 4 },
     options: [
       { key: 'course', label: 'Parcours', choices: [['j', '🌳 Jardin'], ['p', '🏖️ Plage'], ['c', '🏰 Château'], ['t', '🏆 18 trous']], def: 'j' },

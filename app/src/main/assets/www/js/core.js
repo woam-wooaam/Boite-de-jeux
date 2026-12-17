@@ -227,6 +227,28 @@ class Session {
 /* =========================================================
    GameView : affiche une partie (local, hôte ou invité)
    ========================================================= */
+/* Encadré d'un joueur en partie, façon Mario Party : avatar dans un cadre à sa couleur,
+   médaille de classement, prénom en bandeau, score avec une étoile. */
+const CHIP_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>';
+const RANK_TXT = ['', '1er', '2e', '3e', '4e'];
+function chipRanks(scores, lowWins) {
+  // médailles seulement pour des scores tous chiffrés et pas tous égaux
+  if (scores.length < 2 || !scores.every(v => typeof v === 'number' && isFinite(v))) return scores.map(() => 0);
+  if (scores.every(v => v === scores[0])) return scores.map(() => 0);
+  return scores.map(v => 1 + scores.filter(w => lowWins ? w < v : w > v).length);
+}
+function playerChip(p, o) {
+  const num = typeof o.sc === 'number';
+  const sc = o.sc == null ? null : num ? U.h('span.sc', { html: CHIP_STAR + '<b>' + o.sc + '</b>' }) : U.h('span.sc.txt', null, String(o.sc));
+  return U.h('div.chip' + (o.cls || ''), { style: { '--pc': p.color } },
+    U.h('span.fr', null,
+      U.h('span.av', null, p.avatar),
+      o.rank ? U.h('span.rk.r' + o.rank, null, RANK_TXT[o.rank]) : null,
+      o.tag ? U.h('span.tg' + (o.tag === 'toi' ? '.me' : ''), null, o.tag) : null),
+    U.h('span.nm', null, p.name),
+    sc);
+}
+
 class GameView {
   /* cfg: { gameId, me: [indices locaux] | 'humans', mono, canRestart, onAct(p,a), onRestart(), onQuit(), onLobby() } */
   constructor(root, cfg) {
@@ -288,8 +310,10 @@ class GameView {
     this.overlay.classList.add('hidden'); this.cover.classList.add('hidden');
     this.status.style.display = 'none';
     this.chips.innerHTML = '';
-    s.players.forEach((p, i) => this.chips.append(U.h('div.chip' + (s.ready[i] || p.bot ? '' : '.active'), { style: { '--pc': p.color } },
-      U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.bot ? ' 🤖' : '')), U.h('span.sc', null, s.ready[i] || p.bot ? '✓' : '⏳'))));
+    s.players.forEach((p, i) => this.chips.append(playerChip(p, {
+      cls: s.ready[i] || p.bot ? '.ready' : '.active', tag: p.bot ? 'IA' : me.includes(i) && !this.cfg.mono ? 'toi' : null,
+      sc: s.ready[i] || p.bot ? 'Prêt' : '…'
+    })));
     this.flag.classList.add('hidden');
     if (!this.gateBox || this.gateNo !== s.gameNo) {
       if (this.gateBox) this.gateBox.remove();
@@ -404,11 +428,14 @@ class GameView {
     // en-tête joueurs
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
+    const scores = s.players.map((p, i) => g.score ? g.score(s, i) : null);
+    const ranks = chipRanks(scores, g.lowWins);
     s.players.forEach((p, i) => {
-      const sc = g.score ? g.score(s, i) : null;
-      const chip = U.h('div.chip' + (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''), { style: { '--pc': p.color } },
-        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.resigned ? ' 🏳️' : p.bot && !this.cfg.demo ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
-        sc != null ? U.h('span.sc', null, String(sc)) : null);
+      const chip = playerChip(p, {
+        cls: (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''),
+        tag: p.resigned ? '🏳️' : p.bot && !this.cfg.demo ? 'IA' : me.includes(i) && !this.view.local ? 'toi' : null,
+        sc: scores[i], rank: ranks[i]
+      });
       this.chips.append(chip);
     });
     this.flag.classList.toggle('hidden', !this.resigners(s).length);
