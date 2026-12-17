@@ -5,7 +5,16 @@
   const TRIES = 6, ROUND_MS = 150000, TURN_MS = 40000, REVEAL_MS = 5000;
   const BOT = { '1': [9000, 16000], '2': [6000, 11000], '3': [4000, 7500] };   // délai entre deux essais d'un robot
 
-  function list(n) { const W = window.MOTMYSTERE || {}; return String(W[n] || 'POMME TABLE ROUGE').split(' '); }
+  const split = x => x ? String(x).split(' ').filter(Boolean) : [];
+  const easy = n => split((window.MOTMYSTERE || {})[n]), hard = n => split((window.MOTMYSTERE_DUR || {})[n]);
+  // tous les mots connus d'une longueur (propositions acceptées, idées des robots)
+  function list(n) { const a = easy(n).concat(hard(n)); return a.length ? a : ['POMME', 'TABLE', 'ROUGE']; }
+  // mots à faire deviner selon la difficulté choisie
+  function targets(s, n) {
+    const e = easy(n), h = hard(n);
+    const a = s.diff === 'facile' ? e : s.diff === 'tous' ? e.concat(h) : h;
+    return a.length ? a : list(n);
+  }
   const clean = t => String(t || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/Œ/g, 'OE').replace(/[^A-Z]/g, '');
 
   // résultat d'un essai : 2 = bien placée, 1 = mal placée, 0 = absente
@@ -20,9 +29,9 @@
 
   function newRound(s, now) {
     s.round++;
-    const n = s.lenOpt === 'mix' ? 5 + U.rnd(3) : +s.lenOpt || 6;
-    const pool = list(n).filter(w => !s.used.includes(w));
-    s.word = U.choice(pool.length ? pool : list(n)); s.used.push(s.word);
+    const n = s.lenOpt === 'mix' ? 5 + U.rnd(s.diff === 'facile' ? 3 : 4) : +s.lenOpt || 6;
+    const all = targets(s, n), pool = all.filter(w => !s.used.includes(w));
+    s.word = U.choice(pool.length ? pool : all); s.used.push(s.word);
     s.len = n; s.phase = 'play'; s.err = {}; s.solvedAt = {};
     if (s.mode === 'tour') {
       s.lines = []; s.turn = (s.round - 1) % s.players.length; s.turnEnd = now + TURN_MS; s.finder = -1;
@@ -114,9 +123,10 @@
     tag: 'Trouve le mot en 6 essais (façon Motus)', seats: { min: 1, max: 4 },
     options: [
       { key: 'mode', label: 'Mode', choices: [['course', 'Course (chacun sa grille)'], ['tour', 'Chacun son tour (même grille)']], def: 'course' },
-      { key: 'len', label: 'Longueur', choices: [['5', '5 lettres'], ['6', '6 lettres'], ['7', '7 lettres'], ['mix', 'Mélange']], def: '6' },
+      { key: 'diff', label: 'Mots', choices: [['dur', 'Compliqués'], ['facile', 'Simples'], ['tous', 'Les deux']], def: 'dur' },
+      { key: 'len', label: 'Longueur', choices: [['5', '5 lettres'], ['6', '6 lettres'], ['7', '7 lettres'], ['8', '8 lettres'], ['mix', 'Mélange']], def: '6' },
       { key: 'first', label: 'Première lettre donnée', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
-      { key: 'rounds', label: 'Mots', choices: [['3', '3'], ['5', '5'], ['7', '7']], def: '5' },
+      { key: 'rounds', label: 'Nombre de mots', choices: [['3', '3'], ['5', '5'], ['7', '7']], def: '5' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Futés'], ['3', 'Champions']], def: '2' },
     ],
     rules: '<p>Trouve le mot mystère en <b>6 essais</b>. Chaque proposition doit être un vrai mot de la bonne longueur.</p>' +
@@ -129,6 +139,7 @@
       const humans = players.filter(p => !p.bot).length;
       const s = {
         players, mode: o.mode === 'tour' ? 'tour' : 'course', lenOpt: o.len || '6', first: o.first !== '0', rounds: +o.rounds || 5, lvl: o.lvl || '2',
+        diff: ['dur', 'facile', 'tous'].includes(o.diff) ? o.diff : 'dur',
         relay: o.mode !== 'tour' && !!o.$local && humans > 1, round: 0, used: [], total: players.map(() => 0), over: false,
       };
       newRound(s, now);
