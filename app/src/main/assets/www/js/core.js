@@ -128,7 +128,7 @@ class Session {
     this.stop();
     if (this.gate) {
       this.gameNo = (this.gameNo || 0) + 1;
-      this.state = { $rules: true, gameNo: this.gameNo, players: JSON.parse(JSON.stringify(this.players)), ready: this.players.map(p => !!p.bot), since: Date.now(), fx: [] };
+      this.state = { $rules: true, gameNo: this.gameNo, players: JSON.parse(JSON.stringify(this.players)), ready: this.players.map(p => !!p.bot), since: Date.now(), fx: [], opts: this.opts };
       this.emit();
       return this.gateCheck();
     }
@@ -299,13 +299,16 @@ class GameView {
       this.el.querySelectorAll('.modal:not(.gate-modal)').forEach(m => m.remove());
       this.gateBtn = U.h('div.gate-act');
       this.gateWho = U.h('div.gate-who');
+      this.stopDemo();
+      const demoBox = U.h('div.gate-demo');
       this.gateBox = U.h('div.modal.gate-modal', null,
-        U.h('div.gate-sc', null, window.SCENES && SCENES.has(this.cfg.gameId) ? SCENES.el(this.cfg.gameId) : ICONS.el(this.cfg.gameId, 64)),
+        demoBox,
         U.h('h2', null, 'Comment jouer ?'),
         U.h('div.gate-name', null, g.emoji + ' ' + g.name),
         U.h('div.rules', { html: g.rules }),
         this.gateWho, this.gateBtn);
       this.el.append(this.gateBox);
+      this.startDemo(demoBox, s);
     }
     const mine = me.filter(i => s.players[i] && !s.players[i].bot), ready = mine.every(i => s.ready[i]);
     const waiting = s.players.map((p, i) => i).filter(i => !s.ready[i] && !s.players[i].bot);
@@ -337,6 +340,42 @@ class GameView {
       this.gateBtn.append(b);
     }
   }
+  /* Démo façon Mario Party : une vraie partie jouée par des robots, en miniature, sans le son, en boucle */
+  startDemo(box, s0) {
+    if (this.cfg.demo) return;
+    const W = 390, H = 620;
+    const inner = U.h('div.gd-inner', { style: { width: W + 'px', height: H + 'px' } });
+    box.append(U.h('div.gd-screen', null, inner), U.h('span.gd-tag', null, '▶ DÉMO'));
+    // un petit écran de téléphone, centré, sans la barre du haut
+    const fit = () => {
+      const bh = Math.round(Math.min(window.innerHeight * 0.36, 320)), cut = 46, k = bh / (H - cut);
+      box.style.height = bh + 'px';
+      inner.style.transform = 'scale(' + k + ')';
+      inner.style.top = Math.round(-cut * k) + 'px';
+      inner.style.left = Math.round(((box.clientWidth || 300) - W * k) / 2) + 'px';
+    };
+    requestAnimationFrame(fit);
+    const players = s0.players.map(p => ({ name: p.name, avatar: p.avatar, bot: true }));
+    const run = () => {
+      if (!inner.isConnected && this.demoSession) return this.stopDemo();
+      if (this.demoSession) this.demoSession.stop();
+      inner.innerHTML = '';
+      const dv = new GameView(inner, { gameId: this.cfg.gameId, me: [], mono: false, canRestart: false, demo: true, onAct: () => {}, onQuit: () => {} });
+      const ses = new Session(this.cfg.gameId, players, Object.assign({}, s0.opts || {}), st => {
+        if (!inner.isConnected) { ses.stop(); return; }
+        try { dv.update(st); } catch (e) { console.error(e); }
+        if (st.over && !this.demoT2) this.demoT2 = setTimeout(() => { this.demoT2 = null; run(); }, 2500);
+      });
+      ses.gate = false; this.demoSession = ses;
+      try { ses.start(); } catch (e) { console.error(e); box.remove(); return; }
+      clearTimeout(this.demoT); this.demoT = setTimeout(run, 22000);   // une nouvelle démo toutes les 22 s
+    };
+    run();
+  }
+  stopDemo() {
+    clearTimeout(this.demoT); clearTimeout(this.demoT2); this.demoT2 = null;
+    if (this.demoSession) { this.demoSession.stop(); this.demoSession = null; }
+  }
   me(s) {
     const m = this.cfg.me;
     if (m === 'humans') return s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
@@ -345,9 +384,9 @@ class GameView {
   update(s) {
     this.state = s;
     if (s.now) this.clockOff = s.now - Date.now();
-    if (s.fx && s.fx.length && s.seq !== this.lastFxSeq) { this.lastFxSeq = s.seq; s.fx.forEach(n => Sfx.play(n)); }
+    if (s.fx && s.fx.length && s.seq !== this.lastFxSeq && !this.cfg.demo) { this.lastFxSeq = s.seq; s.fx.forEach(n => Sfx.play(n)); }
     if (s.$rules) return this.showGate(s);
-    if (this.gateBox) { this.gateBox.remove(); this.gateBox = null; }
+    if (this.gateBox) { this.gateBox.remove(); this.gateBox = null; this.stopDemo(); }
     const g = this.game;
     let me = this.me(s);
     // Information cachée sur un seul appareil : on passe le téléphone
@@ -361,14 +400,14 @@ class GameView {
         }
       }
     }
-    this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans' };
+    this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans', demo: !!this.cfg.demo };
     // en-tête joueurs
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
     s.players.forEach((p, i) => {
       const sc = g.score ? g.score(s, i) : null;
       const chip = U.h('div.chip' + (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''), { style: { '--pc': p.color } },
-        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.resigned ? ' 🏳️' : p.bot ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
+        U.h('span.av', null, p.avatar), U.h('span.nm', null, p.name + (p.resigned ? ' 🏳️' : p.bot && !this.cfg.demo ? ' 🤖' : '') + (me.includes(i) && !this.view.local ? ' (moi)' : '')),
         sc != null ? U.h('span.sc', null, String(sc)) : null);
       this.chips.append(chip);
     });

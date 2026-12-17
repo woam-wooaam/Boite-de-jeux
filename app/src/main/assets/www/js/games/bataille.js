@@ -249,7 +249,7 @@
     if (fresh) {
       root._seen = L.n;
       if (L.target === me) vibrate(L.res === 'miss' ? 30 : 160);
-      if (L.res === 'sunk' || L.res === 'dead') {
+      if ((L.res === 'sunk' || L.res === 'dead') && !v.demo) {
         const ban = U.h('div.bn-sunk-banner', null, U.h('b', null, L.res === 'dead' ? '☠️ Flotte détruite !' : '🔥 Coulé !'), U.h('span', null, (L.ship || '') + ' de ' + s.players[L.target].name));
         setTimeout(() => { document.querySelectorAll('.bn-sunk-banner').forEach(x => x.remove()); document.body.append(ban); setTimeout(() => ban.remove(), 1900); }, 450);
       }

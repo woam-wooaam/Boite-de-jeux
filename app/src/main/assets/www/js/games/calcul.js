@@ -107,7 +107,7 @@
         box.append(U.h('div.ca-msg', null, msg));
         return box;
       };
-      if (humans.length <= 1) { if (humans.length) root.append(panel(humans[0], true)); return; }
+      if (humans.length <= 1) { root.append(panel(humans.length ? humans[0] : 0, true)); return; }   // spectateur ou démo : la vue du premier joueur
       root.append(partyLayout(humans, U.h('div.ca-mid', null, s.phase === 'res' ? '= ' + s.q.ans : '🧮'), p => panel(p, false)));
     },
   });
