@@ -20,6 +20,7 @@ const ICONS = (function () {
     quiz: '<rect x="3" y="2" width="18" height="11" rx="2"/><path d="M10.5 5.5a1.6 1.6 0 1 1 2 1.6c-.6.3-.8.6-.8 1.3" stroke="Y2"/><path d="M11.7 10.6v.1" stroke="Y2"/><path d="M4 21h4M10 21h4M16 21h4" stroke="R"/><path d="M6 17v2M18 17v2" stroke="B"/>',
     gravity: '<path d="M3 3h18M3 21h18"/><path d="M9 8v8M6.5 10.5L9 8l2.5 2.5" stroke="R"/><path d="M15 16V8M12.5 13.5L15 16l2.5-2.5" stroke="G"/>',
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
+    bombes: '<circle cx="11" cy="14" r="7" fill="I"/><path d="M15 8l2-2.5" stroke-width="2.4"/><path d="M18 3.5l1 1M20.5 6l-1.2.3M17 2l.2 1.2" stroke="Y2"/><circle cx="8.5" cy="11.5" r="1.6" stroke="none" fill="#fff8"/>',
     snake: '<path d="M4 18c0-3 3-3 5-3s5 0 5-3-3-3-5-3-3-2-3-3 1-3 4-3h6" stroke="G" stroke-width="2.4"/><circle cx="19" cy="3" r="1.2" fill="G" stroke="G"/><circle cx="6" cy="21" r="1.2" stroke="R"/>',
     points: '<circle cx="5" cy="5" r="1" fill="I"/><circle cx="12" cy="5" r="1" fill="I"/><circle cx="19" cy="5" r="1" fill="I"/><circle cx="5" cy="12" r="1" fill="I"/><circle cx="12" cy="12" r="1" fill="I"/><circle cx="19" cy="12" r="1" fill="I"/><circle cx="5" cy="19" r="1" fill="I"/><circle cx="12" cy="19" r="1" fill="I"/><circle cx="19" cy="19" r="1" fill="I"/><path d="M5 5h7v7H5z" stroke="R" fill="P"/><path d="M12 12h7M19 12v7"/>',
     memory: '<rect x="3" y="5" width="10" height="14" rx="2" transform="rotate(-8 8 12)"/><rect x="11" y="5" width="10" height="14" rx="2" transform="rotate(8 16 12)" stroke="R"/><path d="M15 10.5a1.6 1.6 0 1 1 1.8 1.6V13.5" stroke="R"/>',
@@ -54,7 +55,7 @@ const ICONS = (function () {
   // familles de jeux pour les filtres
   const CAT = {
     reflexion: ['motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
-    rapide: ['tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
+    rapide: ['bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
     fete: ['motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };

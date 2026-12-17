@@ -1503,3 +1503,10 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .tp-games { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .tp-g { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 99px; background: color-mix(in srgb, var(--gc) 16%, #fff); border: 1.5px solid var(--gc); font-size: 15px; animation: popin .3s; }
 .tp-note { text-align: center; color: #b07d00; font-weight: 700; margin: 0 0 6px; }
+
+/* Bombes */
+.bo-mid { aspect-ratio: 13 / 11; width: min(96vw, 52vh * 13 / 11); }
+.party .bo-mid { width: min(96vw, 40vh * 13 / 11); }
+.bo-cv { width: 100%; height: 100%; display: block; border-radius: 14px; box-shadow: 0 8px 22px #0006; }
+.su-banner.big { font-size: 64px; top: 30%; padding: 4px 28px; }
+.bo-btn span { font-size: 34px; }
