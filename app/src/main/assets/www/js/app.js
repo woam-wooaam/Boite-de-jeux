@@ -592,6 +592,12 @@ function startHosting(room, r) {
           net.send(cid, { t: 'start', gameId: L.gameId, cids: L.gamePlayers.map(p => p.cid) });
           net.send(cid, { t: 'state', s: App.session.state });
         } else renderHostLobby();
+      } else if (m.t === 'toLobby') {
+        // un invité ramène tout le monde au salon, seulement une fois la partie finie
+        const pl = L.players.find(p => p.cid === cid);
+        if (!pl || L.tour || !L.inGame || !App.session || !App.session.state || !App.session.state.over) return;
+        toast(pl.avatar + ' ' + pl.name + ' ramène tout le monde au salon');
+        backToLobby();
       } else if (m.t === 'vote') {
         if (L.tour || L.tourPrep) return;   // pas de vote pendant un tournoi ou sa préparation
         const pl = L.players.find(p => p.cid === cid);
@@ -940,7 +946,9 @@ function clientSession(makeNet, label, cfg) {
           gameId: m.gameId, me: idx >= 0 ? [idx] : [], mono: false, canRestart: false,
           onAct: (p, a) => net.send({ t: 'act', a }),
           onQuit: (force) => force ? out() : leave(),
-          onLobby: null, tourWait: !!(C.lobby && C.lobby.tour),
+          // un invité peut aussi ramener tout le monde au salon depuis la fin de partie (pas pendant un tournoi)
+          onLobby: C.lobby && C.lobby.tour ? null : () => net.send({ t: 'toLobby' }),
+          tourWait: !!(C.lobby && C.lobby.tour),
         });
         if (idx < 0) toast('Partie en cours : tu regardes en spectateur 👀');
       } else if (m.t === 'state') {

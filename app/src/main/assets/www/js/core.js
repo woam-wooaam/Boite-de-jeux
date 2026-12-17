@@ -547,7 +547,7 @@ class GameView {
       this.overlay.classList.add('hidden');
       if (!this.el.querySelector('.over-reopen')) this.el.append(U.h('button.over-reopen', { onclick: e => { e.currentTarget.remove(); this.overlay.classList.remove('hidden'); } }, '🏁 Résultats'));
     } }, '👀 Voir le plateau'));
-    if (!this.cfg.canRestart && !this.cfg.tour) btns.prepend(U.h('div.wait-host', null, this.cfg.tourWait ? '⏳ Manche terminée : l\'hôte affiche le classement du tournoi…' : '⏳ L\'hôte choisit la suite : rejouer ou revenir au salon…'));
+    if (!this.cfg.canRestart && !this.cfg.tour) btns.prepend(U.h('div.wait-host', null, this.cfg.tourWait ? '⏳ Manche terminée : l\'hôte affiche le classement du tournoi…' : this.cfg.onLobby ? '⏳ L\'hôte peut relancer la partie… ou ramène tout le monde au salon :' : '⏳ L\'hôte choisit la suite : rejouer ou revenir au salon…'));
     // face à face entre humains (enregistré une fois par partie, pas dans la démo ni en coopération)
     let duels = null;
     if (!this.cfg.demo && !(this.game.coop && this.game.coop(s))) {

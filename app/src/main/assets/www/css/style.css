@@ -487,6 +487,15 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .bz-sig.go { background: #2dc653; box-shadow: 0 0 0 10px #2dc65355, 0 0 60px #2dc653; animation: popin .2s; }
 .bz-sig.win { background: var(--pc); }
 .bz-sig.fault { background: #6a040f; }
+/* le buzzer du milieu est le bouton quand on joue seul sur son téléphone */
+.bz-solo .bz-sig { width: min(80vw, 46vh, 360px); color: #fff; font: inherit; touch-action: none; cursor: pointer; }
+.bz-solo .bz-e { font-size: calc(min(80vw, 46vh, 360px) * .36); }
+.bz-solo .bz-t { font-size: 24px; }
+.bz-sig.buzz { box-shadow: 0 0 0 8px #ffffff1a, inset 0 -14px 0 #0004, 0 14px 30px #0007; }
+.bz-sig.buzz.go { box-shadow: 0 0 0 10px #2dc65355, inset 0 -14px 0 #0003, 0 0 60px #2dc653; }
+.bz-sig.buzz:active { transform: scale(.96) translateY(4px); box-shadow: 0 0 0 8px #ffffff1a, inset 0 -4px 0 #0004, 0 6px 14px #0007; }
+.bz-sig.fs { filter: grayscale(.8) brightness(.7); }
+.bz-hint { font-weight: 800; opacity: .75; text-align: center; }
 .db-zones .bz-sig { width: min(36vw, 22vh, 200px); }
 .db-zones .bz-sig .bz-e { font-size: calc(min(36vw, 22vh, 200px) * .36); }
 .db-zones .bz-sig .bz-t { font-size: 15px; }
