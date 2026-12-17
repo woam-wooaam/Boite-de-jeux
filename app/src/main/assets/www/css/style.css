@@ -1122,7 +1122,7 @@ body.paper {
 .code-in { flex: 1; min-width: 0; width: 6ch; font-family: 'Caveat', cursive; font-weight: 700; font-size: 40px; letter-spacing: .35em; text-transform: uppercase; text-align: center; background: transparent; color: inherit; border: 0; border-bottom: 2.5px dashed currentColor; padding: 0 0 0 .35em; outline: none; }
 .code-in:focus { border-bottom-color: var(--red, #e0413a); }
 .code-in::placeholder { opacity: .25; }
-.ol-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.ol-list, .fr-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
 .ol-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #ffffff12; border-radius: 14px; }
 .paper .ol-row { background: #fff; border-radius: 2px; box-shadow: 0 2px 6px #23307a1f; }
 .ol-row .bn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 17px; }
@@ -1522,3 +1522,27 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .pick-tour .pt-t small { font-size: 13px; opacity: .8; }
 .pick-tour .pt-go { font-size: 30px; font-weight: 900; opacity: .6; }
 .pick-tour:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #e0a10055; }
+/* Mes amis */
+.fr-badge { display: none; min-width: 22px; padding: 0 6px; margin-left: 4px; border-radius: 99px; background: #e0413a; color: #fff; font: 800 14px/22px system-ui, sans-serif; text-align: center; vertical-align: middle; }
+.fr-badge.on { display: inline-block; animation: popin .4s; }
+.fr-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #adb5bd; }
+.fr-dot.on { background: #2f9e44; box-shadow: 0 0 0 3px #2f9e4433; }
+.fr-dot.busy { background: #f2b100; }
+.ol-row .ps { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 600; opacity: .6; }
+.ol-row.off { opacity: .65; }
+.ol-add { flex: none; padding: 4px 8px; border-radius: 10px; border: 2px solid #23307a33; background: #fff; font-size: 14px; }
+.ol-tag.fr { background: #2f9e4422; }
+.ol-inv.ghost { background: transparent; border: 2px solid currentColor; color: inherit; }
+.fr-more { flex: none; width: 34px; height: 34px; border-radius: 10px; background: #23307a12; font-size: 18px; font-weight: 900; }
+.fr-me { display: flex; flex-direction: column; gap: 8px; padding: 10px; margin: 0 0 12px; background: #fff; border-radius: 4px; box-shadow: 0 2px 8px #23307a22; }
+.fr-me-row { display: flex; align-items: center; gap: 6px; }
+.fr-at { font: 800 22px 'Caveat', cursive; opacity: .7; }
+.fr-ps-in { flex: 1; min-width: 0; font: 700 24px 'Caveat', cursive; border: 0; border-bottom: 2px dashed #23307a55; background: transparent; padding: 2px 4px; color: inherit; }
+.fr-vis { text-align: left; padding: 6px 10px; border-radius: 10px; background: #2f9e4418; color: #1b5e2a; font-size: 14px; font-weight: 700; }
+.fr-vis.off { background: #23307a14; color: #23307a; }
+.fr-search { width: 100%; padding: 10px 12px; border-radius: 12px; border: 2px solid #23307a33; font-size: 17px; background: #fff; color: inherit; }
+.fr-found:empty { display: none; }
+.fr-blocked { margin: 10px 0; }
+.fr-blocked summary { cursor: pointer; font-weight: 700; opacity: .75; padding: 6px 0; }
+.fr-sheet { display: flex; flex-direction: column; gap: 8px; }
+.btn.danger { color: #e0413a; border-color: #e0413a; }

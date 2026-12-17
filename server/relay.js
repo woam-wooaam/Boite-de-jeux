@@ -22,6 +22,9 @@ const GRACE = +process.env.GRACE_MS || 90000;   // une coupure n'est pas une fin
 const PING_MS = 15000;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // pas de I ni de O
 
+const DATA = process.env.DATA ? path.resolve(process.env.DATA) : null;   // dossier de l'annuaire des comptes (amis)
+const MAX_ACCOUNTS = +process.env.MAX_ACCOUNTS || 20000;
+
 const players = new Map();   // id -> joueur
 const rooms = new Map();     // code -> partie
 let nextId = 1;
@@ -36,16 +39,175 @@ function newCode() {
   }
   return null;
 }
-const pub = (p) => ({ id: p.id, name: p.name, av: p.av, v: p.v, busy: !!p.room });
+const pub = (p) => {
+  const a = p.uid && accounts.get(p.uid);
+  return { id: p.id, name: p.name, av: p.av, v: p.v, busy: !!p.room, uid: a && !a.hidden ? a.uid : undefined, pseudo: a && !a.hidden ? a.pseudo : undefined };
+};
+
+/* ---------- comptes et amis ----------
+   Un compte = un téléphone : identifiant + clé secrète gardée sur le téléphone (pas d'e-mail, pas de mot de passe).
+   Pseudo unique, cherchable par son début (sauf si le joueur se rend invisible). Une demande d'ami doit être acceptée.
+   On peut bloquer quelqu'un : il ne nous trouve plus et ne peut plus nous inviter. Pas de messagerie.               */
+const accounts = new Map();   // uid -> compte
+const byPseudo = new Map();   // pseudo -> uid
+const online = new Map();     // uid -> joueur connecté
+const PSEUDO_RE = /^[a-z0-9][a-z0-9._-]{2,15}$/;
+const sha = (x) => crypto.createHash('sha256').update(String(x)).digest('hex');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9._-]/g, '');
+const FILE = DATA && path.join(DATA, 'comptes.json');
+function loadAccounts() {
+  if (!FILE) return;
+  try {
+    const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    (j.accounts || []).forEach(a => {
+      ['friends', 'inReq', 'outReq', 'blocked'].forEach(k => { a[k] = new Set(a[k] || []); });
+      accounts.set(a.uid, a); byPseudo.set(a.pseudo, a.uid);
+    });
+    console.log(accounts.size + ' comptes chargés');
+  } catch (e) { if (e.code !== 'ENOENT') console.error('Annuaire illisible :', e.message); }
+}
+let saveTimer = null;
+function saveSoon() {
+  if (!FILE || saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    const out = [...accounts.values()].map(a => Object.assign({}, a, { friends: [...a.friends], inReq: [...a.inReq], outReq: [...a.outReq], blocked: [...a.blocked] }));
+    const tmp = FILE + '.tmp';
+    try { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(tmp, JSON.stringify({ v: 1, accounts: out })); fs.renameSync(tmp, FILE); }
+    catch (e) { console.error('Annuaire non enregistré :', e.message); }
+  }, 1500);
+}
+function freePseudo(base) {
+  base = norm(base).replace(/^[._-]+/, '').slice(0, 12);
+  if (base.length < 3) base = (base + 'joueur').slice(0, 6);
+  if (!byPseudo.has(base)) return base;
+  for (let k = 0; k < 500; k++) { const c = base + (10 + crypto.randomInt(990)); if (!byPseudo.has(c)) return c; }
+  return base + rnd(3);
+}
+function newAccount(p) {
+  if (accounts.size >= MAX_ACCOUNTS) return null;
+  const secret = rnd(16);
+  const a = { uid: rnd(6), sh: sha(secret), pseudo: freePseudo(p.name), name: p.name, av: p.av, hidden: false, friends: new Set(), inReq: new Set(), outReq: new Set(), blocked: new Set(), seen: Date.now(), reqT: 0, reqN: 0 };
+  accounts.set(a.uid, a); byPseudo.set(a.pseudo, a.uid); saveSoon();
+  return { a, secret };
+}
+const blockedEither = (a, b) => a.blocked.has(b.uid) || b.blocked.has(a.uid);
+function card(a, viewer) {
+  const q = online.get(a.uid), friend = viewer && viewer.friends.has(a.uid);
+  return {
+    uid: a.uid, pseudo: a.pseudo, av: a.av,
+    name: friend ? a.name : undefined,                                   // le prénom : seulement pour les amis
+    on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && q.room), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
+    rel: !viewer ? null : friend ? 'friend' : viewer.outReq.has(a.uid) ? 'out' : viewer.inReq.has(a.uid) ? 'in' : viewer.blocked.has(a.uid) ? 'blocked' : null,
+  };
+}
+function sendFriends(a) {
+  const p = a && online.get(a.uid); if (!p) return;
+  const L = (set) => [...set].map(u => accounts.get(u)).filter(Boolean).map(x => card(x, a));
+  send(p, { t: 'friends', me: { uid: a.uid, pseudo: a.pseudo, hidden: a.hidden }, friends: L(a.friends), inReq: L(a.inReq), outReq: L(a.outReq), blocked: L(a.blocked) });
+}
+// le statut (en ligne, en partie) d'un joueur a changé : ses amis mettent à jour leur liste
+const statusTimers = new Map();
+function friendsSoon(a) {
+  if (!a || statusTimers.has(a.uid)) return;
+  statusTimers.set(a.uid, setTimeout(() => {
+    statusTimers.delete(a.uid);
+    [...a.friends, ...a.inReq, ...a.outReq].forEach(u => sendFriends(accounts.get(u)));
+  }, 300));
+}
+function befriend(a, b) {
+  a.inReq.delete(b.uid); a.outReq.delete(b.uid); b.inReq.delete(a.uid); b.outReq.delete(a.uid);
+  a.friends.add(b.uid); b.friends.add(a.uid);
+}
+function unlink(a, b) {
+  a.friends.delete(b.uid); b.friends.delete(a.uid);
+  a.inReq.delete(b.uid); a.outReq.delete(b.uid); b.inReq.delete(a.uid); b.outReq.delete(a.uid);
+}
+function onFriendMsg(p, m) {
+  const a = p.uid && accounts.get(p.uid); if (!a) return;
+  const other = () => { const b = accounts.get(String(m.uid || '')); return b && b !== a ? b : null; };
+  switch (m.t) {
+    case 'friends': return sendFriends(a);
+    case 'pseudo': {
+      const ps = norm(m.pseudo);
+      if (!PSEUDO_RE.test(ps)) return send(p, { t: 'err', msg: 'Pseudo : 3 à 16 lettres ou chiffres (sans accents ni espaces).', code: 'pseudo' });
+      if (ps !== a.pseudo && byPseudo.has(ps)) return send(p, { t: 'err', msg: 'Ce pseudo est déjà pris, essaie un autre.', code: 'pseudo' });
+      byPseudo.delete(a.pseudo); a.pseudo = ps; byPseudo.set(ps, a.uid); saveSoon();
+      sendFriends(a); return friendsSoon(a);
+    }
+    case 'hidden': a.hidden = !!m.on; saveSoon(); return sendFriends(a);
+    case 'search': {
+      const q = norm(m.q).slice(0, 16);
+      if (q.length < 2) return send(p, { t: 'found', q: m.q, list: [] });
+      const now = Date.now();
+      if (now - (p.searchT || 0) < 250) return;   // pas plus de 4 recherches par seconde
+      p.searchT = now;
+      const list = [];
+      for (const [ps, uid] of byPseudo) {
+        if (!ps.startsWith(q) || uid === a.uid) continue;
+        const b = accounts.get(uid);
+        if (!b || blockedEither(a, b) || (b.hidden && !a.friends.has(b.uid))) continue;
+        list.push(card(b, a));
+        if (list.length >= 30) break;
+      }
+      list.sort((x, y) => (y.on - x.on) || x.pseudo.localeCompare(y.pseudo));
+      return send(p, { t: 'found', q: m.q, list: list.slice(0, 20) });
+    }
+    case 'freq': {   // demande d'ami
+      const b = other(); if (!b) return;
+      if (a.friends.has(b.uid)) return sendFriends(a);
+      if (a.blocked.has(b.uid)) return send(p, { t: 'err', msg: 'Tu as bloqué ce joueur.', code: 'blocked' });
+      const now = Date.now();
+      if (now - a.reqT > 3600000) { a.reqT = now; a.reqN = 0; }
+      if (++a.reqN > 30) return send(p, { t: 'err', msg: 'Trop de demandes d\'amis d\'un coup : réessaie plus tard.', code: 'rate' });
+      if (a.outReq.size >= 100) return send(p, { t: 'err', msg: 'Trop de demandes en attente.', code: 'rate' });
+      if (a.inReq.has(b.uid)) befriend(a, b);              // il m'avait déjà demandé : on devient amis
+      else if (b.blocked.has(a.uid) || b.inReq.size >= 200) a.outReq.add(b.uid);   // bloqué : la demande ne lui arrive jamais
+      else {
+        a.outReq.add(b.uid); b.inReq.add(a.uid);
+        const bp = online.get(b.uid); if (bp) send(bp, { t: 'freqIn', from: card(a, b) });
+      }
+      saveSoon(); sendFriends(a); return sendFriends(b);
+    }
+    case 'fans': {   // réponse à une demande
+      const b = other(); if (!b || !a.inReq.has(b.uid)) return sendFriends(a);
+      if (m.ok) befriend(a, b); else { a.inReq.delete(b.uid); b.outReq.delete(a.uid); }
+      saveSoon(); sendFriends(a); sendFriends(b);
+      if (m.ok) { const bp = online.get(b.uid); if (bp) send(bp, { t: 'freqOk', from: card(a, b) }); }
+      return;
+    }
+    case 'unfriend': { const b = other(); if (!b) return; unlink(a, b); saveSoon(); sendFriends(a); return sendFriends(b); }
+    case 'block': {
+      const b = other(); if (!b) return;
+      unlink(a, b); a.blocked.add(b.uid); saveSoon(); sendFriends(a); sendFriends(b);
+      for (const id of [...p.invitedBy]) { const q = players.get(id); if (q && q.uid === b.uid) { p.invitedBy.delete(id); q.inviting.delete(p.id); send(q, { t: 'declined', from: p.id, name: p.name }); } }
+      return;
+    }
+    case 'unblock': { const b = other(); if (!b) return; a.blocked.delete(b.uid); saveSoon(); return sendFriends(a); }
+  }
+}
 
 /* ---------- présence : liste regroupée (au plus toutes les 150 ms) ---------- */
 let listTimer = null;
 function listSoon() {
+  for (const p of players.values()) {   // en partie / libre : les amis le voient
+    const busy = !!p.room;
+    if (p.uid && p.lastBusy !== busy) { p.lastBusy = busy; friendsSoon(accounts.get(p.uid)); }
+  }
   if (listTimer) return;
   listTimer = setTimeout(() => {
     listTimer = null;
-    const all = [...players.values()].filter(p => p.ready && p.ws).map(pub);
-    for (const p of players.values()) if (p.ready && p.ws && p.role !== 'client') send(p, { t: 'list', players: all });
+    const ready = [...players.values()].filter(p => p.ready && p.ws), all = ready.map(pub);
+    for (const p of players.values()) {
+      if (!p.ready || !p.ws || p.role === 'client') continue;
+      const a = p.uid && accounts.get(p.uid);
+      const mine = all.filter((x, k) => {
+        const q = ready[k], b = q.uid && accounts.get(q.uid);
+        if (b && b.hidden && !(a && a.friends.has(b.uid))) return false;   // invisible, sauf pour ses amis
+        return !(a && b && blockedEither(a, b));
+      });
+      send(p, { t: 'list', players: mine });
+    }
   }, 150);
 }
 
@@ -168,10 +330,25 @@ function onMessage(p, raw) {
   if (m.t === 'hb') return send(p, { t: 'hb' });
   if (m.t === 'hi') {
     p.name = clean(m.name, 16) || 'Joueur'; p.av = clean(m.av, 8) || '🙂'; p.v = +m.v || 0; p.ready = true;
-    send(p, { t: 'you', id: p.id });
+    const you = { t: 'you', id: p.id };
+    if (m.acct) {   // appli récente : compte pour la liste d'amis
+      let a = m.uid && accounts.get(String(m.uid));
+      if (a && a.sh !== sha(m.secret)) a = null;
+      if (!a) { const n = newAccount(p); if (n) { a = n.a; you.secret = n.secret; } }
+      if (a) {
+        const old = online.get(a.uid);
+        if (old && old !== p) old.uid = null;
+        p.uid = a.uid; online.set(a.uid, p);
+        a.name = p.name; a.av = p.av; a.seen = Date.now(); saveSoon();
+        you.uid = a.uid; you.pseudo = a.pseudo; you.hidden = a.hidden;
+      }
+    }
+    send(p, you);
+    if (p.uid) { const a = accounts.get(p.uid); sendFriends(a); friendsSoon(a); }
     return listSoon();
   }
   if (!p.ready) return;
+  if (['friends', 'pseudo', 'hidden', 'search', 'freq', 'fans', 'unfriend', 'block', 'unblock'].includes(m.t)) return onFriendMsg(p, m);
   const r = p.room && rooms.get(p.room);
   switch (m.t) {
     case 'msg': {
@@ -237,6 +414,7 @@ function onMessage(p, raw) {
       if (!q || !q.ready || q === p) return send(p, { t: 'err', msg: 'Ce joueur n\'est plus là.', code: 'gone' });
       if (q.room) return send(p, { t: 'err', msg: q.name + ' est déjà en partie.', code: 'busy' });
       if (q.v !== p.v) return send(p, { t: 'err', msg: q.name + ' n\'a pas la même version de l\'appli.', code: 'version' });
+      { const a = p.uid && accounts.get(p.uid), b = q.uid && accounts.get(q.uid); if (a && b && blockedEither(a, b)) return send(p, { t: 'err', msg: 'Ce joueur n\'est plus là.', code: 'gone' }); }
       if (p.role === 'client') return;
       if (r && r.clients.size >= MAX_CLIENTS) return send(p, { t: 'err', msg: 'Partie complète (4 joueurs max).', code: 'full' });
       p.inviting.add(q.id); q.invitedBy.add(p.id);
@@ -284,6 +462,7 @@ wss.on('connection', (ws) => {
     clearInvites(p);
     leaveRoom(p, false);
     players.delete(p.id);
+    if (p.uid && online.get(p.uid) === p) { online.delete(p.uid); const a = accounts.get(p.uid); if (a) { a.seen = Date.now(); saveSoon(); friendsSoon(a); } }
     listSoon();
   });
   ws.on('error', () => { });
@@ -301,5 +480,6 @@ setInterval(() => {
 // une erreur imprévue ne doit jamais couper toutes les parties en cours
 process.on('uncaughtException', (e) => console.error('Erreur :', e && e.stack || e));
 
+loadAccounts();
 server.listen(PORT, () => console.log('Relais Boîte à Jeux sur le port ' + server.address().port + (WWW ? ' (jeu web : ' + WWW + ')' : '')));
-module.exports = { server, players, rooms };
+module.exports = { server, players, rooms, accounts };

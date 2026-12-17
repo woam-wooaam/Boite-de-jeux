@@ -126,6 +126,20 @@ Si un joueur quitte la partie, un robot le remplace.
 3. Les autres saisissent le code et touchent **Rejoindre**. Sans l'appli (iPhone, ordinateur), le QR code ouvre la version web du jeu, déjà sur la partie.
 4. Ensuite, c'est le même salon qu'en WiFi : votes, tirage au sort, robots.
 
+### Mes amis
+
+Dans **Jouer en ligne ▸ 👥 Mes amis** :
+
+- **Ton pseudo** (unique, 3 à 16 lettres ou chiffres) : c'est lui qu'on cherche. Le prénom n'est montré qu'aux amis.
+- **Chercher un joueur** en tapant le début de son pseudo, puis **＋ Ajouter**. On peut aussi toucher **＋👥** à côté d'un joueur connecté.
+- La demande doit être **acceptée** (badge rouge sur « Mes amis »). Sinon : Refuser ou 🚫 Bloquer.
+- Liste des amis avec 🟢 en ligne, 🟡 en partie, gris hors ligne, et **Inviter**. Dans un salon en ligne, la section *Inviter mes amis* montre ceux qui sont connectés.
+- **⋯** : retirer de mes amis, ou bloquer. Un joueur bloqué ne te trouve plus et ne peut plus t'inviter.
+- **👁️ Visible / 🙈 Invisible** : invisible, on n'apparaît plus dans la recherche ni dans la liste des joueurs connectés (sauf pour ses amis).
+- Pas de messagerie : seulement des invitations à jouer.
+
+Pas de compte à créer : l'appli garde un identifiant et une clé secrète sur le téléphone. Si on efface les données de l'appli, on repart avec un nouveau pseudo et une liste d'amis vide.
+
 En cas de coupure (tunnel, changement de réseau), la place est gardée **90 s** et la partie reprend toute seule. Au bout de 15 s, un robot joue à la place de l'absent en attendant son retour.
 
 Le relais tourne sur un petit serveur (Raspberry Pi) : voir [`server/README.md`](server/README.md). L'adresse du relais est intégrée à l'appli et n'est ni affichée ni modifiable.

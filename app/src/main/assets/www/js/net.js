@@ -138,6 +138,7 @@ function onlineUrl() {
 
 const Online = {
   ws: null, want: false, ok: false, state: 'off', id: null, list: [], room: null, sink: null, ui: {}, fails: 0, last: 0, resuming: false,
+  me: null, friends: null,   // compte (pseudo) et liste d'amis
   profile: () => ({ name: 'Joueur', av: '🙂' }),
   start() {
     this.want = true;
@@ -152,7 +153,7 @@ const Online = {
     this.state = 'connecting'; this.emit('status');
     try { ws = this.ws = new WebSocket(onlineUrl()); } catch (e) { this.ws = null; this.closed(null); return; }
     const to = setTimeout(() => { if (this.ws === ws && !this.ok) this.closed(ws); }, 6000);   // 6 s : serveur injoignable
-    ws.onopen = () => { const p = this.profile(); this.send({ t: 'hi', name: p.name, av: p.av, v: ONLINE_V }); };
+    ws.onopen = () => { const p = this.profile(), ac = Store.get('acct', {}); this.send({ t: 'hi', name: p.name, av: p.av, v: ONLINE_V, acct: true, uid: ac.uid, secret: ac.secret }); };
     ws.onmessage = ev => { if (this.ws !== ws) return; this.last = Date.now(); let m; try { m = JSON.parse(ev.data); } catch (e) { return; } this.handle(m); };
     ws.onclose = () => { clearTimeout(to); this.closed(ws); };
     ws.onerror = () => { };
@@ -180,12 +181,14 @@ const Online = {
     switch (m.t) {
       case 'you':
         this.id = m.id; this.ok = true; this.fails = 0; this.state = 'ok';
+        if (m.uid) { this.me = { uid: m.uid, pseudo: m.pseudo, hidden: m.hidden }; if (m.secret) Store.set('acct', { uid: m.uid, secret: m.secret }); }
         // retour après une coupure : on reprend sa partie
         if (R && R.role === 'host') { this.resuming = true; this.send({ t: 'rehost', code: R.code, key: R.key, peers: s && s.peers ? [...s.peers] : [] }); }
         else if (R && R.role === 'client') { this.resuming = true; this.send({ t: 'join', code: R.code, cid: R.cid, ck: R.ck }); }
         this.emit('status');
         break;
       case 'hb': break;
+      case 'friends': this.friends = m; this.me = m.me; this.emit('friends', m); break;
       case 'list': this.list = (m.players || []).filter(p => p.id !== this.id); this.emit('list'); break;
       case 'room':
         this.resuming = false;

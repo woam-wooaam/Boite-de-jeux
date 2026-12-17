@@ -7,6 +7,8 @@ Petit serveur Node.js (bibliothèque `ws`) qui permet de jouer **en 4G ou de loi
 - relais des messages de jeu. Le relais ne connaît pas les jeux : c'est le téléphone de l'hôte qui calcule la partie ;
 - version web du jeu servie à la racine (`https://boiteajeux.duckdns.org:32443/?code=ABCD` ouvre la partie dans le navigateur, pratique pour les iPhone).
 
+Liste d'amis : chaque téléphone a un compte (identifiant + clé secrète gardée sur le téléphone, seule son empreinte SHA-256 est stockée), un pseudo unique cherchable par son début, des demandes d'ami à accepter, le blocage et le mode invisible. L'annuaire est enregistré dans `/srv/data/comptes.json`, dans le volume Docker `relay_data` (il survit aux mises à jour). Sauvegarde : `docker compose cp relay:/srv/data/comptes.json .`.
+
 Robustesse : une coupure n'est pas une fin (la place est gardée 90 s, l'hôte revient avec sa clé), ping toutes les 15 s, 256 Ko max par message, 240 messages/s max par joueur, 500 joueurs max, noms nettoyés. Santé : `GET /sante` → « relais OK — n joueurs, m parties ».
 
 ## Installation sur le Raspberry Pi (Docker)

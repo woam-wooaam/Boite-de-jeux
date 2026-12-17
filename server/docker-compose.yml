@@ -12,6 +12,8 @@ services:
     restart: unless-stopped
     environment:
       - TZ=${TZ:-Europe/Paris}
+    volumes:
+      - relay_data:/srv/data   # comptes et listes d'amis
 
   caddy:
     build: ./caddy
@@ -39,5 +41,6 @@ services:
     profiles: ["duckdns"]
 
 volumes:
+  relay_data:
   caddy_data:
   caddy_config:
