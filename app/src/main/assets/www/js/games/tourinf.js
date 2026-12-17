@@ -6,7 +6,7 @@
   const PL = () => (typeof window !== 'undefined' && window.planck) || (typeof globalThis !== 'undefined' && globalThis.planck) || null;
   const BASE_HW = 2.5;              // demi-largeur du socle (en cases)
   const DT = 1 / 60, STEPS = 3;     // 3 pas de physique par tour de boucle (50 ms)
-  const FAST = 7, LOST_Y = -8, HOLD_MS = 2000, SPAWN_GAP = 5.5;
+  const FAST = 18, SLAM = 6, LOST_Y = -8, HOLD_MS = 2000, SPAWN_GAP = 9;   // chute rapide, coup à l'atterrissage, apparition bien au-dessus
   const COLORS = { I: '#4cc9f0', O: '#ffd60a', T: '#c77dff', L: '#f77f00', J: '#3a86ff', S: '#52b788', Z: '#ef476f' };
   // cases de chaque pièce, centrées sur son centre de gravité
   const SHAPES = (() => {
@@ -25,6 +25,11 @@
   const KINDS = Object.keys(SHAPES);
   const COLS = Array.from({ length: 10 }, (_, i) => -2.25 + i * 0.5);   // demi-colonnes au-dessus du socle
   const R3 = v => Math.round(v * 1000) / 1000;
+  // décale x pour que les cases de la pièce tombent pile sur les colonnes du socle (déplacements d'une case entière)
+  function snapX(kind, ang, x) {
+    const c = SHAPES[kind][0], wx = x + c[0] * Math.cos(ang) - c[1] * Math.sin(ang);
+    return R3(x - (wx - Math.round(wx)));
+  }
   const rotCells = (kind, rot) => SHAPES[kind].map(([x, y]) => { for (let k = 0; k < rot; k++) [x, y] = [-y, x]; return [x, y]; });
 
   /* ---------- mondes physiques (seulement sur le téléphone qui fait tourner la partie) ---------- */
@@ -37,14 +42,20 @@
     const T = { w, bodies: new Map(), active: null, contact: false, nextId: 1 };
     w.on('begin-contact', c => {
       const a = c.getFixtureA().getBody(), b = c.getFixtureB().getBody();
-      if (T.active && (a === T.active.body || b === T.active.body)) T.contact = true;
+      // la pièce qu'on dirige peut glisser contre la tour sans se poser ;
+      // elle ne se lâche que si un morceau de la tour qui bouge vient la heurter
+      if (!T.active) return;
+      const o = a === T.active.body ? b : b === T.active.body ? a : null;
+      if (o && o.isDynamic() && o.getLinearVelocity().length() > 0.8) T.contact = true;
     });
     return T;
   }
   function makePiece(T, kind, x, y, ang, active, id) {
     const P = PL();
-    const body = T.w.createBody({ type: 'dynamic', position: P.Vec2(x, y), angle: ang || 0, fixedRotation: !!active, gravityScale: active ? 0 : 1 });
-    SHAPES[kind].forEach(c => body.createFixture(P.Box(0.495, 0.495, P.Vec2(c[0], c[1]), 0), { density: 1, friction: 0.8, restitution: 0 }));
+    // la pièce qu'on dirige est « cinématique » et sans contact : elle va exactement où on la met,
+    // sans pousser ni accrocher les voisines quand elle glisse contre elles
+    const body = T.w.createBody({ type: active ? 'kinematic' : 'dynamic', position: P.Vec2(x, y), angle: ang || 0 });
+    SHAPES[kind].forEach(c => body.createFixture(P.Box(0.495, 0.495, P.Vec2(c[0], c[1]), 0), { density: 1, friction: 0.8, restitution: 0, isSensor: !!active }));
     body.setAngularDamping(0.4);
     id = id || T.nextId++; T.nextId = Math.max(T.nextId, id + 1);
     body.setUserData({ id, kind });
@@ -68,9 +79,13 @@
     return W;
   }
   // la pièce chevaucherait-elle quelque chose à cette position ?
-  function overlaps(T, kind, x, y, ang, skip, half) {
-    const P = PL(), xf = P.Transform(P.Vec2(x, y), ang), hw = half || 0.47;
-    const probe = SHAPES[kind].map(c => P.Box(hw, hw, P.Vec2(c[0], c[1]), 0));
+  // hx, hy : demi-taille des cases testées, à l'horizontale et à la verticale du monde. Un peu moins que 0,5
+  // sur un côté permet à la pièce de glisser collée contre une voisine sans « accrocher » son coin.
+  function overlaps(T, kind, x, y, ang, skip, hx, hy) {
+    hx = hx || 0.47; hy = hy || hx;
+    if (Math.round(ang / (Math.PI / 2)) % 2) [hx, hy] = [hy, hx];   // pièce tournée d'un quart de tour
+    const P = PL(), xf = P.Transform(P.Vec2(x, y), ang);
+    const probe = SHAPES[kind].map(c => P.Box(hx, hy, P.Vec2(c[0], c[1]), 0));
     let hit = false;
     T.w.queryAABB(P.AABB(P.Vec2(x - 2.6, y - 2.6), P.Vec2(x + 2.6, y + 2.6)), fx => {
       if (fx.getBody() === skip) return true;
@@ -79,6 +94,7 @@
     });
     return hit;
   }
+  const SIDE = [0.46, 0.44], DOWN = [0.44, 0.49];   // déplacement sur le côté / descente
   // hauteur de la tour : le haut des pièces posées et immobiles, au-dessus du socle
   function towerTop(T) {
     let top = 0;
@@ -107,17 +123,19 @@
     const kind = t.next;
     if (!s.bag[p].length) s.bag[p] = U.shuffle(KINDS.slice());
     t.next = s.bag[p].pop();
-    const body = makePiece(T, kind, 0, Math.max(highestAny(T), t.h) + SPAWN_GAP, 0, true);
+    const body = makePiece(T, kind, snapX(kind, 0, 0), Math.max(highestAny(T), t.h) + SPAWN_GAP, 0, true);
     T.active = { body, kind, rot: 0 }; T.contact = false;
     t.fast = false; t.rot = 0; t.spawnAt = now;
-    t.speed = s.mode === 'survie' ? Math.min(4, 1.4 + t.placed * 0.035) : 1.5;
+    t.speed = s.mode === 'survie' ? Math.min(4.5, 1.9 + t.placed * 0.035) : 2;
   }
-  function release(s, p, now) {
+  function release(s, p, now, slam) {
     const T = worldsOf(s)[p], A = T.active; if (!A) return;
-    A.body.setFixedRotation(false); A.body.setGravityScale(1);
-    const v = A.body.getLinearVelocity();
-    A.body.setLinearVelocity(PL().Vec2(v.x * 0.3, Math.max(v.y, -0.6)));   // la pièce se pose, elle ne s'écrase pas
-    T.active = null; s.tw[p].placed++; s.tw[p].wait = now + 300;
+    for (let f = A.body.getFixtureList(); f; f = f.getNext()) f.setSensor(false);   // tant qu'on la dirige, elle ne pousse rien
+    A.body.setDynamic(); A.body.setAwake(true);
+    // posée doucement… ou lâchée en chute rapide : elle frappe la tour d'un coup sec
+    A.body.setLinearVelocity(PL().Vec2(0, slam ? -SLAM : -0.4)); A.body.setAngularVelocity(0);
+    T.active = null; T.contact = false; s.tw[p].placed++; s.tw[p].wait = now + 300;
+    if (slam) s.tw[p].slamAt = now;
   }
   function snapshot(s, p) {
     const T = worldsOf(s)[p], pc = [];
@@ -126,17 +144,17 @@
   }
   function doMove(s, p, d) {
     const T = worldsOf(s)[p], A = T.active; if (!A) return false;
-    const q = A.body.getPosition(), nx = q.x + d * 0.5;
-    if (Math.abs(nx) > 6 || overlaps(T, A.kind, nx, q.y, A.body.getAngle(), A.body)) return false;
+    const q = A.body.getPosition(), nx = R3(q.x + d);
+    if (Math.abs(nx) > 6 || overlaps(T, A.kind, nx, q.y, A.body.getAngle(), A.body, ...SIDE)) return false;
     A.body.setPosition(PL().Vec2(nx, q.y)); A.body.setAwake(true);
     return true;
   }
   function doRotate(s, p) {
     const T = worldsOf(s)[p], A = T.active; if (!A) return false;
-    const q = A.body.getPosition(), na = A.body.getAngle() + Math.PI / 2;
-    for (const dx of [0, 0.5, -0.5, 1, -1]) {
-      if (overlaps(T, A.kind, q.x + dx, q.y, na, A.body)) continue;
-      A.body.setTransform(PL().Vec2(q.x + dx, q.y), na); A.body.setAwake(true);
+    const q = A.body.getPosition(), na = A.body.getAngle() + Math.PI / 2, x0 = snapX(A.kind, na, q.x);
+    for (const dx of [0, 1, -1]) {
+      if (overlaps(T, A.kind, x0 + dx, q.y, na, A.body, 0.46, 0.46)) continue;
+      A.body.setTransform(PL().Vec2(x0 + dx, q.y), na); A.body.setAwake(true);
       A.rot = (A.rot + 1) % 4; s.tw[p].rot = A.rot;
       return true;
     }
@@ -163,7 +181,9 @@
     for (const rot of rots) {
       const cells = rotCells(kind, rot), cols = {};
       cells.forEach(([cx, cy]) => { const k = R3(cx); if (!(k in cols) || cy < cols[k]) cols[k] = cy; });
-      for (let x = -3; x <= 3; x += 0.5) {
+      const fr = cells[0][0] - Math.round(cells[0][0]);
+      for (let k = -3; k <= 3; k++) {
+        const x = R3(k - fr);
         let land = -99; const under = [];
         for (const k in cols) {
           const cx = +k; let h = -99, lo = 99;
@@ -230,7 +250,7 @@
       const done = pl.cands.slice(0, Math.max(1, pl.i));
       const best = done.reduce((b, c) => (!b || (c.score != null ? c.score : c.base + 99) < (b.score != null ? b.score : b.base + 99) ? c : b), null) || { x: 0, rot: 0 };
       pl.pick = { x: best.x, rot: best.rot };
-      if (Math.random() < L.miss) pl.pick.x += (Math.random() < 0.5 ? -0.5 : 0.5) * (Math.random() < 0.4 ? 2 : 1);
+      if (Math.random() < L.miss) pl.pick.x += Math.random() < 0.5 ? -1 : 1;
     }
     if (now < (t.botAt || 0) || now - t.spawnAt < 400) return;
     t.botAt = now + L.react;
@@ -254,7 +274,7 @@
       { key: 'lives', label: 'Cœurs', choices: [['1', '1'], ['3', '3'], ['5', '5']], def: '3', when: ['mode', 'survie'] },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Maladroits'], ['2', 'Habiles'], ['3', 'Architectes']], def: '2' },
     ],
-    rules: '<p>Des pièces de Tetris descendent au-dessus de <b>ta tour</b>. Déplace-les avec <b>◀ ▶</b>, tourne-les avec <b>⟳</b> et garde <b>⬇</b> appuyé pour les faire tomber plus vite. Au clavier : flèches et espace.</p>' +
+    rules: '<p>Des pièces de Tetris descendent au-dessus de <b>ta tour</b>. Déplace-les case par case avec <b>◀ ▶</b> (même collées contre une autre pièce), tourne-les avec <b>⟳</b> et garde <b>⬇</b> appuyé pour les lancer : elles tombent très vite et frappent la tour d\'un coup sec. Au clavier : flèches et espace.</p>' +
       '<p>C\'est de la <b>vraie physique</b> : une pièce posée de travers glisse ou bascule, la tour penche… et peut s\'écrouler. Pose les pièces bien à plat et garde le poids au milieu du socle !</p>' +
       '<p><b>Course</b> : le premier dont la tour reste au-dessus de la ligne 🏁 pendant 2 secondes gagne.<br>' +
       '<b>Survie</b> : chaque pièce qui tombe de ta tour coûte un cœur, et les pièces descendent de plus en plus vite. Le dernier en jeu gagne ; en solo, pose le plus de pièces possible.</p>' +
@@ -298,16 +318,15 @@
           if (A) {
             // la pièce descend ; si elle va toucher quelque chose, on la pose en douceur à cet endroit
             const v = t.fast ? FAST : t.speed, q = A.body.getPosition(), ang = A.body.getAngle(), dy = v * DT;
-            if (overlaps(T, A.kind, q.x, q.y - dy, ang, A.body, 0.49)) {
+            if (overlaps(T, A.kind, q.x, q.y - dy, ang, A.body, ...DOWN)) {
               let lo = 0, hi = dy;
-              for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (overlaps(T, A.kind, q.x, q.y - m, ang, A.body, 0.49)) hi = m; else lo = m; }
-              A.body.setPosition(P.Vec2(q.x, q.y - lo)); A.body.setLinearVelocity(P.Vec2(0, -0.4));
-              T.contact = true;
+              for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (overlaps(T, A.kind, q.x, q.y - m, ang, A.body, ...DOWN)) hi = m; else lo = m; }
+              A.body.setPosition(P.Vec2(q.x, q.y - lo)); A.body.setLinearVelocity(P.Vec2(0, 0));
+              const slam = t.fast && !pl.bot; release(s, p, now, slam); fx(s, slam ? 'boom' : 'tap');
             } else { A.body.setLinearVelocity(P.Vec2(0, -v)); A.body.setAngularVelocity(0); }
           }
           if (T.active && T.contact) { release(s, p, now); fx(s, 'tap'); }
           T.w.step(DT, 8, 3);
-          if (T.active && T.contact) { release(s, p, now); fx(s, 'tap'); }
         }
         // pièces tombées dans le vide
         T.bodies.forEach((b, id) => {
@@ -380,7 +399,7 @@
           e.preventDefault(); stop();
           if (a === 'fast') { el._on = true; root._v.send(p, { fast: true }); return; }
           root._v.send(p, a);
-          if (a.mv) el._d = setTimeout(() => { el._r = setInterval(() => root._v.send(p, a), 90); }, 260);
+          if (a.mv) el._d = setTimeout(() => { el._r = setInterval(() => root._v.send(p, a), 70); }, 190);
         });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));
         el.addEventListener('contextmenu', e => e.preventDefault());
@@ -457,6 +476,9 @@
     cams[c.p] = cams[c.p] == null ? want : cams[c.p] + (want - cams[c.p]) * 0.08;
     const cam = cams[c.p];
     ctx.save(); ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
+    // secousse quand une pièce frappe la tour
+    const sk = t.slamAt ? Math.max(0, 1 - (st.now - t.slamAt) / 260) : 0;
+    if (sk > 0) ctx.translate((Math.random() - 0.5) * unit * 0.18 * sk, (Math.random() - 0.5) * unit * 0.12 * sk);
     // ciel : de plus en plus sombre en montant
     const hh = U.clamp(cam / 25, 0, 1), g = ctx.createLinearGradient(0, c.y, 0, c.y + c.h);
     g.addColorStop(0, `hsl(${212 - hh * 25},60%,${55 - hh * 38}%)`); g.addColorStop(1, `hsl(${200 - hh * 40},65%,${78 - hh * 45}%)`);
