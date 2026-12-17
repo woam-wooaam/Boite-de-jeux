@@ -242,7 +242,8 @@
       root._letter = U.h('div.pb-letter', null, s.letter);
       root._clock = U.h('div.pb-clock');
       root._stop = s.stopOpt && me != null ? U.h('button.btn.pb-stop', { onclick: () => v.send(me, { stop: 1 }) }, '🛑 STOP') : null;
-      root.append(U.h('div.pb-head', null, root._letter, root._clock, root._stop));
+      const page = U.h('div.pb-page');
+      page.append(U.h('div.pb-head', null, root._letter, root._clock, root._stop));
       root._inputs = [];
       const list = U.h('div.pb-list');
       s.cats.forEach((k, c) => {
@@ -260,7 +261,8 @@
         list.append(row);
       });
       root._others = U.h('div.pb-others');
-      root.append(list, root._others);
+      page.append(list);
+      root.append(page, root._others);
       if (me == null) list.append(U.h('div.waiting', null, '✍️ Les joueurs écrivent…'));
     }
     root._inputs.forEach(i => { i.disabled = !open; });
@@ -288,7 +290,9 @@
     const humans = humansOf(s), mine = v.me.filter(i => !s.players[i].bot);
     const local = v.local;   // un seul téléphone : une touche suffit à refuser
     const pts = points(s);
-    root.append(U.h('div.pb-head', null, U.h('div.pb-letter.small', null, s.letter), U.h('div.pb-hint', null, mine.length ? 'Touche une réponse pour la refuser ✗' : 'Les joueurs vérifient…')));
+    const page = U.h('div.pb-page');
+    root.append(page);
+    page.append(U.h('div.pb-head', null, U.h('div.pb-letter.small', null, s.letter), U.h('div.pb-hint', null, mine.length ? 'Touche une réponse pour la refuser ✗' : 'Les joueurs vérifient…')));
     s.cats.forEach((k, c) => {
       const box = U.h('div.pb-cblock', null, U.h('div.pb-ct', null, catLabel(k)));
       s.players.forEach((pl, p) => {
@@ -307,7 +311,7 @@
         }, U.h('span.pb-av', null, pl.avatar), U.h('span.pb-w', null, ans), U.h('span.pb-b.' + st, null, badge), U.h('b.pb-p', null, '+' + pts[p][c]));
         box.append(row);
       });
-      root.append(box);
+      page.append(box);
     });
     const waitingFor = humans.filter(h => !s.ready.includes(h));
     if (mine.length) {
@@ -319,12 +323,14 @@
 
   function renderRecap(root, s) {
     root.innerHTML = '';
-    root.append(U.h('div.pb-head', null, U.h('div.pb-letter.small', null, s.letter), U.h('div.pb-hint', null, 'Manche ' + s.round + ' terminée')));
+    const page = U.h('div.pb-page');
+    root.append(page);
+    page.append(U.h('div.pb-head', null, U.h('div.pb-letter.small', null, s.letter), U.h('div.pb-hint', null, 'Manche ' + s.round + ' terminée')));
     const order = s.players.map((_, i) => i).sort((a, b) => s.total[b] - s.total[a]);
-    root.append(U.h('div.pb-recap', null, order.map(i => U.h('div.pb-rrow', { style: { '--pc': s.players[i].color } },
+    page.append(U.h('div.pb-recap', null, order.map(i => U.h('div.pb-rrow', { style: { '--pc': s.players[i].color } },
       U.h('span.pb-av', null, s.players[i].avatar), U.h('span.pb-w', null, s.players[i].name),
       U.h('span.pb-plus', null, '+' + (s.roundPts ? s.roundPts[i] : 0)), U.h('b.pb-tot', null, s.total[i] + ' pts')))));
-    root.append(U.h('p.pb-next', null, s.round >= s.rounds ? 'Dernière manche !' : 'Prochaine lettre dans un instant…'));
+    page.append(U.h('p.pb-next', null, s.round >= s.rounds ? 'Dernière manche !' : 'Prochaine lettre dans un instant…'));
   }
 
   // pour les tests
