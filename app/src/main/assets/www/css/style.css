@@ -1686,3 +1686,15 @@ body:not(.paper)[data-bg="ciel"] :is(.game-head, .status, .chips .sc), body:not(
 .h2h-g b { font-family: 'Caveat', cursive; font-size: 24px; }
 .h2h-g small { font-size: 13px; color: var(--muted, #4a5594); text-align: right; }
 .h2h-reset { display: block; margin: 22px auto 8px; color: var(--red, #e0413a); }
+
+/* ---------- Dobble : tout tient dans l'écran, sans défiler ---------- */
+.game-body.g-dobble { overflow: hidden; justify-content: center; padding-top: 2px; padding-bottom: 6px; }
+.game-body.g-dobble::before, .game-body.g-dobble::after { display: none; }
+.g-dobble .db-solo { flex: 1 1 0; min-height: 0; width: 100%; justify-content: space-evenly; gap: 2px; container-type: size; }
+.g-dobble .db-solo .db-card { --cs: min(88cqw, calc((100cqh - 64px) / 2), 380px); }
+.g-dobble .db-solo .db-lab { margin-top: 0; font-size: 14px; }
+.g-dobble .db-zones { flex: 1 1 0; min-height: 0; container-type: size; }
+.g-dobble .db-zones.n2 .db-card { --cs: min(72cqw, calc((100cqh - 90px) * .37), 340px); }
+.g-dobble .db-zones.n2 .db-mid .db-card { --cs: min(46cqw, calc((100cqh - 90px) * .24), 220px); }
+.g-dobble .db-zones.n3 .db-card, .g-dobble .db-zones.n4 .db-card { --cs: min(45cqw, calc(50cqh - 40px), 300px); }
+.g-dobble .db-zones.n3 .db-mid .db-card, .g-dobble .db-zones.n4 .db-mid .db-card { --cs: min(34cqw, 26cqh, 220px); }
