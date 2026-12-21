@@ -148,7 +148,7 @@
       root._msg = U.h('div.ck2-msg');
       const cv = U.h('canvas.ck-cv', { width: W, height: Hc });
       root._count = U.h('div.db-count.hidden');
-      const turn = U.h('div.ck2-turn', null, '🔄 Tourne le téléphone pour une plus grande cuisine');
+      const turn = U.h('div.ck2-turn', null, '🔄 Tourne le téléphone pour voir toute la cuisine');
       const mid = U.h('div.ck-mid', null, cv, root._msg, root._count, turn);
       const sideL = U.h('div.ck2-side.l'), sideR = U.h('div.ck2-side.r');
       const pads = U.h('div.ck2-pads.n' + humans.length);
@@ -172,7 +172,12 @@
       const fit = () => {
         arrange();
         const w = mid.clientWidth, h = mid.clientHeight; if (w === lw && h === lh) return; lw = w; lh = h;
-        const k = Math.min(w / cv.width, h / cv.height);
+        let k = Math.min(w / cv.width, h / cv.height);
+        // téléphone en hauteur : la cuisine (très large) serait minuscule. On zoome et la caméra suit
+        // son cuisinier de gauche à droite. Seul sur l'appareil uniquement : à plusieurs, on garde tout.
+        const kz = Math.min(h / cv.height, k * 1.8);
+        root._zoom = !root._land && humans.length === 1 && kz > k * 1.15 ? { k: kz, w } : null;
+        if (root._zoom) { k = kz; cv.style.left = '0'; } else { cv.style.left = ''; cv.style.transform = ''; root._ox = null; }
         cv.style.width = Math.floor(cv.width * k) + 'px'; cv.style.height = Math.floor(cv.height * k) + 'px';
         root._msg.style.top = Math.max(0, (h - cv.height * k) / 2 + 6) + 'px';
         turn.style.bottom = Math.max(0, (h - cv.height * k) / 2 - 22) + 'px';
@@ -334,6 +339,14 @@
           ctx.lineWidth = 5; ctx.strokeStyle = '#000a'; ctx.strokeText(pp.txt, X(pp.x), Y(pp.y) - H - 10 - a * 40);
           ctx.fillStyle = pp.col || '#fff'; ctx.fillText(pp.txt, X(pp.x), Y(pp.y) - H - 10 - a * 40); ctx.globalAlpha = 1; ctx.lineWidth = 1;
         });
+        // caméra qui suit son cuisinier (mode zoomé)
+        const z = root._zoom;
+        if (z) {
+          const q = rp[humans[0]], cx = q ? X(q.x) : cv.width / 2;
+          const tgt = U.clamp(z.w / 2 - cx * z.k, z.w - cv.width * z.k, 0);
+          root._ox = root._ox == null ? tgt : root._ox + (tgt - root._ox) * 0.12;
+          cv.style.transform = 'translate(' + root._ox.toFixed(1) + 'px, -50%)';
+        }
         // HUD
         const tm = st.tm[viewTeam];
         root._time.textContent = '⏱️ ' + U.fmtTime(st.cd > 0 ? st.endAt - st.startAt : st.endAt - now);

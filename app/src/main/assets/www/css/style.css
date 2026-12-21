@@ -732,7 +732,7 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .ck-o.mid .ck-ot { background: #ff9f1c; }
 .ck-o.late .ck-ot { background: #ff4d6d; }
 .ck-o.late { animation: wiggle .8s infinite; background: #ffe3e8; }
-.ck-mid { position: relative; width: 100%; flex: 1 1 0; min-height: 120px; }
+.ck-mid { position: relative; width: 100%; flex: 1 1 0; min-height: 120px; overflow: hidden; border-radius: 12px; }
 .ck-cv { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border-radius: 12px; box-shadow: 0 8px 24px #0007; }
 .ck2-hud { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 760px; }
 .ck2-hud .ck-orders { flex: 1; min-width: 0; }
