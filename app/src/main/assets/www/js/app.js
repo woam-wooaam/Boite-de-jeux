@@ -698,27 +698,61 @@ function lobbyView(s, L, isHost, myCid, onVote) {
     const ok = humans <= GAMES[id].seats.max;
     return gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
   })));
-  if (isHost) {
-    const pool = votePool(L), nu = new Set(pool).size;
-    s.append(U.h('button.btn.big.alt.draw-btn', { disabled: !!L.launching, onclick: hostDraw },
-      !pool.length ? '🎲 Jeu au hasard' : nu === 1 ? '▶ Tout le monde est d\'accord : on y va !' : '🎲 Tirage au sort et c\'est parti (' + nu + ' jeux)'));
-  }
-  s.append(U.h('h3', null, (isHost ? 'Réglages : ' : 'Jeu : ') + g.name));
-  const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); }, !isHost);
-  if (ob) s.append(ob);
-
+  // Bandeau collé en bas de l'écran : le jeu choisi, ses réglages, et de quoi lancer — sans avoir à descendre
   const total = L.players.length;
   let warn = '';
   if (humans > g.seats.max) warn = g.name + ' se joue à ' + g.seats.max + ' maximum : trop de joueurs dans le salon.';
   else if (total > g.seats.max) warn = 'Trop de robots pour ce jeu (' + g.seats.max + ' max) : des robots seront retirés.';
   else if (total < g.seats.min) warn = (g.seats.min - total) + ' robot(s) seront ajoutés (minimum ' + g.seats.min + ' joueurs).';
-  if (warn) s.append(U.h('p.note', null, warn));
-
+  const hasOpts = g.options && g.options.length;
+  const optsBtn = hasOpts ? U.h('button.lb-opts', { 'aria-label': 'Réglages de ' + g.name, onclick: () => { Sfx.play('tap'); lobbyOptions(L, isHost); } }, '⚙️', U.h('span', null, 'Réglages')) : null;
+  const sum = optsSummary(g, L.opts);
+  const shown = isHost ? g : (myVote ? GAMES[myVote] : null);
+  const bar = U.h('div.lobby-bar', null,
+    U.h('div.lb-top', null,
+      U.h('div.lb-game', null,
+        shown ? U.h('span.lb-emo', null, shown.emoji) : U.h('span.lb-emo', null, '👆'),
+        U.h('span.lb-txt', null,
+          U.h('b', null, shown ? (isHost ? shown.name : 'Ton vote : ' + shown.name) : 'Touche un jeu pour voter'),
+          shown !== g ? null : warn ? U.h('small.lb-warn', null, warn) : sum ? U.h('small', null, sum) : null)),
+      isHost || shown === g ? optsBtn : null));
   if (isHost) {
-    s.append(U.h('button.btn.big.play', { disabled: humans > g.seats.max, onclick: hostStartGame }, '▶ Lancer ' + g.name));
+    const pool = votePool(L), nu = new Set(pool).size;
+    const row = U.h('div.lb-row');
+    if (nu !== 1) row.append(U.h('button.btn.alt.lb-draw', { disabled: !!L.launching, onclick: hostDraw }, !pool.length ? '🎲 Au hasard' : '🎲 Tirage (' + nu + ')'));
+    row.append(U.h('button.btn.play.lb-go', { disabled: humans > g.seats.max || !!L.launching, onclick: hostStartGame }, nu === 1 ? '▶ Tout le monde est d\'accord : on y va !' : '▶ Lancer ' + g.name));
+    bar.append(row);
   } else {
-    s.append(U.h('div.waiting', null, U.h('span.dots', null, '⏳'), myVote ? ' L\'hôte va lancer le tirage au sort…' : ' Vote pour un jeu !'));
+    bar.append(U.h('div.lb-wait', null, U.h('span.dots', null, '⏳'), myVote ? ' L\'hôte va lancer la partie…' : ' Vote pour un jeu !'));
   }
+  s.append(bar);
+}
+
+// résumé des réglages en une ligne (« Course · 6 lettres · Futés »)
+function optsSummary(g, opts) {
+  if (!g.options || !g.options.length) return '';
+  return g.options.filter(o => !o.when || (opts[o.when[0]] || (g.options.find(x => x.key === o.when[0]) || {}).def) === o.when[1]).map(o => {
+    const v = opts[o.key] != null ? opts[o.key] : o.def, c = o.choices.find(x => x[0] === v);
+    return c ? c[1].replace(/\s*\(.*\)$/, '') : '';
+  }).filter(Boolean).slice(0, 4).join(' · ');
+}
+
+// réglages du jeu choisi, dans un volet qui monte du bas
+function lobbyOptions(L, isHost) {
+  document.querySelectorAll('.sheet-modal').forEach(m => m.remove());
+  const g = GAMES[L.gameId];
+  const box = U.h('div.sheet');
+  const m = U.h('div.modal.sheet-modal', { onclick: e => { if (e.target === m) m.remove(); } }, box);
+  const fill = () => {
+    box.innerHTML = '';
+    box.append(U.h('div.sheet-grip'), U.h('h2', null, g.emoji + ' ' + g.name));
+    if (!isHost) box.append(U.h('p.note', null, 'Seul l\'hôte peut changer les réglages.'));
+    const ob = optionsBlock(g, L.opts, () => { hostBroadcastLobby(); renderHostLobby(); fill(); }, !isHost);
+    if (ob) box.append(ob);
+    box.append(U.h('button.btn', { onclick: () => m.remove() }, 'OK'));
+  };
+  fill();
+  document.body.append(m);
 }
 
 function renderHostLobby() {
