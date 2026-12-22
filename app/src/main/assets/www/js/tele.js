@@ -182,3 +182,42 @@ function tvSide(C, s) {
   if (s.note && s.note.id !== C.noteId) { C.noteId = s.note.id; const tile = ['tile', 'poor'].includes(s.phase) && s.turn >= 0; add(s.note.ic, (tile ? U.esc(s.players[s.turn].name) + ' : ' : '') + s.note.t); }
   if (s.res && s.res.rows.length && C.resKey !== s.round) { C.resKey = s.round; const w = s.res.rows.filter(x => x.k === 0); add(GAMES[s.res.id].emoji, w.length === s.res.rows.length ? 'Égalité au mini-jeu' : '<b>' + w.map(x => U.esc(s.players[x.p].name)).join(' et ') + '</b> gagne le mini-jeu'); }
 }
+
+/* Télécommande (flèches + OK) : on passe d'un bouton à l'autre, et une fenêtre ouverte garde la sélection pour elle.
+   Sans ça, le navigateur fait d'abord défiler les textes longs avant d'atteindre les boutons. */
+const Pad = {
+  scope() { const m = [...document.querySelectorAll('.modal')].filter(e => !e.classList.contains('hidden') && e.offsetWidth); return m.length ? m[m.length - 1] : document.body; },
+  list(sc) { return [...sc.querySelectorAll('button, input, select, textarea, a[href]')].filter(e => { if (e.disabled || e.closest('.tv-main')) return false; const r = e.getBoundingClientRect(); return r.width > 3 && r.height > 3 && getComputedStyle(e).visibility !== 'hidden'; }); },
+  main(sc) { const l = this.list(sc); return l.find(e => e.matches('.btn.big')) || l.find(e => e.matches('button')) || l[0]; },
+  enter(m) { const e = document.body.classList.contains('tv') && !m.contains(document.activeElement) && this.main(m); if (e) e.focus({ preventScroll: true }); },
+  go(dir) {
+    const sc = this.scope(), l = this.list(sc), cur = document.activeElement;
+    if (!l.includes(cur)) { const e = this.main(sc); if (e) { e.focus(); e.scrollIntoView({ block: 'nearest' }); } return; }
+    const a = cur.getBoundingClientRect(), vert = dir === 'ArrowUp' || dir === 'ArrowDown', sg = dir === 'ArrowDown' || dir === 'ArrowRight' ? 1 : -1;
+    let best = null, bs = 1e9;
+    for (const e of l) {
+      if (e === cur) continue;
+      const b = e.getBoundingClientRect();
+      const main = (vert ? (b.top + b.bottom) - (a.top + a.bottom) : (b.left + b.right) - (a.left + a.right)) / 2 * sg;
+      if (main < 4 || (vert ? (sg > 0 ? b.top < a.bottom - a.height / 2 : b.bottom > a.top + a.height / 2) : (sg > 0 ? b.left < a.right - a.width / 2 : b.right > a.left + a.width / 2))) continue;
+      const side = vert ? Math.max(0, b.left - a.right, a.left - b.right) : Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      if (!vert && side > a.height) continue;
+      const d = main + side * 3; if (d < bs) { bs = d; best = e; }
+    }
+    if (best) { best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest' }); }
+    else if (vert) { const t = sc.querySelector('.up-notes, .rules'); if (t) t.scrollTop += sg * t.clientHeight * 0.6; }   // plus de bouton par là : on fait défiler le texte
+  },
+};
+addEventListener('keydown', e => {
+  if (!document.body.classList.contains('tv')) return;
+  const f = document.activeElement, txt = f && f.matches('input, textarea');
+  if (/^Arrow/.test(e.key)) {
+    if (txt && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && f.value) return;     // déplacement dans le texte saisi
+    e.preventDefault(); Pad.go(e.key);
+  } else if (['Enter', 'Select', 'Accept', 'GamepadA'].includes(e.key) || e.keyCode === 23) {
+    if (txt) return;
+    e.preventDefault(); if (e.repeat) return;
+    if (Pad.list(Pad.scope()).includes(f)) f.click(); else Pad.go('ArrowDown');
+  }
+}, true);
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('modal')) Pad.enter(n); }).observe(document.body, { childList: true, subtree: true });

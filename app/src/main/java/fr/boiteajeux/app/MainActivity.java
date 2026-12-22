@@ -90,6 +90,9 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         web.loadUrl("file:///android_asset/www/index.html");
+        web.setFocusable(true);
+        web.setFocusableInTouchMode(true);
+        web.requestFocus();
         hideBars();
         updater.onIntent(getIntent());
     }
@@ -123,7 +126,10 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideBars();
+        if (hasFocus) {
+            hideBars();
+            if (tv) web.requestFocus();   // les touches de la télécommande doivent arriver à la page
+        }
     }
 
     @SuppressWarnings("deprecation")

@@ -108,7 +108,11 @@ public class Updater {
             act.runOnUiThread(() -> {
                 try {
                     act.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName())));
-                } catch (Exception ignored) { }
+                } catch (Exception e) {
+                    // certaines télés n'ont pas cet écran : on ouvre les réglages et on indique le chemin
+                    state("permission", "Dans les réglages : Applis ▸ Sécurité et restrictions ▸ Sources inconnues, autorise « Boîte à Jeux », puis reviens appuyer sur Mettre à jour.");
+                    try { act.startActivity(new Intent(Settings.ACTION_SETTINGS)); } catch (Exception ignored) { }
+                }
             });
             return;
         }

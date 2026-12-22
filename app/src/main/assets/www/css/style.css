@@ -1917,7 +1917,8 @@ body.tv .screen { max-width: none; width: 100%; height: 100%; min-height: 0; mar
 .tv-hub h1, .tv-join h1 { font-family: 'Caveat', cursive; font-size: 9vh; line-height: 1; margin: 0; } .tv-hub p { font-size: 3.4vh; margin: 0; } .tv-big { font-size: 16vh; line-height: 1; }
 .tv-wait { font-size: 3.4vh; } .tv-rooms { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .tv-field { display: flex; gap: 10px; width: min(90%, 560px); } .tv-field .name-in { flex: 1; min-width: 0; } .tv-field .btn { min-width: 170px; }
-body.tv button:focus, body.tv input:focus { outline: 5px solid #e0413a; outline-offset: 3px; }
+body.tv button:focus, body.tv input:focus { outline: 6px solid #ffb703; outline-offset: 4px; box-shadow: 0 0 0 4px #23307a, 0 0 26px #ffb703; }
+body.tv .up-box { width: min(78vw, 900px); gap: 1.4vh; padding: 3vh 3vw; } body.tv .up-gift { display: none; } body.tv .up-box h2 { font-size: 6vh; } body.tv .up-cur, body.tv .up-msg { font-size: 3vh; } body.tv .up-notes { font-size: 2.8vh; max-height: 36vh; }
 .tv-lob { height: 100%; display: grid; grid-template-columns: 1fr 1.25fr; gap: 4vw; align-items: center; }
 .tv-join { text-align: center; } .tv-join .qr-box { width: 46vh; height: 46vh; margin: 2vh auto; padding: 1.4vh; background: #fff; box-sizing: border-box; border-radius: 2vh; } .tv-lob .qr-box svg, .tv-qr .qr-box svg { display: block; width: 100%; height: 100%; }
 .tv-join p { font-size: 3.4vh; margin: 0; } .tv-url { font-size: 4.4vh; }

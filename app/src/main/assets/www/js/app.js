@@ -163,7 +163,7 @@ window.__onUpdateState = (json) => {
   const m = Updater.modal;
   if (!m) { toast(r.msg, 4000); return; }
   m._msg.textContent = r.msg;
-  if (r.state === 'error' || r.state === 'permission') { m._go.disabled = false; m._bar.classList.remove('on'); }
+  if (r.state === 'error' || r.state === 'permission') { m._go.disabled = false; m._bar.classList.remove('on'); if (App.tv) m._go.focus(); }
   if (r.state === 'installing') m._bar.firstChild.style.width = '100%';
 };
 
