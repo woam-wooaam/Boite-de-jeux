@@ -40,6 +40,24 @@ jobs:
       - name: Vérifier les questions (Grand Quiz et T'exagères !)
         run: node tools/verifier-questions.js
 
+      # SemVer : la version vient du fichier VERSION. Nouvelle version -> release ; même version -> simple compilation.
+      - name: Vérifier la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(tr -d '[:space:]' < VERSION)
+          [[ "$V" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "::error file=VERSION::« $V » n'est pas une version SemVer (X.Y.Z)"; exit 1; }
+          LAST=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null | sed -E 's/^v//; s/\+.*$//' || true)
+          echo "Version demandée : $V, dernière publiée : ${LAST:-aucune}"
+          if [ "$V" = "$LAST" ]; then
+            echo "::notice::Version $V déjà publiée : pas de nouvelle release. Augmente VERSION pour publier."
+          elif [ -n "$LAST" ] && [ "$(printf '%s\n%s\n' "$V" "$LAST" | sort -V | tail -1)" != "$V" ]; then
+            echo "::error file=VERSION::$V est plus ancienne que la version publiée $LAST"; exit 1
+          else
+            echo "PUBLISH=1" >> "$GITHUB_ENV"
+          fi
+          echo "SEMVER=$V" >> "$GITHUB_ENV"
+
       - name: Compiler
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -53,14 +71,14 @@ jobs:
           name: BoiteAJeux-apk
           path: BoiteAJeux.apk
 
-      # Chaque build de main devient une release v1.0.N : l'app la détecte et propose la mise à jour.
+      # Release vX.Y.Z+N. Le +N (numéro de build) est indispensable : les applis installées comparent ce nombre.
       - name: Publier la release
-        if: github.ref == 'refs/heads/main' && env.SIGNED == '1'
+        if: github.ref == 'refs/heads/main' && env.SIGNED == '1' && env.PUBLISH == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # notes de version = message du commit, sans les lignes techniques
           git log -1 --pretty=%B | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by):' > notes.txt
           gh release delete latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v1.0.$VERSION_CODE" BoiteAJeux.apk --latest \
-            --title "La Boîte à Jeux 1.0.$VERSION_CODE" --notes-file notes.txt
+          gh release create "v$SEMVER+$VERSION_CODE" BoiteAJeux.apk --latest \
+            --title "La Boîte à Jeux $SEMVER" --notes-file notes.txt

@@ -2,7 +2,9 @@ plugins {
     id("com.android.application")
 }
 
-// Numéro de version : fourni par GitHub Actions (-PversionCode=<numéro du build>), 1 en local.
+// Version SemVer affichée (MAJEURE.MINEURE.CORRECTIF) : fichier VERSION à la racine du dépôt.
+val semver = rootProject.file("VERSION").readText().trim()
+// Numéro de build, toujours croissant (exigé par Android) : fourni par GitHub Actions, 1 en local.
 val buildNumber = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
 // Dépôt GitHub où l'app cherche ses mises à jour (releases publiques).
 val updateRepo = (project.findProperty("updateRepo") as String?) ?: "woam-wooaam/Boite-de-jeux"
@@ -18,7 +20,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = buildNumber
-        versionName = "1.0.$buildNumber"
+        versionName = semver
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
     }
 

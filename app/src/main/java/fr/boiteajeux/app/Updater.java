@@ -25,7 +25,8 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Mises à jour depuis les releases GitHub du dépôt (BuildConfig.UPDATE_REPO).
- * Chaque release s'appelle v1.0.N, N = versionCode. L'APK est téléchargé puis installé
+ * Chaque release s'appelle vX.Y.Z+N : X.Y.Z = version SemVer, N = versionCode (métadonnée de build SemVer).
+ * Le +N doit rester à la fin : toutes les applis déjà installées s'en servent pour détecter une mise à jour. L'APK est téléchargé puis installé
  * avec PackageInstaller (Android demande confirmation à l'utilisateur).
  */
 public class Updater {
@@ -78,7 +79,7 @@ public class Updater {
                 }
                 apkUrl = url;
                 apkSize = size;
-                out.put("latest", tag.startsWith("v") ? tag.substring(1) : tag);
+                out.put("latest", tag.replaceFirst("^v", "").replaceFirst("\\+.*$", ""));
                 out.put("latestCode", latest);
                 out.put("notes", rel.optString("body", ""));
                 out.put("size", size);
@@ -90,7 +91,7 @@ public class Updater {
         }, "bj-update-check").start();
     }
 
-    /** "v1.0.12" -> 12 */
+    /** "v1.2.0+97" -> 97 (et l'ancien format "v1.0.12" -> 12) */
     static int codeFromTag(String tag) {
         String digits = tag.replaceAll(".*?(\\d+)$", "$1");
         try { return Integer.parseInt(digits); } catch (NumberFormatException e) { return -1; }

@@ -183,8 +183,8 @@ Le relais tourne sur un petit serveur (Raspberry Pi) : voir [`server/README.md`]
 4. Pour obtenir un fichier APK : **Build ▸ Build App Bundle(s) / APK(s) ▸ Build APK(s)** → `app/build/outputs/apk/debug/app-debug.apk`.
 
 ### Option 2 — GitHub, sans rien installer
-À chaque envoi sur `main`, l'action **Construire l'APK** compile l'application et publie une release **v1.0.N**
-(N = numéro du build). Lien permanent vers la dernière version :
+À chaque envoi sur `main`, l'action **Construire l'APK** compile l'application. Si le numéro du fichier `VERSION` a augmenté,
+elle publie aussi une release (voir [Numéros de version](#numéros-de-version)). Lien permanent vers la dernière version :
 https://github.com/woam-wooaam/Boite-de-jeux/releases/latest/download/BoiteAJeux.apk
 
 ### Option 3 — ligne de commande
@@ -193,6 +193,20 @@ https://github.com/woam-wooaam/Boite-de-jeux/releases/latest/download/BoiteAJeux
 ```
 
 Installation sur le téléphone : copie l'APK et ouvre-le (autorise « installer des applis inconnues »).
+
+## Numéros de version
+
+Le projet suit [SemVer](https://semver.org/lang/fr/) : `MAJEURE.MINEURE.CORRECTIF`, écrit dans le fichier `VERSION`.
+
+| On augmente | Quand | Exemple |
+|---|---|---|
+| **MAJEURE** | l'ancienne et la nouvelle version ne vont plus ensemble : téléphones qui ne peuvent plus jouer ensemble, données perdues | 1.4.2 → 2.0.0 |
+| **MINEURE** | un nouveau jeu, un nouveau mode, une nouvelle option | 1.4.2 → 1.5.0 |
+| **CORRECTIF** | une correction ou une retouche, sans nouveauté | 1.4.2 → 1.4.3 |
+
+- Une version publiée n'est jamais modifiée. Sans changement de `VERSION`, le projet est compilé mais rien n'est publié ; une version plus petite ou mal écrite est refusée.
+- La release s'appelle `vX.Y.Z+N`, où N est le numéro de build. **Ce `+N` est indispensable** : les applis déjà installées comparent ce nombre pour savoir s'il y a une mise à jour.
+- Les versions 1.0.1 à 1.0.96 datent d'avant cette règle : leur dernier chiffre était un simple numéro de build.
 
 ## Mises à jour automatiques
 
