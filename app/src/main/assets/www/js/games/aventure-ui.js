@@ -225,6 +225,34 @@
     s.pl.forEach((q, p) => { const o = slot(s, p), c = P(N[q.at].x + o[0], N[q.at].z + o[1]); g.fillStyle = s.players[p].color; g.beginPath(); g.arc(c[0], c[1], k * (s.turn === p ? 0.95 : 0.75), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); em(s.players[p].avatar, c, 1.1); });
   }
 
+  /* roulette des mini-jeux, écran « prêts ? » et résultats */
+  function miniOverlay(root, s, v) {
+    const on = ['roulette', 'ready', 'result'].includes(s.phase), ok = on ? s.phase + s.round + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    if (ok === root._ok) return; root._ok = ok; clearTimeout(root._spin);
+    const ov = root._ov; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
+    if (s.phase === 'roulette') {
+      const ids = A.POOL(), tiles = ids.map(id => U.h('div.av-tile', { style: { '--gc': GAMES[id].color } }, U.h('span', null, GAMES[id].emoji)));
+      const name = U.h('div.av-pick', null, '…');
+      ov.append(U.h('div.av-box', null, U.h('h2', null, '🎰 Mini-jeu !'), U.h('div.av-tiles', null, tiles), name));
+      const n = ids.length, goal = ids.indexOf(s.mini.id), left = Math.max(600, s.until - v.now() - 900), hops = n * 2 + goal; let k = 0;
+      const hop = () => {
+        tiles.forEach((t, i) => t.classList.toggle('on', i === k % n)); name.textContent = GAMES[ids[k % n]].name; if (!v.demo) Sfx.play('flip');
+        if (k >= hops) { tiles[goal].classList.add('won'); name.classList.add('won'); return; }
+        k++; const a = (k - 1) / hops, b = k / hops, e = x => 1 - Math.sqrt(1 - x * x * 0.98); root._spin = setTimeout(hop, Math.max(24, (e(b) - e(a)) / e(1) * left));
+      }; hop();
+    } else if (s.phase === 'ready') {
+      const id = s.mini.id, g = GAMES[id], mine = v.me.filter(i => !s.players[i].bot), wait = mine.filter(i => !s.mini.ready[i]);
+      const others = s.players.filter((p, i) => !p.bot && !s.mini.ready[i]);
+      ov.append(U.h('div.av-box', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), U.h('p.av-how', null, A.MINI[id].how),
+        U.h('div.av-rd', null, s.players.map((p, i) => U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar))),
+        wait.length ? U.h('button.btn.big', { onclick: () => wait.forEach(i => root._v.send(i, { ready: 1 })) }, wait.length > 1 ? 'Tout le monde est prêt !' : 'Je suis prêt !') : U.h('div.av-w8', null, others.length ? '⏳ On attend ' + others.map(p => p.name).join(', ') + '…' : 'C\'est parti !')));
+    } else {
+      const MED = ['🥇', '🥈', '🥉', '4e'];
+      ov.append(U.h('div.av-box', null, U.h('h2', null, GAMES[s.res.id].emoji + ' Résultats'), s.res.late ? U.h('p.av-how', null, 'Temps écoulé !') : null,
+        s.res.rows.map((x, n) => U.h('div.av-row', { style: { '--pc': s.players[x.p].color, animationDelay: n * 0.18 + 's' } }, U.h('span.av-md', null, MED[x.k]), U.h('span.av-pa', null, s.players[x.p].avatar), U.h('span.av-pn', null, s.players[x.p].name), U.h('b', null, '+' + x.v + ' 🪙')))));
+    }
+  }
+
   window.__AV_RENDER = function (root, s, v) {
     root._s = s; root._v = v;
     const B = window.BJ3D, want = B.canWebGL() && !B.loadThree.failed;
@@ -234,9 +262,9 @@
       if (root._three) { root._three.dispose(); root._three = null; }
       root._key = key; root.innerHTML = ''; root._map = false; root._pk = root._nk = root._dk = null;
       const view = use3d ? U.h('div.av-view') : U.h('canvas.av-view');
-      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.hidden'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan');
+      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.hidden'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null;
       const map = U.h('button.av-map', { 'aria-label': 'Voir toute l\'île', onclick: () => { root._map = !root._map; map.classList.toggle('on', root._map); Sfx.play('tap'); } }, '🗺️');
-      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d ? map : null, root._pan); root.append(stage);
+      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d ? map : null, root._pan, root._ov); root.append(stage);
       let three = null;
       if (use3d) { try { three = root._three = make3D(view, s, root); } catch (e) { console.error(e); B.loadThree.failed = true; root._key = null; return window.__AV_RENDER(root, s, v); } }
       const loop = () => {
@@ -247,13 +275,14 @@
       cancelAnimationFrame(root._raf); loop();
     }
     // message au centre
-    const showNote = s.note && ['show', 'tile', 'pay', 'pay2', 'poor', 'got'].includes(s.phase);
+    const showNote = s.note && ['show', 'tile', 'last', 'poor', 'got'].includes(s.phase);
     const nk = showNote ? s.note.id : '';
     if (nk !== root._nk) { root._nk = nk; root._note.className = 'av-note' + (showNote ? ' ' + s.note.k : ' hidden'); if (showNote) { root._note.innerHTML = ''; root._note.append(U.h('span.av-ic', null, s.note.ic), U.h('span', { html: s.note.t })); } }
     // dé, puis nombre de cases restantes
     const dk = s.phase === 'dice' ? s.rolls : '';
     if (dk !== root._dk) { root._dk = dk; root._die.innerHTML = ''; root._die.classList.toggle('hidden', dk === ''); if (dk !== '') root._die.append(makeDie(s.die, true)); }
     const mv = (s.phase === 'move' || s.phase === 'fork') && s.left > 0; root._left.classList.toggle('hidden', !mv); root._left.textContent = mv ? s.left : '';
+    miniOverlay(root, s, v);
     // boutons
     const me = s.turn >= 0 && canPlay(s, v, s.turn), pk = [s.phase, s.turn, s.rolls, me, s.asked, s.turn >= 0 ? s.pl[s.turn].at : ''].join('|');
     if (pk === root._pk) return; root._pk = pk; root._pan.innerHTML = '';

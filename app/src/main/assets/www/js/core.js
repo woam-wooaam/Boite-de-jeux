@@ -299,7 +299,7 @@ class GameView {
     const quit = U.h('button.icon-btn', { onclick: () => cfg.onQuit(), title: 'Quitter' }, '✕');
     const help = U.h('button.icon-btn', { onclick: () => this.showHelp(), title: 'Règles' }, '?');
     this.flag = U.h('button.icon-btn.resign-btn.hidden', { onclick: () => this.askResign(), title: 'Capituler' }, '🏳️');
-    this.head.append(U.h('div.head-l', null, quit, this.flag), U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), U.h('div.head-r', null, help));
+    this.head.append(U.h('div.head-l', null, quit, this.flag), this.title = U.h('div.game-title', null, this.game.emoji + ' ' + this.game.name), U.h('div.head-r', null, help));
     this.toast = U.h('div.turn-toast.hidden');
     this.el.append(this.head, this.chips, this.status, this.body, this.toast, this.cover, this.overlay);
     root.append(this.el);
@@ -332,7 +332,7 @@ class GameView {
     this.el.append(box);
   }
   showHelp() {
-    const g = this.game;
+    const g = this.cur || this.game;   // pendant un mini-jeu : ses règles à lui
     const box = U.h('div.modal', null,
       U.h('h2', null, g.emoji + ' ' + g.name),
       U.h('div.rules', { html: g.rules }),
@@ -449,7 +449,7 @@ class GameView {
     if (s.fx && s.fx.length && s.seq !== this.lastFxSeq && !this.cfg.demo) { this.lastFxSeq = s.seq; s.fx.forEach(n => Sfx.play(n)); }
     if (s.$rules) return this.showGate(s);
     if (this.gateBox) { this.gateBox.remove(); this.gateBox = null; this.stopDemo(); }
-    const g = this.game;
+    let g = this.game;
     let me = this.me(s);
     // Information cachée sur un seul appareil : on passe le téléphone
     if (this.cfg.mono && g.privateFor && me.length > 1 && !s.over) {
@@ -463,6 +463,16 @@ class GameView {
       }
     }
     this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans', demo: !!this.cfg.demo };
+    // un jeu peut en contenir un autre (mini-jeux de La Course aux étoiles) : l'écran entier lui est alors confié
+    const outer = s, sub = g.sub && !s.over ? g.sub(s) : null, subKey = sub ? sub.id + sub.s.gameNo : '';
+    if (subKey !== (this.subKey || '')) {
+      this.subKey = subKey;
+      const nb = U.h('div.game-body.g-' + (sub ? sub.id : this.cfg.gameId)); this.body.replaceWith(nb); this.body = nb;
+      this.el.classList.remove('pa-screen'); this.title.textContent = sub ? GAMES[sub.id].emoji + ' ' + GAMES[sub.id].name : g.emoji + ' ' + g.name;
+      this.turnKey = null;
+    }
+    this.cur = g;
+    if (sub) { g = this.cur = GAMES[sub.id]; s = sub.s; }
     // en-tête joueurs
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
@@ -478,17 +488,19 @@ class GameView {
     });
     this.flag.classList.toggle('hidden', !this.resigners(s).length);
     if (s.over) { const m = this.el.querySelector('.resign-modal'); if (m) m.remove(); }
-    const st = g.status ? g.status(s, this.view) : (s.turn != null ? 'Au tour de ' + pname(s, s.turn) : '');
+    let st = g.status ? g.status(s, this.view) : (s.turn != null ? 'Au tour de ' + pname(s, s.turn) : '');
+    if (sub) { const l = Math.ceil((sub.left - this.now()) / 1000); if (l <= 20 && !s.over) st = (st ? st + ' · ' : '') + '⏱️ <b>' + Math.max(0, l) + '</b>'; }
     this.status.innerHTML = st || '';
     this.status.style.display = st ? '' : 'none';
     this.turnCue(s, active, me);
     if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
+    s = outer;
     if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; const ro = this.el.querySelector('.over-reopen'); if (ro) ro.remove(); }
   }
   /* Bien montrer à qui c'est le tour : cadre lumineux, bandeau coloré et message « À toi ! » */
   turnCue(s, active, me) {
     const alive = s.players.filter(p => !p.out).length;
-    const turnBased = !s.over && active.length > 0 && active.length < alive && !(this.game.noTurnCue && this.game.noTurnCue(s));
+    const turnBased = !s.over && active.length > 0 && active.length < alive && !(this.cur.noTurnCue && this.cur.noTurnCue(s));
     const mine = turnBased ? active.filter(i => me.includes(i) && !s.players[i].bot) : [];
     const humans = s.players.filter(p => !p.bot).length;
     const solo = !this.view.local || humans <= 1;          // un seul humain sur cet appareil
@@ -502,7 +514,7 @@ class GameView {
     if (!key || !this.cover.classList.contains('hidden')) return;
     // pas de message si c'est le même joueur humain qui enchaîne en local à plusieurs (le passe-téléphone s'en charge)
     if (this.cfg.mono && this.game.privateFor && humans > 1) return;
-    if (!first && this.game.noTurnToast && this.game.noTurnToast(s)) return;
+    if (!first && this.cur.noTurnToast && this.cur.noTurnToast(s)) return;
     const pl = s.players[mine[0]];
     this.toast.innerHTML = '';
     this.toast.style.setProperty('--tc', pl.color);

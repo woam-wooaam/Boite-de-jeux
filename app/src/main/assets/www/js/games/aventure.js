@@ -3,7 +3,7 @@
    Tout l'état est dans « s » (sérialisable) : ça marche donc tel quel en WiFi, en ligne et sur un seul téléphone. */
 'use strict';
 (function () {
-  const STAR = 20, START_COINS = 15, PAY = 5, LIMIT = 20000;
+  const STAR = 20, START_COINS = 15, LIMIT = 20000, READY = 25000, SPIN = 4200, CAP = 90000;
   const STEP = 400, DICE = 1500;
 
   /* ---------- le plateau : l'Île au trésor ---------- */
@@ -50,6 +50,76 @@
     return 99;
   }
 
+  /* ---------- mini-jeux de fin de tour ----------
+     o : réglages courts · how : la règle en une phrase · v(s, i) : plus c'est grand, mieux le joueur est classé.
+     Les gagnants désignés par le jeu passent toujours devant. */
+  const ALIVE = 1e15;
+  const MINI = {
+    buzzer: { o: { target: '3' }, how: 'Quand le buzzer devient vert ⚡, tape le plus vite possible !', v: (s, i) => s.scores[i] },
+    taupe: { o: { dur: '30' }, how: 'Tape les taupes dès qu\'elles sortent, évite les pièges !', v: (s, i) => s.scores[i] },
+    calcul: { o: { target: '5', bot: '2' }, how: 'Trouve la bonne réponse avant les autres !', v: (s, i) => s.scores[i] },
+    dobble: { o: { len: '15' }, how: 'Trouve sur ta carte le symbole de la carte du milieu !', v: (s, i) => s.scores[i] },
+    peinture: { o: { dur: '45' }, how: 'Peins le plus de sol possible à ta couleur !', v: (s, i) => s.cnt[i] },
+    toupies: { o: { target: '1' }, how: 'Pousse les autres toupies hors de l\'arène !', v: (s, i) => s.tops[i].out ? s.tops[i].fall : ALIVE },
+    snake: { o: {}, how: 'Mange des pommes sans toucher les murs ni les autres !', v: (s, i) => s.snakes[i].alive ? ALIVE : s.snakes[i].deadAt },
+    gravity: { o: {}, how: 'Tape pour inverser la gravité et reste en course !', v: (s, i) => s.runners[i].alive ? ALIVE : s.runners[i].deadAt },
+    bombes: { o: { target: '1' }, cap: 105000, how: 'Pose tes bombes et reste le dernier debout !', v: (s, i) => s.pl[i].alive ? ALIVE : s.pl[i].deadAt },
+    brique: { o: { goal: '1' }, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
+    memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
+    corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
+  };
+  const GAIN = [10, 6, 3, 1];
+  const POOL = () => Object.keys(MINI).filter(id => GAMES[id]);
+  function startRoulette(s, now) {
+    s.turn = -1;
+    const ok = id => { const g = GAMES[id].seats; return s.players.length >= g.min && s.players.length <= g.max; };
+    if (!s.bag.length) { s.bag = U.shuffle(POOL().filter(ok)); if (s.bag.length > 1 && s.bag[0] === s.lastMini) s.bag.push(s.bag.shift()); }
+    s.mini = { id: s.bag.shift(), s: null, ready: s.players.map(p => !!p.bot) }; s.lastMini = s.mini.id;
+    go(s, 'roulette', now, SPIN);
+  }
+  function startMini(s, now) {
+    const m = s.mini, g = GAMES[m.id];
+    const o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, MINI[m.id].o); if (!s.net) o.$local = true;
+    const st = g.init(s.players.map(p => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: p.color })), o, now);
+    st.players = st.players || JSON.parse(JSON.stringify(s.players)); st.fx = []; st.gameNo = (s.gameNo || 0) * 100 + s.round; st.now = now; st.seq = 1;
+    m.s = st; m.cap = now + (MINI[m.id].cap || CAP); s.phase = 'mini'; s.until = 0; s.limit = 0;
+  }
+  // un pas du mini-jeu : ses règles, puis ses robots (même principe que Session)
+  const BOTS = new WeakMap();
+  function tickMini(s, now) {
+    const m = s.mini, st = m.s, g = GAMES[m.id]; let ch = false;
+    if (m.end) { if (now < m.end) return false; return endMini(s, now); }
+    st.players.forEach((p, i) => { p.bot = s.players[i].bot; });
+    if (g.tick) ch = g.tick(st, now) || ch;
+    if (!st.over && g.waiting && g.bot) {
+      let at = BOTS.get(st); if (!at) BOTS.set(st, at = {});
+      for (const p of g.waiting(st) || []) {
+        if (!st.players[p] || !st.players[p].bot) { delete at[p]; continue; }
+        if (!at[p]) at[p] = now + (g.botDelay || 700) + U.rnd(400);
+        else if (now >= at[p]) { delete at[p]; const a = g.bot(st, p, now); if (a) ch = g.act(st, p, a, now) || ch; }
+      }
+    }
+    if (!st.over && now >= m.cap) { st.over = true; st.winners = []; m.late = true; ch = true; fx(st, 'go'); }
+    if (st.over) { m.end = now + 1600; ch = true; }
+    return syncMini(s, now, ch);
+  }
+  function syncMini(s, now, ch) {
+    const st = s.mini.s; if (!ch) return false;
+    st.now = now; st.seq = (st.seq || 0) + 1; (st.fx || []).forEach(f => fx(s, f)); st.fx = []; return true;
+  }
+  // rang de chacun (0 = premier) ; les ex æquo ont le même rang
+  function ranksOf(m) {
+    const st = m.s, val = i => MINI[m.id].v(st, i) || 0, win = i => (st.winners || []).includes(i) ? 1 : 0;
+    const better = (a, b) => win(a) !== win(b) ? win(a) > win(b) : val(a) > val(b);
+    return st.players.map((_, i) => st.players.filter((_, j) => j !== i && better(j, i)).length);
+  }
+  function endMini(s, now) {
+    const m = s.mini, r = ranksOf(m), tie = r.every(x => x === 0);
+    s.res = { id: m.id, late: !!m.late, rows: r.map((k, p) => ({ p, k, v: tie ? 5 : GAIN[k] })).sort((a, b) => a.k - b.k) };
+    s.res.rows.forEach(x => { s.pl[x.p].coins += x.v; if (x.k === 0 && !tie) s.pl[x.p].mini++; });
+    s.mini = null; fx(s, 'win'); go(s, 'result', now, 5000); return true;
+  }
+
   /* ---------- déroulement ---------- */
   const cur = s => s.order[s.oi];
   const lastRounds = s => s.rounds <= 5 ? 1 : 3;
@@ -70,10 +140,7 @@
   function nextTurn(s, now) {
     s.oi++;
     if (s.oi < s.order.length) return beginTurn(s, now);
-    s.oi = 0; s.turn = -1;
-    s.pl.forEach(q => { q.coins += PAY; });
-    note(s, '💰', 'Fin du tour ' + s.round + ' : <b>+' + PAY + ' pièces</b> pour tout le monde', 'good'); fx(s, 'good');
-    go(s, 'pay', now, 2400);
+    s.oi = 0; startRoulette(s, now);
   }
   const value = (s, i) => s.pl[i].stars * 1000 + s.pl[i].coins;
   function finish(s) {
@@ -131,12 +198,12 @@
       '<p>À ton tour, lance le dé 🎲. L\'étoile coûte <b>20 pièces 🪙</b> : il suffit de <b>passer</b> dessus pour l\'acheter, puis elle part ailleurs.</p>' +
       '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ surprise, bonne ou mauvaise.</p>' +
       '<p>Aux croisements, choisis ta route : le <b>volcan 🌋</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
-      '<p>À la fin de chaque tour, tout le monde gagne 5 pièces. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À égalité d\'étoiles, les pièces départagent.</p>',
+      '<p>À la fin de chaque tour, une roulette choisit un <b>mini-jeu</b> : 10 pièces pour le 1er, puis 6, 3 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
       const s = {
         net: !o.$local, rounds: Math.max(1, +o.rounds || 10), round: 1, oi: 0, order: U.shuffle(players.map((_, i) => i)), turn: -1,
-        pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0 })), star: -1, left: 0, die: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
+        pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0, mini: 0 })), star: -1, bag: [], mini: null, res: null, left: 0, die: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
       };
       moveStar(s);
       s.players = players;
@@ -144,7 +211,13 @@
       return s;
     },
     act(s, p, a, now) {
-      if (s.over || !a || p !== s.turn) return false;
+      if (s.over || !a) return false;
+      if (s.phase === 'ready' && a.ready) {
+        if (s.mini.ready[p]) return false;
+        s.mini.ready[p] = true; fx(s, 'tap'); if (s.mini.ready.every((r, i) => r || s.players[i].bot)) go(s, 'ready', now, 500); return true;
+      }
+      if (s.phase === 'mini') { const m = s.mini; return !m.s.over && !a.ready && syncMini(s, now, GAMES[m.id].act(m.s, p, a, now)); }
+      if (p !== s.turn) return false;
       if (s.phase === 'roll' && a.roll) {
         s.die = 1 + U.rnd(6); s.left = s.die; s.rolls++; fx(s, 'dice'); go(s, 'dice', now, DICE); return true;
       }
@@ -161,6 +234,8 @@
       return false;
     },
     tick(s, now) {
+      if (s.phase === 'mini') return tickMini(s, now);
+      if (s.phase === 'ready' && s.until > now + 500 && s.players.every((q, i) => q.bot || s.mini.ready[i])) { s.until = now + 500; return true; }
       if (s.limit && now >= s.limit && s.turn >= 0) { const a = this.bot(s, s.turn); s.limit = 0; return a ? this.act(s, s.turn, a, now) : false; }
       if (!s.until || now < s.until) return false;
       s.until = 0;
@@ -171,12 +246,14 @@
         case 'poor': resume(s, now); break;
         case 'got': moveStar(s); s.show = s.star; s.back = true; note(s, '⭐', 'La nouvelle étoile est ici !', 'star'); fx(s, 'crown'); go(s, 'show', now, 2800); break;
         case 'tile': s.show = -1; nextTurn(s, now); break;
-        case 'pay':
-          s.round++;
+        case 'roulette': fx(s, 'crown'); go(s, 'ready', now, s.players.every(q => q.bot) ? 2500 : s.net ? READY : 0); break;
+        case 'ready': startMini(s, now); break;
+        case 'result':
+          s.res = null; s.round++;
           if (s.round > s.rounds) { finish(s); break; }
-          if (isFinal(s) && !s.told) { s.told = true; note(s, '🔥', lastRounds(s) > 1 ? 'Plus que <b>3 tours</b> : les cases comptent <b>double</b> !' : '<b>Dernier tour</b> : les cases comptent <b>double</b> !', 'star'); fx(s, 'go'); go(s, 'pay2', now, 2600); break; }
+          if (isFinal(s) && !s.told) { s.told = true; note(s, '🔥', lastRounds(s) > 1 ? 'Plus que <b>3 tours</b> : les cases comptent <b>double</b> !' : '<b>Dernier tour</b> : les cases comptent <b>double</b> !', 'star'); fx(s, 'go'); go(s, 'last', now, 2600); break; }
           beginTurn(s, now); break;
-        case 'pay2': beginTurn(s, now); break;
+        case 'last': beginTurn(s, now); break;
       }
       return true;
     },
@@ -200,7 +277,9 @@
       if (s.over) return '';
       return 'Tour <b>' + Math.min(s.round, s.rounds) + '</b> / ' + s.rounds + (isFinal(s) ? ' · 🔥 cases doublées' : '');
     },
+    // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
+    sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap } : null; },
     render(root, s, v) { window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { N, START, SITES, ZONES, VOLCAN, STAR, STEP, dist, hill, isFinal };
+  window.__AV = { N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf };
 })();

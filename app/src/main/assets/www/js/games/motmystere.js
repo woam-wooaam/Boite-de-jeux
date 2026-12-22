@@ -223,7 +223,7 @@
   const KEYS = ['AZERTYUIOP', 'QSDFGHJKLM', '<WXCVBN>'];
 
   function gridEl(s, lines, typing, showFirst, animRow) {
-    const g = U.h('div.mm-grid', { style: { '--n': s.len } });
+    const g = U.h('div.mm-tab', { style: { '--n': s.len } });
     for (let row = 0; row < TRIES; row++) {
       const L = lines[row];
       for (let i = 0; i < s.len; i++) {
