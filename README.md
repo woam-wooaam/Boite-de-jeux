@@ -98,7 +98,9 @@ De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si o
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
 
-À venir : duels, voleur, étoiles bonus, sauvegarde de la partie.
+Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air hockey, Morpion, Puissance 4, Buzzer ou Calcul). Filou le raton vole des pièces, et parfois une étoile contre 30 pièces. En fin de partie, des étoiles bonus (réglage oui / non), puis le podium.
+
+À venir : reprise après déconnexion et sauvegarde de la partie.
 
 ## Mode tournoi
 

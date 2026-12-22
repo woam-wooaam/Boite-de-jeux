@@ -2,7 +2,7 @@
 'use strict';
 (function () {
   const A = window.__AV, N = A.N, V = A.VOLCAN;
-  const CELL = { b: ['#2f7df6', '🪙'], r: ['#e5383b', '💥'], q: ['#8a4fd8', '❓'], i: ['#1f9d55', '🎁'], s: ['#ff9f1c', '🛒'] };
+  const CELL = { b: ['#2f7df6', '🪙'], r: ['#e5383b', '💥'], q: ['#8a4fd8', '❓'], i: ['#1f9d55', '🎁'], s: ['#ff9f1c', '🛒'], d: ['#d6336c', '⚔️'], v: ['#495057', '🦝'] };
   // contour de l'île, avec une avancée pour la jungle
   function shore(a) {
     const e = 1 / Math.hypot(Math.cos(a) / 14, Math.sin(a) / 11.2);
@@ -249,8 +249,8 @@
     const bar = U.h('div.av-bar', null, U.h('span', { style: { left: z * 100 + '%', width: w * 100 + '%' } }), cur);
     const start = () => { t0 = performance.now(); const run = () => { if (!bar.isConnected || done) return; const k = ((performance.now() - t0) / 1050) % 2; x = k < 1 ? k : 2 - k; cur.style.left = x * 100 + '%'; requestAnimationFrame(run); }; run(); };
     const hit = () => { if (done || !t0 || performance.now() - t0 < 150) return; done = true; const ok = x >= z && x <= z + w; bar.classList.add(ok ? 'ok' : 'ko'); if (!v.demo) Sfx.play(ok ? 'good' : 'bad'); setTimeout(() => root._v.send(to, { dodge: ok ? 1 : 0 }), 350); };
-    const box = U.h('div.av-box', null, U.h('h2', null, (id.k === 'magnet' ? '🧲' : '🧤') + ' ' + pl.avatar + ' ' + pl.name + ', on te vole !'),
-      U.h('p.av-how', null, 'Touche quand le curseur est dans le vert pour ' + (id.k === 'magnet' ? 'perdre moitié moins.' : 'garder tes objets.')), bar, btn);
+    const box = U.h('div.av-box', null, U.h('h2', null, (id.ic || (id.k === 'magnet' ? '🧲' : '🧤')) + ' ' + pl.avatar + ' ' + pl.name + ', on te vole !'),
+      U.h('p.av-how', null, 'Touche quand le curseur est dans le vert pour ' + (id.k === 'magnet' ? 'perdre moitié moins.' : id.k === 'star' ? 'garder ton étoile !' : 'garder tes objets.')), bar, btn);
     ov.append(box);
     // sur un téléphone partagé, on laisse le temps de le passer à la victime
     if (v.local && s.players.filter(p => !p.bot).length > 1) { btn.textContent = 'C\'est moi, ' + pl.name; btn.onclick = () => { btn.onclick = null; btn.textContent = 'Esquiver !'; U.tap(btn, hit); start(); }; }
@@ -260,7 +260,7 @@
   /* roulette des mini-jeux, écran « prêts ? » et résultats */
   function miniOverlay(root, s, v) {
     const shop = s.phase === 'shop' && canPlay(s, v, s.turn), dodge = s.phase === 'dodge' && canPlay(s, v, s.atk.to);
-    const on = shop || dodge || ['roulette', 'ready', 'result'].includes(s.phase), ok = on ? s.phase + s.round + (shop ? s.offer.join() + s.turn : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    const on = shop || dodge || ['roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
     if (ok === root._ok) return; root._ok = ok; clearTimeout(root._spin);
     const ov = root._ov; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
     if (shop) {
@@ -269,6 +269,18 @@
         s.offer.map(k => { const I = A.ITEMS[k]; return U.h('button.av-buy', { disabled: q.coins < I.c, onclick: () => root._v.send(s.turn, { shop: k }) }, U.h('span.av-be', null, I.e), U.h('span.av-bt', null, U.h('b', null, I.n), U.h('small', null, A.desc(s, k))), U.h('b.av-bc', null, I.c + ' 🪙')); }),
         U.h('button.btn.big', { onclick: () => root._v.send(s.turn, { shop: 0 }) }, 'Continuer ma route')));
     } else if (dodge) dodgeBox(root, s, v, ov);
+    else if (s.phase === 'award') {
+      const w = s.award;
+      ov.append(U.h('div.av-box.av-aw', null, U.h('h2', null, '🌟 Étoile bonus'), U.h('div.av-ae', null, w.e), U.h('p.av-how', null, w.n),
+        U.h('div.av-aws', null, U.h('div.av-rd', null, w.who.map(i => U.h('span.ok', { style: { '--pc': s.players[i].color } }, s.players[i].avatar))), U.h('b', null, w.who.map(i => s.players[i].name).join(' et ')), U.h('small', null, w.t + ' · +1 ⭐'))));
+    } else if (s.phase === 'podium' || s.phase === 'end') {
+      const order = s.podium, H = [150, 108, 76, 50], place = order.length > 2 ? [1, 0, 2, 3] : [1, 0], seen = s.phase === 'end';
+      ov.append(U.h('div.av-pod' + (seen ? '.seen' : ''), null, U.h('h2', null, '🏆 Le podium'), U.h('div.av-steps', null, place.filter(n => order[n]).map(n => {
+        const x = order[n], q = s.pl[x.p], p = s.players[x.p], del = (order.length - 1 - n) * 1.4 + 0.3;
+        return U.h('div.av-st', { style: { '--pc': p.color, '--d': del + 's' } }, U.h('div.av-sw', null, U.h('span.av-sa', null, p.avatar), x.k === 0 ? U.h('span.av-cr', null, '👑') : null, U.h('b', null, p.name), U.h('small', null, '⭐' + q.stars + ' 🪙' + q.coins)), U.h('div.av-bl', { style: { height: H[x.k] + 'px' } }, String(x.k + 1)));
+      }))));
+      if (!seen && !v.demo) setTimeout(() => { if (ov.isConnected && root._s && root._s.phase === 'podium') confetti(root, true); }, (order.length - 1) * 1400 + 500);
+    }
     else if (s.phase === 'roulette') {
       const ids = A.POOL(), tiles = ids.map(id => U.h('div.av-tile', { style: { '--gc': GAMES[id].color } }, U.h('span', null, GAMES[id].emoji)));
       const name = U.h('div.av-pick', null, '…');
@@ -282,8 +294,8 @@
     } else if (s.phase === 'ready') {
       const id = s.mini.id, g = GAMES[id], mine = v.me.filter(i => !s.players[i].bot), wait = mine.filter(i => !s.mini.ready[i]);
       const others = s.players.filter((p, i) => !p.bot && !s.mini.ready[i]);
-      ov.append(U.h('div.av-box', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), U.h('p.av-how', null, A.MINI[id].how),
-        U.h('div.av-rd', null, s.players.map((p, i) => U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar))),
+      ov.append(U.h('div.av-box', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), s.mini.map ? U.h('p.av-duel', null, '⚔️ Duel pour ' + s.mini.stake + ' 🪙') : null, U.h('p.av-how', null, A.ruleOf(id).how),
+        U.h('div.av-rd', null, s.players.map((p, i) => s.mini.map && !s.mini.map.includes(i) ? null : U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar))),
         wait.length ? U.h('button.btn.big', { onclick: () => wait.forEach(i => root._v.send(i, { ready: 1 })) }, wait.length > 1 ? 'Tout le monde est prêt !' : 'Je suis prêt !') : U.h('div.av-w8', null, others.length ? '⏳ On attend ' + others.map(p => p.name).join(', ') + '…' : 'C\'est parti !')));
     } else {
       const MED = ['🥇', '🥈', '🥉', '4e'];
@@ -330,7 +342,7 @@
     const send = a => () => { root._v.send(s.turn, a); }, pl = s.players[s.turn], q = s.pl[s.turn], d = A.dist(q.at, s.star);
     root._pan.style.setProperty('--pc', pl.color);
     if (s.phase === 'dodge') { if (!canPlay(s, v, s.atk.to)) root._pan.append(U.h('div.av-wait', null, s.players[s.atk.to].avatar + ' ' + s.players[s.atk.to].name + ' essaie d\'esquiver…')); return; }
-    if (!me) { if (['roll', 'fork', 'star', 'shop'].includes(s.phase)) root._pan.append(U.h('div.av-wait', null, pl.avatar + ' ' + pl.name + (s.phase === 'roll' ? ' va lancer le dé…' : s.phase === 'fork' ? ' choisit sa route…' : s.phase === 'shop' ? ' fait ses courses…' : ' est devant l\'étoile !'))); return; }
+    if (!me) { if (['roll', 'fork', 'star', 'shop', 'duel', 'thief'].includes(s.phase)) root._pan.append(U.h('div.av-wait', null, pl.avatar + ' ' + pl.name + (s.phase === 'roll' ? ' va lancer le dé…' : s.phase === 'fork' ? ' choisit sa route…' : s.phase === 'shop' ? ' fait ses courses…' : s.phase === 'duel' ? ' cherche un adversaire…' : s.phase === 'thief' ? ' parle à Filou le voleur…' : ' est devant l\'étoile !'))); return; }
     if (root._map) { root._map = false; const m = root.querySelector('.av-map'); if (m) m.classList.remove('on'); }
     const again = k => { root._sel = k; root._pk = null; Sfx.play('tap'); window.__AV_RENDER(root, root._s, root._v); };
     if (s.phase === 'roll' && root._sel) {
@@ -342,6 +354,16 @@
             : U.h('button.btn.big', { onclick: use({}) }, 'Utiliser'),
         U.h('button.av-back', { onclick: () => again(null) }, '‹ Retour')));
       return;
+    }
+    if (s.phase === 'duel') {
+      const foes = s.pl.map((_, i) => i).filter(i => i !== s.turn && A.stakes(s, s.turn, i).length);
+      root._pan.append(U.h('div.av-use', null, U.h('div', null, U.h('b', null, '⚔️ Duel !'), U.h('p', null, 'Choisis ton adversaire et la mise.')),
+        foes.map(i => U.h('div.av-foe', { style: { '--pc': s.players[i].color } }, U.h('span', null, s.players[i].avatar + ' ' + s.players[i].name), A.stakes(s, s.turn, i).map(m => U.h('button', { onclick: send({ who: i, stake: m }) }, m + ' 🪙'))))));
+    } else if (s.phase === 'thief') {
+      const foes = s.pl.map((_, i) => i).filter(i => i !== s.turn && (s.pl[i].coins || s.pl[i].stars));
+      root._pan.append(U.h('div.av-use', null, U.h('div', null, U.h('b', null, '🦝 Filou le raton voleur'), U.h('p', null, 'Qui veux-tu que je détrousse ?')),
+        foes.map(i => { const x = s.pl[i], st = s.fee && x.stars && q.coins >= A.STARFEE; return U.h('div.av-foe', { style: { '--pc': s.players[i].color } }, U.h('span', null, s.players[i].avatar + ' ' + s.players[i].name),
+          x.coins ? U.h('button', { onclick: send({ who: i }) }, Math.min(x.coins, A.pull(s)) + ' 🪙 max') : null, st ? U.h('button.star', { onclick: send({ who: i, star: 1 }) }, '1 ⭐ (' + A.STARFEE + ' 🪙)') : null); })));
     }
     if (s.phase === 'roll' && q.items.length && !s.used) root._pan.append(U.h('div.av-items', null, q.items.map(k => U.h('button.av-item', { onclick: () => again(k) }, U.h('span', null, A.ITEMS[k].e), U.h('small', null, A.ITEMS[k].n)))));
     if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.STAR ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.STAR - q.coins) + ' 🪙')), U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, s.two ? '🎲🎲 Lancer les dés' : '🎲 Lancer le dé' + (q.slow ? ' 🐌' : '')));

@@ -472,7 +472,13 @@ class GameView {
       this.turnKey = null;
     }
     this.cur = g;
-    if (sub) { g = this.cur = GAMES[sub.id]; s = sub.s; }
+    if (sub) {
+      g = this.cur = GAMES[sub.id]; s = sub.s;
+      if (sub.map) {   // duel : le mini-jeu ne connaît que deux joueurs, on traduit les numéros (les autres regardent)
+        me = me.map(i => sub.map.indexOf(i)).filter(i => i >= 0);
+        this.view.me = me; this.view.send = (p, a) => this.cfg.onAct(sub.map[p], a);
+      }
+    }
     // en-tête joueurs
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
