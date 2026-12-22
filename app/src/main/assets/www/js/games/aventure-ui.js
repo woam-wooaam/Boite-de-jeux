@@ -1,0 +1,269 @@
+/* La Course aux étoiles : affichage (île en 3D avec three.js, ou carte à plat si l'appareil ne sait pas faire). */
+'use strict';
+(function () {
+  const A = window.__AV, N = A.N, V = A.VOLCAN;
+  const CELL = { b: ['#2f7df6', '🪙'], r: ['#e5383b', '💥'], q: ['#8a4fd8', '❓'] };
+  // contour de l'île, avec une avancée pour la jungle
+  function shore(a) {
+    const e = 1 / Math.hypot(Math.cos(a) / 14, Math.sin(a) / 11.2);
+    let d = Math.abs(a - 4.1); if (d > Math.PI) d = 2 * Math.PI - d;
+    return e + 5 * Math.exp(-d * d / 0.42) + Math.sin(a * 7) * 0.25;
+  }
+  const inIsle = (x, z, m) => Math.hypot(x, z) < shore((Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2)) - m;
+  // place de chaque pion quand plusieurs sont sur la même case
+  function slot(s, p) {
+    const same = s.pl.map((q, i) => i).filter(i => s.pl[i].at === s.pl[p].at);
+    if (same.length < 2) return [0, 0];
+    const a = same.indexOf(p) / same.length * Math.PI * 2 + 0.6; return [Math.cos(a) * 0.5, Math.sin(a) * 0.5];
+  }
+
+  function make3D(host, s0, root) {
+    const T = THREE, { canvasTex, emojiTex } = window.BJ3D;
+    const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    let ratio = Math.min(2, window.devicePixelRatio || 1); renderer.setPixelRatio(ratio);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    host.append(renderer.domElement);
+    const scene = new T.Scene(); scene.background = new T.Color(0x8fdcff); scene.fog = new T.Fog(0x8fdcff, 70, 190);
+    const cam = new T.PerspectiveCamera(42, 1, 0.5, 160);
+    scene.add(new T.HemisphereLight(0xf2fbff, 0xd9b36a, 1.25));
+    const sun = new T.DirectionalLight(0xfff1d0, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.03;
+    scene.add(sun, sun.target);
+    const trash = [], keep = o => (trash.push(o), o);
+    const std = (c, x) => keep(new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, x || {})));
+    const mesh = (g, m, x, y, z, parent) => { const o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = o.receiveShadow = true; (parent || scene).add(o); return o; };
+    // beaucoup d'objets identiques en un seul dessin (léger pour les téléphones)
+    const dm = new T.Object3D();
+    const many = (geo, mat, list) => {
+      const im = new T.InstancedMesh(keep(geo), mat, list.length);
+      list.forEach((f, i) => { dm.position.set(0, 0, 0); dm.rotation.set(0, 0, 0); dm.scale.set(1, 1, 1); f(dm); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); });
+      im.castShadow = im.receiveShadow = true; im.frustumCulled = false; scene.add(im); return im;
+    };
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+    /* --- mer --- */
+    const seaTex = keep(canvasTex(256, 256, g => {
+      g.fillStyle = '#1ba3d6'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#ffffff30'; g.lineWidth = 4; g.lineCap = 'round';
+      [[30, 40], [150, 30], [90, 110], [200, 120], [30, 190], [140, 210]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 12, x + 28, y); g.quadraticCurveTo(x + 42, y + 12, x + 56, y); g.stroke(); });
+    }, [26, 26]));
+    const sea = mesh(keep(new T.PlaneGeometry(220, 220)), std(0xffffff, { map: seaTex, roughness: 0.45 }), 0, -0.55, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false;
+
+    /* --- île : écume, sable, herbe --- */
+    const slab = (off, depth, mat, top) => {
+      const sh = new T.Shape(); for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, r = shore(a) + off; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -Math.sin(a) * r); }
+      const o = mesh(keep(new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.16, bevelSegments: 2 })), mat, 0, top - depth - 0.16, 0);
+      o.rotation.x = -Math.PI / 2; o.castShadow = false; return o;
+    };
+    const foam = slab(0.9, 0.1, std(0xe6fbff, { transparent: true, opacity: 0.75 }), -0.36);
+    slab(0, 0.7, std(0xf6dc9a), 0);
+    slab(-3.3, 0.1, std(0x7fce5a), 0.07);
+
+    /* --- volcan --- */
+    mesh(keep(new T.CylinderGeometry(V.top, V.r, V.h, 22, 5, false)), std(0x7a5548, { flatShading: true, roughness: 1 }), V.x, V.h / 2, V.z);
+    mesh(keep(new T.TorusGeometry(V.top * 0.95, 0.24, 8, 20)), std(0x5d4037, { flatShading: true }), V.x, V.h, V.z).rotation.x = Math.PI / 2;
+    const lavaM = std(0xff6a00, { emissive: 0xff4800, emissiveIntensity: 1.1 });
+    mesh(keep(new T.CylinderGeometry(V.top * 0.9, V.top * 0.9, 0.1, 20)), lavaM, V.x, V.h + 0.03, V.z).castShadow = false;
+    [2.3, 3.9, 5.6, 0.7].forEach((a, i) => {   // coulées de lave
+      const g = new T.Group(), L = 2.4 + i % 2 * 0.9, sl = Math.hypot(V.h, V.r - V.top), dir = Math.atan2(V.r - V.top, V.h);
+      const m = mesh(keep(new T.CapsuleGeometry(0.17, L, 4, 8)), lavaM, V.top + 0.03, -L / 2 + 0.25, 0, g); m.castShadow = false;
+      const h = new T.Group(); m.position.set(0, -L / 2, 0); h.add(m); h.rotation.z = dir; h.position.set(V.top + 0.04, 0, 0); g.add(h);
+      g.position.set(V.x, V.h + 0.05, V.z); g.rotation.y = a; scene.add(g);
+    });
+    const puffTex = keep(canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 30); r.addColorStop(0, '#ffffffcc'); r.addColorStop(1, '#ffffff00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }));
+    const puffs = [0, 1, 2, 3, 4].map(i => { const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, color: 0xe8e2df }))); sp.userData.k = i / 5; scene.add(sp); return sp; });
+
+    /* --- cases, chemins et pontons --- */
+    const lk = []; N.forEach((n, i) => n.next.forEach(j => lk.push([n, N[j]])));
+    const top = n => n.y + (n.zone === 'bateau' ? 0.12 : 0.1);
+    const link = (w, h, dy) => ([a, b]) => o => { const L = Math.hypot(b.x - a.x, b.z - a.z, b.y - a.y); o.position.set((a.x + b.x) / 2, (top(a) + top(b)) / 2 + dy, (a.z + b.z) / 2); o.lookAt(b.x, top(b) + dy + (top(a) - top(b)) * 0, b.z); o.scale.set(w, h, L); };
+    const wet = l => l[0].zone === 'bateau' || l[1].zone === 'bateau';
+    const box = () => new T.BoxGeometry(1, 1, 1);
+    many(box(), std(0xfff3d0), lk.filter(l => !wet(l)).map(link(0.5, 0.08, -0.05)));
+    const planks = []; lk.filter(wet).forEach(([a, b]) => { const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.round(L / 0.42); for (let k = 0; k < n; k++) planks.push(o => { const f = (k + 0.5) / n; o.position.set(a.x + (b.x - a.x) * f, 0.02, a.z + (b.z - a.z) * f); o.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); o.scale.set(1.3, 0.12, 0.34); }); });
+    many(box(), std(0xa86b3c), planks);
+    const cy = (r1, r2, h, k) => new T.CylinderGeometry(r1, r2, h, k || 24);
+    many(cy(0.12, 0.14, 1.6, 8), std(0x7a4a22), N.filter(n => n.zone === 'bateau').flatMap(n => [-0.7, 0.7].map(d => o => o.position.set(n.x + d, -0.5, n.z))));
+    many(cy(0.8, 1.05, 1), std(0x8d6e63, { flatShading: true }), N.filter(n => n.y > 0).map(n => o => { o.position.set(n.x, n.y / 2, n.z); o.scale.y = n.y; }));
+    many(cy(0.93, 0.98, 0.2), std(0xffffff), N.map(n => o => o.position.set(n.x, top(n), n.z)));
+    const topG = keep(new T.CircleGeometry(0.82, 28)), topM = {};
+    Object.keys(CELL).forEach(k => { topM[k] = std(0xffffff, { roughness: 0.6, map: keep(canvasTex(128, 128, g => { g.fillStyle = CELL[k][0]; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#ffffff55'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); g.font = '58px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(CELL[k][1], 64, 69); })) }); });
+    N.forEach(n => { const m = mesh(topG, topM[n.t], n.x, top(n) + 0.105, n.z); m.rotation.x = -Math.PI / 2; m.castShadow = false; });
+
+    /* --- palmiers, rochers, buissons --- */
+    const free = (x, z, m) => N.every(n => Math.hypot(n.x - x, n.z - z) > m) && Math.hypot(x - V.x, z - V.z) > V.r + 0.7;
+    // jamais de palmier juste devant une case : il cacherait le pion
+    const clear = (x, z) => N.every(n => !(Math.abs(n.x - x) < 1.7 && z > n.z && z - n.z < 3.6));
+    const palms = [], rocks = [], bush = [];
+    for (let k = 0; k < 2600 && palms.length < 40; k++) { const x = -19 + rnd() * 34, z = -17 + rnd() * 30; if (inIsle(x, z, 0.9) && free(x, z, 1.55) && clear(x, z) && palms.every(q => Math.hypot(q.x - x, q.z - z) > (z < -6 && x < 2 ? 1.25 : 2.6)) && (z < 9 || Math.abs(x) > 6)) palms.push({ x, z, h: 1.7 + rnd() * 1.1, a: rnd() * 7 }); }
+    for (let k = 0; k < 900 && bush.length < 34; k++) { const x = -18 + rnd() * 32, z = -16 + rnd() * 28; if (inIsle(x, z, 3.2) && free(x, z, 1.3)) bush.push({ x, z, s: 0.25 + rnd() * 0.35 }); }
+    for (let k = 0; k < 24; k++) { const a = rnd() * Math.PI * 2, r = shore(a) + 0.6 + rnd() * 1.6; const x = Math.cos(a) * r, z = Math.sin(a) * r; if (free(x, z, 1.8)) rocks.push({ x, z, s: 0.3 + rnd() * 0.5 }); }
+    many(cy(0.09, 0.16, 1, 7), std(0xa9743f), palms.map(p => o => { o.position.set(p.x, p.h / 2, p.z); o.rotation.set(0.08, p.a, 0.06); o.scale.y = p.h; }));
+    const leaf = new T.SphereGeometry(0.5, 8, 5); leaf.scale(1.7, 0.13, 0.5); leaf.translate(0.72, 0, 0);
+    many(leaf, std(0x2f9e44, { flatShading: true }), palms.flatMap(p => [0, 1, 2, 3, 4, 5].map(k => o => { o.position.set(p.x, p.h, p.z); o.rotation.order = 'YXZ'; o.rotation.set(0, p.a + k * Math.PI / 3, -0.38); })));
+    many(new T.SphereGeometry(0.13, 8, 6), std(0x6d4020), palms.flatMap(p => [0, 2].map(k => o => o.position.set(p.x + Math.cos(p.a + k) * 0.16, p.h - 0.12, p.z + Math.sin(p.a + k) * 0.16))));
+    many(new T.IcosahedronGeometry(1, 1), std(0x4caf50, { flatShading: true }), bush.map(b => o => { o.position.set(b.x, 0.1 + b.s * 0.5, b.z); o.scale.setScalar(b.s); }));
+    many(new T.DodecahedronGeometry(1, 0), std(0x90a4ae, { flatShading: true }), rocks.map(b => o => { o.position.set(b.x, -0.45, b.z); o.scale.setScalar(b.s); o.rotation.set(b.x, b.z, 0); }));
+
+    /* --- bateau pirate --- */
+    const ship = new T.Group(); ship.position.set(16.2, -0.35, -5.6); ship.rotation.y = 0.25; scene.add(ship);
+    const wood = std(0x8b5a2b), dark = std(0x5c3a1e), sail = std(0xf8f4e6, { side: T.DoubleSide });
+    const hs = new T.Shape(); hs.moveTo(-1.1, -2.6); hs.lineTo(1.1, -2.6); hs.quadraticCurveTo(1.5, 0.8, 0, 3.2); hs.quadraticCurveTo(-1.5, 0.8, -1.1, -2.6);
+    const hull = mesh(keep(new T.ExtrudeGeometry(hs, { depth: 1.05, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.1, bevelSegments: 1 })), wood, 0, 0, 0, ship); hull.rotation.x = -Math.PI / 2;
+    const bx = keep(box()); const bxm = (m, x, y, z, a, b, c) => { const o = mesh(bx, m, x, y, z, ship); o.scale.set(a, b, c); return o; };
+    bxm(dark, 0, 1.55, 2.1, 2.2, 0.9, 1.1); bxm(wood, 0, 2.05, 2.1, 2.4, 0.12, 1.3);
+    [[0.6, 3.9], [-1.1, 3.2]].forEach(([z, h]) => {
+      const m = mesh(keep(cy(0.08, 0.1, h, 8)), dark, 0, 1.1 + h / 2, z, ship); m.castShadow = true;
+      const g = keep(new T.PlaneGeometry(2.3, h * 0.55, 6, 4)), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, -0.35 * (1 - Math.pow(pa.getX(i) / 1.15, 2))); g.computeVertexNormals();
+      mesh(g, sail, 0, 1.1 + h * 0.6, z, ship);
+    });
+    const skull = new T.Sprite(keep(new T.SpriteMaterial({ map: emojiTex('🏴‍☠️') }))); skull.position.set(0, 5.5, 0.6); skull.scale.setScalar(1); ship.add(skull);
+
+    /* --- étoile --- */
+    const ss = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? 0.36 : 0.78; ss[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    const star = new T.Group(); scene.add(star);
+    const starM = mesh(keep(new T.ExtrudeGeometry(ss, { depth: 0.18, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.1, bevelSegments: 2 })), std(0xffd60a, { emissive: 0xffa200, emissiveIntensity: 0.45, metalness: 0.25, roughness: 0.3 }), 0, 1.7, 0, star); starM.geometry.translate(0, 0, -0.09);
+    const beam = mesh(keep(new T.CylinderGeometry(0.75, 0.75, 9, 20, 1, true)), keep(new T.MeshBasicMaterial({ color: 0xfff3a0, transparent: true, opacity: 0.25, side: T.DoubleSide, depthWrite: false })), 0, 4.6, 0, star); beam.castShadow = beam.receiveShadow = false;
+
+    /* --- pions --- */
+    const G = { body: keep(cy(0.26, 0.36, 0.62, 16)), head: keep(new T.SphereGeometry(0.36, 18, 14)), foot: keep(new T.SphereGeometry(0.13, 8, 6)) }, footM = std(0x2b2d42);
+    const pawns = s0.players.map((pl, p) => {
+      const g = new T.Group(), c = new T.Color(pl.color);
+      mesh(G.body, std(c, { roughness: 0.5 }), 0, 0.44, 0, g); mesh(G.head, std(c.clone().lerp(new T.Color(0xffffff), 0.4)), 0, 1.04, 0, g);
+      mesh(G.foot, footM, -0.15, 0.1, 0.06, g); mesh(G.foot, footM, 0.15, 0.1, 0.06, g);
+      const f = new T.Sprite(keep(new T.SpriteMaterial({ map: emojiTex(pl.avatar) }))); f.scale.setScalar(0.98); g.add(f);
+      scene.add(g); const at = s0.pl[p].at; return { g, f, at, x: N[at].x, z: N[at].z, y: top(N[at]) + 0.1, hop: null };
+    });
+    const ringM = keep(new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+    const ring = mesh(keep(new T.RingGeometry(0.62, 0.78, 28)), ringM, 0, 0, 0); ring.rotation.x = -Math.PI / 2; ring.castShadow = false;
+    const arrG = new T.Shape(); arrG.moveTo(-0.22, -0.6); arrG.lineTo(0.22, -0.6); arrG.lineTo(0.22, 0.05); arrG.lineTo(0.55, 0.05); arrG.lineTo(0, 0.75); arrG.lineTo(-0.55, 0.05); arrG.lineTo(-0.22, 0.05);
+    const arrows = [0, 1].map(k => { const h = new T.Group(), m = mesh(keep(new T.ExtrudeGeometry(arrG, { depth: 0.14, bevelEnabled: false })), std(k ? 0xff8a3d : 0x35c759, { emissive: k ? 0xff5a00 : 0x0f8a2f, emissiveIntensity: 0.4 }), 0, 0, 0, h); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI; h.visible = false; scene.add(h); return h; });
+    /* --- pièces qui volent --- */
+    const coins = []; let gainId = s0.gain ? s0.gain.id : 0, boom = s0.boom || 0, shake = 0;
+    const coinTex = emojiTex('🪙');
+
+    /* --- caméra --- */
+    const at = new T.Vector3(N[A.START].x, 0, N[A.START].z), pos = new T.Vector3(0, 30, 34), wAt = new T.Vector3(), wPos = new T.Vector3();
+    let portrait = true, asp = 1;
+    function resize() {
+      const w = host.clientWidth || 300, h = host.clientHeight || 300; renderer.setSize(w, h, false); asp = cam.aspect = w / h; portrait = asp < 1; cam.updateProjectionMatrix();
+      renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    }
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null; if (ro) ro.observe(host); resize();
+    let last = performance.now(), slow = 0, nf = 0;
+
+    function frame() {
+      const s = root._s, now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), t = now / 1000;
+      // téléphone lent : on baisse la finesse, puis on coupe les ombres
+      if (now - last < 400) { slow += now - last; if (++nf === 50) { if (slow / nf > 38) { if (ratio > 1) { ratio = Math.max(1, ratio - 0.5); renderer.setPixelRatio(ratio); resize(); } else if (sun.castShadow) sun.castShadow = false; } slow = nf = 0; } }
+      last = now;
+      seaTex.offset.set(t * 0.012, Math.sin(t * 0.3) * 0.05); foam.scale.setScalar(1 + Math.sin(t * 1.2) * 0.012); foam.scale.z = 1;
+      ship.position.y = -0.35 + Math.sin(t * 1.1) * 0.07; ship.rotation.z = Math.sin(t * 0.9) * 0.035;
+      lavaM.emissiveIntensity = 0.9 + Math.sin(t * 3) * 0.3;
+      if ((s.boom || 0) !== boom) { boom = s.boom; shake = 0.7; for (let i = 0; i < 10; i++) spit(V.x, V.h, V.z, '🔥', 5); }
+      puffs.forEach(p => { p.userData.k = (p.userData.k + dt * (shake > 0.05 ? 0.6 : 0.13)) % 1; const k = p.userData.k; p.position.set(V.x + Math.sin(k * 5) * 0.4, V.h + 0.3 + k * 4, V.z); p.scale.setScalar(0.9 + k * 2.4); p.material.opacity = (1 - k) * 0.6; });
+      // étoile
+      const sn = N[s.star]; if (sn) { star.visible = !s.over; star.position.set(sn.x, top(sn), sn.z); } starM.rotation.y = t * 1.8; starM.position.y = 1.9 + Math.sin(t * 2.4) * 0.15; beam.material.opacity = 0.18 + Math.sin(t * 3) * 0.06;
+      // pions : saut de case en case, grand vol si on est emporté ailleurs
+      pawns.forEach((P, p) => {
+        const q = s.pl[p], n = N[q.at], o = slot(s, p), X = n.x + o[0], Z = n.z + o[1], Y = top(n) + 0.1;
+        if (P.at !== q.at) { const far = Math.hypot(P.x - X, P.z - Z) > 4; P.hop = { x: P.x, y: P.y, z: P.z, t: now, d: far ? 1100 : A.STEP * 0.85, h: far ? 6 : 0.85 }; P.at = q.at; P.yaw = Math.atan2(X - P.x, Z - P.z); }
+        let lift = 0;
+        if (P.hop) {
+          const k = U.clamp((now - P.hop.t) / P.hop.d, 0, 1), e = k * k * (3 - 2 * k); P.x = P.hop.x + (X - P.hop.x) * e; P.z = P.hop.z + (Z - P.hop.z) * e; P.y = P.hop.y + (Y - P.hop.y) * e; lift = Math.sin(k * Math.PI) * P.hop.h; if (k >= 1) P.hop = null;
+        } else { const f = Math.min(1, dt * 8); P.x += (X - P.x) * f; P.z += (Z - P.z) * f; P.y += (Y - P.y) * f; if (s.turn === p && s.phase === 'roll') lift = Math.abs(Math.sin(t * 5)) * 0.16; }
+        const dance = s.over && s.winners.includes(p) ? Math.abs(Math.sin(t * 6)) * 0.5 : 0;
+        P.g.position.set(P.x, P.y + lift + dance, P.z);
+        // l'avatar reste tourné vers la caméra
+        const cx = cam.position.x - P.x, cz = cam.position.z - P.z, L = Math.hypot(cx, cz) || 1; P.f.position.set(cx / L * 0.34, 1.32, cz / L * 0.34);
+      });
+      const aP = pawns[s.turn]; ring.visible = !!aP && !s.over; if (aP) { ring.position.set(aP.x, aP.y + 0.03, aP.z); ringM.color.set(s.players[s.turn].color); const k = 1 + Math.sin(t * 5) * 0.1; ring.scale.set(k, k, 1); }
+      const fk = s.phase === 'fork' && s.turn >= 0; arrows.forEach((h, i) => { h.visible = fk; if (!fk) return; const a = N[s.pl[s.turn].at], b = N[a.next[i]], L = Math.hypot(b.x - a.x, b.z - a.z), k = 1.35 + Math.sin(t * 6) * 0.12; h.position.set(a.x + (b.x - a.x) / L * k, Math.max(top(a), top(b)) + 0.35, a.z + (b.z - a.z) / L * k); h.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); });
+      // pièces gagnées ou perdues
+      if (s.gain && s.gain.id !== gainId) { gainId = s.gain.id; const P = pawns[s.gain.p]; for (let i = 0; i < Math.min(8, Math.abs(s.gain.v)); i++) spit(P.x, P.y + 1.3, P.z, s.gain.v > 0 ? '🪙' : '💸', 3); }
+      for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.v.y -= 9 * dt; c.sp.position.addScaledVector(c.v, dt); c.life -= dt; c.sp.material.opacity = Math.min(1, c.life * 2); if (c.life <= 0) { scene.remove(c.sp); c.sp.material.dispose(); coins.splice(i, 1); } }
+      // caméra
+      const seeAll = root._map || (s.phase === 'show' && !s.back && s.until && root._v.now() < s.until - 2200);
+      if (seeAll) {
+        const tan = Math.tan(cam.fov * Math.PI / 360), W2 = portrait ? 15.5 : 20.5, H2 = portrait ? 20.5 : 15.5, d = Math.max(W2 / (tan * asp), H2 / tan) * 1.04;
+        wAt.set(2.5, 0, -2.5); if (portrait) wPos.set(2.5 - d * 0.32, d * 0.95, -2.5); else wPos.set(2.5, d * 0.9, -2.5 + d * 0.42);
+      } else {
+        const shown = s.show >= 0 ? N[s.show] : null, P = aP || pawns[s.over ? s.winners[0] || 0 : 0], z = portrait ? 1.18 : 0.95;
+        if (shown) wAt.set(shown.x, top(shown) + 1, shown.z); else wAt.set(P.x, P.y + 0.6, P.z);
+        wPos.set(wAt.x * 0.94, wAt.y + 9 * z, wAt.z + 9.4 * z);
+      }
+      const f = 1 - Math.exp(-dt * 3.2); at.lerp(wAt, f); pos.lerp(wPos, f); shake *= Math.exp(-dt * 2.5);
+      cam.position.set(pos.x + (Math.random() - 0.5) * shake, pos.y + (Math.random() - 0.5) * shake, pos.z); cam.lookAt(at);
+      sun.target.position.copy(at); sun.position.set(at.x - 9, at.y + 20, at.z + 8);
+      renderer.render(scene, cam);
+    }
+    function spit(x, y, z, e, up) {
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: e === '🪙' ? coinTex : emojiTex(e), transparent: true, depthWrite: false })); sp.scale.setScalar(0.6); sp.position.set(x, y, z); scene.add(sp);
+      coins.push({ sp, life: 1.3, v: new T.Vector3((Math.random() - 0.5) * 3.4, up + Math.random() * 2.5, (Math.random() - 0.5) * 3.4) });
+    }
+    function dispose() {
+      if (ro) ro.disconnect(); coins.forEach(c => c.sp.material.dispose()); trash.forEach(d => { try { d.dispose(); } catch (e) { } });
+      sun.shadow.map && sun.shadow.map.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } renderer.domElement.remove();
+    }
+    return { frame, dispose };
+  }
+
+  /* --- secours sans 3D : la carte vue de dessus --- */
+  function draw2D(cv, root) {
+    const s = root._s, w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return;
+    if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+    const g = cv.getContext('2d'), port = h > w, k = Math.min((port ? w : h) / 31, (port ? h : w) / 43);
+    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#1ba3d6'; g.fillRect(0, 0, w, h);
+    const P = (x, z) => port ? [w / 2 + (z + 1.5) * k, h / 2 - (x - 2) * k] : [w / 2 + (x - 2) * k, h / 2 + (z + 1.5) * k];
+    const blob = (off, c) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, q = shore(a) + off; g.lineTo(...P(Math.cos(a) * q, Math.sin(a) * q)); } g.fillStyle = c; g.fill(); };
+    blob(0, '#f6dc9a'); blob(-3.3, '#7fce5a');
+    const vp = P(V.x, V.z); g.fillStyle = '#7a5548'; g.beginPath(); g.arc(vp[0], vp[1], V.r * k * 0.8, 0, 7); g.fill();
+    const em = (e, p, z) => { g.font = z * k + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(e, p[0], p[1]); };
+    em('🌋', vp, 3); em('🏴‍☠️', P(16.2, -5.6), 2.4);
+    g.strokeStyle = '#fff3d0'; g.lineWidth = k * 0.45; N.forEach(n => n.next.forEach(j => { g.beginPath(); g.moveTo(...P(n.x, n.z)); g.lineTo(...P(N[j].x, N[j].z)); g.stroke(); }));
+    N.forEach(n => { const p = P(n.x, n.z); g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], k * 0.92, 0, 7); g.fill(); g.fillStyle = CELL[n.t][0]; g.beginPath(); g.arc(p[0], p[1], k * 0.78, 0, 7); g.fill(); });
+    if (N[s.star]) em('⭐', P(N[s.star].x, N[s.star].z), 2 + Math.sin(performance.now() / 250) * 0.2);
+    s.pl.forEach((q, p) => { const o = slot(s, p), c = P(N[q.at].x + o[0], N[q.at].z + o[1]); g.fillStyle = s.players[p].color; g.beginPath(); g.arc(c[0], c[1], k * (s.turn === p ? 0.95 : 0.75), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); em(s.players[p].avatar, c, 1.1); });
+  }
+
+  window.__AV_RENDER = function (root, s, v) {
+    root._s = s; root._v = v;
+    const B = window.BJ3D, want = B.canWebGL() && !B.loadThree.failed;
+    if (want && !window.THREE) B.loadThree(() => { if (root.isConnected && root._s) { root._key = null; window.__AV_RENDER(root, root._s, root._v); } });
+    const use3d = want && !!window.THREE, key = s.gameNo + (use3d ? '|3d' : '|2d');
+    if (root._key !== key) {
+      if (root._three) { root._three.dispose(); root._three = null; }
+      root._key = key; root.innerHTML = ''; root._map = false; root._pk = root._nk = root._dk = null;
+      const view = use3d ? U.h('div.av-view') : U.h('canvas.av-view');
+      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.hidden'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan');
+      const map = U.h('button.av-map', { 'aria-label': 'Voir toute l\'île', onclick: () => { root._map = !root._map; map.classList.toggle('on', root._map); Sfx.play('tap'); } }, '🗺️');
+      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d ? map : null, root._pan); root.append(stage);
+      let three = null;
+      if (use3d) { try { three = root._three = make3D(view, s, root); } catch (e) { console.error(e); B.loadThree.failed = true; root._key = null; return window.__AV_RENDER(root, s, v); } }
+      const loop = () => {
+        if (!stage.isConnected || root._key !== key) { if (three && root._three === three) root._three = null; if (three) { three.dispose(); three = null; } return; }
+        if (three) three.frame(); else draw2D(view, root);
+        root._raf = requestAnimationFrame(loop);
+      };
+      cancelAnimationFrame(root._raf); loop();
+    }
+    // message au centre
+    const showNote = s.note && ['show', 'tile', 'pay', 'pay2', 'poor', 'got'].includes(s.phase);
+    const nk = showNote ? s.note.id : '';
+    if (nk !== root._nk) { root._nk = nk; root._note.className = 'av-note' + (showNote ? ' ' + s.note.k : ' hidden'); if (showNote) { root._note.innerHTML = ''; root._note.append(U.h('span.av-ic', null, s.note.ic), U.h('span', { html: s.note.t })); } }
+    // dé, puis nombre de cases restantes
+    const dk = s.phase === 'dice' ? s.rolls : '';
+    if (dk !== root._dk) { root._dk = dk; root._die.innerHTML = ''; root._die.classList.toggle('hidden', dk === ''); if (dk !== '') root._die.append(makeDie(s.die, true)); }
+    const mv = (s.phase === 'move' || s.phase === 'fork') && s.left > 0; root._left.classList.toggle('hidden', !mv); root._left.textContent = mv ? s.left : '';
+    // boutons
+    const me = s.turn >= 0 && canPlay(s, v, s.turn), pk = [s.phase, s.turn, s.rolls, me, s.asked, s.turn >= 0 ? s.pl[s.turn].at : ''].join('|');
+    if (pk === root._pk) return; root._pk = pk; root._pan.innerHTML = '';
+    if (s.over || s.turn < 0) return;
+    const send = a => () => { root._v.send(s.turn, a); }, pl = s.players[s.turn], q = s.pl[s.turn], d = A.dist(q.at, s.star);
+    root._pan.style.setProperty('--pc', pl.color);
+    if (!me) { if (['roll', 'fork', 'star'].includes(s.phase)) root._pan.append(U.h('div.av-wait', null, pl.avatar + ' ' + pl.name + (s.phase === 'roll' ? ' va lancer le dé…' : s.phase === 'fork' ? ' choisit sa route…' : ' est devant l\'étoile !'))); return; }
+    if (root._map) { root._map = false; const m = root.querySelector('.av-map'); if (m) m.classList.remove('on'); }
+    if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.STAR ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.STAR - q.coins) + ' 🪙')), U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, '🎲 Lancer le dé'));
+    else if (s.phase === 'fork') root._pan.append(U.h('div.av-info', null, 'Quelle route ?'), U.h('div.av-ways', null, N[q.at].next.map((n, i) => { const z = A.ZONES[N[n].zone], k = A.dist(q.at, s.star, n); return U.h('button.av-way.w' + i, { onclick: send({ way: n }) }, U.h('b', null, z.join(' ')), U.h('small', null, '⭐ à ' + k + ' case' + (k > 1 ? 's' : ''))); })));
+    else if (s.phase === 'star') root._pan.append(U.h('div.av-info', null, 'Tu as ' + q.coins + ' 🪙. Acheter l\'étoile ?'), U.h('div.av-ways', null, U.h('button.av-way.w0', { onclick: send({ buy: 1 }) }, U.h('b', null, '⭐ Oui !'), U.h('small', null, '20 pièces')), U.h('button.av-way.no', { onclick: send({ buy: 0 }) }, U.h('b', null, 'Non'), U.h('small', null, 'je garde mes pièces'))));
+  };
+})();

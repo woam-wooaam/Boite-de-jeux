@@ -1744,3 +1744,33 @@ body:not(.paper)[data-bg="ciel"] :is(.game-head, .status, .chips .sc), body:not(
   .gate-modal h2 { font-size: 22px; }
   .gate-who { overflow-y: auto; max-height: 40vh; }
 }
+
+/* ---------- La Course aux étoiles (grand jeu de plateau) ---------- */
+.game-body.g-aventure { padding: 4px 0 0; overflow: hidden; }
+.game-body.g-aventure::before, .game-body.g-aventure::after { display: none; }
+.g-aventure .av-stage { position: relative; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; border-radius: 20px 20px 0 0; background: #8fdcff; }
+.av-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.av-view canvas { display: block; }
+.av-note { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: max-content; max-width: min(100% - 136px, 420px); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 18px; background: #1b1240ee; color: #fff; font-weight: 700; font-size: 17px; line-height: 1.25; box-shadow: 0 5px 0 #0004; animation: avpop .3s cubic-bezier(.3,1.6,.6,1); }
+.av-note.good { background: #146c43; } .av-note.bad { background: #a4161a; } .av-note.star { background: #ffcc26; color: #3b2300; }
+.av-ic { font-size: 30px; line-height: 1; flex: none; }
+@keyframes avpop { from { transform: translateX(-50%) scale(.5); opacity: 0; } }
+.av-die { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%) scale(1.7); }
+.av-left { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); min-width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: #fff; color: #1b1240; font-size: 36px; font-weight: 900; box-shadow: 0 5px 0 #0004; }
+.av-map { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; border-radius: 14px; background: #1b1240cc; font-size: 24px; display: grid; place-items: center; }
+.av-map.on { background: #ffcc26; }
+.av-pan { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.av-pan > * { pointer-events: auto; }
+.av-info, .av-wait { padding: 6px 14px; border-radius: 99px; background: #1b1240dd; color: #fff; font-weight: 800; font-size: 15px; text-align: center; }
+.av-pan .av-roll { width: min(100%, 340px); margin: 0; animation: rdypulse 1.4s ease-in-out infinite; }
+.av-ways { display: flex; gap: 10px; width: min(100%, 420px); }
+.av-way { flex: 1; min-height: 64px; padding: 8px; border-radius: 18px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 5px 0 #0005; }
+.av-way b { font-size: 19px; } .av-way small { font-size: 14px; font-weight: 700; }
+.av-way.w0 { background: #13803a; } .av-way.w1 { background: #b8480c; } .av-way.no { background: #4a4e69; }
+.av-way:active { transform: translateY(3px); box-shadow: 0 2px 0 #0005; }
+.pick-tour.pick-av { background: #ffcc26; border-color: #23307a; box-shadow: 3px 4px 0 #23307a; color: #23307a; margin-top: 6px; }
+.pick-av .pt-i { background: #fff; font-size: 28px; }
+.pick-av.sel { outline: 4px solid #e0413a; outline-offset: 2px; }
+.pick-av .gv { position: static; }
+@media (orientation: landscape) and (max-height: 500px) { .av-pan { align-items: flex-end; } .av-die { top: 45%; } }
+.s-aventure .game-head > :nth-child(2) { font-size: 14px; white-space: normal; line-height: 1.15; }

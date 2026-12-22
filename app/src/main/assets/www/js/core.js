@@ -3,7 +3,7 @@
 
 const GAMES = {};          // registre des jeux : GAMES[id] = module
 const GAME_ORDER = [];
-function registerGame(g) { GAMES[g.id] = g; GAME_ORDER.push(g.id); }
+function registerGame(g) { GAMES[g.id] = g; if (!g.special) GAME_ORDER.push(g.id); }   // special : grand mode à part, hors de la liste des mini-jeux
 
 const PCOLORS = ['#ff4d6d', '#3a86ff', '#ffbe0b', '#2ec4b6'];
 const PCOLOR_NAMES = ['Rouge', 'Bleu', 'Jaune', 'Vert'];
@@ -209,7 +209,7 @@ class Session {
         let w = s.winners.filter(ok);
         if (!w.length) {
           const alive = s.players.map((_, i) => i).filter(ok);
-          const sc = i => parseFloat(this.game.score ? this.game.score(s, i) : NaN);
+          const sc = i => this.game.rankOf ? this.game.rankOf(s, i) : parseFloat(this.game.score ? this.game.score(s, i) : NaN);
           if (alive.length && alive.every(i => !isNaN(sc(i)))) { const m = Math.max(...alive.map(sc)); w = alive.filter(i => sc(i) === m); }
           else if (alive.length > 1) s.draw = true;
           else w = alive;
@@ -289,7 +289,7 @@ class GameView {
   constructor(root, cfg) {
     this.cfg = cfg; this.game = GAMES[cfg.gameId]; this.shownFor = -1; this.clockOff = 0;
     root.innerHTML = '';
-    this.el = U.h('div.game-screen');
+    this.el = U.h('div.game-screen.s-' + cfg.gameId);
     this.head = U.h('div.game-head');
     this.chips = U.h('div.chips');
     this.status = U.h('div.status');
@@ -467,7 +467,7 @@ class GameView {
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
     const scores = s.players.map((p, i) => g.score ? g.score(s, i) : null);
-    const ranks = chipRanks(scores, g.lowWins);
+    const ranks = chipRanks(g.rankOf ? s.players.map((p, i) => g.rankOf(s, i)) : scores, g.lowWins);
     s.players.forEach((p, i) => {
       const chip = playerChip(p, {
         cls: (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''),
@@ -572,7 +572,7 @@ class GameView {
       } catch (e) { console.error(e); }
     }
     const ranking = (this.game.score) ? U.h('div.ranking', null,
-      s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
+      s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => this.game.rankOf ? this.game.rankOf(s, b.i) - this.game.rankOf(s, a.i) : (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
         .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name + (o.p.resigned ? ' 🏳️' : '')), U.h('b', null, String(o.sc))))) : null;
     this.overlay.append(U.h('div.over-box', null,
       U.h('div.over-emoji', null, emoji), U.h('h2', null, title),

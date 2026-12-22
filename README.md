@@ -90,6 +90,12 @@ Au début de chaque partie, une fenêtre « Comment jouer ? » montre les règle
 
 Chaque fois qu'au moins deux joueurs (pas des robots) finissent une partie ensemble, le résultat entre eux est noté : qui a gagné, ou égalité. Le score s'affiche à la fin de la partie (« Face à face : Lucie 4 – 2 Tom »), et l'écran **Face à face** de l'accueil montre tous les duels, joueur par joueur et jeu par jeu. Les joueurs sont reconnus par leur prénom. Les stats restent sur le téléphone et peuvent être effacées depuis cet écran.
 
+## La Course aux étoiles (grand jeu de plateau)
+
+De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. On fait le tour de l'Île au trésor en 3D : lancer de dé, trois croisements (volcan, jungle, bateau pirate), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. En WiFi et en ligne, un joueur qui ne répond pas pendant 20 secondes est joué automatiquement.
+
+À venir : mini-jeux entre les tours, boutique et objets, duels, étoiles bonus, sauvegarde de la partie.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.

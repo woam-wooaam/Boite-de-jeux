@@ -479,6 +479,7 @@
     if (EMOJI_TEX[e]) return EMOJI_TEX[e];
     return (EMOJI_TEX[e] = canvasTex(128, 128, (g) => { g.font = '100px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 72); }));
   }
+  window.BJ3D = { loadThree, canWebGL, canvasTex, emojiTex };   // outils 3D partagés avec La Course aux étoiles
   const gx = x => x - W / 2 + 0.5, gz = y => y - H / 2 + 0.5;
   // rotation du plateau pour que le coin de départ du joueur soit en bas à droite de son écran
   const YAW = [Math.PI, 0, -Math.PI / 2, Math.PI / 2];

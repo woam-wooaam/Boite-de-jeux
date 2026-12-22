@@ -20,6 +20,7 @@ const ICONS = (function () {
     quiz: '<rect x="3" y="2" width="18" height="11" rx="2"/><path d="M10.5 5.5a1.6 1.6 0 1 1 2 1.6c-.6.3-.8.6-.8 1.3" stroke="Y2"/><path d="M11.7 10.6v.1" stroke="Y2"/><path d="M4 21h4M10 21h4M16 21h4" stroke="R"/><path d="M6 17v2M18 17v2" stroke="B"/>',
     gravity: '<path d="M3 3h18M3 21h18"/><path d="M9 8v8M6.5 10.5L9 8l2.5 2.5" stroke="R"/><path d="M15 16V8M12.5 13.5L15 16l2.5-2.5" stroke="G"/>',
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
+    aventure: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.2-5.9 3.2 1.3-6.5L2.500 9.300l6.600-.8z" fill="Y" stroke="Y2"/>',
     bombes: '<circle cx="11" cy="14" r="7" fill="I"/><path d="M15 8l2-2.5" stroke-width="2.4"/><path d="M18 3.5l1 1M20.5 6l-1.2.3M17 2l.2 1.2" stroke="Y2"/><circle cx="8.5" cy="11.5" r="1.6" stroke="none" fill="#fff8"/>',
     brique: '<rect x="3" y="4" width="5" height="3" fill="R"/><rect x="9.5" y="4" width="5" height="3" fill="Y2"/><rect x="16" y="4" width="5" height="3" fill="G"/><rect x="6" y="8.5" width="5" height="3" fill="B"/><rect x="13" y="8.5" width="5" height="3" fill="R"/><circle cx="14" cy="15" r="1.8" fill="I"/><rect x="8" y="19" width="9" height="2" rx="1" fill="I"/>',
     snake: '<path d="M4 18c0-3 3-3 5-3s5 0 5-3-3-3-5-3-3-2-3-3 1-3 4-3h6" stroke="G" stroke-width="2.4"/><circle cx="19" cy="3" r="1.2" fill="G" stroke="G"/><circle cx="6" cy="21" r="1.2" stroke="R"/>',

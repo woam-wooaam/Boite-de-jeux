@@ -338,6 +338,16 @@ function noteRecent(id) {
 function isFav(id) { return Store.get('favs', []).includes(id); }
 function toggleFav(id) { const f = Store.get('favs', []); const i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.push(id); Store.set('favs', f); }
 
+// le grand jeu de plateau : un gros bouton à part, au-dessus des mini-jeux
+function aventureBtn(onclick, x) {
+  const g = GAMES.aventure; x = x || {};
+  return U.h('button.pick-tour.pick-av' + (x.sel ? '.sel' : ''), { onclick },
+    U.h('span.pt-i', null, g.emoji),
+    U.h('span.pt-t', null, U.h('b', null, g.name), U.h('small', null, 'le grand jeu de plateau en 3D, de 2 à 4 joueurs')),
+    x.voters && x.voters.length ? U.h('span.gv', null, x.voters.map(v => U.h('i', { style: { '--pc': v.color } }, v.avatar))) : null,
+    U.h('span.pt-go', null, x.chosen ? '🎯' : '›'));
+}
+
 function pickGame() {
   stopAll();
   const s = screen('pick', home);
@@ -392,7 +402,7 @@ function pickGame() {
     U.h('span.pt-i', null, mIcon('cup', 30)),
     U.h('span.pt-t', null, U.h('b', null, inTour ? 'Reprendre le tournoi' : 'Organiser un tournoi'), U.h('small', null, 'plusieurs jeux à la suite, un classement général')),
     U.h('span.pt-go', null, '›'));
-  s.append(header('Choisis un jeu', home), tourBtn, nrow, tabs, body);
+  s.append(header('Choisis un jeu', home), aventureBtn(() => { Sfx.play('tap'); setupLocal('aventure'); }), tourBtn, nrow, tabs, body);
   draw();
 }
 
@@ -694,6 +704,7 @@ function lobbyView(s, L, isHost, myCid, onVote) {
   s.append(U.h('h3', null, '🗳️ Votes (' + nVotes + '/' + humans + ')'));
   s.append(U.h('p.vote-help', null, myVote ? 'Tu as voté pour ' + GAMES[myVote].emoji + ' ' + GAMES[myVote].name + '. Touche un autre jeu pour changer.' : '👉 Touche le jeu auquel tu veux jouer'));
   if (L.drawn && GAMES[L.drawn]) s.append(U.h('div.draw-banner', null, '🎉 Le sort a choisi : ', U.h('b', null, GAMES[L.drawn].emoji + ' ' + GAMES[L.drawn].name)));
+  s.append(aventureBtn(() => { Sfx.play('tap'); onVote(myVote === 'aventure' ? null : 'aventure'); }, { sel: myVote === 'aventure', voters: votes.aventure, chosen: L.gameId === 'aventure' && (isHost || !!L.drawn) }));
   s.append(U.h('div.game-grid.compact', null, GAME_ORDER.map(id => {
     const ok = humans <= GAMES[id].seats.max;
     return gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
