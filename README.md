@@ -96,7 +96,9 @@ De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si o
 
 À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 12 (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Memory, Tir à la corde), sans répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
 
-À venir : boutique et objets, duels, étoiles bonus, sauvegarde de la partie.
+Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
+
+À venir : duels, voleur, étoiles bonus, sauvegarde de la partie.
 
 ## Mode tournoi
 

@@ -1793,3 +1793,21 @@ body:not(.paper)[data-bg="ciel"] :is(.game-head, .status, .chips .sc), body:not(
 .av-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; border-radius: 14px; background: #ffffff14; border-left: 6px solid var(--pc); font-size: 18px; font-weight: 800; animation: popin .35s backwards; }
 .av-md { width: 30px; font-size: 22px; } .av-pa { font-size: 26px; } .av-pn { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .av-row b { color: #ffcc26; white-space: nowrap; }
 @media (orientation: landscape) and (max-height: 500px) { .av-tiles { grid-template-columns: repeat(6, 1fr); } .av-sc { display: none; } }
+
+.av-die { display: flex; gap: 14px; }
+.av-bags { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
+.av-bag { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 99px; background: #1b1240cc; font-size: 15px; border-left: 4px solid var(--pc); width: max-content; }
+.av-items { display: flex; gap: 8px; width: min(100%, 420px); }
+.av-item { flex: 1; max-width: 140px; min-height: 60px; padding: 6px 4px; border-radius: 16px; background: #fff; color: #1b1240; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 0 #0005; }
+.av-item span { font-size: 25px; line-height: 1.15; } .av-item small { font-size: 13px; font-weight: 800; }
+.av-items + .av-info { order: -1; }
+.av-use { width: min(100%, 420px); box-sizing: border-box; padding: 14px; border-radius: 22px; background: #2b1d5cf5; border: 3px solid #ffcc26; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.av-use b { font-size: 20px; } .av-use p { margin: 4px 0 0; font-size: 16px; font-weight: 700; }
+.av-use .av-ways { gap: 6px; } .av-use .av-way { padding: 6px 2px; min-width: 0; min-height: 56px; } .av-use .av-way b { font-size: 16px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-back { min-height: 44px; padding: 0 18px; border-radius: 12px; background: #ffffff1f; font-weight: 800; font-size: 15px; color: #fff; }
+.av-buy { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 8px; padding: 8px 12px; min-height: 58px; border-radius: 16px; background: #fff; color: #1b1240; text-align: left; box-shadow: 0 4px 0 #0005; }
+.av-buy:disabled { opacity: .45; } .av-be { font-size: 30px; } .av-bt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; } .av-bt b { font-size: 17px; } .av-bt small { font-size: 14px; } .av-bc { white-space: nowrap; font-size: 17px; }
+.av-bar { position: relative; height: 38px; margin: 4px 0 16px; border-radius: 19px; background: #a4161a; overflow: hidden; }
+.av-bar span { position: absolute; top: 0; bottom: 0; background: #35c759; } .av-cur { position: absolute; top: 0; bottom: 0; width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #1b1240; }
+.av-bar.ok { box-shadow: 0 0 0 4px #35c759; } .av-bar.ko { box-shadow: 0 0 0 4px #ff8fa3; }
+.av-note:not(.hidden) ~ .av-bags { visibility: hidden; }

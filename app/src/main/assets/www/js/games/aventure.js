@@ -23,8 +23,8 @@
   const RING = 28, VOLCAN = { x: -0.5, z: -1.5, r: 4.5, top: 1.1, h: 4 };
   // hauteur du flanc du volcan
   const hill = (x, z) => { const r = Math.hypot(x - VOLCAN.x, z - VOLCAN.z); return r >= VOLCAN.r ? 0 : VOLCAN.h * Math.min(1, (VOLCAN.r - r) / (VOLCAN.r - VOLCAN.top)); };
-  // b : bonus, r : malus, q : surprise
-  const RT = 'bbqbbrbbbbrbqbbbbrbbqbrbbbqb';
+  // b : bonus, r : malus, q : surprise, i : objet offert, s : boutique
+  const RT = 'ibqbbrbsbbrbqibbbrbbqsrbbbqb';
   const N = [];
   for (let i = 0; i < RING; i++) { const a = i / RING * Math.PI * 2; N.push({ x: 11.5 * Math.cos(a), z: 8.5 * Math.sin(a), y: 0, t: RT[i], next: [(i + 1) % RING], zone: 'plage' }); }
   function branch(from, to, mid, types, zone) {
@@ -33,8 +33,8 @@
     N[from].next.push(base);
   }
   branch(4, 14, [[3, 3.4], [-1, 1.5], [-6, 1.6]], 'rqrrqr', 'volcan');
-  branch(16, 22, [[-13.4, -7], [-10, -11.2], [-4.5, -12.4], [0.5, -11.4]], 'bqbbqbb', 'jungle');
-  branch(24, 1, [[10.5, -10.8], [15.5, -11.2], [20, -8], [20.4, -3.4], [16.5, 0.4]], 'bbqbbqb', 'bateau');
+  branch(16, 22, [[-13.4, -7], [-10, -11.2], [-4.5, -12.4], [0.5, -11.4]], 'bqbbibb', 'jungle');
+  branch(24, 1, [[10.5, -10.8], [15.5, -11.2], [20, -8], [20.4, -3.4], [16.5, 0.4]], 'bbibbqb', 'bateau');
   const START = 8;
   const SITES = [2, 11, 19, 26, 30, 37, 44];         // endroits où l'étoile peut apparaître
   const ZONES = { plage: ['🏖️', 'Plage'], volcan: ['🌋', 'Volcan'], jungle: ['🌴', 'Jungle'], bateau: ['🏴‍☠️', 'Bateau'] };
@@ -49,6 +49,66 @@
     }
     return 99;
   }
+
+  /* ---------- objets ----------
+     to : il faut choisir un joueur · passif : sert tout seul · min : ambiance minimale (0 gentil, 1 normal, 2 sans pitié) */
+  const BAG = 3, TRAP = 8, MEAN = { gentil: 0, normal: 1, pitie: 2 };
+  const ITEMS = {
+    double: { e: '🎲', n: 'Double dé', c: 5, d: 'Lance deux dés ce tour-ci' },
+    pipe: { e: '🎯', n: 'Dé pipé', c: 8, d: 'Choisis ton chiffre, de 1 à 6' },
+    shield: { e: '🛡️', n: 'Bouclier', c: 6, d: 'Bloque tout seul la prochaine attaque', passif: 1 },
+    tele: { e: '🔭', n: 'Longue-vue', c: 20, d: 'T\'emmène juste devant l\'étoile' },
+    snail: { e: '🐌', n: 'Dé escargot', c: 4, d: 'Un joueur ne fera que 1 à 3 au prochain dé', to: 1 },
+    trap: { e: '🪤', n: 'Piège', c: 5, d: 'Posé sur ta case : le prochain qui y passe te donne ' + TRAP + ' pièces' },
+    magnet: { e: '🧲', n: 'Aimant', c: 8, d: '', to: 1 },
+    pick: { e: '🧤', n: 'Pickpocket', c: 7, d: 'Vole un objet au hasard à un joueur', to: 1, min: 1 },
+    swap: { e: '🔄', n: 'Échange', c: 10, d: 'Échange ta place avec un joueur', to: 1 },
+    sand: { e: '⏳', n: 'Sablier', c: 10, d: 'Un joueur passe son prochain tour', to: 1, min: 1 },
+  };
+  const pull = s => [5, 10, 15][s.mean];
+  const desc = (s, k) => k === 'magnet' ? 'Vole jusqu\'à ' + pull(s) + ' pièces à un joueur' : ITEMS[k].d;
+  const allowed = s => Object.keys(ITEMS).filter(k => (ITEMS[k].min || 0) <= s.mean);
+  const others = (s, p) => s.pl.map((_, i) => i).filter(i => i !== p);
+  // joueurs qu'on peut viser avec cet objet
+  function targets(s, p, k) {
+    return others(s, p).filter(i => k === 'magnet' ? s.pl[i].coins > 0 : k === 'pick' ? s.pl[i].items.length > 0 : k === 'swap' ? s.pl[i].at !== s.pl[p].at : k === 'sand' ? !s.pl[i].skip : !s.pl[i].slow);
+  }
+  function drop(q, k) { const i = q.items.indexOf(k); if (i < 0) return false; q.items.splice(i, 1); return true; }
+  // le bouclier se casse à la place de son porteur
+  function blocked(s, to) { if (!drop(s.pl[to], 'shield')) return false; note(s, '🛡️', 'Le bouclier de <b>' + U.esc(pname(s, to)) + '</b> bloque tout !', 'star'); fx(s, 'crown'); return true; }
+  function useItem(s, p, a, now) {
+    const q = s.pl[p], k = a.item, I = ITEMS[k], me = U.esc(pname(s, p));
+    if (s.used || !I || I.passif || !q.items.includes(k)) return false;
+    if (I.to && !targets(s, p, k).includes(a.to)) return false;
+    if (k === 'pipe' && !(a.n >= 1 && a.n <= 6)) return false;
+    if (k === 'trap' && s.traps[q.at] != null) return false;
+    if (k === 'tele' && N[q.at].next.includes(s.star)) return false;
+    drop(q, k); s.used = true;
+    const done = (t, c, ms) => { note(s, I.e, t, c); go(s, 'item', now, ms || 1900); return true; };
+    if (k === 'pipe') { s.dice = [Math.round(a.n)]; s.left = s.dice[0]; s.rolls++; q.slow = false; fx(s, 'dice'); go(s, 'dice', now, DICE); return true; }
+    if (k === 'double') { s.two = true; fx(s, 'up'); return done(me + ' prend <b>deux dés</b> !', 'good', 1200); }
+    if (k === 'trap') { s.traps[q.at] = p; fx(s, 'move'); return done(me + ' pose un <b>piège</b> ici…', '', 1500); }
+    if (k === 'tele') { q.at = N.findIndex(n => n.next.includes(s.star)); fx(s, 'up'); return done(me + ' s\'envole <b>devant l\'étoile</b> !', 'star', 2200); }
+    const to = a.to, T = s.pl[to], him = U.esc(pname(s, to));
+    s.show = -1;
+    if (blocked(s, to)) { go(s, 'item', now, 2000); return true; }
+    if (k === 'snail') { T.slow = true; fx(s, 'down'); return done('<b>' + him + '</b> avancera comme un escargot !', 'bad'); }
+    if (k === 'sand') { T.skip = true; fx(s, 'down'); return done('<b>' + him + '</b> passera son prochain tour !', 'bad'); }
+    if (k === 'swap') { const x = q.at; q.at = T.at; T.at = x; fx(s, 'turn'); return done(me + ' échange sa place avec <b>' + him + '</b> !', '', 2200); }
+    // vols : la victime peut esquiver
+    s.atk = { k, from: p, to }; s.show = T.at; fx(s, 'pew');
+    go(s, 'dodge', now, s.net || s.players[to].bot ? 9000 : 0); return true;
+  }
+  function steal(s, ok, now) {
+    const { k, from, to } = s.atk, me = U.esc(pname(s, from)), him = U.esc(pname(s, to)), T = s.pl[to], q = s.pl[from]; s.atk = null;
+    if (k === 'magnet') {
+      const v = Math.ceil(Math.min(T.coins, pull(s)) / (ok ? 2 : 1)); T.coins -= v; give(s, from, v);
+      note(s, '🧲', (ok ? 'Belle esquive ! ' : '') + me + ' vole <b>' + v + ' pièce' + (v > 1 ? 's' : '') + '</b> à ' + him, ok ? '' : 'bad');
+    } else if (ok) note(s, '🧤', '<b>' + him + '</b> esquive et garde ses objets !', 'good');
+    else { const it = U.choice(T.items); drop(T, it); if (q.items.length < BAG) q.items.push(it); note(s, '🧤', me + ' vole <b>' + ITEMS[it].e + ' ' + ITEMS[it].n + '</b> à ' + him + ' !', 'bad'); }
+    fx(s, ok ? 'good' : 'bad'); go(s, 'item', now, 2400);
+  }
+  function offer(s) { return U.shuffle(allowed(s)).slice(0, 4).sort((a, b) => ITEMS[a].c - ITEMS[b].c); }
 
   /* ---------- mini-jeux de fin de tour ----------
      o : réglages courts · how : la règle en une phrase · v(s, i) : plus c'est grand, mieux le joueur est classé.
@@ -136,7 +196,12 @@
     const ok = free.filter(i => near(i) >= 5 && near(i) <= 13);
     s.star = U.choice(ok.length ? ok : free.filter(i => near(i) > 0));
   }
-  function beginTurn(s, now) { s.turn = cur(s); s.left = 0; s.die = 0; s.asked = false; go(s, 'roll', now, 0); }
+  function beginTurn(s, now) {
+    s.turn = cur(s); s.left = 0; s.dice = []; s.asked = s.shopped = s.used = s.two = false; s.show = -1;
+    const q = s.pl[s.turn];
+    if (q.skip) { q.skip = false; note(s, '⏳', '<b>' + U.esc(pname(s, s.turn)) + '</b> passe son tour !', 'bad'); fx(s, 'down'); return go(s, 'skip', now, 1900); }
+    go(s, 'roll', now, 0);
+  }
   function nextTurn(s, now) {
     s.oi++;
     if (s.oi < s.order.length) return beginTurn(s, now);
@@ -153,13 +218,22 @@
   }
   // le pion vient d'arriver sur une case (ou de régler l'étoile) : on continue, ou la case fait son effet
   function resume(s, now) {
-    const q = s.pl[s.turn];
+    const q = s.pl[s.turn], own = s.traps[q.at];
+    if (own != null && own !== s.turn) {
+      delete s.traps[q.at];
+      if (!blocked(s, s.turn)) {
+        const v = Math.min(q.coins, TRAP); q.coins -= v; s.pl[own].coins += v; s.gain = { p: s.turn, v: -v, id: ((s.gain && s.gain.id) || 0) + 1 };
+        note(s, '🪤', 'Clac ! <b>' + v + ' pièce' + (v > 1 ? 's' : '') + '</b> pour ' + U.esc(pname(s, own)), 'bad'); fx(s, 'bad');
+      }
+      return go(s, 'trap', now, 1900);
+    }
     if (q.at === s.star && !s.asked) {
       s.asked = true;
       if (q.coins >= STAR) return go(s, 'star', now, 0);
       note(s, '⭐', 'Il manque <b>' + (STAR - q.coins) + '</b> pièces pour l\'étoile !', 'bad'); fx(s, 'down');
       return go(s, 'poor', now, 1300);
     }
+    if (N[q.at].t === 's' && !s.shopped && q.items.length < BAG && q.coins >= 4) { s.shopped = true; s.offer = offer(s); fx(s, 'turn'); return go(s, 'shop', now, 0); }
     if (s.left > 0) {
       if (N[q.at].next.length > 1) return go(s, 'fork', now, 0);
       s.to = N[q.at].next[0]; return go(s, 'move', now, STEP);
@@ -168,10 +242,13 @@
   }
   function tile(s, now) {
     const p = s.turn, q = s.pl[p], t = N[q.at].t, k = isFinal(s) ? 2 : 1;
-    if (t === 'b') { note(s, '🔵', '<b>+' + 3 * k + ' pièces</b>', 'good'); give(s, p, 3 * k); fx(s, 'good'); }
+    if (t === 'i' && q.items.length < BAG) {
+      const it = U.choice(['double', 'pipe', 'shield', 'snail', 'trap', 'magnet']); q.items.push(it);
+      note(s, '🎁', 'Un cadeau : <b>' + ITEMS[it].e + ' ' + ITEMS[it].n + '</b> !', 'good'); fx(s, 'crown');
+    } else if (t === 'b' || t === 's' || t === 'i') { note(s, '🔵', '<b>+' + 3 * k + ' pièces</b>', 'good'); give(s, p, 3 * k); fx(s, 'good'); }
     else if (t === 'r') { const v = -give(s, p, -3 * k); note(s, '🔴', v ? '<b>−' + v + ' pièce' + (v > 1 ? 's' : '') + '</b>' : 'Ouf, plus rien à perdre !', 'bad'); fx(s, 'bad'); q.bad++; }
     else surprise(s, p, now);
-    go(s, 'tile', now, t === 'q' ? 2600 : 1500);
+    go(s, 'tile', now, t === 'q' ? 2600 : t === 'i' ? 2000 : 1500);
   }
   function surprise(s, p) {
     const q = s.pl[p], n = s.pl.length;
@@ -193,17 +270,20 @@
 
   registerGame({
     id: 'aventure', special: true, name: 'La Course aux étoiles', emoji: '⭐', color: '#ffb703', tag: 'Le grand jeu de plateau', seats: { min: 2, max: 4 },
-    options: [{ key: 'rounds', label: 'Durée', choices: [['5', '5 tours'], ['10', '10 tours'], ['15', '15 tours'], ['20', '20 tours']], def: '10' }],
+    options: [{ key: 'rounds', label: 'Durée', choices: [['5', '5 tours'], ['10', '10 tours'], ['15', '15 tours'], ['20', '20 tours']], def: '10' },
+      { key: 'mean', label: 'Ambiance', choices: [['gentil', 'Gentil'], ['normal', 'Normal'], ['pitie', 'Sans pitié']], def: 'normal' }],
     rules: '<p>Fais le tour de l\'<b>Île au trésor</b> et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
       '<p>À ton tour, lance le dé 🎲. L\'étoile coûte <b>20 pièces 🪙</b> : il suffit de <b>passer</b> dessus pour l\'acheter, puis elle part ailleurs.</p>' +
-      '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ surprise, bonne ou mauvaise.</p>' +
+      '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ surprise, bonne ou mauvaise · 🎁 un objet offert.</p>' +
+      '<p>Passe devant une <b>boutique 🛒</b> pour acheter des objets (3 maximum). Tu peux en utiliser <b>un avant de lancer le dé</b> : avancer plus vite, poser un piège, voler les autres… Le bouclier 🛡️, lui, marche tout seul.</p>' +
+      '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
       '<p>Aux croisements, choisis ta route : le <b>volcan 🌋</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
       '<p>À la fin de chaque tour, une roulette choisit un <b>mini-jeu</b> : 10 pièces pour le 1er, puis 6, 3 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
       const s = {
         net: !o.$local, rounds: Math.max(1, +o.rounds || 10), round: 1, oi: 0, order: U.shuffle(players.map((_, i) => i)), turn: -1,
-        pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0, mini: 0 })), star: -1, bag: [], mini: null, res: null, left: 0, die: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
+        pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0, mini: 0, items: [], slow: false, skip: false })), star: -1, mean: MEAN[o.mean] == null ? 1 : MEAN[o.mean], traps: {}, atk: null, offer: [], dice: [], bag: [], mini: null, res: null, left: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
       };
       moveStar(s);
       s.players = players;
@@ -217,9 +297,20 @@
         s.mini.ready[p] = true; fx(s, 'tap'); if (s.mini.ready.every((r, i) => r || s.players[i].bot)) go(s, 'ready', now, 500); return true;
       }
       if (s.phase === 'mini') { const m = s.mini; return !m.s.over && !a.ready && syncMini(s, now, GAMES[m.id].act(m.s, p, a, now)); }
+      if (s.phase === 'dodge') { if (p !== s.atk.to || a.dodge == null) return false; steal(s, !!a.dodge, now); return true; }
       if (p !== s.turn) return false;
+      if (s.phase === 'roll' && a.item) return useItem(s, p, a, now);
+      if (s.phase === 'shop' && a.shop != null) {
+        const q = s.pl[p], k = a.shop;
+        if (!k) { resume(s, now); return true; }
+        if (!s.offer.includes(k) || q.coins < ITEMS[k].c || q.items.length >= BAG) return false;
+        q.coins -= ITEMS[k].c; q.items.push(k); s.offer.splice(s.offer.indexOf(k), 1); fx(s, 'eat'); if (s.limit) s.limit = now + LIMIT;
+        if (q.items.length >= BAG || !s.offer.some(x => ITEMS[x].c <= q.coins)) resume(s, now);
+        return true;
+      }
       if (s.phase === 'roll' && a.roll) {
-        s.die = 1 + U.rnd(6); s.left = s.die; s.rolls++; fx(s, 'dice'); go(s, 'dice', now, DICE); return true;
+        const q = s.pl[p], d = () => 1 + U.rnd(q.slow ? 3 : 6);
+        s.dice = s.two ? [d(), d()] : [d()]; s.left = s.dice.reduce((x, y) => x + y, 0); q.slow = false; s.rolls++; fx(s, 'dice'); go(s, 'dice', now, DICE); return true;
       }
       if (s.phase === 'fork' && a.way != null) {
         const nx = N[s.pl[p].at].next; if (!nx.includes(a.way)) return false;
@@ -243,7 +334,10 @@
         case 'show': s.show = -1; if (s.back) { s.back = false; resume(s, now); } else beginTurn(s, now); break;
         case 'dice': resume(s, now); break;
         case 'move': { const q = s.pl[s.turn]; q.at = s.to; q.steps++; s.left--; s.asked = false; fx(s, 'move'); resume(s, now); break; }
-        case 'poor': resume(s, now); break;
+        case 'poor': case 'trap': resume(s, now); break;
+        case 'item': s.show = -1; go(s, 'roll', now, 0); break;
+        case 'dodge': steal(s, false, now); break;
+        case 'skip': nextTurn(s, now); break;
         case 'got': moveStar(s); s.show = s.star; s.back = true; note(s, '⭐', 'La nouvelle étoile est ici !', 'star'); fx(s, 'crown'); go(s, 'show', now, 2800); break;
         case 'tile': s.show = -1; nextTurn(s, now); break;
         case 'roulette': fx(s, 'crown'); go(s, 'ready', now, s.players.every(q => q.bot) ? 2500 : s.net ? READY : 0); break;
@@ -257,10 +351,28 @@
       }
       return true;
     },
-    waiting(s) { return ['roll', 'fork', 'star'].includes(s.phase) ? [s.turn] : []; },
+    waiting(s) { return s.phase === 'dodge' ? [s.atk.to] : ['roll', 'fork', 'star', 'shop'].includes(s.phase) ? [s.turn] : []; },
     bot(s, p) {
       const q = s.pl[p];
-      if (s.phase === 'roll') return { roll: 1 };
+      const need = q.coins >= STAR, d = dist(q.at, s.star), rich = l => l.slice().sort((a, b) => value(s, b) - value(s, a))[0];
+      if (s.phase === 'dodge') return { dodge: Math.random() < 0.45 ? 1 : 0 };
+      if (s.phase === 'shop') {
+        const can = s.offer.filter(k => ITEMS[k].c <= q.coins && !q.items.includes(k) && (k === 'tele' ? q.coins >= 2 * STAR : q.coins - ITEMS[k].c >= STAR || d > 8));
+        return { shop: can.length && Math.random() < 0.75 ? U.choice(can) : 0 };
+      }
+      if (s.phase === 'roll') {
+        if (!s.used && q.items.length) for (const k of U.shuffle(q.items.slice())) {
+          if (ITEMS[k].passif) continue;
+          if (k === 'tele') { if (need && d > 3) return { item: k }; continue; }
+          if (k === 'pipe') { if (need && d <= 6) return { item: k, n: d }; continue; }
+          if (k === 'double') { if (d > 6) return { item: k }; continue; }
+          if (k === 'trap') { if (s.traps[q.at] == null && Math.random() < 0.6) return { item: k }; continue; }
+          let t = targets(s, p, k); if (k === 'magnet') t = t.filter(i => s.pl[i].coins >= 6);
+          if (k === 'swap') t = need ? t.filter(i => dist(s.pl[i].at, s.star) < d - 5) : [];
+          if (t.length && Math.random() < 0.7) return { item: k, to: k === 'magnet' ? t.sort((a, b) => s.pl[b].coins - s.pl[a].coins)[0] : rich(t) };
+        }
+        return { roll: 1 };
+      }
       if (s.phase === 'star') return { buy: 1 };
       if (s.phase === 'fork') {
         const nx = N[q.at].next.slice().sort((a, b) => dist(q.at, s.star, a) - dist(q.at, s.star, b));
@@ -270,7 +382,7 @@
       }
       return null;
     },
-    active(s) { return s.turn >= 0 && !s.over ? [s.turn] : []; },
+    active(s) { return s.over || s.turn < 0 ? [] : [s.phase === 'dodge' ? s.atk.to : s.turn]; },
     score(s, i) { return '⭐' + s.pl[i].stars + ' 🪙' + s.pl[i].coins; },
     rankOf: value,
     status(s) {
@@ -281,5 +393,5 @@
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap } : null; },
     render(root, s, v) { window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf };
+  window.__AV = { N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets };
 })();
