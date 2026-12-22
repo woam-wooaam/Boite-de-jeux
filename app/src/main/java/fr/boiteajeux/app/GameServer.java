@@ -137,7 +137,8 @@ public class GameServer {
             } else if (path.startsWith("/lp/")) {
                 longPoll(s, in, req[0], path, parseQuery(query), headers, ip, ua);
             } else {
-                if (path.equals("/") || path.equals("/index.html")) logEvent("page", ip, ua);
+                if (path.startsWith("/tv/")) path = path.length() > 4 ? path.substring(3) : "/tv";
+                if (path.equals("/") || path.equals("/index.html") || path.equals("/tv")) logEvent("page", ip, ua);
                 serveFile(s, path);
             }
         } catch (Exception e) {
@@ -175,7 +176,7 @@ public class GameServer {
         OutputStream out = s.getOutputStream();
         try {
             path = URLDecoder.decode(path, "UTF-8");
-            if (path.equals("/") || path.isEmpty()) path = "/index.html";
+            if (path.equals("/") || path.isEmpty() || path.equals("/tv")) path = "/index.html";
             if (path.contains("..")) throw new IOException("chemin interdit");
             byte[] body;
             try (InputStream f = assets.open(path.substring(1))) {

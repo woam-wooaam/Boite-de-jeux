@@ -102,6 +102,14 @@ Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air
 
 La partie est sauvegardée au début du tour de chaque joueur, sur le téléphone (celui de l'hôte en WiFi et en ligne) : on peut la reprendre un autre jour. Un joueur qui se déconnecte est remplacé par un robot et retrouve sa place en rejoignant le salon avec le même prénom.
 
+## Écran télé
+
+Une télé peut afficher la partie en grand pendant que chacun joue sur son téléphone, en WiFi comme en ligne. Elle ne prend pas de place de joueur et ne montre pas les secrets (cartes en main, mot à dessiner…). Avant la partie : le QR code du salon et les joueurs. Pendant : le jeu, le classement et, pour La Course aux étoiles, la carte de l'île et les derniers événements.
+
+- **Télé avec navigateur** : ouvrir `http://<adresse de l'hôte>:47777/tv` (affichée dans le salon). En ligne : `https://boiteajeux.duckdns.org:32443/tv`, puis le code. Le relais doit être à jour.
+- **Android TV / Google TV** : installer l'APK sur la télé ; l'appli trouve le salon WiFi toute seule.
+- **Autre télé** : un ordinateur ou une tablette relié à la télé, avec la même adresse ou le bouton « Écran télé » de l'accueil.
+
 ## Mode tournoi
 
 Plusieurs jeux à la suite avec un classement général : **3 points par victoire**, 1 point pour tout le monde en cas d'égalité.

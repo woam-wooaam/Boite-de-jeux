@@ -20,7 +20,7 @@ function setOrientation(mode) {
 window.setOrientation = setOrientation;
 
 function screen(cls, back) {
-  setOrientation('portrait');
+  setOrientation(App.tv ? 'landscape' : 'portrait');
   document.body.classList.toggle('paper', cls !== 'play');   // menus façon cahier d'écolier
   // même écran redessiné (salon qui se met à jour, option changée…) : on garde la position de défilement
   const same = App._cls === cls, keep = same ? App.root.scrollTop : 0, keepDoc = same && document.scrollingElement ? document.scrollingElement.scrollTop : 0;
@@ -249,6 +249,7 @@ function home() {
     U.h('button.menu-btn.c5', { onclick: () => { needName(); Sfx.play('tap'); onlineHub(); } },
       U.h('span.mi', null, mIcon('globe', 32)), U.h('span', null, U.h('b', null, 'Jouer en ligne'), U.h('small', null, 'en 4G ou de loin, avec un code ou une invitation'))),
     U.h('button.share-btn.duel-btn', { onclick: () => { Sfx.play('tap'); duelsScreen(); } }, mIcon('duel', 26), U.h('span', null, 'Face à face', U.h('small', null, 'qui a gagné le plus contre qui'))),
+    U.h('button.share-btn', { onclick: () => { Sfx.play('tap'); tvHub('stop'); } }, U.h('span.tv-ic', null, '📺'), U.h('span', null, 'Écran télé', U.h('small', null, 'cet appareil affiche la partie en grand'))),
     U.h('button.share-btn', { onclick: () => { Sfx.play('tap'); shareApp(); } }, mIcon('qr', 26), U.h('span', null, 'Partager l\'appli', U.h('small', null, 'QR code de téléchargement'))));
 
   // WebView trop ancienne (Android 7 non mis à jour) : prévenir
@@ -586,6 +587,7 @@ function startHosting(room, r) {
       const el = document.querySelector('.conn-log'); if (el) fillConnLog(el, L);
     },
     onLeave: (cid) => {
+      if (L.tvs && L.tvs.delete(cid)) { toast('📺 La télé est déconnectée'); if (!L.inGame) renderHostLobby(); return; }
       if (L.awayT) { clearTimeout(L.awayT[cid]); delete L.awayT[cid]; }
       const i = L.players.findIndex(p => p.cid === cid);
       if (i < 0) return;
@@ -600,7 +602,14 @@ function startHosting(room, r) {
       if (!L.inGame) renderHostLobby();
     },
     onMsg: (cid, m) => {
-      if (m.t === 'hello') {
+      if (m.t === 'hello' && m.tv) {
+        // la télé regarde : elle ne prend pas de place de joueur
+        (L.tvs = L.tvs || new Set()).add(cid);
+        net.send(cid, { t: 'welcome', cid }); hostBroadcastLobby();
+        if (L.inGame && App.session) { net.send(cid, { t: 'start', gameId: L.gameId, cids: L.gamePlayers.map(p => p.cid) }); net.send(cid, { t: 'state', s: App.session.state }); }
+        else renderHostLobby();
+        toast('📺 La télé est connectée'); Sfx.play('good');
+      } else if (m.t === 'hello') {
         const known = L.players.find(p => p.cid === cid);
         if (known) {
           // un invité qui revient après une coupure : on lui renvoie tout
@@ -686,8 +695,19 @@ function hostJoinInfo(L) {
       U.h('li', null, 'Sur iPhone, utiliser ', U.h('b', null, 'Safari'), '. Avec Chrome ou Firefox : Réglages ▸ Confidentialité et sécurité ▸ Réseau local ▸ autoriser le navigateur.')),
     U.h('p', null, 'Garde l\'appli ouverte sur ce téléphone pendant la partie.'));
   const log = U.h('div.conn-log'); fillConnLog(log, L);
+  const tele = tvInfo(L, url + '/tv');
   const inst = U.h('button.link.share-link', { onclick: shareApp }, '📲 Un invité veut l\'appli ? QR code de téléchargement');
-  return U.h('div', null, box, log, help, inst);
+  return U.h('div', null, box, tele, log, help, inst);
+}
+
+// comment mettre la partie sur la télé (salon de l'hôte)
+function tvInfo(L, url) {
+  if (L.tvs && L.tvs.size) return U.h('div.tv-note.on', null, '📺 Télé connectée : la partie s\'affichera en grand.');
+  return U.h('details.join-help.tv-note', null, U.h('summary', null, '📺 Afficher la partie sur la télé'),
+    U.h('p', null, U.h('b', null, 'Télé avec navigateur internet'), L.online ? ' : ouvre cette adresse, puis tape le code ' : ' (sur le même WiFi) : ouvre cette adresse', L.online ? U.h('b', null, L.code) : null),
+    U.h('p', null, U.h('b.sel-txt', null, url)),
+    U.h('p', null, U.h('b', null, 'Android TV ou Google TV'), ' : installe La Boîte à Jeux sur la télé. Elle trouve le salon toute seule.'),
+    U.h('p', null, U.h('b', null, 'Autre télé'), ' : sur un ordinateur ou une tablette relié à la télé (câble HDMI ou partage d\'écran), ouvre l\'adresse, ou « Écran télé » dans l\'appli.'));
 }
 
 function fillConnLog(el, L) {
@@ -1305,6 +1325,7 @@ function startOnlineHost() {
   startHosting('En ligne · ' + R.code, { online: true, code: R.code, ip: '', port: 0 });
 }
 function startOnlineClient() {
+  if (App.tv) return tvOnlineSession();
   const R = Online.room;
   if (App.client && App.client.code === R.code) return;
   stopAll(true);
@@ -1335,6 +1356,7 @@ function onlineJoinInfo(L) {
       U.h('div', null, 'Avec l\'appli : ', U.h('b', null, 'Jouer en ligne'), ' ▸ code.'),
       U.h('div', null, 'Sans l\'appli (iPhone, ordinateur) : scanne le QR code.'),
       U.h('button.btn.alt.ol-share', { onclick: share }, '✉️ Envoyer le code'))),
+    tvInfo(L, relayHttp() + '/tv'),
     U.h('h4.ol-h', null, '👥 Inviter mes amis'),
     U.h('div.fr-list.fr-inv'),
     U.h('h4.ol-h', null, 'Inviter des joueurs connectés ', U.h('span.ol-count')),
@@ -1344,7 +1366,7 @@ function onlineJoinInfo(L) {
 // invitation reçue
 function showInvite(m) {
   document.querySelectorAll('.inv-modal').forEach(x => x.remove());
-  if (Online.room) { Online.send({ t: 'answer', to: m.from, ok: false }); return; }
+  if (Online.room || App.tv) { Online.send({ t: 'answer', to: m.from, ok: false }); return; }
   Sfx.play('turn');
   const answer = (ok) => { md.remove(); Online.send({ t: 'answer', to: m.from, ok }); if (ok) toast('C\'est parti !'); };
   const md = U.h('div.modal.inv-modal', null,
@@ -1377,6 +1399,8 @@ document.addEventListener('pointerdown', () => Sfx.ensure(), { once: true });
 document.addEventListener('contextmenu', e => e.preventDefault());
 (function () {
   // lien d'invitation (QR code de l'hôte) : …/?code=ABCD
+  // télé : l'appli sur Android TV, le navigateur d'une télé, ou une adresse qui finit par /tv
+  if (Tele.asked() || Tele.isTv()) return tvHub();
   let code = null; try { code = new URLSearchParams(location.search).get('code'); } catch (e) { }
   if (code && /^[A-Za-z]{4}$/.test(code)) { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); } onlineHub({ code }); }
   else home();

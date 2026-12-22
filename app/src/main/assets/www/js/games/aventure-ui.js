@@ -202,7 +202,7 @@
         const tan = Math.tan(cam.fov * Math.PI / 360), W2 = portrait ? 15.5 : 20.5, H2 = portrait ? 20.5 : 15.5, d = Math.max(W2 / (tan * asp), H2 / tan) * 1.04;
         wAt.set(2.5, 0, -2.5); if (portrait) wPos.set(2.5 - d * 0.32, d * 0.95, -2.5); else wPos.set(2.5, d * 0.9, -2.5 + d * 0.42);
       } else {
-        const shown = s.show >= 0 ? N[s.show] : null, P = aP || pawns[s.over ? s.winners[0] || 0 : 0], z = portrait ? 1.18 : 0.95;
+        const shown = s.show >= 0 ? N[s.show] : null, P = aP || pawns[s.over ? s.winners[0] || 0 : 0], z = portrait ? 1.18 : root._v.tv ? 1.12 : 0.95;
         if (shown) wAt.set(shown.x, top(shown) + 1, shown.z); else wAt.set(P.x, P.y + 0.6, P.z);
         wPos.set(wAt.x * 0.94, wAt.y + 9 * z, wAt.z + 9.4 * z);
       }
@@ -237,8 +237,9 @@
     g.strokeStyle = '#fff3d0'; g.lineWidth = k * 0.45; N.forEach(n => n.next.forEach(j => { g.beginPath(); g.moveTo(...P(n.x, n.z)); g.lineTo(...P(N[j].x, N[j].z)); g.stroke(); }));
     N.forEach(n => { const p = P(n.x, n.z); g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], k * 0.92, 0, 7); g.fill(); g.fillStyle = CELL[n.t][0]; g.beginPath(); g.arc(p[0], p[1], k * 0.78, 0, 7); g.fill(); });
     Object.keys(s.traps).forEach(i => em('🪤', P(N[i].x, N[i].z), 1.2));
-    if (N[s.star]) em('⭐', P(N[s.star].x, N[s.star].z), 2 + Math.sin(performance.now() / 250) * 0.2);
-    s.pl.forEach((q, p) => { const o = slot(s, p), c = P(N[q.at].x + o[0], N[q.at].z + o[1]); g.fillStyle = s.players[p].color; g.beginPath(); g.arc(c[0], c[1], k * (s.turn === p ? 0.95 : 0.75), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); em(s.players[p].avatar, c, 1.1); });
+    const big = root.big || 1;
+    if (N[s.star]) em('⭐', P(N[s.star].x, N[s.star].z), 2 * big + Math.sin(performance.now() / 250) * 0.2);
+    s.pl.forEach((q, p) => { const o = slot(s, p), c = P(N[q.at].x + o[0], N[q.at].z + o[1]); g.fillStyle = s.players[p].color; g.beginPath(); g.arc(c[0], c[1], k * big * (s.turn === p ? 0.95 : 0.75), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); em(s.players[p].avatar, c, 1.1 * big); });
   }
 
   /* esquive : arrêter le curseur dans la zone verte */
@@ -304,6 +305,7 @@
     }
   }
 
+  A.drawMap = draw2D;   // carte à plat : aussi utilisée sur la télé
   window.__AV_RENDER = function (root, s, v) {
     root._s = s; root._v = v;
     const B = window.BJ3D, want = B.canWebGL() && !B.loadThree.failed;
@@ -315,7 +317,7 @@
       const view = use3d ? U.h('div.av-view') : U.h('canvas.av-view');
       root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.hidden'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null; root._bags = U.h('div.av-bags'); root._bk = null; root._sel = null;
       const map = U.h('button.av-map', { 'aria-label': 'Voir toute l\'île', onclick: () => { root._map = !root._map; map.classList.toggle('on', root._map); Sfx.play('tap'); } }, '🗺️');
-      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d ? map : null, root._bags, root._pan, root._ov); root.append(stage);
+      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d && !v.tv ? map : null, root._bags, root._pan, root._ov); root.append(stage);
       let three = null;
       if (use3d) { try { three = root._three = make3D(view, s, root); } catch (e) { console.error(e); B.loadThree.failed = true; root._key = null; return window.__AV_RENDER(root, s, v); } }
       const loop = () => {

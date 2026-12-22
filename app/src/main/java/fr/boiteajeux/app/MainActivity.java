@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private GameServer server;
     private NsdHelper nsd;
     private Updater updater;
+    private boolean tv;   // Android TV / Google TV : l'appli sert d'écran télé
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -52,6 +53,9 @@ public class MainActivity extends Activity {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         w.setStatusBarColor(Color.parseColor("#2b1d5c"));
         w.setNavigationBarColor(Color.parseColor("#1b1240"));
+
+        tv = isTelevision();
+        if (tv) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         nsd = new NsdHelper(this);
         updater = new Updater(this, this::js);
@@ -94,6 +98,12 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         updater.onIntent(intent);
+    }
+
+    private boolean isTelevision() {
+        android.app.UiModeManager m = (android.app.UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        return (m != null && m.getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION)
+                || getPackageManager().hasSystemFeature("android.software.leanback");
     }
 
     private void hideBars() {
@@ -283,7 +293,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean isTv() { return tv; }
+
+        @JavascriptInterface
         public void setOrientation(String mode) {
+            if (tv) return;
             final int o = "landscape".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
             runOnUiThread(() -> { if (getRequestedOrientation() != o) setRequestedOrientation(o); });
         }

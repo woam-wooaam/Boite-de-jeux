@@ -416,7 +416,7 @@ class GameView {
     box.append(U.h('div.gd-screen', null, inner), U.h('span.gd-tag', null, '▶ DÉMO'));
     const fit = () => {
       const cut = 46, bw = box.clientWidth || 300;
-      let bh = Math.round(land ? Math.min(window.innerHeight * 0.8, 360) : Math.min(window.innerHeight * 0.36, 320)), k = bh / (H - cut);
+      let bh = Math.round(land ? Math.min(window.innerHeight * 0.8, this.cfg.tv ? 900 : 360) : Math.min(window.innerHeight * 0.36, 320)), k = bh / (H - cut);
       if (W * k > bw) { k = bw / W; bh = Math.round((H - cut) * k); }
       box.style.height = bh + 'px';
       inner.style.transform = 'scale(' + k + ')';
@@ -469,7 +469,7 @@ class GameView {
         }
       }
     }
-    this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans', demo: !!this.cfg.demo };
+    this.view = { me, mono: this.cfg.mono, send: (p, a) => this.cfg.onAct(p, a), now: () => this.now(), local: this.cfg.me === 'humans', demo: !!this.cfg.demo, tv: !!this.cfg.tv };
     // un jeu peut en contenir un autre (mini-jeux de La Course aux étoiles) : l'écran entier lui est alors confié
     const outer = s, sub = g.sub && !s.over ? g.sub(s) : null, subKey = sub ? sub.id + sub.s.gameNo : '';
     if (subKey !== (this.subKey || '')) {

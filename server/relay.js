@@ -15,7 +15,7 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT ? +process.env.PORT : 8080;   // 0 = port libre au hasard (tests)
 const WWW = process.env.WWW ? path.resolve(process.env.WWW) : null;   // sert aussi le jeu web (iPhone, PC)
 const MAX_PLAYERS = +process.env.MAX_PLAYERS || 500;
-const MAX_CLIENTS = 3;            // hôte + 3 invités = 4 joueurs
+const MAX_CLIENTS = 5;            // 3 invités + 2 écrans télé (l'hôte refuse lui-même un 5e joueur)
 const MAX_BYTES = 256 * 1024;     // un état de jeu complet tient largement dedans
 const RATE = 240;                 // messages par seconde et par joueur
 const GRACE = +process.env.GRACE_MS || 90000;   // une coupure n'est pas une fin : la place reste 90 s
@@ -440,7 +440,7 @@ const server = http.createServer((req, res) => {
     return res.end(health());
   }
   if (!WWW || req.method !== 'GET') { res.writeHead(404); return res.end(); }
-  const file = path.join(WWW, path.normalize(url === '/' ? '/index.html' : url));
+  const file = path.join(WWW, path.normalize(url === '/' || /^\/tv\/?$/.test(url) ? '/index.html' : url.replace(/^\/tv\//, '/')));
   if (!file.startsWith(WWW + path.sep)) { res.writeHead(403); return res.end(); }
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end(); }
