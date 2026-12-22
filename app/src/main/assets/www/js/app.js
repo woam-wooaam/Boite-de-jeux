@@ -348,6 +348,35 @@ function aventureBtn(onclick, x) {
     U.h('span.pt-go', null, x.chosen ? '🎯' : '›'));
 }
 
+/* ---------- La Course aux étoiles : sauvegarde et reprise ----------
+   Une sauvegarde pour ce téléphone (« local »), une pour les salons WiFi et en ligne (« salon »). */
+const AvSave = {
+  get(kind) { const v = Store.get('avSave_' + kind, null); return v && v.s && v.s.pl && v.s.players ? v : null; },
+  clear(kind) { Store.set('avSave_' + kind, null); },
+  // appelé à chaque nouvel état : on note la partie au début de chaque tour de joueur, on l'efface à la fin
+  note(kind, ses, st) {
+    if (ses.gameId !== 'aventure' || st.$rules) return;
+    if (st.over) { if (ses.savedKey !== 'fin') { ses.savedKey = 'fin'; this.clear(kind); } return; }
+    const k = GAMES.aventure.saveKey(st); if (!k || k === ses.savedKey) return;
+    ses.savedKey = k; Store.set('avSave_' + kind, { at: Date.now(), opts: ses.opts, players: ses.origins || ses.players.map(p => ({ name: p.name, avatar: p.avatar, bot: p.bot })), s: st });
+  },
+  when(t) { const h = (Date.now() - t) / 36e5; return h < 1 ? 'il y a moins d\'une heure' : h < 24 ? 'il y a ' + Math.floor(h) + ' h' : 'il y a ' + Math.floor(h / 24) + ' jour' + (h >= 48 ? 's' : ''); },
+  // « Reprendre » ou « Nouvelle partie »
+  prompt(v, onResume, onNew) {
+    const m = U.h('div.modal.av-resume', null, U.h('h2', null, '⭐ Partie en cours'),
+      U.h('p', null, 'Tour ' + v.s.round + ' sur ' + v.s.rounds + ', ' + this.when(v.at)),
+      U.h('div.av-rl', null, v.s.players.map((p, i) => U.h('div', null, U.h('span', null, p.avatar + ' ' + p.name), U.h('b', null, '⭐' + v.s.pl[i].stars + ' 🪙' + v.s.pl[i].coins)))),
+      U.h('button.btn.big', { onclick: () => { m.remove(); onResume(); } }, '▶ Reprendre'),
+      U.h('button.btn.alt', { onclick: () => { m.remove(); onNew(); } }, 'Nouvelle partie'),
+      U.h('button.btn.ghost', { onclick: () => m.remove() }, 'Annuler'));
+    document.body.append(m);
+  },
+};
+function openAventure() {
+  const v = AvSave.get('local');
+  if (v) AvSave.prompt(v, () => playLocal('aventure', v.players, v.opts, v.s), () => setupLocal('aventure')); else setupLocal('aventure');
+}
+
 function pickGame() {
   stopAll();
   const s = screen('pick', home);
@@ -402,7 +431,7 @@ function pickGame() {
     U.h('span.pt-i', null, mIcon('cup', 30)),
     U.h('span.pt-t', null, U.h('b', null, inTour ? 'Reprendre le tournoi' : 'Organiser un tournoi'), U.h('small', null, 'plusieurs jeux à la suite, un classement général')),
     U.h('span.pt-go', null, '›'));
-  s.append(header('Choisis un jeu', home), aventureBtn(() => { Sfx.play('tap'); setupLocal('aventure'); }), tourBtn, nrow, tabs, body);
+  s.append(header('Choisis un jeu', home), aventureBtn(() => { Sfx.play('tap'); openAventure(); }), tourBtn, nrow, tabs, body);
   draw();
 }
 
@@ -479,10 +508,10 @@ function setupLocal(id) {
   draw();
 }
 
-function playLocal(id, players, opts) {
+function playLocal(id, players, opts, saved) {
   stopAll(); noteRecent(id);
   screen('play');
-  const back = async () => { if (await ask('Quitter la partie ?', 'Quitter')) { stopAll(); setupLocal(id); } };
+  const back = async () => { if (await ask(id === 'aventure' ? 'Quitter la partie ? Elle est sauvegardée : tu pourras la reprendre.' : 'Quitter la partie ?', 'Quitter')) { stopAll(); setupLocal(id); } };
   App.back = back;
   const view = new GameView(App.root.firstChild, {
     gameId: id, me: 'humans', mono: true, canRestart: true,
@@ -492,8 +521,8 @@ function playLocal(id, players, opts) {
     onLobby: () => { stopAll(); setupLocal(id); },
   });
   App.view = view;
-  App.session = new Session(id, players, Object.assign({ $local: true }, opts), s => view.update(s));
-  App.session.start();
+  App.session = new Session(id, players, Object.assign({ $local: true }, opts), s => { if (App.session) AvSave.note('local', App.session, s); view.update(s); });
+  if (saved) App.session.restore(saved); else App.session.start();
 }
 
 /* ======================= SALON : HÔTE ======================= */
@@ -560,7 +589,7 @@ function startHosting(room, r) {
       if (L.awayT) { clearTimeout(L.awayT[cid]); delete L.awayT[cid]; }
       const i = L.players.findIndex(p => p.cid === cid);
       if (i < 0) return;
-      const who = L.players[i];
+      const who = L.players[i]; who.gone = true;
       L.players.splice(i, 1);
       toast(who.avatar + ' ' + who.name + ' est parti');
       if (L.inGame && App.session) {
@@ -593,7 +622,11 @@ function startHosting(room, r) {
         if (humans >= 4) { net.send(cid, { t: 'full' }); setTimeout(() => net.kick(cid), 300); return; }
         // un robot laisse sa place si besoin
         if (L.players.length >= 4) { const bi = L.players.map(p => p.bot).lastIndexOf(true); if (bi >= 0) L.players.splice(bi, 1); }
-        L.players.push({ cid, name: String(m.name || 'Invité').slice(0, 14), avatar: AVATARS.includes(m.avatar) ? m.avatar : '🙂', bot: false });
+        const np = { cid, name: String(m.name || 'Invité').slice(0, 14), avatar: AVATARS.includes(m.avatar) ? m.avatar : '🙂', bot: false };
+        L.players.push(np);
+        // il était dans la partie (coupure, appli fermée…) : il retrouve sa place, tenue entre-temps par un robot
+        const seat = L.inGame && App.session && !L.tour ? L.gamePlayers.findIndex((p, i) => p.gone && H2H.key(p.name) === H2H.key(np.name) && App.session.state && !App.session.state.players[i].resigned) : -1;
+        if (seat >= 0) { L.gamePlayers[seat] = np; App.session.setBot(seat, false); }
         net.send(cid, { t: 'welcome', cid });
         toast((m.avatar || '') + ' ' + (m.name || 'Invité') + ' a rejoint le salon');
         Sfx.play('good');
@@ -731,7 +764,7 @@ function lobbyView(s, L, isHost, myCid, onVote) {
     const pool = votePool(L), nu = new Set(pool).size;
     const row = U.h('div.lb-row');
     if (nu !== 1) row.append(U.h('button.btn.alt.lb-draw', { disabled: !!L.launching, onclick: hostDraw }, !pool.length ? '🎲 Au hasard' : '🎲 Tirage (' + nu + ')'));
-    row.append(U.h('button.btn.play.lb-go', { disabled: humans > g.seats.max || !!L.launching, onclick: hostStartGame }, nu === 1 ? '▶ Tout le monde est d\'accord : on y va !' : '▶ Lancer ' + g.name));
+    row.append(U.h('button.btn.play.lb-go', { disabled: humans > g.seats.max || !!L.launching, onclick: hostStartGame }, nu === 1 ? '▶ Tout le monde est d\'accord : on y va !' : g.name.length > 16 ? '▶ Lancer' : '▶ Lancer ' + g.name));
     bar.append(row);
   } else {
     bar.append(U.h('div.lb-wait', null, U.h('span.dots', null, '⏳'), myVote ? ' L\'hôte va lancer la partie…' : ' Vote pour un jeu !'));
@@ -846,10 +879,30 @@ function showDraw(pool, result, onDone) {
   next();
 }
 
-function hostStartGame() {
+// reprise en salon : chacun retrouve sa place grâce à son prénom ; les absents sont joués par un robot jusqu'à leur retour
+function resumeSeats(L, v) {
+  const st = v.s, left = L.players.filter(p => !p.bot), seats = v.players.map(() => null), key = p => H2H.key(p.name);
+  const take = (i, p) => { seats[i] = p; left.splice(left.indexOf(p), 1); };
+  v.players.forEach((o, i) => { if (o.bot || st.players[i].resigned) return; const p = left.find(x => key(x) === key(o)); if (p) take(i, p); });
+  // un nouveau venu prend une place libre : d'abord celle d'un absent, sinon celle d'un robot (l'hôte passe en premier)
+  left.slice().sort((a, b) => a.cid - b.cid).forEach(p => {
+    const free = seats.map((x, i) => i).filter(i => !seats[i] && !st.players[i].resigned).sort((a, b) => v.players[a].bot - v.players[b].bot);
+    if (free.length) { take(free[0], p); st.players[free[0]].name = p.name; st.players[free[0]].avatar = p.avatar; }
+  });
+  return seats.map((p, i) => {
+    st.players[i].bot = !p;
+    return p || { cid: null, name: st.players[i].name, avatar: st.players[i].avatar, bot: true, gone: !v.players[i].bot };
+  });
+}
+
+function hostStartGame(choice) {
   document.querySelectorAll('.draw-modal').forEach(m => m.remove());
   const L = App.lobby, g = GAMES[L.gameId];
-  let ps = L.players.slice();
+  const save = L.gameId === 'aventure' && !L.tour ? AvSave.get('salon') : null;
+  if (save && choice !== 'new' && choice !== 'resume') return AvSave.prompt(save, () => hostStartGame('resume'), () => hostStartGame('new'));
+  const saved = choice === 'resume' ? save : null;
+  if (saved) L.opts = saved.opts;
+  let ps = saved ? resumeSeats(L, saved) : L.players.slice();
   // ajuster les robots au nombre de places du jeu
   while (ps.length > g.seats.max) { const bi = ps.map(p => p.bot).lastIndexOf(true); if (bi < 0) break; ps.splice(bi, 1); }
   let k = 0;
@@ -862,11 +915,11 @@ function hostStartGame() {
   Sfx.play('go');
   screen('play');
   const quit = async (force) => {
-    if (force || await ask('Arrêter la partie et revenir au salon ?', 'Oui')) backToLobby();
+    if (force || await ask(L.gameId === 'aventure' ? 'Arrêter et revenir au salon ? La partie est sauvegardée : tu pourras la reprendre.' : 'Arrêter la partie et revenir au salon ?', 'Oui')) backToLobby();
   };
   App.back = () => quit(false);
   const view = new GameView(App.root.firstChild, {
-    gameId: L.gameId, me: [0], mono: false, canRestart: true,
+    gameId: L.gameId, me: [Math.max(0, ps.findIndex(p => p.cid === 0))], mono: false, canRestart: true,
     onAct: (p, a) => App.session && App.session.act(p, a),
     onRestart: () => App.session.start(),
     onQuit: quit, onLobby: backToLobby,
@@ -878,9 +931,11 @@ function hostStartGame() {
       if (!tour.done) { L.gameId = Tour.current(tour); L.opts = {}; }
       hostBroadcastLobby();
     }
+    if (App.session) AvSave.note('salon', App.session, st);
     view.update(st); App.net && App.net.sendAll({ t: 'state', s: st });
   });
-  App.session.start();
+  App.session.origins = ps.map(p => ({ name: p.name, avatar: p.avatar, bot: !!p.bot && !p.gone }));   // un absent reste un humain attendu
+  if (saved) App.session.restore(saved.s); else App.session.start();
 }
 
 function backToLobby() {

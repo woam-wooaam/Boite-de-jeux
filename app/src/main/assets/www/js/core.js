@@ -134,6 +134,13 @@ class Session {
     }
     this.begin();
   }
+  /* reprend une partie sauvegardée, sans repasser par les règles */
+  restore(state) {
+    this.stop(); this.botAt = {};
+    this.state = state; state.fx = []; this.gameNo = state.gameNo = (state.gameNo || 0) + 1;
+    if (this.game.restored) this.game.restored(state, Date.now());
+    this.emit(); this.timer = setInterval(() => this.tick(), 50);
+  }
   gateCheck() { const s = this.state; if (s && s.$rules && s.ready.every((r, i) => r || s.players[i].bot)) this.begin(); }
   begin() {
     this.stop();
@@ -180,7 +187,7 @@ class Session {
     }
     this.emit();
   }
-  setBot(p, bot) { if (this.state && this.state.players[p]) { this.state.players[p].bot = bot; this.emit(); this.gateCheck(); } }
+  setBot(p, bot) { if (this.state && this.state.players[p] && !this.state.players[p].resigned) { this.state.players[p].bot = bot; this.emit(); this.gateCheck(); } }
   tick() {
     const s = this.state; if (!s) return;
     const now = Date.now(); let ch = false;

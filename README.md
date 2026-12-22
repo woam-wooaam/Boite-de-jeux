@@ -100,7 +100,7 @@ Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tou
 
 Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air hockey, Morpion, Puissance 4, Buzzer ou Calcul). Filou le raton vole des pièces, et parfois une étoile contre 30 pièces. En fin de partie, des étoiles bonus (réglage oui / non), puis le podium.
 
-À venir : reprise après déconnexion et sauvegarde de la partie.
+La partie est sauvegardée au début du tour de chaque joueur, sur le téléphone (celui de l'hôte en WiFi et en ligne) : on peut la reprendre un autre jour. Un joueur qui se déconnecte est remplacé par un robot et retrouve sa place en rejoignant le salon avec le même prénom.
 
 ## Mode tournoi
 

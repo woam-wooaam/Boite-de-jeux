@@ -458,6 +458,9 @@
       if (s.over) return '';
       return 'Tour <b>' + Math.min(s.round, s.rounds) + '</b> / ' + s.rounds + (isFinal(s) ? ' · 🔥 cases doublées' : '');
     },
+    // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
+    saveKey(s) { return s.phase === 'roll' && !s.used && !s.over ? s.round + '.' + s.oi : null; },
+    restored(s, now) { s.until = 0; s.limit = s.net ? now + LIMIT + 5000 : 0; },
     // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { window.__AV_RENDER(root, s, v); },
