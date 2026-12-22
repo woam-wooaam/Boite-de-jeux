@@ -169,6 +169,9 @@
   }
   const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
 
+  // [place le long du parcours, hauteur, rayon, couleur claire, couleur sombre, anneau]
+  const PLANETS = [[0.28, H * 0.66, 1.05, '#ffd9a0', '#a83f52', 1], [0.62, H * 0.34, 0.45, '#bdeeff', '#2f86b8', 0], [0.93, H * 0.6, 0.7, '#e3c8ff', '#5b2fa8', 0]];
+
   registerGame({
     id: 'gravity', name: 'Gravity Run', emoji: '🌌', color: '#7b2ff7',
     tag: 'Inverse la gravité !', seats: { min: 1, max: 4 },
@@ -272,7 +275,17 @@
           const Wc = Math.round((vert ? H : L) * sc), Hc = Math.round((vert ? L : H) * sc);
           if (cv.width !== Wc || cv.height !== Hc) { cv.width = Wc; cv.height = Hc; }
           const rect = (x, y, w, h) => vert ? [y * sc, (L - (x + w - cam)) * sc, h * sc, w * sc] : [(x - cam) * sc, y * sc, w * sc, h * sc];
-          ctx.fillStyle = '#0b0726'; ctx.fillRect(0, 0, cv.width, cv.height);
+          // ciel, planètes qui défilent lentement, puis les étoiles
+          const sky = ctx.createLinearGradient(0, 0, 0, cv.height); sky.addColorStop(0, '#0b1340'); sky.addColorStop(0.6, '#331b6e'); sky.addColorStop(1, '#7a2f7d');
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, cv.width, cv.height);
+          PLANETS.forEach(([at, py, r, a, b, ring]) => {
+            const span = L * 2.4, al = ((at * span - cam * 0.12 * (0.6 + r)) % span + span) % span - r * 2.5; if (al > L + r * 2.5) return;
+            const [X, Y] = rect(al + cam, py, 0, 0), R = r * sc;
+            const g = ctx.createRadialGradient(X - R * 0.35, Y - R * 0.4, R * 0.1, X, Y, R * 1.15); g.addColorStop(0, a); g.addColorStop(1, b);
+            ctx.globalAlpha = 0.8; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, 7); ctx.fill();
+            if (ring) { ctx.strokeStyle = '#ffe0b0'; ctx.lineWidth = R * 0.13; ctx.beginPath(); ctx.ellipse(X, Y, R * 1.65, R * 0.34, -0.3, -0.35, Math.PI + 0.35); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+          });
           stars.forEach(([sx, sy, z]) => {
             const along = ((sx * L - cam * 0.15 * z) % (L * 3) + L * 3) % (L * 3); if (along > L) return;
             const [X, Y] = rect(along + cam, sy, 0, 0);
@@ -282,10 +295,18 @@
           P.forEach(([x, y, w, h]) => {
             if (x > cam + L + 1 || x + w < cam - 1) return;
             const [X, Y, Wd, Hd] = rect(x, y, w, h);
-            ctx.fillStyle = '#7b2cbf'; ctx.fillRect(X, Y, Wd, Hd);
-            ctx.fillStyle = '#e0aaff';
+            // tôle : dégradé dans l'épaisseur, joints et rivets, puis un néon côté piste
+            const gm = vert ? ctx.createLinearGradient(X, 0, X + Wd, 0) : ctx.createLinearGradient(0, Y, 0, Y + Hd);
+            gm.addColorStop(0, '#3b4566'); gm.addColorStop(0.5, '#8b98ba'); gm.addColorStop(1, '#3b4566');
+            ctx.fillStyle = gm; ctx.fillRect(X, Y, Wd, Hd);
+            for (let jx = Math.max(Math.ceil(x), Math.floor(cam)); jx < Math.min(x + w, cam + L + 1); jx++) {
+              const [jX, jY, jW, jH] = rect(jx, y, 0, h); ctx.fillStyle = '#232b42'; ctx.fillRect(jX, jY, Math.max(jW, 2), Math.max(jH, 2));
+              const [rX, rY] = rect(jx + 0.5, y + h / 2, 0, 0); ctx.beginPath(); ctx.arc(rX, rY, 3.5, 0, 7); ctx.fill();
+            }
+            const neon = y === 0 ? '#22e6ff' : '#ff4fd8', gl = rect(x, (y === 0 ? y + h : y) - 0.11, w, 0.22);
+            ctx.globalAlpha = 0.3; ctx.fillStyle = neon; ctx.fillRect(gl[0], gl[1], gl[2], gl[3]); ctx.globalAlpha = 1;
             const edge = y === 0 ? y + h : y;           // bord éclairé côté piste
-            const [eX, eY, eW, eH] = rect(x, edge - (y === 0 ? 0.05 : 0), w, 0.05);
+            const [eX, eY, eW, eH] = rect(x, edge - (y === 0 ? 0.08 : 0), w, 0.08);
             ctx.fillRect(eX, eY, Math.max(eW, 3), Math.max(eH, 3));
           });
           // tirs laser en vol
@@ -315,6 +336,15 @@
           });
           ctx.lineCap = 'butt';
           const now = performance.now() / 1000;
+          st.runners.forEach((r, i) => {
+            const x = r.x + st.speed * dt, y = r.y + r.vy * dt, [X, Y, w] = rect(x, y, S, S);
+            if (r.alive && st.cd === 0) {      // traînée de lumière derrière le coureur
+              const [tx, ty] = rect(x - 2.6, y + S / 2, 0, 0), hx = X + w / 2, hy = Y + w / 2, tg = ctx.createLinearGradient(hx, hy, tx, ty);
+              tg.addColorStop(0, st.players[i].color); tg.addColorStop(1, st.players[i].color + '00');
+              ctx.strokeStyle = tg; ctx.globalAlpha = 0.6; ctx.lineWidth = w * 0.62; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+              ctx.globalAlpha = 0.45; ctx.strokeStyle = '#fff'; ctx.lineWidth = w * 0.12; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + (tx - hx) * 0.55, hy + (ty - hy) * 0.55); ctx.stroke(); ctx.globalAlpha = 1;
+            }
+          });
           st.runners.forEach((r, i) => {
             if (!r.alive && st.t - r.deadAt > 1.2) return;
             const x = r.x + (r.alive ? st.speed * dt : 0), y = r.y + (r.alive ? r.vy * dt : 0);

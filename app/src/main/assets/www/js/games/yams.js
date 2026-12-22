@@ -2,10 +2,10 @@
 'use strict';
 (function () {
   const CATS = [
-    ['u1', 'As (1)'], ['u2', 'Deux'], ['u3', 'Trois'], ['u4', 'Quatre'], ['u5', 'Cinq'], ['u6', 'Six'],
+    ['u1', 'As'], ['u2', 'Deux'], ['u3', 'Trois'], ['u4', 'Quatre'], ['u5', 'Cinq'], ['u6', 'Six'],
     ['brelan', 'Brelan'], ['carre', 'Carré'], ['full', 'Full'], ['ps', 'Petite suite'], ['gs', 'Grande suite'], ['yams', 'Yams !'], ['chance', 'Chance'],
   ];
-  const HINT = { brelan: '3 pareils : total', carre: '4 pareils : total', full: '3 + 2 : 25', ps: '4 qui se suivent : 30', gs: '5 qui se suivent : 40', yams: '5 pareils : 50', chance: 'total des dés' };
+  const HINT = { brelan: '3 pareils : total', carre: '4 pareils : total', full: '3 + 2 : 25', ps: '4 à la suite : 30', gs: '5 à la suite : 40', yams: '5 pareils : 50', chance: 'total des dés' };
   // valeur moyenne visée par case (pour le robot)
   const AIM = { u1: 2, u2: 5, u3: 8, u4: 11, u5: 14, u6: 17, brelan: 16, carre: 8, full: 12, ps: 16, gs: 10, yams: 4, chance: 21 };
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -119,13 +119,12 @@
     },
     status(s, v) {
       if (s.over) return '';
-      const left = 3 - s.rolls;
       let ex = '· tour ' + Math.min(13, s.round) + '/13';
       if (s.lastScore && s.lastScore.p !== s.turn) {
         const L = s.lastScore, lab = CATS.find(c => c[0] === L.cat)[1];
         ex = '· ' + U.esc(s.players[L.p].name) + ' : ' + lab + ' = <b>' + L.val + '</b>';
       }
-      return turnStatus(s, v, ex + (s.rolls ? ' · ' + left + ' lancer(s) restant(s)' : ''));
+      return turnStatus(s, v, ex);
     },
     render(root, s, v) {
       root.innerHTML = '';
@@ -138,32 +137,29 @@
       })));
       const rollBtn = U.h('button.btn.yz-roll', { disabled: !my || s.rolls >= 3, onclick: () => v.send(s.turn, { roll: 1 }) },
         s.rolls === 0 ? '🎲 Lancer les dés' : s.rolls < 3 ? '🎲 Relancer (' + (3 - s.rolls) + ')' : 'Choisis une case ⬇️');
-      root.append(row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn);
+      root.append(U.h('div.yz-felt', null, row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn));
 
-      const tbl = U.h('table.yz-sheet' + (anim && s.rolls > 0 ? '.wait' : ''));   // les points possibles s'affichent quand les dés sont arrêtés
-      const head = U.h('tr', null, U.h('th'), s.players.map((p, i) => U.h('th' + (i === s.turn ? '.cur' : ''), { style: { '--pc': p.color } }, p.avatar)));
-      tbl.append(head);
-      const line = (label, key, hint) => {
-        const tr = U.h('tr', null, U.h('td.lab', null, label, hint ? U.h('small', null, hint) : null));
-        s.players.forEach((p, i) => {
-          const val = s.sheets[i][key];
-          const td = U.h('td', { style: { '--pc': p.color } });
-          if (val != null) { td.textContent = val; if (s.lastScore && s.lastScore.p === i && s.lastScore.cat === key) td.classList.add('just'); }
-          else if (i === s.turn && s.rolls > 0) {
-            const pot = value(key, s.dice);
-            td.classList.add('pot'); td.textContent = pot;
-            if (my) { td.classList.add('pick'); td.onclick = () => v.send(s.turn, { cat: key }); }
-          }
-          tr.append(td);
-        });
-        tbl.append(tr);
+      // une feuille à la fois, sur deux colonnes : tout tient sur l'écran. On peut toucher un joueur pour voir la sienne.
+      if (root._turn !== s.turn || root._no !== s.gameNo) { root._turn = s.turn; root._no = s.gameNo; root._see = s.turn; }
+      const see = s.over && s.winners && s.winners.length ? (root._over = root._over == null ? s.winners[0] : root._over) : root._see;
+      const sh = s.sheets[see], mine = see === s.turn && !s.over;
+      const cell = ([k, lab]) => {
+        const val = sh[k], b = U.h('b');
+        const row = U.h('button.yz-c', { type: 'button', disabled: true }, U.h('span', null, lab, HINT[k] ? U.h('small', null, HINT[k]) : null), b);
+        if (val != null) { b.textContent = val; row.classList.add('done'); if (s.lastScore && s.lastScore.p === see && s.lastScore.cat === k) row.classList.add('just'); }
+        else if (mine && s.rolls > 0) {
+          const pot = value(k, s.dice); b.textContent = pot; row.classList.add('pot'); if (pot) row.classList.add('some');
+          if (my) { row.classList.add('pick'); row.disabled = false; row.onclick = () => v.send(s.turn, { cat: k }); }
+        }
+        return row;
       };
-      CATS.slice(0, 6).forEach(([k, l]) => line(l, k));
-      const bonus = U.h('tr.sub', null, U.h('td.lab', null, 'Bonus (≥ 63)'), s.sheets.map(sh => U.h('td', null, (upper(sh) >= 63 ? '+35' : upper(sh) + '/63'))));
-      tbl.append(bonus);
-      CATS.slice(6).forEach(([k, l]) => line(l, k, HINT[k]));
-      tbl.append(U.h('tr.tot', null, U.h('td.lab', null, 'TOTAL'), s.sheets.map((sh, i) => U.h('td', { style: { '--pc': s.players[i].color } }, String(total(sh))))));
-      root.append(tbl);
+      const up = upper(sh);
+      root.append(U.h('div.yz-sheet' + (anim && s.rolls > 0 ? '.wait' : ''), { style: { '--pc': s.players[see].color } },
+        U.h('div.yz-top', null, U.h('span', null, 'Feuille de ' + s.players[see].name), U.h('b', null, 'Total ' + total(sh))),
+        U.h('div.yz-cols', null,
+          U.h('div.yz-col', null, CATS.slice(0, 6).map(cell), U.h('div.yz-c.bonus', null, U.h('span', null, 'Bonus', U.h('small', null, '63 points : +35')), U.h('b', null, up >= 63 ? '+35' : up + '/63'))),
+          U.h('div.yz-col', null, CATS.slice(6).map(cell))),
+        s.players.length > 1 ? U.h('div.yz-tabs', null, s.players.map((p, i) => U.h('button.yz-tab' + (i === see ? '.sel' : ''), { type: 'button', style: { '--pc': p.color }, 'aria-label': 'Feuille de ' + p.name, onclick: () => { root._see = root._over = i; this.render(root, s, v); } }, p.avatar, U.h('b', null, String(total(s.sheets[i])))))) : null));
     },
   });
 })();

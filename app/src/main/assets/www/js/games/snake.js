@@ -120,27 +120,76 @@
     void np;
   }
 
+  /* Jardin : pelouse en damier, haie tout autour (une demi-case de marge), gros serpents avec tête, yeux et langue */
+  let garden = null;
+  function bg(W, H, cs) {
+    const key = W + 'x' + H + 'x' + cs; if (garden && garden.key === key) return garden.cv;
+    const cv = document.createElement('canvas'), m = cs * 0.5; cv.width = (W + 1) * cs; cv.height = (H + 1) * cs;
+    const c = cv.getContext('2d'), rnd = (k => () => (k = (k * 16807) % 2147483647) / 2147483647)(77);
+    c.fillStyle = '#a4d65e'; c.fillRect(0, 0, cv.width, cv.height);
+    c.fillStyle = '#97cc51';
+    for (let y = 0; y < H; y++) for (let x = (y % 2); x < W; x += 2) c.fillRect(m + x * cs, m + y * cs, cs, cs);
+    for (let k = 0; k < 9; k++) {                                       // pâquerettes
+      const x = m + (1 + rnd() * (W - 2)) * cs, y = m + (1 + rnd() * (H - 2)) * cs, r = cs * 0.09;
+      c.fillStyle = '#ffffffcc'; for (let a = 0; a < 5; a++) { c.beginPath(); c.arc(x + Math.cos(a * 1.257) * r * 1.5, y + Math.sin(a * 1.257) * r * 1.5, r, 0, 7); c.fill(); }
+      c.fillStyle = '#ffd447'; c.beginPath(); c.arc(x, y, r * 0.9, 0, 7); c.fill();
+    }
+    const ball = (x, y) => { c.fillStyle = '#2f7a2f'; c.beginPath(); c.arc(x, y, cs * 0.46, 0, 7); c.fill(); c.fillStyle = '#4fa648'; c.beginPath(); c.arc(x - cs * 0.1, y - cs * 0.13, cs * 0.17, 0, 7); c.fill(); };
+    for (let x = 0; x <= W + 1; x += 0.8) { ball(x * cs, cs * 0.05); ball(x * cs, cv.height - cs * 0.05); }
+    for (let y = 0; y <= H + 1; y += 0.8) { ball(cs * 0.05, y * cs); ball(cv.width - cs * 0.05, y * cs); }
+    garden = { key, cv }; return cv;
+  }
+  const ANG = { R: 0, D: Math.PI / 2, L: Math.PI, U: -Math.PI / 2 };
   function draw(cv, s) {
-    const ctx = cv.getContext('2d');
-    const W = cv.width, cs = W / s.W;
-    ctx.fillStyle = '#163a2b'; ctx.fillRect(0, 0, W, cv.height);
-    ctx.fillStyle = '#1b4533';
-    for (let y = 0; y < s.H; y++) for (let x = (y % 2); x < s.W; x += 2) ctx.fillRect(x * cs, y * cs, cs, cs);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = Math.floor(cs * 0.85) + 'px sans-serif';
-    s.foods.forEach(f => ctx.fillText(FOODS[f[2] || 0], (f[0] + 0.5) * cs, (f[1] + 0.56) * cs));
-    s.snakes.forEach((sn, i) => {
-      const col = s.players[i].color;
-      ctx.globalAlpha = sn.alive ? 1 : 0.3;
-      sn.body.forEach(([x, y], k) => {
-        ctx.fillStyle = k === 0 ? col : shade(col, k % 2 ? -18 : -8);
-        const r = cs * 0.3, px = x * cs + 1, py = y * cs + 1, w = cs - 2;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, py, w, w, r) : ctx.rect(px, py, w, w); ctx.fill();
-      });
-      const [hx, hy] = sn.body[0];
-      ctx.font = Math.floor(cs * 0.8) + 'px sans-serif';
-      ctx.fillText(sn.alive ? s.players[i].avatar : '💀', (hx + 0.5) * cs, (hy + 0.56) * cs);
-      ctx.globalAlpha = 1;
+    const ctx = cv.getContext('2d'), cs = cv.width / (s.W + 1), X = x => (x + 1) * cs, Y = y => (y + 1) * cs;   // centre d'une case
+    ctx.drawImage(bg(s.W, s.H, cs), 0, 0);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineCap = ctx.lineJoin = 'round';
+    s.foods.forEach(f => {
+      ctx.fillStyle = '#2d5a1b44'; ctx.beginPath(); ctx.ellipse(X(f[0]), Y(f[1]) + cs * 0.5, cs * 0.42, cs * 0.14, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.font = Math.floor(cs * 1.1) + 'px sans-serif'; ctx.fillText(FOODS[f[2] || 0], X(f[0]), Y(f[1]) + cs * 0.04);
     });
+    const order = s.snakes.map((_, i) => i).sort((a, b) => s.snakes[a].alive - s.snakes[b].alive);   // les vivants par-dessus
+    order.forEach(i => {
+      const sn = s.snakes[i], col = s.players[i].color, path = new Path2D();
+      ctx.globalAlpha = sn.alive ? 1 : 0.32;
+      sn.body.forEach(([x, y], k) => { const p = sn.body[k - 1]; if (k && Math.abs(p[0] - x) + Math.abs(p[1] - y) === 1) path.lineTo(X(x), Y(y)); else { path.moveTo(X(x), Y(y)); path.lineTo(X(x) + 0.01, Y(y)); } });
+      ctx.save(); ctx.translate(0, cs * 0.13); ctx.strokeStyle = '#2d5a1b55'; ctx.lineWidth = cs * 0.86; ctx.stroke(path); ctx.restore();
+      ctx.strokeStyle = shade(col, -55); ctx.lineWidth = cs * 0.9; ctx.stroke(path);
+      ctx.strokeStyle = col; ctx.lineWidth = cs * 0.72; ctx.stroke(path);
+      ctx.fillStyle = '#ffffff88'; sn.body.forEach(([x, y], k) => { if (k) { ctx.beginPath(); ctx.arc(X(x), Y(y), cs * 0.11, 0, 7); ctx.fill(); } });
+      const [hx, hy] = sn.body[0];
+      ctx.save(); ctx.translate(X(hx), Y(hy)); ctx.rotate(ANG[sn.dir] || 0);
+      if (sn.alive && s.steps % 6 < 3) { ctx.strokeStyle = '#d6223a'; ctx.lineWidth = cs * 0.09; ctx.beginPath(); ctx.moveTo(cs * 0.5, 0); ctx.lineTo(cs * 0.86, 0); ctx.lineTo(cs * 1.0, -cs * 0.13); ctx.moveTo(cs * 0.86, 0); ctx.lineTo(cs * 1.0, cs * 0.13); ctx.stroke(); }
+      ctx.fillStyle = col; ctx.strokeStyle = shade(col, -55); ctx.lineWidth = cs * 0.09; ctx.beginPath(); ctx.ellipse(cs * 0.08, 0, cs * 0.62, cs * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke();
+      [-1, 1].forEach(k => {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cs * 0.16, k * cs * 0.27, cs * 0.22, 0, 7); ctx.fill();
+        if (sn.alive) { ctx.fillStyle = '#1d1d24'; ctx.beginPath(); ctx.arc(cs * 0.23, k * cs * 0.27, cs * 0.115, 0, 7); ctx.fill(); }
+        else { ctx.strokeStyle = '#1d1d24'; ctx.lineWidth = cs * 0.07; ctx.beginPath(); ctx.moveTo(cs * 0.06, k * cs * 0.27 - cs * 0.1); ctx.lineTo(cs * 0.26, k * cs * 0.27 + cs * 0.1); ctx.moveTo(cs * 0.26, k * cs * 0.27 - cs * 0.1); ctx.lineTo(cs * 0.06, k * cs * 0.27 + cs * 0.1); ctx.stroke(); }
+      });
+      ctx.restore(); ctx.globalAlpha = 1;
+      if (s.cd > 0) {      // avant le départ : l'avatar au-dessus de chaque serpent, pour savoir qui est qui
+        const y = Y(hy) + (hy > 3 ? -1.5 : 1.5) * cs;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = cs * 0.12; ctx.beginPath(); ctx.arc(X(hx), y, cs * 0.8, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#000'; ctx.font = Math.floor(cs * 1.1) + 'px sans-serif'; ctx.fillText(s.players[i].avatar, X(hx), y + cs * 0.06);
+      }
+    });
+  }
+  /* Joystick : la direction change dès que le pouce part d'un côté */
+  function stick(onDir) {
+    const knob = U.h('i'), el = U.h('div.sn-joy', { 'aria-label': 'Joystick' }, ['U', 'R', 'D', 'L'].map(d => U.h('span.' + d, null, '▲')), knob);
+    let id = null, last = null;
+    const mv = e => {
+      const r = el.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, n = Math.hypot(dx, dy), k = Math.min(1, r.width * 0.3 / (n || 1));
+      knob.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px)';
+      if (n < r.width * 0.1) return;
+      const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+      if (d !== last) { last = d; onDir(d); }
+    };
+    const up = e => { if (e.pointerId !== id) return; id = last = null; knob.style.transform = ''; };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; last = null; try { el.setPointerCapture(id); } catch (er) { } mv(e); });
+    el.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    return el;
   }
   function shade(hex, amt) {
     const n = parseInt(hex.slice(1), 16);
@@ -156,10 +205,10 @@
       { key: 'wrap', label: 'Bords', choices: [['0', 'Murs'], ['1', 'Passe-muraille']], def: '0' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Distraits'], ['2', 'Malins']], def: '2' },
     ],
-    rules: '<p>Dirige ton serpent pour manger les fruits 🍎 et grandir.</p><p>Ne touche ni les murs, ni ton corps, ni les autres serpents !</p><p>Seul : fais le plus gros score. À plusieurs : le dernier serpent en vie gagne.</p><p>Contrôles : glisse le doigt sur le terrain ou utilise les flèches. À plusieurs sur un téléphone, chacun a ses boutons ⟲ ⟳ pour tourner à gauche / à droite.</p>',
+    rules: '<p>Dirige ton serpent pour manger les fruits 🍎 et grandir.</p><p>Ne touche ni les murs, ni ton corps, ni les autres serpents !</p><p>Seul : fais le plus gros score. À plusieurs : le dernier serpent en vie gagne.</p><p>Contrôles : pousse le joystick, ou glisse le doigt sur le terrain (flèches au clavier). À plusieurs sur un téléphone, chacun a ses boutons ⟲ ⟳ pour tourner à gauche / à droite.</p>',
     init(players, o, now) {
       const np = players.length, solo = np === 1;
-      const W = solo ? 18 : 24, H = W;
+      const W = solo ? 15 : 18, H = W;
       const starts = solo ? [[[6, 9], [5, 9], [4, 9]], 'R'] : null;
       const S = [
         [[[4, H - 4], [3, H - 4], [2, H - 4]], 'R'],
@@ -205,10 +254,10 @@
     },
     render(root, s, v) {
       const humans = v.me.filter(i => !s.players[i].bot);
-      const key = s.gameNo + '|' + humans.join(',');
+      const key = s.gameNo + '|' + humans.join(','); root._v = v;
       if (root._key !== key) {
         root._key = key; root.innerHTML = '';
-        const cv = U.h('canvas.sn-cv', { width: s.W * 24, height: s.H * 24 });
+        const cv = U.h('canvas.sn-cv', { width: (s.W + 1) * 40, height: (s.H + 1) * 40 });
         const wrap = U.h('div.sn-wrap', null, cv);
         root._cv = cv; root._count = U.h('div.db-count.hidden');
         wrap.append(root._count);
@@ -237,8 +286,7 @@
               sx = e.clientX; sy = e.clientY;
             });
             wrap.style.touchAction = 'none';
-            const btn = (d, t) => U.tap(U.h('button.sn-arrow.' + d, null, t), () => v.send(me, { d }));
-            root.append(U.h('div.sn-dpad', null, btn('U', '▲'), btn('L', '◀'), btn('R', '▶'), btn('D', '▼')));
+            root.append(stick(d => root._v.send(me, { d })));
             const kmap = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', z: 'U', s: 'D', q: 'L', d: 'R', w: 'U', a: 'L' };
             if (window.__snKey) document.removeEventListener('keydown', window.__snKey);
             window.__snKey = e => { if (kmap[e.key] && root.isConnected) { e.preventDefault(); v.send(me, { d: kmap[e.key] }); } };

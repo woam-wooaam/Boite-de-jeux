@@ -39,6 +39,10 @@
     return true;
   }
 
+  const DOME = '<ellipse cx="150" cy="222" rx="146" ry="46" fill="#0005"/><path d="M15 164V206A135 46 0 0 0 285 206V164Z" fill="#a9b4c4"/><path d="M15 164V206A135 46 0 0 0 285 206V164Z" fill="#fff" opacity=".25"/><ellipse cx="150" cy="164" rx="135" ry="46" fill="#e8edf5"/><ellipse cx="150" cy="160" rx="112" ry="36" fill="#4b556b"/>' +
+    '<g class="bz-cap"><path class="bz-c1" d="M46 158C46 -2 254 -2 254 158A104 32 0 0 1 46 158Z"/><path d="M46 158C46 100 70 50 110 45C80 75 78 130 92 183A104 32 0 0 1 46 158Z" fill="#fff" opacity=".12"/><path d="M254 158C254 90 225 46 190 41C222 80 224 140 208 183A104 32 0 0 0 254 158Z" fill="#000" opacity=".16"/><ellipse cx="112" cy="70" rx="28" ry="16" fill="#fff" opacity=".55" transform="rotate(-28 112 70)"/></g>' +
+    [...Array(11)].map((_, i) => { const a = Math.PI * (i + .5) / 11; return '<circle class="bz-led' + (i % 2) + '" cx="' + (150 + 134 * Math.cos(a)).toFixed(1) + '" cy="' + (187 + 44 * Math.sin(a)).toFixed(1) + '" r="6.5"/>'; }).join('');
+
   registerGame({
     id: 'buzzer', name: 'Réflexe buzzer', emoji: '⚡', color: '#f72585',
     tag: 'Le plus rapide gagne', seats: { min: 1, max: 4 },
@@ -116,9 +120,13 @@
       const sig = U.h((solo && me != null ? 'button' : 'div') + '.bz-sig.' + cls + (solo && me != null ? '.buzz' : '') + (solo && me != null && s.fs[me] ? '.fs' : ''),
         { style: s.phase === 'win' ? { '--pc': s.players[s.winner].color } : null, 'aria-label': 'Buzzer' },
         U.h('span.bz-e', null, txt), U.h('span.bz-t', null, sub));
-      if (solo) {
-        if (me != null) U.tap(sig, () => buzz(me));
-        root.append(U.h('div.bz-solo', null, sig, me != null ? U.h('div.bz-hint', null, 'Tape sur le buzzer quand il devient vert') : null));
+      if (solo) {   // plateau télé : panneau lumineux et gros dôme
+        const fs = me != null && s.fs[me];
+        const dome = U.h((me != null ? 'button' : 'div') + '.bz-dome' + (fs ? '.fs' : ''), { 'aria-label': 'Buzzer' }, Decor.svg('0 0 300 270', DOME));
+        if (me != null) U.tap(dome, () => buzz(me));
+        root.append(U.h('div.bz-tv.' + cls, { style: s.phase === 'win' ? { '--pc': s.players[s.winner].color } : null }, U.h('i.bz-l1'), U.h('i.bz-l2'), U.h('i.bz-l3'), U.h('div.bz-floor'),
+          U.h('div.bz-pan', null, U.h('span', null, cls === 'wait' ? '' : txt), U.h('b', null, sub)), dome,
+          me != null ? U.h('div.bz-hint', null, 'Tape sur le dôme dès qu\'il devient vert') : null));
         return;
       }
       const btn = p => {

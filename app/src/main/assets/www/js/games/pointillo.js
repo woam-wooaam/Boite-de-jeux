@@ -162,7 +162,7 @@
       const my = s.phase === 'play' && s.card && canPlay(s, v, s.turn);
       const cells = my ? new Set(legal(s, s.card)) : new Set();
       const bb = bbox(s.board);
-      let x0 = 4, y0 = 4, x1 = 6, y1 = 6;
+      let x0 = MID - 2, y0 = MID - 2, x1 = MID + 2, y1 = MID + 2;
       // zone où l'on pourra encore poser sans dépasser 6 × 6
       let zx0 = 0, zx1 = N - 1, zy0 = 0, zy1 = N - 1;
       if (bb.x1 >= 0) {
@@ -172,6 +172,9 @@
       // garder une fenêtre carrée et stable
       while (x1 - x0 < y1 - y0) { if (x0 > 0) x0--; else x1++; if (x1 - x0 < y1 - y0 && x1 < N - 1) x1++; }
       while (y1 - y0 < x1 - x0) { if (y0 > 0) y0--; else y1++; if (y1 - y0 < x1 - x0 && y1 < N - 1) y1++; }
+      // au moins 5 × 5, pour que les cartes gardent la même taille en début de manche
+      const grow = (a, b) => { while (b - a < 4) { if (b < N - 1 && (b - MID <= MID - a || !a)) b++; else a--; } return [a, b]; };
+      [x0, x1] = grow(x0, x1); [y0, y1] = grow(y0, y1);
       const cols = x1 - x0 + 1, rows = y1 - y0 + 1;
       const grid = U.h('div.po-grid');
       grid.style.setProperty('--cols', cols); grid.style.setProperty('--rows', rows);
@@ -183,10 +186,10 @@
         if (cells.has(i)) cell.onclick = () => v.send(s.turn, { i });
         grid.append(cell);
       }
-      root.append(grid);
+      const felt = U.h('div.po-felt', null, grid); root.append(felt);
       if (s.card && s.phase === 'play') {
         const pl = s.players[s.turn];
-        root.append(U.h('div.po-hand', null,
+        felt.append(U.h('div.po-hand', null,
           U.h('div.po-who', null, (my ? 'Ta carte' : 'Carte de ' + pl.avatar + ' ' + pl.name), U.h('small', null, (owner(s, s.card.c) < 0 ? 'carte neutre (pour bloquer) · ' : '') + s.decks[s.turn].length + ' carte(s) restante(s)')),
           cardEl(s.card, 'big')));
       }

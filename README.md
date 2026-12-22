@@ -37,7 +37,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
 | 🐹 Tape-taupe | 1–4 | oui | Combos, frénésie finale, 9 bêtes (pièges, bonus, attaques), grille partagée ou une chacun, 30–60 s, 3×3 ou 4×4 |
-| 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s |
+| 🪢 Tir à la corde | 2–4 | oui | Taper le plus vite possible, 2 équipes, 30 s ; les personnages tirent au-dessus d'une mare de boue |
 | ➗ Duel de calcul | 1–4 | oui | 3 niveaux (CP → tables et divisions) |
 | 🎨 Bataille de peinture | 1–4 | oui | Joystick, tirs de peinture qui étourdissent, encre à recharger, 3 arènes avec obstacles, bonus 💣⭐⚡ |
 | 🌀 Toupies sumo | 2–4 | oui | Mode **Classique** (toupies, dohyo qui rétrécit) ou **Arènes et lutteurs** : 5 lutteurs (équilibré, poids lourd, poids plume, ressort, tank), 8 arènes (ring carré à piliers, anneau à accélérateurs, huit avec glace et boue, manège qui tourne, moulin à bras tournant, îlots, patinoire à tapis roulants…), bonus. Commandes : un bouton ou joystick |
@@ -46,15 +46,15 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; près de 1 200 questions enfants, tout public ou difficiles, dont du cinéma et de la musique |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
-| 🐍 Snake | 1–4 | oui | Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
+| 🐍 Snake | 1–4 | oui | Dans un jardin, au joystick ou en glissant le doigt. Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
 | 🧱 Casse-brique | 1–4 | oui | Chacun son mur, tous en même temps : on glisse le doigt pour la raquette ; 10 niveaux (briques à 1, 2 ou 3 coups, briques dorées), bonus (raquette large, multi-balle, balle de feu, ralenti, vie). Course aux niveaux ou meilleur score ; seul : record |
 | 🔲 Points et carrés | 2–4 | oui | |
 | 🧠 Memory | 1–4 | oui | 4 thèmes, 6 à 18 paires |
 | 🔠 Chasse aux mots | 1–4 | oui | Façon Boggle : relie les lettres voisines, dictionnaire français de 315 000 mots (hors ligne) |
-| 🔤 Pendu | 1–4 | oui | 150 mots en 6 catégories, ou mot secret choisi par les joueurs |
+| 🔤 Pendu | 1–4 | oui | Le personnage flotte sous 7 ballons, un ballon éclate à chaque erreur ; 150 mots en 6 catégories, ou mot secret choisi par les joueurs |
 | 🔮 Mastermind | 1–4 | oui | Même code pour tous, chacun son tour : le premier qui trouve gagne |
-| 🎲 Yams | 1–4 | oui | 13 tours, feuille de score complète |
+| 🎲 Yams | 1–4 | oui | 13 tours, feuille de score sur deux colonnes, tout tient sur un écran |
 | 🃏 Trios | 2–4 | oui | Façon Trio : demander la plus petite / plus grande carte, retrouver 3 cartes identiques, le trio de 7 gagne direct |
 | 🃏 Colorama | 2–4 | oui | Jeu de cartes de couleurs façon Uno, cartes cachées |
 | ⚫ Dames | 2 | oui | Règles internationales (10×10 ou 8×8) |

@@ -82,16 +82,22 @@
       root.innerHTML = '';
       const my = canPlay(s, v, s.turn) && !s.pendingAt;
       const grid = U.h('div.mm-grid');
-      fitBoard(grid, s.cols, s.rows, s.cols * 110);
+      // nombre de colonnes qui donne les plus grandes cartes sur cet écran ; il ne change plus pendant la partie
+      if (root._no !== s.gameNo || !root._cols) {
+        const n = s.cards.length, w = root.clientWidth || 360, h = root.clientHeight || 520; let bs = 0;
+        root._no = s.gameNo; root._cols = s.cols;
+        for (let c = 3; c <= n / 2; c++) if (n % c === 0) { const z = Math.min(w / c, h / (n / c) * 0.72); if (z > bs + 1) { bs = z; root._cols = c; } }
+      }
+      const cols = root._cols; fitBoard(grid, cols, s.cards.length / cols, cols * 130);
       s.cards.forEach((c, i) => {
         const up = c.found >= 0 || s.flipped.includes(i);
         const el = U.h('button.mm-card' + (up ? '.up' : '') + (c.found >= 0 ? '.found' : ''), {
           style: c.found >= 0 ? { '--pc': s.players[c.found].color } : null,
           onclick: () => { if (my && !up) v.send(s.turn, { i }); },
-        }, U.h('span.mm-in', null, U.h('span.mm-back', null, '❓'), U.h('span.mm-face', null, c.e)));
+        }, U.h('span.mm-in', null, U.h('span.mm-back'), U.h('span.mm-face', null, c.e, c.found >= 0 && !s.solo ? U.h('i', null, s.players[c.found].avatar) : null)));
         grid.append(el);
       });
-      root.append(grid);
+      root.append(U.h('div.mm-table', null, grid));
     },
   });
 })();

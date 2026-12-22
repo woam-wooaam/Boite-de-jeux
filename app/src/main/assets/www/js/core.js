@@ -597,9 +597,15 @@ class GameView {
       } catch (e) { console.error(e); }
     }
     const ranking = (this.game.score) ? U.h('div.ranking', null,
-      s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => this.game.rankOf ? this.game.rankOf(s, b.i) - this.game.rankOf(s, a.i) : (parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0))
+      s.players.map((p, i) => ({ p, i, sc: this.game.score(s, i) })).sort((a, b) => this.game.rankOf ? this.game.rankOf(s, b.i) - this.game.rankOf(s, a.i) : ((parseFloat(b.sc) || 0) - (parseFloat(a.sc) || 0)) * (this.game.lowWins ? -1 : 1))
         .map(o => U.h('div.rank-row', { style: { '--pc': o.p.color } }, U.h('span', null, o.p.avatar + ' ' + o.p.name + (o.p.resigned ? ' 🏳️' : '')), U.h('b', null, String(o.sc))))) : null;
-    this.overlay.append(U.h('div.over-box', null,
+    // podium avec les personnages (La Course aux étoiles a déjà le sien juste avant)
+    const pod = !this.game.special;
+    this.overlay.classList.toggle('pod', pod);
+    if (pod) this.overlay.append(U.h('div.op-rays'), U.h('div.op-curt'), U.h('div.op-in', null,
+      U.h('div.op-head', null, U.h('h2', null, title), s.msg ? U.h('p.over-msg', { html: s.msg }) : null),
+      Decor.podium(this.game, s), U.h('div.op-foot', null, duels, btns)));
+    else this.overlay.append(U.h('div.over-box', null,
       U.h('div.over-emoji', null, emoji), U.h('h2', null, title),
       s.msg ? U.h('p.over-msg', { html: s.msg }) : null,
       ranking, duels, btns));

@@ -32,21 +32,28 @@
   }
   function solved(s) { return letters(s.word).every(l => s.tried.includes(l)); }
 
-  function gallows(m) {
-    const st = { stroke: '#fff', 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' };
-    const parts = [
-      U.svg('line', Object.assign({ x1: 20, y1: 190, x2: 140, y2: 190 }, st)),
-      U.svg('line', Object.assign({ x1: 50, y1: 190, x2: 50, y2: 20 }, st)),
-      U.svg('line', Object.assign({ x1: 50, y1: 20, x2: 130, y2: 20 }, st)),
-      U.svg('line', Object.assign({ x1: 130, y1: 20, x2: 130, y2: 45 }, st)),
-      U.svg('circle', Object.assign({ cx: 130, cy: 62, r: 17 }, st, { stroke: '#ffbe0b' })),
-      U.svg('line', Object.assign({ x1: 130, y1: 79, x2: 130, y2: 130 }, st, { stroke: '#ffbe0b' })),
-      U.svg('path', Object.assign({ d: 'M105 100 L130 90 L155 100 M110 170 L130 130 L150 170' }, st, { stroke: '#ffbe0b' })),
-    ];
-    const svg = U.svg('svg', { viewBox: '0 0 170 200', class: 'pd-gal' });
-    parts.forEach((el, k) => { if (k < m) svg.append(el); });
-    if (m >= MAXMISS) svg.append(U.svg('text', { x: 122, y: 67, 'font-size': 14, fill: '#ffbe0b' }, document.createTextNode('✕ ✕')));
-    return svg;
+  /* Le personnage flotte sous 7 ballons au-dessus de la mare : un ballon éclate à chaque erreur. */
+  const BAL = [[187, 40, '#ffbe0b'], [142, 58, '#ff4d6d'], [232, 58, '#3a86ff'], [112, 92, '#2ec4b6'], [262, 92, '#ff8c42'], [164, 98, '#b15df0'], [210, 98, '#80c904']];
+  const POPS = [3, 4, 1, 2, 5, 6, 0];           // ordre d'éclatement : les bords d'abord
+  function scene(s, fresh) {
+    const m = s.wrong.length, dead = m >= MAXMISS, won = s.phase !== 'guess' && !dead, L = Decor.line, p = s.players[s.turn] || s.players[0];
+    const dy = dead ? 0 : won ? -26 : m * 7;     // moins de ballons : il descend vers l'eau
+    const gone = POPS.slice(0, m), last = fresh ? POPS[m - 1] : -1;
+    const hand = [187, 196 + dy];
+    let x = Decor.cloud(40, 60, 1) + Decor.cloud(342, 120, 1.1) + Decor.cloud(-70, 130, 1.3) + Decor.cloud(460, 60, 1.2);
+    x += '<path d="M-600 296Q90 262 190 288T980 280V700H-600Z" fill="#7ccf6b"/><path d="M-600 322Q120 300 980 318V700H-600Z" fill="#5fb856"/>';
+    x += '<ellipse cx="187" cy="338" rx="104" ry="23" fill="#3d8fd1"/><ellipse cx="187" cy="334" rx="95" ry="18" fill="#5fb3ec"/>';
+    x += '<g class="pd-croc"><ellipse cx="252" cy="332" rx="22" ry="8" fill="#4d8f45"/><circle cx="239" cy="325" r="6" fill="#5fa556"/><circle cx="238" cy="324" r="2.4" fill="#fff"/><path d="M254 326l3 -6l3 6l3 -6l3 6Z" fill="#3f7a38"/></g>';
+    if (dead) x += '<g class="pd-splash">' + L('M150 326l-14 -30M224 326l14 -30M170 318l-6 -36M204 318l6 -36', '#e5f6ff', 7) + '</g><g transform="translate(187 336)">' + Decor.emoji(0, 0, 44, p.avatar) + '</g><ellipse cx="187" cy="340" rx="42" ry="9" fill="#5fb3ec"/>';
+    else {
+      let b = '';
+      BAL.forEach(([bx, by, c], k) => { if (!gone.includes(k)) b += L('M' + bx + ' ' + (by + dy + 25) + 'Q' + (bx + 187) / 2 + ' ' + (by + dy + 74) + ' ' + hand[0] + ' ' + hand[1], '#fff', 1.6); });
+      BAL.forEach(([bx, by, c], k) => { if (!gone.includes(k)) b += '<g transform="translate(' + bx + ' ' + (by + dy) + ')"><path d="M-4 29L0 23L4 29Z" fill="' + c + '"/><ellipse rx="21" ry="25" fill="' + c + '"/><ellipse cx="-7" cy="-9" rx="5" ry="7" fill="#fff" opacity=".55"/></g>'; });
+      b += '<g transform="translate(187 ' + (196 + dy) + ')">' + L('M-13 44Q-32 22 -3 0M13 44Q32 22 3 0', p.color, 9) + '<circle r="7" fill="#fff"/><g transform="translate(0 78)"><rect x="-17" y="-46" width="34" height="38" rx="14" fill="' + p.color + '"/><ellipse cx="-9" cy="-6" rx="8" ry="6.5" fill="#2a2036"/><ellipse cx="9" cy="-6" rx="8" ry="6.5" fill="#2a2036"/>' + Decor.emoji(0, -44, 42, p.avatar) + '</g></g>';
+      x += '<g class="pd-fly' + (won ? ' won' : '') + '">' + b + '</g>';
+      if (last >= 0) { const [bx, by, c] = BAL[last]; x += '<g class="pd-pop" style="transform-origin:' + bx + 'px ' + (by + dy) + 'px">' + U.range(8).map(k => { const a = k * Math.PI / 4; return L('M' + (bx + 11 * Math.cos(a)).toFixed(1) + ' ' + (by + dy + 11 * Math.sin(a)).toFixed(1) + 'L' + (bx + 24 * Math.cos(a)).toFixed(1) + ' ' + (by + dy + 24 * Math.sin(a)).toFixed(1), c, 5); }).join('') + '</g>'; }
+    }
+    return U.h('div.pd-scene', null, Decor.svg('0 0 374 362', x, 'pd-svg'), U.h('div.pd-cat', null, s.cat), U.h('div.pd-left', { 'aria-label': (MAXMISS - m) + ' ballons restants' }, '🎈 ' + (MAXMISS - m)));
   }
 
   registerGame({
@@ -57,7 +64,7 @@
       { key: 'len', label: 'Mots', choices: [['court', 'Courts'], ['tous', 'Tous'], ['long', 'Longs']], def: 'tous' },
       { key: 'rounds', label: 'Manches', choices: [['3', '3'], ['5', '5'], ['8', '8']], def: '5' },
     ],
-    rules: '<p>Devine le mot caché en proposant des <b>lettres</b>. Les accents ne comptent pas (E trouve aussi É, È, Ê).</p><p>Bonne lettre : +1 point par lettre trouvée et tu <b>rejoues</b>. Mauvaise lettre : le dessin du pendu avance et c\'est au joueur suivant. <b>7 erreurs</b> et c\'est perdu !</p><p>Celui qui complète le mot gagne <b>+3</b>. Mode « Les joueurs » : chacun son tour choisit un mot secret pour les autres (+3 si personne ne le trouve).</p><p>À plusieurs, le nombre de manches est arrondi pour que <b>chacun ait autant de manches</b> (par exemple 6 au lieu de 5 à deux joueurs).</p>',
+    rules: '<p>Devine le mot caché en proposant des <b>lettres</b>. Les accents ne comptent pas (E trouve aussi É, È, Ê).</p><p>Bonne lettre : +1 point par lettre trouvée et tu <b>rejoues</b>. Mauvaise lettre : un <b>ballon éclate</b> 🎈 et c\'est au joueur suivant. Plus de ballons (<b>7 erreurs</b>) : plouf dans la mare !</p><p>Celui qui complète le mot gagne <b>+3</b>. Mode « Les joueurs » : chacun son tour choisit un mot secret pour les autres (+3 si personne ne le trouve).</p><p>À plusieurs, le nombre de manches est arrondi pour que <b>chacun ait autant de manches</b> (par exemple 6 au lieu de 5 à deux joueurs).</p>',
     init(players, o) {
       const s = { players, mode: o.mode || 'auto', len: o.len || 'tous', rounds: +o.rounds || 5, round: 0, scores: players.map(() => 0), found: 0, phase: 'guess', revealAt: 0, msg: '', over: false, solo: players.length === 1 };
       if (s.solo) s.mode = 'auto';
@@ -96,7 +103,7 @@
       } else {
         s.wrong.push(L); fx(s, 'bad');
         if (s.wrong.length >= MAXMISS) {
-          s.msg = '💀 Pendu ! Le mot était ' + s.word;
+          s.msg = '💦 Plouf ! Le mot était ' + s.word;
           if (s.chooser >= 0) { s.scores[s.chooser] += 3; s.msg += ' · +3 pour ' + s.players[s.chooser].name; }
           s.phase = 'reveal'; s.revealAt = now + 3200;
         } else {
@@ -155,10 +162,10 @@
         } else root.append(U.h('div.waiting', null, '🤫 ' + s.players[s.chooser].name + ' choisit un mot…'));
         return;
       }
-      root.append(U.h('div.pd-cat', null, '📂 ' + s.cat));
-      root.append(U.h('div.pd-top', null, gallows(s.wrong.length), U.h('div.pd-miss', null, U.h('b', null, (MAXMISS - s.wrong.length) + ' ❤️'), U.h('div.pd-wrong', null, s.wrong.join(' ')))));
+      const wk = s.gameNo + '.' + s.round + '.' + s.wrong.length;
+      root.append(scene(s, s.wrong.length > 0 && root._wk !== wk)); root._wk = wk;
       const reveal = s.phase !== 'guess';
-      const w = U.h('div.pd-word', { style: { '--n': s.word.length } });   // le mot tient toujours sur une ligne
+      const w = U.h('div.pd-word.tiles', { style: { '--n': s.word.length } });   // le mot tient toujours sur une ligne
       [...s.word].forEach(ch => {
         const b = base(ch);
         const known = !/[A-Z]/.test(b) || s.tried.includes(b);
