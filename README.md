@@ -94,6 +94,8 @@ Chaque fois qu'au moins deux joueurs (pas des robots) finissent une partie ensem
 
 De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. On fait le tour de l'Île au trésor en 3D : lancer de dé, trois croisements (volcan, jungle, bateau pirate), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. En WiFi et en ligne, un joueur qui ne répond pas pendant 20 secondes est joué automatiquement.
 
+Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage se fait parmi les jeux choisis : un jeu choisi par deux joueurs a deux fois plus de poids. S'il y en a moins que de tours, ils passent tous une fois avant d'être tirés à nouveau. Sans aucun choix, tous les jeux sont en lice ; en salon, la partie démarre au bout de 90 secondes.
+
 À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 12 (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Memory, Tir à la corde), sans répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.

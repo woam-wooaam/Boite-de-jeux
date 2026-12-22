@@ -1859,6 +1859,16 @@ body:not(.paper)[data-bg="ciel"] :is(.game-head, .status, .chips .sc), body:not(
 .av-tile.won { animation: rdypulse .5s ease-in-out infinite; }
 .av-pick { margin-top: 12px; min-height: 30px; font-size: 21px; font-weight: 900; } .av-pick.won { color: #ffcc26; }
 .av-sc { width: 100%; max-width: 260px; margin: 0 auto 8px; border-radius: 14px; overflow: hidden; } .av-sc svg { display: block; width: 100%; height: auto; }
+.av-box.av-vote { width: min(100%, 460px); padding: 14px 12px; } .av-box.still { animation: none; } .av-vote .av-how { font-size: 15.5px; margin-bottom: 10px; } .av-vote h2 { margin-bottom: 4px; font-size: 25px; }
+.av-vg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.av-vt { position: relative; min-height: 82px; padding: 7px 2px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 15px; color: #fff; background: color-mix(in srgb, var(--gc) 30%, #1b1240); opacity: 1; }
+.av-vt > span { font-size: 27px; line-height: 1.1; } .av-vt small { font-size: 11px; font-weight: 800; line-height: 1.05; }
+.av-vt.any { background: color-mix(in srgb, var(--gc) 62%, #1b1240); } .av-vt.on { box-shadow: 0 0 0 3px #1b1240, 0 0 0 6px var(--pc); }
+.av-vw { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; font-style: normal; } .av-vw em { font-style: normal; font-size: 11px; line-height: 17px; width: 17px; height: 17px; margin: 0 -1px; border-radius: 50%; background: var(--pc); }
+@media (max-height: 680px) and (orientation: portrait) { .av-vote .av-how { display: none; } .av-vt { min-height: 66px; padding: 4px 2px 18px; } .av-vt > span { font-size: 22px; } .av-vn { margin: 7px 0; font-size: 13px; } .av-vote h2 { font-size: 21px; margin: 0 0 8px; } .av-box.av-vote { padding: 9px 10px; } .av-vote .btn.big { min-height: 44px; padding-top: 8px; padding-bottom: 8px; } }
+.av-vote > .btn.big { position: sticky; bottom: 4px; z-index: 2; }
+.av-vn { margin: 10px 0; font-weight: 800; font-size: 15px; }
+@media (orientation: landscape) and (max-height: 500px) { .av-box.av-vote { width: min(100%, 680px); padding: 8px 12px; } .av-vg { grid-template-columns: repeat(6, minmax(0, 1fr)); } .av-vt { min-height: 60px; padding: 3px 2px 17px; } .av-vt > span { font-size: 21px; } .av-vote .av-how { display: none; } .av-vn { margin: 6px 0; } .av-vote h2 { font-size: 19px; } }
 .av-how { margin: 0 0 12px; font-size: 18px; font-weight: 700; line-height: 1.3; }
 .av-rd { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px; }
 .av-rd span { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; border: 3px solid var(--pc); font-size: 24px; opacity: .4; box-sizing: border-box; }

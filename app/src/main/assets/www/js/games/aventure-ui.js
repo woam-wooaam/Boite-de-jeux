@@ -242,6 +242,26 @@
     s.pl.forEach((q, p) => { const o = slot(s, p), c = P(N[q.at].x + o[0], N[q.at].z + o[1]); g.fillStyle = s.players[p].color; g.beginPath(); g.arc(c[0], c[1], k * big * (s.turn === p ? 0.95 : 0.75), 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); em(s.players[p].avatar, c, 1.1 * big); });
   }
 
+  /* choix des mini-jeux avant la partie : chacun sur son téléphone, ou l'un après l'autre sur un téléphone partagé */
+  function voteBox(root, s, v, ov, again) {
+    const mine = v.me.filter(i => !s.players[i].bot), me = mine.find(i => !s.vok[i]), my = me == null ? [] : s.votes[me], last = mine[mine.length - 1];
+    const n = A.POOL().filter(id => A.weight(s, id)).length, wait = s.players.filter((p, i) => !p.bot && !s.vok[i]);
+    const tiles = A.POOL().filter(id => A.fits(s, id)).map(id => {
+      const who = s.players.filter((p, i) => s.votes[i].includes(id)), on = my.includes(id);
+      return U.h('button.av-vt' + (on ? '.on' : '') + (who.length ? '.any' : ''), { type: 'button', disabled: me == null, 'aria-pressed': String(on), style: { '--gc': GAMES[id].color, '--pc': me == null ? '#ffcc26' : s.players[me].color }, onclick: () => root._v.send(me, { vote: id }) },
+        U.h('span', null, GAMES[id].emoji), U.h('small', null, GAMES[id].name), U.h('i.av-vw', null, who.map(p => U.h('em', { style: { '--pc': p.color } }, p.avatar))));
+    });
+    const clock = U.h('span'), tick = () => { if (!clock.isConnected && root._vt) return clearInterval(root._vt); const l = Math.max(0, Math.ceil((s.until - v.now()) / 1000)); clock.textContent = s.until && l <= 30 ? ' · ⏱️ ' + l + ' s' : ''; };
+    ov.append(U.h('div.av-box.av-vote' + (again ? '.still' : ''), null,
+      U.h('h2', null, me != null && mine.length > 1 ? s.players[me].avatar + ' À ' + s.players[me].name + ' de choisir' : '🎮 Vos mini-jeux'),
+      U.h('p.av-how', null, 'Plus un jeu est choisi, plus il a de chances de sortir.'),
+      U.h('div.av-vg', null, tiles),
+      U.h('p.av-vn', null, (n ? n + (n > 1 ? ' jeux choisis' : ' jeu choisi') : 'Aucun choix : tous les jeux') + ' · ' + s.rounds + ' à jouer', clock),
+      me != null ? U.h('button.btn.big', { onclick: () => root._v.send(me, { vok: 1 }) }, my.length ? (mine.length > 1 && me !== last ? 'Au suivant ›' : 'C\'est bon !') : 'Peu importe')
+        : U.h('div', null, U.h('div.av-w8', null, wait.length ? '⏳ On attend ' + wait.map(p => p.name).join(', ') + '…' : 'C\'est parti !'), mine.length === 1 && wait.length ? U.h('button.av-back', { onclick: () => root._v.send(mine[0], { vok: 0 }) }, '‹ Changer mes choix') : null)));
+    if (s.until) { root._vt = setInterval(tick, 500); tick(); }
+  }
+
   /* esquive : arrêter le curseur dans la zone verte */
   function dodgeBox(root, s, v, ov) {
     const to = s.atk.to, pl = s.players[to], id = s.atk, w = 0.26, z = 0.15 + Math.random() * (0.7 - w), cur = U.h('i.av-cur');
@@ -261,10 +281,11 @@
   /* roulette des mini-jeux, écran « prêts ? » et résultats */
   function miniOverlay(root, s, v) {
     const shop = s.phase === 'shop' && canPlay(s, v, s.turn), dodge = s.phase === 'dodge' && canPlay(s, v, s.atk.to);
-    const on = shop || dodge || ['roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
-    if (ok === root._ok) return; root._ok = ok; clearTimeout(root._spin);
-    const ov = root._ov; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
-    if (shop) {
+    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    if (ok === root._ok) return; const again = s.phase === 'vote' && String(root._ok).startsWith('vote'); root._ok = ok; clearTimeout(root._spin); clearInterval(root._vt);
+    const ov = root._ov, top = again ? ov.scrollTop : 0; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
+    if (s.phase === 'vote') { voteBox(root, s, v, ov, again); ov.scrollTop = top; }
+    else if (shop) {
       const q = s.pl[s.turn];
       ov.append(U.h('div.av-box', null, U.h('h2', null, '🛒 Boutique'), U.h('p.av-how', null, 'Tu as ' + q.coins + ' 🪙 · sac ' + q.items.length + '/' + A.BAG),
         s.offer.map(k => { const I = A.ITEMS[k]; return U.h('button.av-buy', { disabled: q.coins < I.c, onclick: () => root._v.send(s.turn, { shop: k }) }, U.h('span.av-be', null, I.e), U.h('span.av-bt', null, U.h('b', null, I.n), U.h('small', null, A.desc(s, k))), U.h('b.av-bc', null, I.c + ' 🪙')); }),
@@ -283,9 +304,9 @@
       if (!seen && !v.demo) setTimeout(() => { if (ov.isConnected && root._s && root._s.phase === 'podium') confetti(root, true); }, (order.length - 1) * 1400 + 500);
     }
     else if (s.phase === 'roulette') {
-      const ids = A.POOL(), tiles = ids.map(id => U.h('div.av-tile', { style: { '--gc': GAMES[id].color } }, U.h('span', null, GAMES[id].emoji)));
+      const ids = A.chosen(s).includes(s.mini.id) ? A.chosen(s) : A.POOL(), tiles = ids.map(id => U.h('div.av-tile', { style: { '--gc': GAMES[id].color } }, U.h('span', null, GAMES[id].emoji)));
       const name = U.h('div.av-pick', null, '…');
-      ov.append(U.h('div.av-box', null, U.h('h2', null, '🎰 Mini-jeu !'), U.h('div.av-tiles', null, tiles), name));
+      ov.append(U.h('div.av-box', null, U.h('h2', null, '🎰 Mini-jeu !'), U.h('div.av-tiles', ids.length < 4 ? { style: { gridTemplateColumns: 'repeat(' + ids.length + ', 86px)', justifyContent: 'center' } } : null, tiles), name));
       const n = ids.length, goal = ids.indexOf(s.mini.id), left = Math.max(600, s.until - v.now() - 900), hops = n * 2 + goal; let k = 0;
       const hop = () => {
         tiles.forEach((t, i) => t.classList.toggle('on', i === k % n)); name.textContent = GAMES[ids[k % n]].name; if (!v.demo) Sfx.play('flip');

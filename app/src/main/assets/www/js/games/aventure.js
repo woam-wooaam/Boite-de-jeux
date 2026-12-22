@@ -158,10 +158,28 @@
   };
   const GAIN = [10, 6, 3, 1];
   const POOL = () => Object.keys(MINI).filter(id => GAMES[id]);
+  /* Choix des mini-jeux : avant la partie, chacun coche ceux qui lui plaisent (les robots ne votent pas). Personne n'a rien coché : tous les jeux. */
+  const VOTE = 90000;
+  const fits = (s, id) => { const g = GAMES[id].seats; return s.players.length >= g.min && s.players.length <= g.max; };
+  const weight = (s, id) => (s.votes || []).filter(l => l.includes(id)).length;
+  const chosen = s => { const all = POOL().filter(id => fits(s, id)), l = all.filter(id => weight(s, id)); return l.length ? l : all; };
+  /* Tirage pour les tours qui restent, sans remise : un jeu choisi par deux joueurs a deux fois plus de poids.
+     S'il y a moins de jeux que de tours, ils passent tous, puis on retire au sort pour la suite. */
+  function draw(s) {
+    const need = s.rounds - s.round + 1, left = chosen(s).map(id => ({ id, w: weight(s, id) || 1 })), out = [];
+    while (left.length && out.length < need) {
+      let r = Math.random() * left.reduce((t, x) => t + x.w, 0), k = 0;
+      while (k < left.length - 1 && (r -= left[k].w) >= 0) k++;
+      out.push(left.splice(k, 1)[0].id);
+    }
+    U.shuffle(out); if (out.length > 1 && out[0] === s.lastMini) out.push(out.shift());
+    return out;
+  }
+  const voted = s => s.players.every((p, i) => p.bot || s.vok[i]);
+  function firstStar(s, now) { s.bag = []; note(s, '⭐', 'La première étoile est ici !', 'star'); s.show = s.star; go(s, 'show', now, 3600); }
   function startRoulette(s, now) {
     s.turn = -1;
-    const ok = id => { const g = GAMES[id].seats; return s.players.length >= g.min && s.players.length <= g.max; };
-    if (!s.bag.length) { s.bag = U.shuffle(POOL().filter(ok)); if (s.bag.length > 1 && s.bag[0] === s.lastMini) s.bag.push(s.bag.shift()); }
+    if (!s.bag.length) s.bag = draw(s);
     s.mini = { id: s.bag.shift(), s: null, ready: s.players.map(p => !!p.bot) }; s.lastMini = s.mini.id;
     go(s, 'roulette', now, SPIN);
   }
@@ -337,7 +355,8 @@
       '<p>⚔️ <b>Duel</b> : choisis un adversaire et une mise, le gagnant prend tout. 🦝 <b>Filou</b> le raton vole des pièces pour toi… et parfois une étoile, contre 30 pièces.</p>' +
       '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
       '<p>Aux croisements, choisis ta route : le <b>volcan 🌋</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
-      '<p>À la fin de chaque tour, une roulette choisit un <b>mini-jeu</b> : 10 pièces pour le 1er, puis 6, 3 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
+      '<p>Avant de partir, chacun <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
+      '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 10 pièces pour le 1er, puis 6, 3 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
       const s = {
@@ -346,11 +365,18 @@
       };
       moveStar(s);
       s.players = players;
-      note(s, '⭐', 'La première étoile est ici !', 'star'); go(s, 'show', now, 3600); s.show = s.star;
+      s.votes = players.map(() => []); s.vok = players.map(p => !!p.bot);
+      if (voted(s)) firstStar(s, now); else { s.show = -1; go(s, 'vote', now, s.net ? VOTE : 0); }
       return s;
     },
     act(s, p, a, now) {
       if (s.over || !a) return false;
+      if (s.phase === 'vote') {
+        const l = s.votes[p]; if (!l || s.players[p].bot) return false;
+        if (a.vote) { if (s.vok[p] || !POOL().includes(a.vote) || !fits(s, a.vote)) return false; const k = l.indexOf(a.vote); if (k >= 0) l.splice(k, 1); else l.push(a.vote); fx(s, 'tap'); return true; }
+        if (a.vok != null) { if (s.vok[p] === !!a.vok) return false; s.vok[p] = !!a.vok; fx(s, 'tap'); if (voted(s)) firstStar(s, now); return true; }
+        return false;
+      }
       if (s.phase === 'ready' && a.ready) {
         if (s.mini.ready[p]) return false;
         s.mini.ready[p] = true; fx(s, 'tap'); if (s.mini.ready.every((r, i) => r || s.players[i].bot)) go(s, 'ready', now, 500); return true;
@@ -387,6 +413,7 @@
     },
     tick(s, now) {
       if (s.phase === 'mini') return tickMini(s, now);
+      if (s.phase === 'vote' && (voted(s) || (s.until && now >= s.until))) { firstStar(s, now); return true; }   // tout le monde a choisi, est parti, ou le temps est écoulé
       if (s.phase === 'ready' && s.until > now + 500 && s.players.every((q, i) => q.bot || s.mini.ready[i])) { s.until = now + 500; return true; }
       if (s.limit && now >= s.limit && s.turn >= 0) { const a = this.bot(s, s.turn); s.limit = 0; return a ? this.act(s, s.turn, a, now) : false; }
       if (!s.until || now < s.until) return false;
@@ -456,6 +483,7 @@
     rankOf: value,
     status(s) {
       if (s.over) return '';
+      if (s.phase === 'vote') return '🎮 Choix des mini-jeux';
       return 'Tour <b>' + Math.min(s.round, s.rounds) + '</b> / ' + s.rounds + (isFinal(s) ? ' · 🔥 cases doublées' : '');
     },
     // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
@@ -465,5 +493,5 @@
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
+  window.__AV = { chosen, weight, fits, draw, N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
 })();
