@@ -6,10 +6,11 @@
   const BW = 1, BH = 1.5;                 // plateau : largeur 1, hauteur 1,5
   const COLS = 10, TOP = 0.16, RH = 0.048, CW = BW / COLS;
   const PY = 1.38, PH = 0.024, PW = 0.19, PWIDE = 0.29, R = 0.013;
+  const LAST = 5;                         // quand il ne reste que quelques briques, elles explosent : on ne court plus après la dernière
   const SUB = 10;                         // sous-pas de physique par tour de boucle (50 ms)
   const LEVELS = [
-    ['1111111111', '1111111111', '1111111111', '1111111111', '1111111111'],
-    ['..111111..', '.11111111.', '1122222211', '1111111111', '.11111111.', '..111111..'],
+    ['1111111111', '1111111111', '1111111111', '1111111111'],
+    ['..111111..', '.11111111.', '1122222211', '.11111111.', '..111111..'],
     ['2.2.2.2.2.', '1111111111', '.2.2.2.2.2', '1111111111', '2222222222'],
     ['....33....', '...3223...', '..321123..', '.32111123.', '3211111123', '1111111111'],
     ['G........G', '1111111111', '1.1.1.1.1.', '.1.1.1.1.1', '3333333333', '1111111111'],
@@ -33,7 +34,7 @@
     return { px: 0.5, tx: 0.5, lives: s.lives, score: 0, level: 1, cleared: 0, br: bricksOf(1), balls: [stuckBall()], caps: [], wideTo: 0, fireTo: 0, slowTo: 0, out: false, nextAt: 0, autoAt: 0, hits: 0 };
   }
   function stuckBall() { return { x: 0.5, y: PY - R - 0.002, vx: 0, vy: 0, stuck: 0.02 }; }
-  function speedOf(s, t, now) { return (0.78 + Math.min(0.45, t.hits * 0.012) + (t.level - 1) * 0.03) * s.speed * (t.slowTo > now ? 0.68 : 1); }
+  function speedOf(s, t, now) { return (0.98 + Math.min(0.45, t.hits * 0.02) + (t.level - 1) * 0.03) * s.speed * (t.slowTo > now ? 0.68 : 1); }
   function launch(s, t, now) {
     t.balls.forEach(b => {
       if (b.stuck == null) return;
@@ -48,7 +49,7 @@
     t.br = t.br.slice(0, i) + nc + t.br.slice(i + 1);
     if (nc === '.') {
       t.score += 10 * (+c) + (t.level - 1) * 2;
-      if (Math.random() < 0.13) {
+      if (Math.random() < 0.18) {
         const r = Math.random(), k = r < 0.28 ? 'W' : r < 0.5 ? 'M' : r < 0.68 ? 'F' : r < 0.88 ? 'S' : 'L';
         t.caps.push({ x: r4(((i % COLS) + 0.5) * CW), y: r4(TOP + ((i / COLS) | 0) * RH + RH / 2), k });
       }
@@ -117,9 +118,12 @@
       if (t.lives <= 0) { t.out = true; fx(s, 'lose'); return; }
       t.balls = [stuckBall()]; t.wideTo = t.fireTo = t.slowTo = 0; t.hits = Math.floor(t.hits / 2); t.autoAt = now + (s.players[p].bot ? 900 : 3500);
     }
+    // les dernières briques explosent toutes seules
+    const rest = left(t.br);
+    if (rest && rest <= LAST) { t.score += rest * 10; t.br = t.br.replace(/[123]/g, '.'); fx(s, 'boom'); }
     // niveau terminé
-    if (!left(t.br)) {
-      t.cleared++; t.score += 100 + t.lives * 20; t.nextAt = now + 1600; t.caps = []; fx(s, 'up');
+    if (rest <= LAST) {
+      t.cleared++; t.score += 100 + t.lives * 20; t.nextAt = now + 1200; t.caps = []; fx(s, 'up');
       t.balls = [];
       if (t.level >= LEVELS.length) { t.out = true; t.done = true; t.nextAt = 0; }   // tous les niveaux finis
     }
@@ -186,22 +190,23 @@
     tag: 'Casse tout le mur avec ta balle', seats: { min: 1, max: 4 },
     options: [
       { key: 'mode', label: 'Mode', choices: [['course', 'Course aux niveaux'], ['score', 'Meilleur score']], def: 'course' },
-      { key: 'goal', label: 'Niveaux à finir', choices: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5']], def: '2', when: ['mode', 'course'] },
+      { key: 'goal', label: 'Niveaux à finir', choices: [['1', '1'], ['2', '2'], ['3', '3'], ['5', '5']], def: '1', when: ['mode', 'course'] },
       { key: 'lives', label: 'Vies', choices: [['3', '3'], ['5', '5']], def: '3' },
       { key: 'speed', label: 'Vitesse', choices: [['0.85', 'Tranquille'], ['1', 'Normale'], ['1.25', 'Rapide']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Champions']], def: '2' },
     ],
     rules: '<p>Fais glisser ton doigt pour bouger la raquette et renvoie la balle pour casser toutes les briques. Touche l\'écran pour lancer la balle (au clavier : flèches et espace).</p>' +
       '<p>Plus la balle tape près du bord de la raquette, plus elle part en biais. Briques foncées : 2 ou 3 coups. Briques dorées : incassables.</p>' +
+      '<p>Quand il ne reste que 5 briques à casser, elles <b>explosent</b> toutes seules 💥</p>' +
       '<p>Attrape les bonus : ↔️ raquette large, ⚪ multi-balle, 🔥 balle de feu (traverse tout), 🐢 ralenti, ❤️ une vie.</p>' +
       '<p>Chacun a son propre mur et tout le monde joue en même temps. <b>Course</b> : le premier à finir les niveaux demandés gagne. <b>Meilleur score</b> : on joue jusqu\'à ne plus avoir de vies. Seul : bats ton record !</p>',
     init(players, o, now) {
       now = now || Date.now();
-      const s = { players, mode: o.mode === 'score' ? 'score' : 'course', goal: +o.goal || 2, lives: +o.lives || 3, speed: +o.speed || 1, lvl: o.lvl || '2', startAt: now + 3000, over: false, lastT: now };
+      const s = { players, mode: o.mode === 'score' ? 'score' : 'course', goal: +o.goal || 1, lives: +o.lives || 3, speed: +o.speed || 1, lvl: o.lvl || '2', startAt: now + 3000, over: false, lastT: now };
       s.solo = players.length === 1;
       if (s.solo) s.mode = 'score';
       s.b = players.map((_, p) => newBoard(s, p));
-      s.b.forEach(t => { t.autoAt = s.startAt + 4000; });
+      s.b.forEach(t => { t.autoAt = s.startAt + 2500; });
       return s;
     },
     score: (s, p) => s.b[p].out ? '💀 ' + s.b[p].score : s.mode === 'course' ? s.b[p].cleared + '/' + s.goal : s.b[p].score,
@@ -226,7 +231,7 @@
       // fin de partie
       if (s.mode === 'course') {
         const w = s.b.map((t, i) => t.cleared >= s.goal ? i : -1).filter(i => i >= 0);
-        if (w.length) { s.over = true; s.winners = w; fx(s, 'win'); s.msg = w.map(i => s.players[i].avatar + ' ' + U.esc(s.players[i].name)).join(' et ') + ' finit ' + s.goal + ' niveaux en premier !'; return true; }
+        if (w.length) { s.over = true; s.winners = w; fx(s, 'win'); s.msg = w.map(i => s.players[i].avatar + ' ' + U.esc(s.players[i].name)).join(' et ') + (w.length > 1 ? ' finissent ' : ' finit ') + (s.goal > 1 ? s.goal + ' niveaux' : 'son mur') + ' en premier !'; return true; }
       }
       const humans = s.players.map((_, i) => i).filter(i => !s.players[i].bot);
       if (humans.length ? humans.every(i => s.b[i].out) : s.b.every(t => t.out)) {
@@ -245,7 +250,7 @@
     status(s) {
       if (s.over) return '';
       if (s.t < s.startAt) return 'Prêts ? <b>' + Math.ceil((s.startAt - s.t) / 1000) + '</b>';
-      return s.mode === 'course' ? '🏁 Premier à finir ' + s.goal + ' niveaux' : s.solo ? '🧱 Record : ' + Store.get('brique_best', 0) : '🏆 Meilleur score';
+      return s.mode === 'course' ? '🏁 Premier à finir ' + (s.goal > 1 ? s.goal + ' niveaux' : 'son mur') : s.solo ? '🧱 Record : ' + Store.get('brique_best', 0) : '🏆 Meilleur score';
     },
     render(root, s, v) { renderBrique(root, s, v); },
   });

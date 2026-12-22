@@ -152,7 +152,7 @@
     snake: { o: {}, how: 'Mange des pommes sans toucher les murs ni les autres !', v: (s, i) => s.snakes[i].alive ? ALIVE : s.snakes[i].deadAt },
     gravity: { o: {}, how: 'Tape pour inverser la gravité et reste en course !', v: (s, i) => s.runners[i].alive ? ALIVE : s.runners[i].deadAt },
     bombes: { o: { target: '1' }, cap: 105000, how: 'Pose tes bombes et reste le dernier debout !', v: (s, i) => s.pl[i].alive ? ALIVE : s.pl[i].deadAt },
-    brique: { o: { goal: '1' }, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
+    brique: { o: { goal: '1' }, cap: 63000, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
   };
