@@ -142,7 +142,7 @@
       if (s.vs && myTeams.length === 1) { const half = (C - 1) / 2; if (myTeams[0] === 0) c1 = half + 1; else c0 = half; }
       const W = (c1 - c0) * T, Hc = TOP + R * TD + 8;
       if (root.parentElement) root.parentElement.classList.add('ck2-screen');
-      if (window.setOrientation) window.setOrientation('landscape');   // dans l'appli : paysage automatique
+      if (window.setOrientation && !v.demo) window.setOrientation('landscape');   // dans l'appli : paysage automatique (pas pour la démo)
       root._orders = U.h('div.ck-orders');
       root._hud = U.h('div.ck2-hud', null, root._orders, U.h('div.ck2-sc', null, root._time = U.h('b'), root._score = U.h('span')));
       root._msg = U.h('div.ck2-msg');
@@ -158,7 +158,9 @@
       if (humans.length > 2) root.append(U.h('div.ck2-tip', null, '💡 À plusieurs, c\'est plus confortable en WiFi : chacun sur son téléphone !'));
       root._land = null;
       const arrange = () => {
-        const L = innerWidth > innerHeight && innerHeight < 640;
+        // dans la démo des règles, on regarde la taille du petit écran de démo, pas celle du téléphone
+        const sc = root._v.demo && root.closest('.gd-inner'), vw = sc ? sc.clientWidth : innerWidth, vh = sc ? sc.clientHeight : innerHeight;
+        const L = vw > vh && vh < 640;
         if (root._land === L) return; root._land = L; root.classList.toggle('land', L);
         if (root.parentElement) root.parentElement.classList.toggle('ck2-land', L);
         pe.forEach((e, j) => {

@@ -1734,3 +1734,13 @@ body:not(.paper)[data-bg="ciel"] :is(.game-head, .status, .chips .sc), body:not(
 .paper .sheet-grip { background: #23307a40; }
 .paper .lobby-bar .lb-row .btn { font-size: 22px; padding: 4px 8px; min-height: 50px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .paper .lobby-bar .lb-row .btn.lb-draw { font-size: 21px; }
+
+/* Règles avant la partie, téléphone en paysage : la démo à gauche, les règles à droite */
+@media (orientation: landscape) and (max-height: 640px) {
+  .gate-modal { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; column-gap: 18px; row-gap: 6px; align-content: stretch; max-height: none; padding: 10px 16px calc(10px + var(--safe-b)); }
+  .gate-modal > * { grid-column: 2; min-height: 0; }
+  .gate-modal > .gate-demo { grid-column: 1; grid-row: 1 / -1; align-self: center; }
+  .gate-modal .rules, .gate-modal.multi .rules { max-height: none; height: 100%; box-sizing: border-box; }
+  .gate-modal h2 { font-size: 22px; }
+  .gate-who { overflow-y: auto; max-height: 40vh; }
+}

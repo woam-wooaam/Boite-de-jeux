@@ -402,12 +402,15 @@ class GameView {
   /* Démo façon Mario Party : une vraie partie jouée par des robots, en miniature, sans le son, en boucle */
   startDemo(box, s0) {
     if (this.cfg.demo) return;
-    const W = 390, H = 620;
+    // un petit écran de téléphone, centré, sans la barre du haut — couché si le téléphone est en paysage
+    const land = window.innerWidth > window.innerHeight;
+    const W = land ? 680 : 390, H = land ? 420 : 620;
     const inner = U.h('div.gd-inner', { style: { width: W + 'px', height: H + 'px' } });
     box.append(U.h('div.gd-screen', null, inner), U.h('span.gd-tag', null, '▶ DÉMO'));
-    // un petit écran de téléphone, centré, sans la barre du haut
     const fit = () => {
-      const bh = Math.round(Math.min(window.innerHeight * 0.36, 320)), cut = 46, k = bh / (H - cut);
+      const cut = 46, bw = box.clientWidth || 300;
+      let bh = Math.round(land ? Math.min(window.innerHeight * 0.8, 360) : Math.min(window.innerHeight * 0.36, 320)), k = bh / (H - cut);
+      if (W * k > bw) { k = bw / W; bh = Math.round((H - cut) * k); }
       box.style.height = bh + 'px';
       inner.style.transform = 'scale(' + k + ')';
       inner.style.top = Math.round(-cut * k) + 'px';
