@@ -118,8 +118,8 @@
 
   function drawBoard(s, owner, me, opts) {
     const b = s.boards[owner], n = s.n, showShips = owner === me || s.over;
-    const grid = U.h('div.bn-grid' + (opts.click ? '.aim' : '') + (opts.small ? '.small' : '') + (opts.place ? '.place' : ''));
-    grid.style.setProperty('--n', n + 1);
+    const grid = U.h('div.bn-grid' + (opts.click ? '.aim' : '') + (opts.small ? '.small' : '') + (opts.mini ? '.mini' : '') + (opts.place ? '.place' : ''));
+    grid.style.setProperty('--n', n + 1); grid.style.setProperty('--m', n); grid.style.setProperty('--pc', s.players[owner].color);
     grid.append(area(U.h('span.bn-lab'), -1, -1, 1, 1));
     for (let x = 0; x < n; x++) grid.append(area(U.h('span.bn-lab', null, String(x + 1)), x, -1, 1, 1));
     for (let y = 0; y < n; y++) {
@@ -222,6 +222,44 @@
     grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
   }
 
+  // ce qui est arrivé à ta flotte depuis ton dernier tir
+  function recap(root, s, me) {
+    const log = s.log || [];
+    let k = log.length - 1; while (k >= 0 && log[k].by !== me) k--;
+    const since = log.slice(k + 1).filter(e => e.target === me);
+    if (since.length && !s.over) root.append(U.h('div.bn-recap', null, U.h('b', null, '📋 Depuis ton dernier tir : '),
+      since.slice(-6).map(e => U.h('span', null, s.players[e.by].avatar + ' ' + LET[(e.i / s.n) | 0] + (e.i % s.n + 1) + ' ' + (e.res === 'miss' ? '🌊' : e.res === 'hit' ? '💥' : '🔥')))));
+  }
+
+  /* À 3 ou 4 : toutes les mers à l'écran, chacune dans la couleur de son capitaine. On en touche une pour l'ouvrir en grand et tirer dedans.
+     Le jeu ne change jamais lui-même la mer ouverte ; il revient à la vue d'ensemble après ton tir. */
+  function renderMany(root, s, v, me, opps, fresh) {
+    const L = s.lastShot, again = () => { root._seen = L && L.n; renderBN(root, s, v); };
+    if (root._me !== me) { root._me = me; root._open = null; root._shot = false; }     // téléphone partagé : chacun repart de la vue d'ensemble
+    if (fresh && L.by === me) root._shot = true;
+    if (root._shot && !s.pendingAt) { root._shot = false; if (s.turn !== me) root._open = null; }
+    if (s.over || (root._open != null && s.out[root._open] && !s.pendingAt)) root._open = null;
+    const myTurn = canPlay(s, v, me) && s.turn === me && !s.pendingAt, t = root._open;
+    const left = i => s.out[i] ? '☠️' : s.boards[i].ships.filter(x => !x.sunk).length + ' 🚢';
+    if (t != null) {
+      root.append(U.h('div.bn-big', { style: { '--pc': s.players[t].color } },
+        U.h('div.bn-bh', null, U.h('button.bn-back', { 'aria-label': 'Toutes les mers', onclick: () => { root._open = null; again(); } }, '‹'),
+          U.h('span', null, s.players[t].avatar), U.h('b', null, (myTurn ? 'Tire sur ' : 'Mer de ') + s.players[t].name), U.h('em', null, left(t))),
+        drawBoard(s, t, me, { fresh, click: myTurn ? (i => v.send(me, { t: 'fire', target: t, i })) : null })), fleetList(s, t));
+      if (me >= 0) recap(root, s, me);
+      return;
+    }
+    const seas = opps.concat(me >= 0 ? [me] : []);
+    root.append(U.h('div.bn-all', null, U.h('div.bn-seas', { style: { '--k': seas.length } }, seas.map(i => {
+      const mine = i === me, hot = L && s.pendingAt && L.target === i, can = !mine && !s.out[i] && me >= 0;
+      return U.h('div.bn-sea' + (mine ? '.mine' : '') + (s.out[i] ? '.dead' : '') + (hot ? '.hot' : '') + (myTurn && can ? '.can' : ''), { style: { '--pc': s.players[i].color } },
+        U.h('div.bn-sh', null, U.h('span', null, s.players[i].avatar), U.h('b', null, mine ? 'Ta flotte' : s.players[i].name), U.h('em', null, hot ? s.players[L.by].avatar + ' 🎯' : left(i))),
+        drawBoard(s, i, me, { mini: true, fresh }),
+        can ? U.h('button.bn-open', { 'aria-label': 'Ouvrir la mer de ' + s.players[i].name, onclick: () => { Sfx.play('tap'); root._open = i; again(); } }) : null);
+    }))));
+    if (me >= 0) recap(root, s, me);
+  }
+
   function renderBN(root, s, v) {
     if (root._drag) { root._pending = [s, v]; return; }     // on ne redessine pas pendant qu'un bateau est tenu
     const me = v.me.length ? v.me[0] : -1;
@@ -255,26 +293,16 @@
       }
     }
     const opps = s.players.map((_, i) => i).filter(i => i !== me);
+    if (s.players.length > 2) return renderMany(root, s, v, me, opps, fresh);
     if (root._tgt == null || root._tgt === me || s.out[root._tgt]) root._tgt = opps.find(i => !s.out[i]);
-    if (s.turn !== me && L && L.target !== me && L.by !== me && s.pendingAt) root._tgt = L.target;
     const myTurn = canPlay(s, v, me) && s.turn === me && !s.pendingAt;
-    if (opps.length > 1) {
-      root.append(U.h('div.bn-tabs', null, opps.map(i => U.h('button.bn-tab' + (i === root._tgt ? '.on' : '') + (s.out[i] ? '.dead' : ''), {
-        style: { '--pc': s.players[i].color }, onclick: () => { root._tgt = i; root._seen = s.lastShot && s.lastShot.n; renderBN(root, s, v); },
-      }, s.players[i].avatar + ' ' + s.players[i].name + (s.out[i] ? ' ☠️' : '')))));
-    }
     const t = root._tgt;
     if (t != null) {
       root.append(U.h('div.bn-title', null, (myTurn ? '🎯 Tire sur la flotte de ' : 'Flotte de ') + s.players[t].name), fleetList(s, t));
       root.append(drawBoard(s, t, me, { fresh, click: myTurn && !s.out[t] ? (i => v.send(me, { t: 'fire', target: t, i })) : null }));
     }
     if (me >= 0) {
-      // ce qui est arrivé à ta flotte depuis ton dernier tir
-      const log = s.log || [];
-      let k = log.length - 1; while (k >= 0 && log[k].by !== me) k--;
-      const since = log.slice(k + 1).filter(e => e.target === me);
-      if (since.length && !s.over) root.append(U.h('div.bn-recap', null, U.h('b', null, '📋 Depuis ton dernier tir : '),
-        since.slice(-6).map(e => U.h('span', null, s.players[e.by].avatar + ' ' + LET[(e.i / s.n) | 0] + (e.i % s.n + 1) + ' ' + (e.res === 'miss' ? '🌊' : e.res === 'hit' ? '💥' : '🔥')))));
+      recap(root, s, me);
       root.append(U.h('div.bn-title', null, '⚓ Ta flotte'), drawBoard(s, me, me, { small: true, fresh }));
     }
   }
@@ -286,7 +314,8 @@
       { key: 'again', label: 'Touché = rejouer', choices: [['0', 'Non'], ['1', 'Oui']], def: '0' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Facile'], ['2', 'Malin']], def: '2' },
     ],
-    rules: '<p>Chaque joueur cache sa flotte sur sa grille : <b>fais glisser</b> un bateau pour le déplacer, <b>touche-le</b> pour le tourner (ou <b>Mélanger</b> pour tout placer au hasard), puis appuie sur <b>Prêt</b>. Les bateaux ne peuvent pas se toucher, même par un coin.</p><p>À ton tour, tire sur une case de la grille d\'un adversaire : 🌊 raté, 💥 touché, 🔥 coulé.</p><p>Le dernier joueur qui a encore un bateau gagne. À 3–4 joueurs, choisis ta cible avec les onglets.</p><p>Sur un seul téléphone, on se passe l\'appareil à chaque tour sans regarder !</p>',
+    rules: '<p>À 3 ou 4 joueurs, <b>toutes les mers</b> sont à l\'écran, chacune à la couleur de son capitaine : touche celle que tu veux attaquer, elle s\'ouvre en grand, puis touche une case pour tirer.</p>' +
+      '<p>Chaque joueur cache sa flotte sur sa grille : <b>fais glisser</b> un bateau pour le déplacer, <b>touche-le</b> pour le tourner (ou <b>Mélanger</b> pour tout placer au hasard), puis appuie sur <b>Prêt</b>. Les bateaux ne peuvent pas se toucher, même par un coin.</p><p>À ton tour, tire sur une case de la grille d\'un adversaire : 🌊 raté, 💥 touché, 🔥 coulé.</p><p>Le dernier joueur qui a encore un bateau gagne. À 3–4 joueurs, choisis ta cible avec les onglets.</p><p>Sur un seul téléphone, on se passe l\'appareil à chaque tour sans regarder !</p>',
     init(players, o) {
       const np = players.length, n = np <= 2 ? 10 : 8;
       const fleet = n === 10 ? [5, 4, 3, 3, 2] : [4, 3, 3, 2];
@@ -375,7 +404,8 @@
         const L = s.lastShot, txt = { miss: '🌊 Raté !', hit: '💥 Touché !', sunk: '🔥 ' + (L.ship || '') + ' coulé !', dead: '☠️ Flotte de ' + U.esc(s.players[L.target].name) + ' détruite !' }[L.res];
         return '<b style="color:' + s.players[L.by].color + '">' + U.esc(s.players[L.by].name) + '</b> → ' + U.esc(s.players[L.target].name) + ' ' + LET[(L.i / s.n) | 0] + (L.i % s.n + 1) + ' : <b>' + txt + '</b>';
       }
-      return turnStatus(s, v);
+      const many = s.players.length > 2 && me != null && s.turn === me && canPlay(s, v, me);
+      return turnStatus(s, v, many ? ' · choisis ta cible' : '');
     },
     render(root, s, v) { renderBN(root, s, v, this); },
   });

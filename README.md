@@ -33,7 +33,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🏗️ Tour infernale | 1–4 | oui | Façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris déplacées par demi-case, en vraie physique (les pièces glissent, la tour penche et peut s'écrouler). Course jusqu'à la ligne d'arrivée ou Survie avec des cœurs |
 | 📝 Petit bac | 1–4 | oui | Une lettre, 6 ou 8 catégories, bouton STOP, vérification à plusieurs (on peut refuser une réponse) ; tour par tour sur un seul téléphone. Mots connus dans `js/data/petitbac-fr.js` |
 | 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; dès que quelqu'un trouve (10 points, 5 pour le dessinateur), on passe à la manche suivante ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |
-| 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
+| 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour. À 3 ou 4 : toutes les mers à l'écran, chacune à la couleur de son capitaine ; on en touche une pour l'ouvrir et tirer |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
 | 🐹 Tape-taupe | 1–4 | oui | Combos, frénésie finale, 9 bêtes (pièges, bonus, attaques), grille partagée ou une chacun, 30–60 s, 3×3 ou 4×4 |

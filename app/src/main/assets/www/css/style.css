@@ -1985,3 +1985,29 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
   .mmd-board { --p: min(34px, calc((100cqh - 20px) / 5 - 7px), calc((50cqw - 90px) / var(--h) - 5px)); display: grid; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 2px 8px; }
 }
 @media (max-height: 680px) { .mmd-help { display: none; } }
+
+/* ---------- Bataille navale à 3 ou 4 : toutes les mers à l'écran ---------- */
+.bn-all { flex: 1 1 0 !important; min-height: 230px; width: 100%; container-type: size; display: grid; place-items: center; }
+.bn-seas { --w: min(calc((100cqw - 10px) / 2), calc((100cqh - 10px) / 2 - 24px), 420px); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: calc(var(--w) * 2 + 10px); }
+.bn-sea { position: relative; box-sizing: border-box; width: var(--w); padding: 0 5px 5px; border-radius: 15px; background: var(--pc); box-shadow: 0 5px 12px #0005; }
+.bn-sh { height: 29px; display: flex; align-items: center; gap: 5px; padding: 0 3px; color: #fff; text-shadow: 0 1px 2px #0009; } .bn-sh span { font-size: 18px; } .bn-sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bn-sh em, .bn-bh em { font-style: normal; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.bn-sea .bn-grid.mini { width: 100%; grid-template-columns: 0 repeat(var(--m), minmax(0, 1fr)); grid-template-rows: 0 repeat(var(--m), minmax(0, 1fr)); gap: 1px; padding: 3px; border-radius: 10px; box-sizing: border-box; box-shadow: none; } .bn-grid.mini .bn-lab { display: none; } .bn-grid.mini .bn-c { border-radius: 2px; } .bn-grid.mini .bn-ship { padding: 0; } .bn-grid.mini .bn-ship svg { inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); }
+.bn-sea .bn-grid, .bn-big .bn-grid { background: color-mix(in srgb, var(--pc) 28%, #07101f); } .bn-sea .bn-c, .bn-big .bn-c { background: color-mix(in srgb, var(--pc) 58%, #0a1a30); } .bn-big .bn-lab { color: #ffffffd0; }
+.bn-big .bn-grid.aim .bn-c:not(:disabled) { background: color-mix(in srgb, var(--pc) 80%, #0a1a30); } .bn-big .bn-grid.aim .bn-c:not(:disabled):active { background: #fff; }
+.bn-sea.mine { background: #ffffff24; outline: 2px dashed #ffffff70; outline-offset: -2px; }
+.bn-sea.dead { filter: grayscale(.8) brightness(.6); }
+.bn-sea.can { animation: bncan 1.3s ease-in-out infinite; } @keyframes bncan { 50% { box-shadow: 0 0 0 4px #fff, 0 5px 16px #0007; } }
+.bn-sea.hot { box-shadow: 0 0 0 4px #ffe27a, 0 0 22px #ffe27a; z-index: 1; }
+.bn-open { position: absolute; inset: 0; background: none; border-radius: 15px; z-index: 7; }
+.bn-big { width: min(96vw, 54vh, 500px); box-sizing: border-box; padding: 0 7px 7px; border-radius: 20px; background: var(--pc); box-shadow: 0 8px 22px #0006; animation: popin .2s; } .bn-big .bn-grid { width: 100%; box-sizing: border-box; box-shadow: none; }
+.bn-bh { height: 54px; display: flex; align-items: center; gap: 8px; color: #fff; text-shadow: 0 1px 3px #000a; } .bn-bh span { font-size: 27px; } .bn-bh b { flex: 1; min-width: 0; font-size: 20px; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bn-bh em { font-size: 15px; padding-right: 6px; }
+.bn-back { width: 44px; height: 42px; padding: 0 0 5px; border-radius: 12px; background: #0005; color: #fff; font-size: 32px; line-height: 1; }
+.bn-big + .bn-fleet2 { margin-top: 8px; }
+@container (min-aspect-ratio: 13/10) { .bn-seas { --w: min(calc((100cqw - 10px * (var(--k) - 1)) / var(--k)), calc(100cqh - 34px)); width: auto; flex-wrap: nowrap; } }
+
+.bn-sunk-banner b { white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .bn-all { min-height: 0; } .bn-seas { gap: 8px; } .g-bataille .bn-recap { display: none; }
+  .bn-big { display: flex; width: auto; height: calc(100vh - 200px); padding: 6px; gap: 6px; } .bn-big .bn-grid { width: auto; height: 100%; aspect-ratio: 1; } .bn-big + .bn-fleet2 { display: none; }
+  .bn-bh { flex-direction: column; justify-content: center; width: 120px; height: auto; gap: 3px; text-align: center; } .bn-bh b { flex: none; max-width: 100%; font-size: 15px; white-space: normal; } .bn-bh em { padding: 0; }
+}
