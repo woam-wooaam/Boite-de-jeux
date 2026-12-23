@@ -70,7 +70,9 @@
       if (s.solo) s.mode = 'auto';
       // à plusieurs : autant de manches pour chacun (on arrondit au multiple du nombre de joueurs)
       else s.rounds = Math.ceil(s.rounds / players.length) * players.length;
+      if (o.one) s.rounds = 1;            // un seul mot, pour La Course aux étoiles
       startRound(s);
+      if (o.one) s.turn = U.rnd(players.length);
       return s;
     },
     waiting: s => s.phase === 'choose' ? [s.chooser] : s.phase === 'guess' ? [s.turn] : [],

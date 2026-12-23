@@ -213,7 +213,7 @@
       '<p>🏖️ <b>Sable</b> : la balle freine fort. 💧 <b>Eau</b> : +1 coup et retour à l\'endroit du tir. ❄️ <b>Glace</b> : ça glisse ! ➜ <b>Pentes</b> : la balle est entraînée dans le sens des flèches. 🔴 <b>Bumpers</b> : ils renvoient la balle plus fort. 🪵 Certains obstacles <b>bougent</b> : choisis le bon moment.</p>' +
       '<p>Parcours : 🌳 Jardin (facile), 🏖️ Plage (moyen), 🏰 Château (difficile), ou les 18 trous d\'affilée.</p>',
     init(players, o, now) {
-      const ids = holesOf(o.course || 'j').map(h => h.id);
+      const all = holesOf(o.course || 'j').map(h => h.id), ids = o.one ? [U.choice(all)] : all;   // one : un seul trou, pour La Course aux étoiles
       const s = { players, ids, h: 0, strokes: players.map(() => []), lvl: o.lvl || '2', over: false, solo: players.length === 1, t0: now, bumpN: 0 };
       startHole(s);
       return s;

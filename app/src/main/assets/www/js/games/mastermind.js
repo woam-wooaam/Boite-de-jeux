@@ -87,10 +87,10 @@
       const my = me >= 0 && canPlay(s, v, me) && s.turn === me;
       // les autres joueurs
       if (s.players.length > 1) root.append(U.h('div.cl-opps', null, s.players.map((p, i) => i === me ? null :
-        U.h('div.cl-opp' + (i === s.turn ? '.cur' : ''), { style: { '--pc': p.color } }, U.h('span', null, p.avatar), U.h('b', null, s.guesses[i].length + ' essai(s)'),
+        U.h('div.cl-opp' + (i === s.turn ? '.cur' : ''), { style: { '--pc': p.color } }, U.h('span', null, p.avatar), U.h('b', null, s.guesses[i].length + '/' + MAX),
           s.guesses[i].length ? U.h('span.mm-best', null, '🟢 ' + Math.max(...s.guesses[i].map(x => x.b))) : null))));
       if (me < 0) return;
-      const board = U.h('div.mmd-board');
+      const board = U.h('div.mmd-board', { style: { '--h': L.holes } });
       const rows = s.guesses[me];
       for (let r = 0; r < MAX; r++) {
         const row = rows[r];
@@ -109,18 +109,19 @@
         line.append(fb);
         board.append(line);
       }
-      root.append(board);
+      const side = U.h('div.mmd-side');
+      root.append(U.h('div.mmd-zone', null, board), side);
       if (my) {
         const cur = root._cur;
         const full = U.range(L.holes).every(k => cur[k] != null);
-        const pal = U.h('div.mmd-pal', null, U.range(L.colors).map(c => U.h('button', {
+        const pal = U.h('div.mmd-pal', { style: { '--k': L.colors } }, U.range(L.colors).map(c => U.h('button', {
           disabled: !L.dup && cur.includes(c),
           onclick: () => { const k = U.range(L.holes).find(x => cur[x] == null); if (k == null) return; cur[k] = c; Sfx.play('tap'); this.render(root, s, v); },
         }, PEG[c])));
-        root.append(pal, U.h('div.row', null,
+        side.append(pal, U.h('div.row', null,
           U.h('button.btn.ghost', { onclick: () => { root._cur = []; this.render(root, s, v); } }, '↺ Effacer'),
           U.h('button.btn', { disabled: !full, onclick: () => { const g = cur.slice(0, L.holes); root._cur = []; v.send(me, { guess: g }); } }, '✅ Valider')));
-        root.append(U.h('p.mmd-help', null, U.h('span.mmd-key', null, U.h('i.bk')), ' bien placée  ', U.h('span.mmd-key', null, U.h('i.wh')), ' mal placée'));
+        side.append(U.h('p.mmd-help', null, U.h('span.mmd-key', null, U.h('i.bk')), ' bien placée  ', U.h('span.mmd-key', null, U.h('i.wh')), ' mal placée'));
       }
     },
   });

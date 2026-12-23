@@ -30,9 +30,9 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
 | 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 1 000 questions (années, distances, records, départements, calcul…), faciles ou difficiles |
 | 🟥 Mot mystère | 1–4 | oui | Façon Motus : 5, 6 ou 7 lettres en 6 essais (rouge = bien placée, jaune = mal placée) ; mode Course (chacun sa grille) ou Chacun son tour (même grille). Mots dans `js/data/motmystere-fr.js` |
-| 🏗️ Tour infernale | 1–4 | oui | Façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris, en vraie physique (les pièces glissent, la tour penche et peut s'écrouler). Course jusqu'à la ligne d'arrivée ou Survie avec des cœurs |
+| 🏗️ Tour infernale | 1–4 | oui | Façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris déplacées par demi-case, en vraie physique (les pièces glissent, la tour penche et peut s'écrouler). Course jusqu'à la ligne d'arrivée ou Survie avec des cœurs |
 | 📝 Petit bac | 1–4 | oui | Une lettre, 6 ou 8 catégories, bouton STOP, vérification à plusieurs (on peut refuser une réponse) ; tour par tour sur un seul téléphone. Mots connus dans `js/data/petitbac-fr.js` |
-| 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |
+| 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; dès que quelqu'un trouve (10 points, 5 pour le dessinateur), on passe à la manche suivante ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |
 | 🚢 Bataille navale | 2–4 | oui | Sur un seul téléphone, on se passe l'appareil à chaque tour |
 | 👀 Dobble | 1–4 | oui | Seul : contre la montre. À plusieurs sur un téléphone : une zone par joueur |
 | ⚡ Réflexe buzzer | 1–4 | oui | Taper dès que le signal passe au vert, avec pièges. Seul : temps de réaction |
@@ -96,7 +96,7 @@ De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si o
 
 Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage se fait parmi les jeux choisis : un jeu choisi par deux joueurs a deux fois plus de poids. S'il y en a moins que de tours, ils passent tous une fois avant d'être tirés à nouveau. Sans aucun choix, tous les jeux sont en lice ; en salon, la partie démarre au bout de 90 secondes.
 
-À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 12 (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Memory, Tir à la corde), sans répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
+À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 25, rangés en trois familles : Action (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Memory, Tir à la corde, Tour infernale, Mini-golf, et Air hockey à 2), Méninges (Le Grand Quiz, T'exagères !, Pendu, Mot mystère, Chasse aux mots) et Plateau et cartes (Morpion jusqu'à 3, Puissance 4, Points et carrés, Trios, et Pointillo à partir de 3). Mot mystère, Chasse aux mots et Trios ont des informations cachées : ils ne sont pas proposés à plusieurs sur un seul téléphone. Pas de répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
 

@@ -246,16 +246,19 @@
   function voteBox(root, s, v, ov, again) {
     const mine = v.me.filter(i => !s.players[i].bot), me = mine.find(i => !s.vok[i]), my = me == null ? [] : s.votes[me], last = mine[mine.length - 1];
     const n = A.POOL().filter(id => A.weight(s, id)).length, wait = s.players.filter((p, i) => !p.bot && !s.vok[i]);
-    const tiles = A.POOL().filter(id => A.fits(s, id)).map(id => {
+    const pool = A.POOL().filter(id => A.fits(s, id)), tile = id => {
       const who = s.players.filter((p, i) => s.votes[i].includes(id)), on = my.includes(id);
       return U.h('button.av-vt' + (on ? '.on' : '') + (who.length ? '.any' : ''), { type: 'button', disabled: me == null, 'aria-pressed': String(on), style: { '--gc': GAMES[id].color, '--pc': me == null ? '#ffcc26' : s.players[me].color }, onclick: () => root._v.send(me, { vote: id }) },
         U.h('span', null, GAMES[id].emoji), U.h('small', null, GAMES[id].name), U.h('i.av-vw', null, who.map(p => U.h('em', { style: { '--pc': p.color } }, p.avatar))));
-    });
+    };
     const clock = U.h('span'), tick = () => { if (!clock.isConnected && root._vt) return clearInterval(root._vt); const l = Math.max(0, Math.ceil((s.until - v.now()) / 1000)); clock.textContent = s.until && l <= 30 ? ' · ⏱️ ' + l + ' s' : ''; };
     ov.append(U.h('div.av-box.av-vote' + (again ? '.still' : ''), null,
       U.h('h2', null, me != null && mine.length > 1 ? s.players[me].avatar + ' À ' + s.players[me].name + ' de choisir' : '🎮 Vos mini-jeux'),
       U.h('p.av-how', null, 'Plus un jeu est choisi, plus il a de chances de sortir.'),
-      U.h('div.av-vg', null, tiles),
+      A.FAMS.map((f, k) => {
+        const ids = pool.filter(id => (A.MINI[id].fam || 0) === k), all = ids.every(id => my.includes(id)); if (!ids.length) return null;
+        return U.h('section.av-vf', null, U.h('div.av-vh', null, U.h('b', null, f), me != null ? U.h('button', { type: 'button', onclick: () => root._v.send(me, { fam: k }) }, all ? 'Aucun' : 'Tous') : null), U.h('div.av-vg', null, ids.map(tile)));
+      }),
       U.h('p.av-vn', null, (n ? n + (n > 1 ? ' jeux choisis' : ' jeu choisi') : 'Aucun choix : tous les jeux') + ' · ' + s.rounds + ' à jouer', clock),
       me != null ? U.h('button.btn.big', { onclick: () => root._v.send(me, { vok: 1 }) }, my.length ? (mine.length > 1 && me !== last ? 'Au suivant ›' : 'C\'est bon !') : 'Peu importe')
         : U.h('div', null, U.h('div.av-w8', null, wait.length ? '⏳ On attend ' + wait.map(p => p.name).join(', ') + '…' : 'C\'est parti !'), mine.length === 1 && wait.length ? U.h('button.av-back', { onclick: () => root._v.send(mine[0], { vok: 0 }) }, '‹ Changer mes choix') : null)));
@@ -306,7 +309,7 @@
     else if (s.phase === 'roulette') {
       const ids = A.chosen(s).includes(s.mini.id) ? A.chosen(s) : A.POOL(), tiles = ids.map(id => U.h('div.av-tile', { style: { '--gc': GAMES[id].color } }, U.h('span', null, GAMES[id].emoji)));
       const name = U.h('div.av-pick', null, '…');
-      ov.append(U.h('div.av-box', null, U.h('h2', null, '🎰 Mini-jeu !'), U.h('div.av-tiles', ids.length < 4 ? { style: { gridTemplateColumns: 'repeat(' + ids.length + ', 86px)', justifyContent: 'center' } } : null, tiles), name));
+      ov.append(U.h('div.av-box', null, U.h('h2', null, '🎰 Mini-jeu !'), U.h('div.av-tiles' + (ids.length > 12 ? '.many' : ''), ids.length < 4 ? { style: { gridTemplateColumns: 'repeat(' + ids.length + ', 86px)', justifyContent: 'center' } } : null, tiles), name));
       const n = ids.length, goal = ids.indexOf(s.mini.id), left = Math.max(600, s.until - v.now() - 900), hops = n * 2 + goal; let k = 0;
       const hop = () => {
         tiles.forEach((t, i) => t.classList.toggle('on', i === k % n)); name.textContent = GAMES[ids[k % n]].name; if (!v.demo) Sfx.play('flip');

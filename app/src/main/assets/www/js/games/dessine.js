@@ -114,13 +114,14 @@
     return true;
   }
 
+  const DRAWER = 5;     // points du dessinateur quand son mot est trouvé
   function addFound(s, p, now) {
-    const pts = [10, 8, 6, 5][s.found.length] || 5;
+    const pts = 10;
     s.found.push({ p, pts });
-    s.total[p] += pts; s.total[s.drawer] += 3;
+    s.total[p] += pts; s.total[s.drawer] += DRAWER;
     s.chat.push({ p, ok: 1 });
     fx(s, 'good');
-    if (guessers(s).every(g => s.found.some(f => f.p === g))) s.endAt = Math.min(s.endAt, now + 1500);
+    s.endAt = Math.min(s.endAt, now + 700);       // trouvé : la manche s'arrête, on passe à la suite
   }
 
   function endTurn(s, now) { s.phase = 'reveal'; s.revealEnd = now + REVEAL_MS; s.botPlan = null; fx(s, s.found.length ? 'crown' : 'lose'); }
@@ -134,7 +135,7 @@
       { key: 'words', label: 'Mots', choices: [['facile', 'Faciles'], ['tous', 'Tous']], def: 'facile' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Myopes'], ['2', 'Futés'], ['3', 'Devins']], def: '2' },
     ],
-    rules: '<p>Chacun son tour, un joueur <b>choisit un mot parmi 3</b> et le <b>dessine</b>. Les autres tapent leurs propositions : le premier qui trouve gagne <b>10 points</b>, puis 8, 6, 5. Le dessinateur gagne <b>3 points</b> par joueur qui trouve.</p>' +
+    rules: '<p>Chacun son tour, un joueur <b>choisit un mot parmi 3</b> et le <b>dessine</b>. Les autres tapent leurs propositions : le premier qui trouve gagne <b>10 points</b>, le dessinateur en gagne <b>5</b>, et on passe tout de suite à la manche suivante.</p>' +
       '<p>Interdit d\'écrire des lettres ou des chiffres sur le dessin ! Au fil du temps, des lettres du mot apparaissent pour aider.</p>' +
       '<p>Sur un seul téléphone : le dessinateur garde le mot secret (maintiens le bouton 👁 pour le revoir), les autres crient leurs réponses et le dessinateur touche le nom de celui qui a trouvé.</p>' +
       '<p>Les robots dessinent à leur façon et devinent… comme ils peuvent !</p>',
@@ -184,11 +185,11 @@
       if (a.award != null) {
         // un seul téléphone : le dessinateur désigne qui a trouvé (réponse dite à voix haute)
         const q = +a.award;
-        if (!s.local || q === s.drawer || !s.players[q] || s.found.some(f => f.p === q) || now < s.startAt) return false;
+        if (!s.local || q === s.drawer || !s.players[q] || s.found.length || now < s.startAt) return false;
         addFound(s, q, now); return true;
       }
       if (a.guess != null) {
-        if (p === s.drawer || s.found.some(f => f.p === p) || now < s.startAt) return false;
+        if (p === s.drawer || s.found.length || now < s.startAt) return false;
         const g = String(a.guess).slice(0, 40).trim(); if (!g) return false;
         const n = norm(g), w = norm(s.word);
         if (n === w || sing(n) === sing(w)) addFound(s, p, now);
@@ -233,7 +234,7 @@
         }
         // robots qui devinent
         if (s.botPlan) for (const b of s.botPlan) {
-          if (s.found.some(f => f.p === b.p)) continue;
+          if (s.found.length) break;
           if (now >= b.findAt) { addFound(s, b.p, now); ch = true; continue; }
           if (b.wrong.length && now >= b.wrong[0]) {
             b.wrong.shift();
@@ -291,7 +292,7 @@
   function renderReveal(root, s) {
     root.innerHTML = '';
     root.append(U.h('div.dd-reveal', null, U.h('div.dd-re', null, s.emoji), U.h('div.dd-rw', null, s.word),
-      U.h('div.dd-rf', null, s.found.length ? s.found.map(f => s.players[f.p].avatar + ' +' + f.pts).join('   ') + '   ·   ✏️ ' + s.players[s.drawer].avatar + ' +' + 3 * s.found.length : 'Personne n\'a trouvé 😅')));
+      U.h('div.dd-rf', null, s.found.length ? s.found.map(f => s.players[f.p].avatar + ' +' + f.pts).join('   ') + '   ·   ✏️ ' + s.players[s.drawer].avatar + ' +' + DRAWER : 'Personne n\'a trouvé 😅')));
     if (s.strokes.length) { const cv = U.h('canvas.dd-cv.small', { width: 500, height: 500 }); root.append(U.h('div.dd-board.small', null, cv)); drawAll(cv, s, 0.5); }
   }
 

@@ -38,7 +38,7 @@
     } else {
       s.grids = s.players.map(() => []); s.done = s.players.map(() => 0);   // 0 = en cours, n = trouvé en n essais, -1 = raté
       s.cur = 0;
-      s.startAt = s.relay ? null : now + 1500; s.endAt = s.relay ? null : s.startAt + ROUND_MS;
+      s.startAt = s.relay ? null : now + 1500; s.endAt = s.relay ? null : s.startAt + (s.ms || ROUND_MS);
       s.botNext = s.players.map(p => p.bot ? now + 1500 + delay(s) : 0);
     }
   }
@@ -140,7 +140,7 @@
       const s = {
         players, mode: o.mode === 'tour' ? 'tour' : 'course', lenOpt: o.len || '6', first: o.first !== '0', rounds: +o.rounds || 5, lvl: o.lvl || '2',
         diff: ['dur', 'facile', 'tous'].includes(o.diff) ? o.diff : 'dur',
-        relay: o.mode !== 'tour' && !!o.$local && humans > 1, round: 0, used: [], total: players.map(() => 0), over: false,
+        relay: o.mode !== 'tour' && !!o.$local && humans > 1, ms: +o.ms || 0, round: 0, used: [], total: players.map(() => 0), over: false,
       };
       newRound(s, now);
       return s;

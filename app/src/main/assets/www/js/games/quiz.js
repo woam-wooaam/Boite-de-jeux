@@ -72,7 +72,7 @@
       const best = Math.max(...s.scores);
       let w = s.players.map((_, i) => i).filter(i => s.scores[i] === best);
       if (w.length > 1) { const t = Math.min(...w.map(i => s.time[i])); w = w.filter(i => s.time[i] === t); }
-      if (n === 1) { s.winners = [0]; s.msg = '<b>' + s.scores[0] + ' / ' + NQ + '</b> bonnes réponses'; }
+      if (n === 1) { s.winners = [0]; s.msg = '<b>' + s.scores[0] + ' / ' + s.nq + '</b> bonnes réponses'; }
       else if (w.length > 1) s.draw = true; else s.winners = w;
     } else {
       const alive = s.players.map((_, i) => i).filter(i => s.alive[i]);
@@ -98,9 +98,10 @@
       '<p><b>Mort subite</b> : sous les mauvaises cases, <b>la trappe s\'ouvre</b> et le personnage tombe ! Le dernier debout gagne. Si tout le monde se trompe, personne ne tombe.</p>',
     init(players, o, now) {
       const mode = o.mode === 'mort' ? 'mort' : 'pts';
+      const qs = pickQuestions(o.qs || 'mix', mode === 'pts' ? +o.nq || NQ : MAXQ);
       return {
         players, mode, lvl: o.lvl || '2', qlevel: o.qs || 'mix',
-        qs: pickQuestions(o.qs || 'mix', mode === 'pts' ? NQ : MAXQ), qi: 0,
+        qs, qi: 0, nq: Math.min(+o.nq || NQ, qs.length),
         phase: 'intro', end: now + INTRO, qStart: now, pos: players.map(() => -1), pickAt: players.map(() => 0),
         alive: players.map(() => true), scores: players.map(() => 0), right: players.map(() => 0), time: players.map(() => 0),
         fell: [], rv: 0, solo: players.length === 1, over: false, cd: 3,
@@ -138,7 +139,7 @@
       }
       if (s.phase === 'reveal' && now >= s.end) {
         const alive = s.players.map((_, i) => i).filter(i => s.alive[i]);
-        const last = s.mode === 'pts' ? s.qi + 1 >= NQ : (s.solo ? !alive.length : alive.length <= 1) || s.qi + 1 >= s.qs.length;
+        const last = s.mode === 'pts' ? s.qi + 1 >= s.nq : (s.solo ? !alive.length : alive.length <= 1) || s.qi + 1 >= s.qs.length;
         if (last) { finish(s); return true; }
         s.qi++; startQuestion(s, now);
         return true;
@@ -148,7 +149,7 @@
     status(s) {
       if (s.over) return '';
       if (s.phase === 'intro') return '🎤 Le Grand Quiz commence dans <b>' + s.cd + '</b>…';
-      const n = s.mode === 'pts' ? ' / ' + NQ : '';
+      const n = s.mode === 'pts' ? ' / ' + s.nq : '';
       if (s.phase === 'reveal') return 'Question ' + (s.qi + 1) + n + ' · ' + (s.mode === 'mort' ? (s.saved ? '😮 Tout le monde s\'est trompé : personne ne tombe !' : s.fell.length ? '💥 ' + s.fell.length + ' à la trappe !' : '👏 Tout le monde reste !') : '✔ Réponse');
       return 'Question <b>' + (s.qi + 1) + n + '</b>' + (s.mode === 'mort' ? ' · 💀 mort subite' : '');
     },
@@ -213,7 +214,7 @@
         U.h('div.qz-sub', null, humans.length === 1 ? 'Touche une case du plateau pour y envoyer ton personnage' : 'Chacun touche A, B, C ou D'));
       scr.append(U.h('div.qz-frame', null, inner)); return;
     }
-    const n = s.mode === 'pts' ? ' / ' + NQ : '';
+    const n = s.mode === 'pts' ? ' / ' + s.nq : '';
     root._clock = U.h('span.qz-time');
     inner.append(
       U.h('div.qz-top', null, U.h('span.qz-num', null, 'Question ' + (s.qi + 1) + n), U.h('span.qz-cat', null, Q.cat), root._clock),

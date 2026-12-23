@@ -25,10 +25,11 @@
   const KINDS = Object.keys(SHAPES);
   const COLS = Array.from({ length: 10 }, (_, i) => -2.25 + i * 0.5);   // demi-colonnes au-dessus du socle
   const R3 = v => Math.round(v * 1000) / 1000;
-  // décale x pour que les cases de la pièce tombent pile sur les colonnes du socle (déplacements d'une case entière)
-  function snapX(kind, ang, x) {
+  const NUDGE = 0.5;      // un appui sur ◀ ou ▶ : une demi-case
+  // décale x pour que les cases de la pièce tombent pile sur les colonnes du socle, ou sur les demi-colonnes (pas = 0.5)
+  function snapX(kind, ang, x, pas = 1) {
     const c = SHAPES[kind][0], wx = x + c[0] * Math.cos(ang) - c[1] * Math.sin(ang);
-    return R3(x - (wx - Math.round(wx)));
+    return R3(x - (wx - Math.round(wx / pas) * pas));
   }
   const rotCells = (kind, rot) => SHAPES[kind].map(([x, y]) => { for (let k = 0; k < rot; k++) [x, y] = [-y, x]; return [x, y]; });
 
@@ -151,8 +152,8 @@
   }
   function doRotate(s, p) {
     const T = worldsOf(s)[p], A = T.active; if (!A) return false;
-    const q = A.body.getPosition(), na = A.body.getAngle() + Math.PI / 2, x0 = snapX(A.kind, na, q.x);
-    for (const dx of [0, 1, -1]) {
+    const q = A.body.getPosition(), na = A.body.getAngle() + Math.PI / 2, x0 = snapX(A.kind, na, q.x, NUDGE);
+    for (const dx of [0, 0.5, -0.5, 1, -1]) {
       if (overlaps(T, A.kind, x0 + dx, q.y, na, A.body, 0.46, 0.46)) continue;
       A.body.setTransform(PL().Vec2(x0 + dx, q.y), na); A.body.setAwake(true);
       A.rot = (A.rot + 1) % 4; s.tw[p].rot = A.rot;
@@ -257,7 +258,7 @@
     const g = pl.pick;
     if (A.rot !== g.rot) { if (!doRotate(s, p)) g.rot = A.rot; return; }
     const x = A.body.getPosition().x;
-    if (Math.abs(x - g.x) > 0.2) { if (!doMove(s, p, g.x > x ? 1 : -1)) g.x = x; return; }
+    if (Math.abs(x - g.x) > 0.2) { if (!doMove(s, p, (g.x > x ? 1 : -1) * (Math.abs(x - g.x) < 0.75 ? NUDGE : 1))) g.x = x; return; }
     if (s.lvl === '3' || (s.lvl === '2' && now - t.spawnAt > 1600)) t.fast = true;
   }
 
@@ -274,7 +275,7 @@
       { key: 'lives', label: 'Cœurs', choices: [['1', '1'], ['3', '3'], ['5', '5']], def: '3', when: ['mode', 'survie'] },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Maladroits'], ['2', 'Habiles'], ['3', 'Architectes']], def: '2' },
     ],
-    rules: '<p>Des pièces de Tetris descendent au-dessus de <b>ta tour</b>. Déplace-les case par case avec <b>◀ ▶</b> (même collées contre une autre pièce), tourne-les avec <b>⟳</b> et garde <b>⬇</b> appuyé pour les lancer : elles tombent très vite et frappent la tour d\'un coup sec. Au clavier : flèches et espace.</p>' +
+    rules: '<p>Des pièces de Tetris descendent au-dessus de <b>ta tour</b>. Déplace-les par <b>demi-case</b> avec <b>◀ ▶</b>, ou garde le bouton appuyé pour aller vite (même collées contre une autre pièce), tourne-les avec <b>⟳</b> et garde <b>⬇</b> appuyé pour les lancer : elles tombent très vite et frappent la tour d\'un coup sec. Au clavier : flèches et espace.</p>' +
       '<p>C\'est de la <b>vraie physique</b> : une pièce posée de travers glisse ou bascule, la tour penche… et peut s\'écrouler. Pose les pièces bien à plat et garde le poids au milieu du socle !</p>' +
       '<p><b>Course</b> : le premier dont la tour reste au-dessus de la ligne 🏁 pendant 2 secondes gagne.<br>' +
       '<b>Survie</b> : chaque pièce qui tombe de ta tour coûte un cœur, et les pièces descendent de plus en plus vite. Le dernier en jeu gagne ; en solo, pose le plus de pièces possible.</p>' +
@@ -295,7 +296,7 @@
     noTurnCue: () => true,
     act(s, p, a, now) {
       if (s.over || !a || s.noPhys || !s.tw[p] || s.tw[p].out || now < s.startAt || !worldsOf(s)) return false;
-      if (a.mv) doMove(s, p, a.mv > 0 ? 1 : -1);
+      if (a.mv) doMove(s, p, a.mv > 0 ? NUDGE : -NUDGE);
       else if (a.rot) doRotate(s, p);
       else if (a.fast != null) s.tw[p].fast = !!a.fast;
       return false;   // la boucle de jeu renvoie l'état 20 fois par seconde
@@ -399,7 +400,7 @@
           e.preventDefault(); stop();
           if (a === 'fast') { el._on = true; root._v.send(p, { fast: true }); return; }
           root._v.send(p, a);
-          if (a.mv) el._d = setTimeout(() => { el._r = setInterval(() => root._v.send(p, a), 70); }, 190);
+          if (a.mv) el._d = setTimeout(() => { el._r = setInterval(() => root._v.send(p, a), 45); }, 190);
         });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, stop));
         el.addEventListener('contextmenu', e => e.preventDefault());

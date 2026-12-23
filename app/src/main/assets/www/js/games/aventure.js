@@ -142,6 +142,7 @@
      o : réglages courts · how : la règle en une phrase · v(s, i) : plus c'est grand, mieux le joueur est classé.
      Les gagnants désignés par le jeu passent toujours devant. */
   const ALIVE = 1e15;
+  /* fam : famille à l'écran de vote · turn : on tire au sort qui commence · net : chacun son écran (jeu à infos cachées) · min, max : nombre de joueurs pour qu'il y ait un gagnant dans le temps */
   const MINI = {
     buzzer: { o: { target: '3' }, how: 'Quand le buzzer devient vert ⚡, tape le plus vite possible !', v: (s, i) => s.scores[i] },
     taupe: { o: { dur: '30' }, how: 'Tape les taupes dès qu\'elles sortent, évite les pièges !', v: (s, i) => s.scores[i] },
@@ -155,12 +156,26 @@
     brique: { o: { goal: '1' }, cap: 63000, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
+    hockey: { o: { target: '2' }, how: 'Le premier à 2 buts gagne !', v: (s, i) => s.scores[i] },
+    tourinf: { o: { goal: '8' }, cap: 100000, how: 'Empile les pièces : la première tour à la ligne d\'arrivée gagne !', v: (s, i) => s.tw[i].h },
+    golf: { o: { course: 'j', one: 1 }, cap: 120000, how: 'Un seul trou : mets la balle dedans en moins de coups que les autres !', v: (s, i) => -s.strokes[i][0] - (s.balls[i].in ? 0 : 50) },
+    quiz: { fam: 1, o: { nq: 4 }, how: '4 questions : va sur la case de la bonne réponse !', v: (s, i) => s.scores[i] },
+    exagere: { fam: 1, o: { qs: 'facile', rounds: '3' }, cap: 120000, how: 'Annonce plus haut que le joueur d\'avant, ou crie « T\'exagères ! »', v: (s, i) => -s.ducks[i] },
+    pendu: { fam: 1, o: { one: 1, len: 'court' }, cap: 105000, how: 'Un seul mot : trouve les lettres, garde la main tant que tu as bon !', v: (s, i) => s.scores[i] },
+    motmystere: { fam: 1, net: 1, o: { diff: 'facile', len: '5', rounds: '1', ms: 90000 }, cap: 100000, how: 'Trouve le mot de 5 lettres en moins d\'essais que les autres !', v: (s, i) => s.total[i] * 100 + (s.done[i] > 0 ? 20 - s.done[i] : 0) },
+    mots: { fam: 1, net: 1, o: { dur: '60', cancel: '0' }, cap: 100000, how: 'Une minute : glisse le doigt sur les lettres pour former des mots !', v: (s, i) => s.scores[i] || s.found[i].length },
+    morpion: { fam: 2, turn: 1, max: 3, o: { size: 'big', lvl: '1' }, cap: 100000, how: 'Aligne tes symboles avant les autres !', v: () => 0 },
+    puissance4: { fam: 2, turn: 1, o: { lvl: '1' }, cap: 120000, how: 'Aligne 4 jetons avant les autres !', v: () => 0 },
+    pointillo: { fam: 2, min: 3, o: { target: '1' }, cap: 100000, how: 'Pose tes cartes et aligne ta couleur en premier !', v: (s, i) => s.wins[i] },
+    points: { fam: 2, turn: 1, o: { size: '3' }, cap: 105000, how: 'Trace des traits et ferme le plus de carrés !', v: (s, i) => s.scores[i] },
+    trios: { fam: 2, net: 1, turn: 1, o: { win: '1' }, cap: 105000, how: 'Retrouve 3 cartes pareilles : le premier trio gagne !', v: (s, i) => s.trios[i].length },
   };
   const GAIN = [10, 6, 3, 1];
   const POOL = () => Object.keys(MINI).filter(id => GAMES[id]);
   /* Choix des mini-jeux : avant la partie, chacun coche ceux qui lui plaisent (les robots ne votent pas). Personne n'a rien coché : tous les jeux. */
   const VOTE = 90000;
-  const fits = (s, id) => { const g = GAMES[id].seats; return s.players.length >= g.min && s.players.length <= g.max; };
+  const FAMS = ['⚡ Action', '🧠 Méninges', '♟️ Plateau et cartes'];
+  const fits = (s, id) => { const g = GAMES[id].seats, R = MINI[id], n = s.players.length; if (n < (R.min || 0) || n > (R.max || 9)) return false; if (R.net && !s.net && s.players.filter(p => !p.bot).length > 1) return false; return s.players.length >= g.min && s.players.length <= g.max; };
   const weight = (s, id) => (s.votes || []).filter(l => l.includes(id)).length;
   const chosen = s => { const all = POOL().filter(id => fits(s, id)), l = all.filter(id => weight(s, id)); return l.length ? l : all; };
   /* Tirage pour les tours qui restent, sans remise : un jeu choisi par deux joueurs a deux fois plus de poids.
@@ -183,12 +198,15 @@
     s.mini = { id: s.bag.shift(), s: null, ready: s.players.map(p => !!p.bot) }; s.lastMini = s.mini.id;
     go(s, 'roulette', now, SPIN);
   }
+  // questions et dictionnaire : chargés dès le début, pour que les mini-jeux démarrent sans attendre
+  function loadData() { ['loadQuiz', 'loadExagere', 'loadMots'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { } }); }
   function startMini(s, now) {
     const m = s.mini, g = GAMES[m.id];
     const R = ruleOf(m.id), o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, R.o); if (!s.net) o.$local = true;
     const who = m.map ? m.map.map(i => s.players[i]) : s.players;      // en duel : deux joueurs seulement
     const st = g.init(who.map(p => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: p.color })), o, now);
     st.players = st.players || JSON.parse(JSON.stringify(who)); st.fx = []; st.gameNo = (s.gameNo || 0) * 1000 + (s.mn = (s.mn || 0) + 1); st.now = now; st.seq = 1;
+    if (R.turn && st.turn != null) st.turn = U.rnd(st.players.length);
     m.s = st; m.cap = now + (R.cap || CAP); s.phase = 'mini'; s.until = 0; s.limit = 0;
   }
   // un pas du mini-jeu : ses règles, puis ses robots (même principe que Session)
@@ -365,6 +383,7 @@
       };
       moveStar(s);
       s.players = players;
+      loadData();
       s.votes = players.map(() => []); s.vok = players.map(p => !!p.bot);
       if (voted(s)) firstStar(s, now); else { s.show = -1; go(s, 'vote', now, s.net ? VOTE : 0); }
       return s;
@@ -374,6 +393,10 @@
       if (s.phase === 'vote') {
         const l = s.votes[p]; if (!l || s.players[p].bot) return false;
         if (a.vote) { if (s.vok[p] || !POOL().includes(a.vote) || !fits(s, a.vote)) return false; const k = l.indexOf(a.vote); if (k >= 0) l.splice(k, 1); else l.push(a.vote); fx(s, 'tap'); return true; }
+        if (a.fam != null) {      // toute une famille d'un coup : on coche tout, ou on décoche si tout l'était déjà
+          if (s.vok[p]) return false; const ids = POOL().filter(id => fits(s, id) && (MINI[id].fam || 0) === a.fam), all = ids.every(id => l.includes(id));
+          s.votes[p] = all ? l.filter(id => !ids.includes(id)) : l.concat(ids.filter(id => !l.includes(id))); fx(s, 'tap'); return true;
+        }
         if (a.vok != null) { if (s.vok[p] === !!a.vok) return false; s.vok[p] = !!a.vok; fx(s, 'tap'); if (voted(s)) firstStar(s, now); return true; }
         return false;
       }
@@ -488,10 +511,10 @@
     },
     // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
     saveKey(s) { return s.phase === 'roll' && !s.used && !s.over ? s.round + '.' + s.oi : null; },
-    restored(s, now) { s.until = 0; s.limit = s.net ? now + LIMIT + 5000 : 0; },
+    restored(s, now) { loadData(); s.until = 0; s.limit = s.net ? now + LIMIT + 5000 : 0; },
     // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { chosen, weight, fits, draw, N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
+  window.__AV = { FAMS, chosen, weight, fits, draw, N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
 })();

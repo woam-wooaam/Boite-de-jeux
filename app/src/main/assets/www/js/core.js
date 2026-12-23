@@ -383,16 +383,15 @@ class GameView {
     this.gateWho.innerHTML = ''; this.gateBtn.innerHTML = '';
     if (humans > 1) {
       // à plusieurs : la liste de tout le monde, prêt ou pas prêt, et un bouton « Prêt » pour chaque joueur de cet appareil
-      this.gateWho.append(U.h('div.gate-t', null, 'Qui est prêt ?'));
       s.players.forEach((p, i) => {
         const ok = s.ready[i] || p.bot, local = mine.includes(i);
         const btn = !local ? U.h('span.gate-st', null, ok ? '✓ Prêt' : '⏳ Pas prêt')
           : U.h('button.gate-rb' + (ok ? '.on' : ''), { onclick: () => { Sfx.play(ok ? 'tap' : 'good'); this.cfg.onAct(i, { $ready: ok ? 0 : 1 }); } }, ok ? '✓ Prêt' : 'Je suis prêt');
         this.gateWho.append(U.h('div.gate-row' + (ok ? '.ok' : '') + (local ? '.me' : ''), { style: { '--pc': p.color } },
-          U.h('span.gate-av', null, p.avatar), U.h('span.gate-nm', null, p.name + (p.bot ? ' 🤖' : '') + (local && !this.cfg.mono ? ' (moi)' : '')), btn));
+          U.h('span.gate-av', null, p.avatar), U.h('div.gate-in', null, U.h('span.gate-nm', null, p.name + (p.bot ? ' 🤖' : '') + (local && !this.cfg.mono ? ' (moi)' : '')), btn)));
       });
       const n = s.players.filter((p, i) => s.ready[i] || p.bot).length;
-      this.gateBtn.append(U.h('p.gate-wait', null, waiting.length ? (n + ' / ' + s.players.length + ' prêts · on attend ' + waiting.map(i => s.players[i].name).join(', ') + '…') : 'C\'est parti !'));
+      this.gateBtn.append(U.h('p.gate-wait', null, waiting.length ? (n + ' / ' + s.players.length + ' prêts') : 'C\'est parti !'));
     } else if (mine.length && !ready) {
       this.gateBtn.append(U.h('button.btn.big', { onclick: () => { Sfx.play('tap'); mine.forEach(i => this.cfg.onAct(i, { $ready: 1 })); } }, 'J\'ai compris ✓'));
     } else {
@@ -416,7 +415,7 @@ class GameView {
     box.append(U.h('div.gd-screen', null, inner), U.h('span.gd-tag', null, '▶ DÉMO'));
     const fit = () => {
       const cut = 46, bw = box.clientWidth || 300;
-      let bh = Math.round(land ? Math.min(window.innerHeight * 0.8, this.cfg.tv ? 900 : 360) : Math.min(window.innerHeight * 0.36, 320)), k = bh / (H - cut);
+      let bh = Math.round(land ? Math.min(window.innerHeight * 0.8, this.cfg.tv ? 900 : 360) : Math.min(window.innerHeight * (s0.players.filter(p => !p.bot).length > 1 ? 0.25 : 0.36), 320)), k = bh / (H - cut);
       if (W * k > bw) { k = bw / W; bh = Math.round((H - cut) * k); }
       box.style.height = bh + 'px';
       inner.style.transform = 'scale(' + k + ')';
