@@ -507,9 +507,26 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .cl-pick button { width: 130px; height: 90px; border-radius: 18px; font-weight: 900; font-size: 18px; color: #fff; text-shadow: 0 2px 0 #0005; box-shadow: 0 5px 0 #0005; }
 
 /* ---------- Petits chevaux ---------- */
-.ch-svg { width: 100%; height: auto; display: block; }
-.ch-horse.can { cursor: pointer; animation: pulse 1s infinite; }
-.ch-horse.can circle:first-child { stroke: #ffbe0b; stroke-width: 4; }
+.g-chevaux { gap: 12px; }
+.ch-wrap { width: min(96vw, calc(100vh - 308px), 640px); min-width: 260px; box-sizing: border-box; padding: 7px; border-radius: 24px; background: linear-gradient(135deg, #a56f3c, #7a4a26); box-shadow: inset 0 0 0 2px #d9a662, 0 12px 26px #0006; }
+.ch-svg { width: 100%; height: auto; display: block; border-radius: 17px; }
+.ch-horse { transition: transform .19s linear; } .ch-horse.fly { transition: transform .8s cubic-bezier(.4, -.3, .6, 1); }
+.ch-in { transform-box: fill-box; transform-origin: 50% 100%; }
+.ch-horse.fly .ch-in { animation: chspin .8s linear; } @keyframes chspin { to { transform: rotate(-720deg); } }
+.ch-in.ha { animation: chhop1 .19s ease-out; } .ch-in.hb { animation: chhop2 .19s ease-out; } @keyframes chhop1 { 50% { transform: translateY(-15px) rotate(-6deg); } } @keyframes chhop2 { 50% { transform: translateY(-15px) rotate(6deg); } }
+.ch-l1, .ch-l2 { transform-box: fill-box; transform-origin: 50% 0; } .ch-horse.run .ch-l1 { animation: chleg .19s ease-in-out infinite alternate; } .ch-horse.run .ch-l2 { animation: chleg .19s ease-in-out infinite alternate-reverse; } @keyframes chleg { from { transform: skewX(24deg); } to { transform: skewX(-24deg); } }
+.ch-horse.idle .ch-jk { display: none; } .ch-hit { display: none; }
+.ch-horse.can { cursor: pointer; } .ch-horse.can .ch-hit { display: inline; } .ch-horse.can .ch-in { animation: chcan .5s ease-in-out infinite alternate; } @keyframes chcan { to { transform: translateY(-11px); } }
+.ch-horse.can .ch-sh { fill: #ffd447; stroke: #fff; stroke-width: 4; rx: 30px; ry: 11px; }
+.ch-goal { animation: blink 1.2s infinite; }
+.ch-poof { animation: chpoof .75s ease-out forwards; } @keyframes chpoof { from { transform: scale(.3); } 60% { transform: scale(1.5); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.ch-star { animation: chstar .95s ease-out forwards; } @keyframes chstar { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+.ch-duck { animation: chduck 7s ease-in-out infinite; } @keyframes chduck { 50% { transform: translateX(-26px); } }
+.ch-bar { width: min(96vw, 440px); display: flex; justify-content: center; }
+.ch-dice { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; min-height: 74px; padding: 5px 20px; border-radius: 22px; color: #fff; font-size: 20px; font-weight: 900; background: color-mix(in srgb, var(--pc) 38%, #1b1240); box-shadow: inset 0 0 0 3px var(--pc); opacity: 1; }
+.ch-dice .dl { overflow: hidden; text-overflow: ellipsis; } .ch-dice .dv { font-size: 46px; line-height: 1; } .ch-dice .d3 { width: 50px; height: 50px; --dh: 25px; margin: 5px 6px; }
+.ch-dice.go { color: #3b2414; background: linear-gradient(#ffd53d, #ffb000); box-shadow: 0 6px 0 #c98a00; animation: pulse 1.1s infinite; }
+@media (orientation: landscape) and (max-height: 560px) { .g-chevaux { flex-direction: row; justify-content: center; } .g-chevaux::before, .g-chevaux::after { display: none; } .ch-wrap { width: calc(100vh - 190px); min-width: 180px; } .ch-bar { width: 210px; } .ch-dice { flex-direction: column; gap: 4px; font-size: 16px; text-align: center; } }
 
 /* ---------- Dames chinoises ---------- */
 .hm-wrap { width: min(96vw, 64vh, 600px); }
