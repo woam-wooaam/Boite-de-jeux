@@ -63,7 +63,7 @@
   function die(v, opts) {
     // même dé 3D que les autres jeux ; il roule seulement quand il vient d'être lancé
     const el = U.h('button.yz-die' + (opts.held ? '.held' : '') + (v ? '' : '.blank'), { disabled: !opts.click, onclick: opts.click, 'aria-label': v ? 'Dé ' + v + (opts.held ? ', gardé' : '') : 'Dé' });
-    el.append(makeDie(v || 1, !!(v && opts.anim)));
+    el.append(makeDie(v || 1));
     return el;
   }
 
@@ -132,12 +132,14 @@
       const anim = root._seq !== s.rollSeq; root._seq = s.rollSeq;
       const row = U.h('div.yz-dice');
       s.dice.forEach((d, i) => row.append(die(d, {
-        held: s.held[i] && s.rolls > 0, anim: anim && !(s.held[i] && s.rolls > 1),
+        held: s.held[i] && s.rolls > 0,
         click: my && s.rolls > 0 && s.rolls < 3 ? () => v.send(s.turn, { hold: i }) : null,
       })));
       const rollBtn = U.h('button.btn.yz-roll', { disabled: !my || s.rolls >= 3, onclick: () => v.send(s.turn, { roll: 1 }) },
         s.rolls === 0 ? '🎲 Lancer les dés' : s.rolls < 3 ? '🎲 Relancer (' + (3 - s.rolls) + ')' : 'Choisis une case ⬇️');
-      root.append(U.h('div.yz-felt', null, row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn));
+      const felt = U.h('div.yz-felt', null, row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn);
+      root.append(felt);
+      if (anim && s.rolls > 0) { const free = U.range(5).filter(i => !(s.held[i] && s.rolls > 1)); if (free.length) Dice.cup(felt, free.map(i => row.children[i]), free.map(i => s.dice[i])); }
 
       // une feuille à la fois, sur deux colonnes : tout tient sur l'écran. On peut toucher un joueur pour voir la sienne.
       if (root._turn !== s.turn || root._no !== s.gameNo) { root._turn = s.turn; root._no = s.gameNo; root._see = s.turn; }

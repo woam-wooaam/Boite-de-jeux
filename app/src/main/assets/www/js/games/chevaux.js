@@ -71,7 +71,7 @@
     id: 'chevaux', name: 'Petits chevaux', emoji: '🐴', color: '#8ac926',
     tag: 'La course en famille', seats: { min: 2, max: 4 },
     options: [{ key: 'need', label: 'Chevaux à ramener', choices: [['1', '1'], ['2', '2'], ['4', '4']], def: '2' }],
-    rules: '<p>Lance le dé 🎲. Il faut un <b>6</b> pour sortir un cheval de l\'écurie. Un 6 permet aussi de <b>rejouer</b>.</p><p>Fais le tour du plateau puis monte dans ton couloir de couleur jusqu\'au centre (il faut le <b>chiffre exact</b>).</p><p>Si tu t\'arrêtes sur un cheval adverse, il <b>retourne à son écurie</b> !</p><p>Le premier qui ramène le nombre de chevaux choisi au centre gagne.</p>',
+    rules: '<p>Touche le dé 🎲, ou <b>attrape-le et lance-le</b> vers le plateau. Il faut un <b>6</b> pour sortir un cheval de l\'écurie. Un 6 permet aussi de <b>rejouer</b>.</p><p>Fais le tour du plateau puis monte dans ton couloir de couleur jusqu\'au centre (il faut le <b>chiffre exact</b>).</p><p>Si tu t\'arrêtes sur un cheval adverse, il <b>retourne à son écurie</b> !</p><p>Le premier qui ramène le nombre de chevaux choisi au centre gagne.</p>',
     init(players, o) {
       const np = players.length;
       return { players, side: SEATS[np], horses: players.map(() => [-1, -1, -1, -1]), need: +o.need || 2, turn: 0, phase: 'roll', dice: 0, opts: [], steps: [], anim: null, nextAt: 0, pendingAt: 0, msg: '', over: false };
@@ -84,7 +84,7 @@
       if (s.phase === 'roll' && a.roll) {
         s.dice = 1 + U.rnd(6); fx(s, 'dice');
         s.rollNo = (s.rollNo || 0) + 1; s.msg = '';
-        s.phase = 'rolling'; s.rollEnd = now + 1000;      // le dé roule avant qu'on joue
+        s.phase = 'rolling'; s.fl = Dice.vec(a.v); s.rollEnd = now + 1450;      // le dé roule avant qu'on joue
         return true;
       }
       if ((s.phase === 'choose' || (s.phase === 'roll' && a.auto)) && a.h != null) {
@@ -181,11 +181,13 @@
         H.el.onclick = can ? () => v.send(s.turn, { h }) : null;
       });
       const myRoll = canPlay(s, v, s.turn) && s.phase === 'roll', pl = s.players[s.turn];
-      const r = s.phase === 'rolling', an = r && root._rolled !== s.rollNo; if (r) root._rolled = s.rollNo;
+      const r = s.phase === 'rolling';
+      Dice.board(root, root._wrap, { rolling: r, n: s.rollNo, face: s.dice, player: pl, v: s.fl });
       root._bar.innerHTML = '';
-      root._bar.append(U.h('button.ch-dice' + (myRoll ? '.go' : ''), { disabled: !myRoll, style: { '--pc': pl.color }, onclick: () => v.send(s.turn, { roll: 1 }) },
-        U.h('span.ch-die', null, s.dice ? makeDie(s.dice, an) : U.h('span.dv', null, '🎲')),
-        U.h('span.dl', null, myRoll ? 'Lance le dé !' : r ? 'Le dé roule…' : s.phase === 'choose' && canPlay(s, v, s.turn) ? 'Choisis un cheval' : 'Au tour de ' + pl.name)));
+      const btn = U.h('button.ch-dice' + (myRoll ? '.go' : ''), { disabled: !myRoll, style: { '--pc': pl.color }, onclick: () => v.send(s.turn, { roll: 1 }) },
+        U.h('span.ch-die' + (r ? '.off' : ''), null, makeDie(s.phase === 'roll' ? 1 : s.dice || 1, false, pl)),
+        U.h('span.dl', null, myRoll ? 'Lance le dé !' : r ? 'Le dé roule…' : s.phase === 'choose' && canPlay(s, v, s.turn) ? 'Choisis un cheval' : 'Au tour de ' + pl.name));
+      root._bar.append(Dice.grab(btn, a => v.send(s.turn, a)));
     },
   });
 
@@ -267,7 +269,7 @@
       g.innerHTML = '<ellipse class="ch-sh" rx="24" ry="7" fill="#0004"/><g class="ch-in"><g>' + horseSvg(p) + '</g></g><circle class="ch-hit" cy="-26" r="36" fill="transparent"/>';
       return { el: g, in: g.children[1], sz: g.children[1].firstChild, r: null, f: 1 };
     }));
-    root.append(U.h('div.ch-wrap', null, svg), root._bar = U.h('div.ch-bar'));
+    root.append(root._wrap = U.h('div.ch-wrap', null, svg), root._bar = U.h('div.ch-bar'));
   }
   function temp(root, html, ms) { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = html; root._fx.append(g); setTimeout(() => g.remove(), ms); }
   function poof(root, x, y) { temp(root, '<g class="ch-poof" style="transform-origin:' + x + 'px ' + y + 'px">' + Decor.emoji(x, y + 18, 58, '💥') + '</g>', 800); }

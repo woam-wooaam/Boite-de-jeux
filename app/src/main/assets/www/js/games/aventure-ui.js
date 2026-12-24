@@ -339,7 +339,7 @@
       if (root._three) { root._three.dispose(); root._three = null; }
       root._key = key; root.innerHTML = ''; root._map = false; root._pk = root._nk = root._dk = null;
       const view = use3d ? U.h('div.av-view') : U.h('canvas.av-view');
-      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.hidden'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null; root._bags = U.h('div.av-bags'); root._bk = null; root._sel = null;
+      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.dt-lay'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null; root._bags = U.h('div.av-bags'); root._bk = null; root._sel = null;
       const map = U.h('button.av-map', { 'aria-label': 'Voir toute l\'île', onclick: () => { root._map = !root._map; map.classList.toggle('on', root._map); Sfx.play('tap'); } }, '🗺️');
       const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d && !v.tv ? map : null, root._bags, root._pan, root._ov); root.append(stage);
       let three = null;
@@ -357,7 +357,7 @@
     if (nk !== root._nk) { root._nk = nk; root._note.className = 'av-note' + (showNote ? ' ' + s.note.k : ' hidden'); if (showNote) { root._note.innerHTML = ''; root._note.append(U.h('span.av-ic', null, s.note.ic), U.h('span', { html: s.note.t })); } }
     // dé, puis nombre de cases restantes
     const dk = s.phase === 'dice' ? s.rolls : '';
-    if (dk !== root._dk) { root._dk = dk; root._die.innerHTML = ''; root._die.classList.toggle('hidden', dk === ''); if (dk !== '') root._die.append(...s.dice.map(d => makeDie(d, true))); }
+    if (dk !== root._dk) { root._dk = dk; if (dk !== '') Dice.toss(root._die, s.dice, s.players[s.turn], s.fl, .34); else Dice.clear(root._die); }
     const mv = (s.phase === 'move' || s.phase === 'fork') && s.left > 0; root._left.classList.toggle('hidden', !mv); root._left.textContent = mv ? s.left : '';
     const bk = s.pl.map(q => q.items.join()).join('|'); if (bk !== root._bk) { root._bk = bk; root._bags.innerHTML = ''; s.pl.forEach((q, i) => { if (q.items.length) root._bags.append(U.h('div.av-bag', { style: { '--pc': s.players[i].color } }, U.h('b', null, s.players[i].avatar), q.items.map(k => A.ITEMS[k].e).join(' '))); }); }
     miniOverlay(root, s, v);
@@ -392,7 +392,7 @@
           x.coins ? U.h('button', { onclick: send({ who: i }) }, Math.min(x.coins, A.pull(s)) + ' 🪙 max') : null, st ? U.h('button.star', { onclick: send({ who: i, star: 1 }) }, '1 ⭐ (' + A.STARFEE + ' 🪙)') : null); })));
     }
     if (s.phase === 'roll' && q.items.length && !s.used) root._pan.append(U.h('div.av-items', null, q.items.map(k => U.h('button.av-item', { onclick: () => again(k) }, U.h('span', null, A.ITEMS[k].e), U.h('small', null, A.ITEMS[k].n)))));
-    if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.STAR ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.STAR - q.coins) + ' 🪙')), U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, s.two ? '🎲🎲 Lancer les dés' : '🎲 Lancer le dé' + (q.slow ? ' 🐌' : '')));
+    if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.STAR ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.STAR - q.coins) + ' 🪙')), Dice.grab(U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, makeDie(1, false, pl), s.two ? makeDie(1, false, pl) : null, U.h('span', null, (s.two ? 'Lance les dés' : 'Lance le dé') + (q.slow ? ' 🐌' : ' !'))), a => send(a)()));
     else if (s.phase === 'fork') root._pan.append(U.h('div.av-info', null, 'Quelle route ?'), U.h('div.av-ways', null, N[q.at].next.map((n, i) => { const z = A.ZONES[N[n].zone], k = A.dist(q.at, s.star, n); return U.h('button.av-way.w' + i, { onclick: send({ way: n }) }, U.h('b', null, z.join(' ')), U.h('small', null, '⭐ à ' + k + ' case' + (k > 1 ? 's' : ''))); })));
     else if (s.phase === 'star') root._pan.append(U.h('div.av-info', null, 'Tu as ' + q.coins + ' 🪙. Acheter l\'étoile ?'), U.h('div.av-ways', null, U.h('button.av-way.w0', { onclick: send({ buy: 1 }) }, U.h('b', null, '⭐ Oui !'), U.h('small', null, '20 pièces')), U.h('button.av-way.no', { onclick: send({ buy: 0 }) }, U.h('b', null, 'Non'), U.h('small', null, 'je garde mes pièces'))));
   };

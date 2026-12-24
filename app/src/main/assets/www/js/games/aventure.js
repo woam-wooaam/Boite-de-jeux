@@ -420,7 +420,7 @@
       }
       if (s.phase === 'roll' && a.roll) {
         const q = s.pl[p], d = () => 1 + U.rnd(q.slow ? 3 : 6);
-        s.dice = s.two ? [d(), d()] : [d()]; s.left = s.dice.reduce((x, y) => x + y, 0); q.slow = false; s.rolls++; fx(s, 'dice'); go(s, 'dice', now, DICE); return true;
+        s.dice = s.two ? [d(), d()] : [d()]; s.left = s.dice.reduce((x, y) => x + y, 0); q.slow = false; s.fl = Dice.vec(a.v); s.rolls++; fx(s, 'dice'); go(s, 'dice', now, DICE); return true;
       }
       if (s.phase === 'fork' && a.way != null) {
         const nx = N[s.pl[p].at].next; if (!nx.includes(a.way)) return false;

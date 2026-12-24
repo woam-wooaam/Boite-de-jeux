@@ -39,12 +39,12 @@
         cur += dir; fixed.push(cur);
       }
       // le dé roule d'abord ; le pion ne part qu'une fois le dé arrêté
-      s.steps = fixed; s.phase = 'rolling'; s.rollEnd = now + 1000;
+      s.steps = fixed; s.phase = 'rolling'; s.fl = Dice.vec(a.v); s.rollEnd = now + 1450;
       fx(s, 'dice');
       return true;
     },
     tick(s, now) {
-      if (s.phase === 'rolling') { if (now < s.rollEnd) return false; s.phase = 'moving'; s.nextAt = now + 600; s.landed = s.rolls; return true; }
+      if (s.phase === 'rolling') { if (now < s.rollEnd) return false; s.phase = 'moving'; s.nextAt = now + 250; s.landed = s.rolls; return true; }
       if (s.phase !== 'moving' || now < s.nextAt) return false;
       const p = s.turn;
       if (s.steps.length) { s.pos[p] = s.steps.shift(); s.nextAt = now + 230; fx(s, 'move'); return true; }
@@ -123,17 +123,16 @@
           g.append(t); svg.append(g);
         });
       });
-      root.append(U.h('div.se-wrap', null, svg));
+      const wrap = U.h('div.se-wrap', null, svg); root.append(wrap);
+      Dice.board(root, wrap, { rolling: s.phase === 'rolling', n: s.rolls, face: s.dice, player: s.players[s.turn], v: s.fl });
       // départ + dé
       const start = s.players.map((pl, i) => s.pos[i] === 0 ? U.h('span.se-start', { style: { background: pl.color } }, pl.avatar) : null).filter(Boolean);
       const my = canPlay(s, v, s.turn) && s.phase === 'roll';
       const rolling = s.phase === 'rolling';
-      // le dé n'est lancé (animé) qu'une fois par lancer, même si l'écran est redessiné
-      const anim = rolling && root._rolled !== s.rolls; if (rolling) root._rolled = s.rolls;
-      const dv = s.dice ? makeDie(s.dice, anim) : U.h('span.dv', null, '🎲');
+      const dv = U.h('span.ch-die' + (rolling ? '.off' : ''), null, makeDie(s.phase === 'roll' ? 1 : s.dice || 1, false, s.players[s.turn]));
       const diceBtn = U.h('button.se-dice' + (my ? '.go' : ''), { disabled: !my, onclick: () => v.send(s.turn, { roll: 1 }) },
         dv, U.h('span.dl', null, my ? 'Lancer le dé !' : rolling ? 'Le dé roule…' : (s.phase === 'moving' ? 'Avance de ' + s.dice : 'Attends ton tour')));
-      root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), diceBtn));
+      root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), Dice.grab(diceBtn, a => v.send(s.turn, a))));
     },
   });
 })();
