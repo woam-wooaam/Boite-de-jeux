@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private GameServer server;
     private NsdHelper nsd;
     private Updater updater;
+    private TiltSensor tilt;
     private boolean tv;   // Android TV / Google TV : l'appli sert d'écran télé
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -88,6 +89,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        tilt = new TiltSensor(this);
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         web.loadUrl("file:///android_asset/www/index.html");
         web.setFocusable(true);
@@ -141,7 +143,20 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        tilt.pause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        tilt.resume();
+    }
+
+    @Override
     protected void onDestroy() {
+        tilt.stop();
         stopHosting();
         nsd.stopDiscovery();
         web.destroy();
@@ -304,9 +319,24 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setOrientation(String mode) {
             if (tv) return;
-            final int o = "landscape".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+            // « lock » : garder le sens actuel (course au volant : l'écran ne doit pas basculer quand on penche)
+            final int o = "lock".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_LOCKED : "landscape".equals(mode) ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
             runOnUiThread(() -> { if (getRequestedOrientation() != o) setRequestedOrientation(o); });
         }
+
+        /** Inclinaison du téléphone (voir TiltSensor). */
+        @JavascriptInterface
+        public boolean hasTilt() { return !tv && tilt.available(); }
+
+        @JavascriptInterface
+        public void startTilt() { tilt.start(); }
+
+        @JavascriptInterface
+        public void stopTilt() { tilt.stop(); }
+
+        /** Degrés, positif vers la droite ; 999 tant qu'il n'y a pas de mesure. */
+        @JavascriptInterface
+        public float getTilt() { return tilt.angle(); }
 
         @JavascriptInterface
         public void vibrate(int ms) {

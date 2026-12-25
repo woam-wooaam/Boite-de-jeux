@@ -169,6 +169,17 @@
     };
   }
 
+  /* ---------- volant : inclinaison du téléphone, lue par l'appli Android ---------- */
+  const Tilt = {
+    SENS: { douce: 42, normale: 30, vive: 20 },   // degrés pour braquer à fond
+    can() { try { return !!(Bridge && Bridge.hasTilt && Bridge.hasTilt()); } catch (e) { return false; } },
+    on() { return this.can() && Store.get('co_ctl', 'tilt') === 'tilt'; },
+    raw() { try { return Bridge.getTilt(); } catch (e) { return 999; } },
+    // angle → braquage : petite zone morte, puis progressif
+    steer(a) { const m = this.SENS[Store.get('co_sens', 'normale')] || 30, d = 2.5, v = Math.abs(a); return v < d ? 0 : Math.sign(a) * Math.min(1, ((v - d) / (m - d)) ** 1.2); },
+  };
+  window.__COURSE_TILT = Tilt;
+
   /* positions lissées entre les derniers états reçus */
   function smooth(root, s) {
     const b = root._buf, now = performance.now(), T = now - root._off - root._lag;
@@ -186,7 +197,7 @@
       const last = root._buf[root._buf.length - 1]; if (!last || s.t > last.t) root._buf.push({ t: s.t, c: s.c.map((c, i) => [c.x, c.y, c.a, s.players[i].bot || c.ab ? U.clamp(last && last.c[i] ? C.wrap(c.a - last.c[i][2]) * 7 : 0, -1, 1) : c.st]) }); if (root._buf.length > 9) root._buf.shift();
     }
     const want3d = s.vue !== '2d' && B.canWebGL() && !B.loadThree.failed; if (want3d && !window.THREE) B.loadThree(() => { if (root.isConnected && root._s) { root._key = null; render(root, root._s, root._v); } });
-    const use3d = want3d && !!window.THREE, key = s.gameNo + '|' + s.no + '|' + hs.join() + '|' + use3d;
+    const use3d = want3d && !!window.THREE, tilt = one && !v.demo && !v.tv && !document.body.classList.contains('tv') && Tilt.on(), key = s.gameNo + '|' + s.no + '|' + hs.join() + '|' + use3d + '|' + tilt;
     if (root._key !== key) {
       if (root._g) { root._g.dispose(); root._g = null; } root._key = key; root.innerHTML = ''; root._btn = {}; root._ev = {};
       const view = U.h('div.co-view'); root._ban = U.h('div.co-ban'); root._sub = U.h('div.co-sub'); root._res = U.h('div.co-res.hidden'); view.append(root._ban, root._sub, root._res);
@@ -207,7 +218,26 @@
           wheel.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { wheel.setPointerCapture(pid); } catch (er) { } mv(e); }); wheel.addEventListener('pointermove', mv); wheel.addEventListener('pointerup', end); wheel.addEventListener('pointercancel', end);
           window.addEventListener('blur', () => { if (root._stop && root._key === key) { pid = null; root._stop(); } });   // appel, notification : aucune flèche ne reste enfoncée
           root._pos = U.h('div.co-pos'); root._lap = U.h('div.co-lap'); root._mini = U.h('canvas.co-mini', { width: 184, height: 160 }); root._mbg = mapCv(s.tk, 4, true);
-          view.append(root._pos, root._lap, root._mini, wheel, U.h('div.co-right', null, s.items ? item(me) : null, drift));
+          const cfg = !v.demo && Tilt.can() ? U.h('button.co-cfg', { type: 'button', 'aria-label': 'Commandes', onclick: () => panel() }, '🎮') : null;
+          view.append(...[root._pos, root._lap, root._mini, tilt ? null : wheel, U.h('div.co-right', null, s.items ? item(me) : null, tilt ? null : drift), tilt ? U.h('div.co-left', null, drift) : null, cfg].filter(Boolean));
+          // réglages des commandes, propres à ce téléphone
+          const panel = () => {
+            const old = view.querySelector('.co-set'); if (old) return old.remove();
+            const seg = (k, def, L, after) => U.h('div.co-seg', null, L.map(([id, t]) => U.h('button', { type: 'button', class: Store.get(k, def) === id ? 'on' : '', onclick: () => { Store.set(k, id); Sfx.play('tap'); box.remove(); if (after) after(); else panel(); } }, t)));
+            const box = U.h('div.co-set', null, U.h('b', null, 'Commandes'), seg('co_ctl', 'tilt', [['tilt', '📱 Pencher'], ['fleches', '◀ ▶ Flèches']], () => { root._stop(); root._key = null; render(root, root._s, root._v); }), tilt ? U.h('b', null, 'Sensibilité') : null, tilt ? seg('co_sens', 'normale', [['douce', 'Douce'], ['normale', 'Normale'], ['vive', 'Vive']]) : null, U.h('button.co-ok', { type: 'button', onclick: () => box.remove() }, 'Fermer')); view.append(box);
+          };
+          if (tilt) {
+            view.classList.add('tilt'); try { Bridge.startTilt(); } catch (e) { } if (window.setOrientation) window.setOrientation('landscape');
+            const vol = U.h('div.co-vol', { 'aria-hidden': 'true' }); vol.innerHTML = '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#17205c" stroke-width="11"/><circle cx="30" cy="30" r="24" fill="none" stroke="#fff" stroke-width="6"/><path d="M8 30H52M30 30V52" stroke="#fff" stroke-width="6"/><circle cx="30" cy="30" r="7" fill="#ff7b00"/><path d="M30 2V12" stroke="#ff7b00" stroke-width="6"/></svg>'; view.append(vol);
+            let last = 0, was = 0, lock = false;
+            root._poll = now => {
+              const a = Tilt.raw(), ok = a !== 999 && isFinite(a), v = ok ? Math.round(Tilt.steer(a) * 50) / 50 : 0; vol.firstChild.style.transform = 'rotate(' + (ok ? a * 1.6 : 0).toFixed(1) + 'deg)';
+              // la course part : l'écran ne bascule plus, même très penché
+              if (!lock && root._s.phase !== 'end' && innerWidth > innerHeight && root._s.t > root._s.go - 1200) { lock = true; if (window.setOrientation) window.setOrientation('lock'); }
+              if (st.r - st.l !== 0 && v === 0 && !was) return;   // clavier
+              if (v !== was && (now - last > 45 || v === 0)) { was = v; last = now; st.r = Math.max(0, v); st.l = Math.max(0, -v); push(); }
+            };
+          } else root._poll = null;
           if (window.__coKey) ['keydown', 'keyup'].forEach(n => document.removeEventListener(n, window.__coKey));
           window.__coKey = e => { if (!root.isConnected || !root._g) return; const k = { ArrowLeft: 'l', q: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowDown: 'dr', Shift: 'dr' }[e.key], u = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp'; if (!k && !u) return; e.preventDefault(); if (e.repeat) return; if (u) { if (e.type === 'keydown') root._v.send(me, { use: 1 }); return; } st[k] = e.type === 'keydown' ? 1 : 0; push(); };
           ['keydown', 'keyup'].forEach(n => document.addEventListener(n, window.__coKey));
@@ -215,7 +245,13 @@
       }
       let g; try { g = use3d ? make3D(view, s, me) : make2D(view, s, me); } catch (e) { console.error(e); B.loadThree.failed = true; root._key = null; return render(root, s, v); } root._g = g; let n = 0;
       const loop = () => {
-        if (!view.isConnected || root._key !== key) { if (root._g === g) { g.dispose(); root._g = null; } return; }
+        if (!view.isConnected || root._key !== key) {
+          if (root._g === g) { g.dispose(); root._g = null; }
+          // plus aucune course au volant à l'écran : capteur coupé, téléphone de nouveau debout
+          if (tilt && !document.querySelector('.co-view.tilt')) { try { Bridge.stopTilt(); } catch (e) { } if (window.setOrientation && !document.querySelector('.ck2-row')) window.setOrientation('portrait'); }
+          return;
+        }
+        if (root._poll && tilt) root._poll(performance.now());
         const q = root._s, P = smooth(root, q); g.frame(q, P, performance.now() - root._off - root._lag);
         if (one && n++ % 3 === 0) { const x = root._mini.getContext('2d'); x.clearRect(0, 0, 184, 160); x.drawImage(root._mbg, 0, 0); P.map((p, i) => i).sort((a, b) => (a === me) - (b === me)).forEach(i => { x.beginPath(); x.arc((P[i].x + 23) * 4, (P[i].y + 20) * 4, i === me ? 11 : 8, 0, 7); x.fillStyle = q.players[i].color; x.fill(); x.lineWidth = 3; x.strokeStyle = i === me ? '#fff' : '#0b1026'; x.stroke(); }); }
         requestAnimationFrame(loop);
@@ -229,6 +265,7 @@
     if (s.phase === 'race' && my) { if (my.fin) { big = s.players.length > 1 ? (my.rk === 1 ? '🏆 1er !' : my.rk + 'e !') : '🏁 Arrivée !'; sub = s.players.length > 1 ? 'On attend les autres…' : ''; } else if (my.wrong) sub = '↩️ Demi-tour !'; else if (s.laps > 1 && lap(my) === s.laps && s.t - my.lap0 < 1800) sub = '🔥 Dernier tour !'; }
     else if (s.phase === 'race' && !my) sub = s.t < s.go + 800 ? '' : (lap({ pr: lead }) === s.laps ? '🔥 Dernier tour' : 'Tour ' + lap({ pr: lead }) + ' / ' + s.laps);
     if (s.phase === 'grid' && s.list.length > 1) sub = T.D.e + ' ' + T.D.name + ' · course ' + (s.ti + 1) + '/' + s.list.length; else if (s.phase === 'grid') sub = T.D.e + ' ' + T.D.name;
+    if (s.phase === 'grid' && tilt) sub = '📱 Tiens le téléphone comme un volant';
     if (root._ban._k !== big) { root._ban._k = big; root._ban.textContent = big; root._ban.classList.remove('pop'); void root._ban.offsetWidth; root._ban.classList.add('pop'); } set(root._sub, sub); root._sub.classList.toggle('bad', !!(my && my.wrong));
     const res = s.phase === 'end' && s.players.length > 1; root._res.classList.toggle('hidden', !res);
     if (res) set(root._res, '<b>' + T.D.e + ' ' + T.D.name + '</b>' + s.c.map((c, i) => i).sort((a, b) => s.c[a].rk - s.c[b].rk).map(i => '<div style="--pc:' + s.players[i].color + '"><i>' + s.c[i].rk + '</i><span>' + U.esc(s.players[i].avatar) + '</span><em>' + U.esc(s.players[i].name) + '</em><small>' + (s.c[i].fin ? C.secs(s.c[i].fin - s.go) + ' s' : 'pas fini') + '</small>' + (s.list.length > 1 ? '<u>+' + [10, 6, 3, 1][s.c[i].rk - 1] + '</u>' : '') + '</div>').join(''));

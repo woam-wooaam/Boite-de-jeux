@@ -195,7 +195,7 @@
       { key: 'aide', label: 'Aide à la conduite', choices: [['0', 'Non'], ['1', 'Oui, la voiture suit la route']], def: '0' },
       { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
     ],
-    rules: '<p>La voiture <b>avance toute seule</b> : tourne avec ◀ ▶. Garde <b>Dérape 💨</b> appuyé dans un virage, puis relâche : tu gagnes un <b>mini-turbo</b> !</p>' +
+    rules: '<p>La voiture <b>avance toute seule</b>. Téléphone couché, <b>penche-le comme un volant</b> pour tourner (bouton 🎮 pour les flèches ◀ ▶ ou la sensibilité). Garde <b>Dérape 💨</b> appuyé dans un virage, puis relâche : tu gagnes un <b>mini-turbo</b> !</p>' +
       '<p>Roule sur les flèches pour un coup de turbo, et dans les cubes <b>?</b> pour un objet : 🚀 turbo, 🍌 banane à laisser derrière toi, 🎈 ballon d\'eau qui vise la voiture de devant, 🫧 bulle qui te protège une fois. L\'herbe ralentit.</p>' +
       '<p><b>À plusieurs sur un téléphone</b> : on voit tout le circuit, et le joystick montre où aller. <b>Grand Prix</b> : quatre circuits, 10, 6, 3 et 1 points. Seul sans robot : bats ton record.</p>',
     init(players, o, now) {
