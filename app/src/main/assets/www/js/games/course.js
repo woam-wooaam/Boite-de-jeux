@@ -10,7 +10,8 @@
     { id: 'neige', name: 'La Montagne', e: '⛄', grip: .42, off: .04, pts: [[-17, 4], [-15, -9], [-7, -15], [2, -12], [3, -4], [9, -1], [16, -5], [18, 5], [12, 13], [2, 12], [-4, 6], [-10, 12], [-16, 12]], box: [.24, .7], pad: [[.1, 0], [.86, 0]] },
     { id: 'nuit', name: 'La Ville, la nuit', e: '🌃', grip: 1, off: .06, pts: [[-18, 12], [-18, 0], [-18, -12], [-13, -15], [-8, -12], [-8, -3], [-4, 1], [1, -2], [1, -12], [6, -15], [13, -15], [18, -11], [18, -2], [12, 3], [12, 8], [17, 13], [12, 16], [0, 11], [-10, 16]], box: [.21, .49, .78], pad: [[.08, 0], [.33, 0], [.87, 0]] },
   ];
-  const ITEMS = { turbo: '🚀', banane: '🍌', bulle: '🫧', ballon: '🎈' };
+  const ITEMS = { turbo: '🚀', banane: '🍌', bulle: '🫧', ballon: '🎈', huile: '🛢️', aimant: '🧲', eclair: '⚡', etoile: '🌟', tarte: '🥧', fantome: '👻' };
+  const INAME = { turbo: 'Turbo', banane: 'Banane', bulle: 'Bulle', ballon: 'Ballon', huile: 'Huile', aimant: 'Aimant', eclair: 'Éclair', etoile: 'Étoile', tarte: 'Tarte', fantome: 'Fantôme' };
   const PTS = [10, 6, 3, 1], BOT = { '1': .8, '2': .855, '3': 1 };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r3 = v => Math.round(v * 1000) / 1000;
 
@@ -56,20 +57,22 @@
     const order = s.ti ? s.players.map((_, i) => i).sort((a, b) => s.pts[a] - s.pts[b]) : U.shuffle(s.players.map((_, i) => i));
     s.c = s.players.map((_, i) => {
       const g = order.indexOf(i), back = 4 + g * 3, d = g % 2 ? 1 : -1, k = T.N - back, p = at(T, k, n > 1 ? d : 0);
-      return { x: p[0], y: p[1], a: T.A[k], vx: 0, vy: 0, k, pr: -back, d: n > 1 ? d : 0, st: 0, dr: 0, ab: null, ch: 0, bo: 0, sp: 0, inv: 0, sh: 0, it: null, fin: 0, lap0: 0, best: 0, rk: g + 1, lane: d, bad: 0, seen: 0 };
+      return { x: p[0], y: p[1], a: T.A[k], vx: 0, vy: 0, k, pr: -back, d: n > 1 ? d : 0, st: 0, dr: 0, ab: null, ch: 0, bo: 0, sp: 0, inv: 0, sh: 0, oi: 0, mg: 0, mi: 0, et: 0, ta: 0, fa: 0, it: null, fin: 0, lap0: 0, best: 0, rk: g + 1, lane: d, bad: 0, seen: 0 };
     });
     s.no = (s.no || 0) + 1;
   }
 
   const boost = (c, now, ms) => { c.bo = Math.max(c.bo, now + ms); };
+  // protégé ? l'étoile et le fantôme ne craignent rien, la bulle éclate et protège une fois
+  function safe(c, now) { if (now < c.et || now < c.fa) return true; if (now < c.sh) { c.sh = 0; c.inv = now + 700; return true; } return false; }
   function hit(c, now) {
-    if (now < c.sh) { c.sh = 0; c.inv = now + 700; return; }
+    if (safe(c, now)) return;
     if (now < c.inv) return;
     c.sp = now + 950; c.inv = now + 2700; c.bo = 0; c.ch = 0;
   }
   function roll(s, i) {
-    if (s.players.length === 1) return 'turbo';
-    const f = (s.c[i].rk - 1) / (s.players.length - 1), w = { turbo: 1.2 + 3 * f, banane: 3.2 - 2 * f, bulle: 1.6, ballon: .3 + 2.6 * f };
+    if (s.players.length === 1) return Math.random() < .75 ? 'turbo' : 'etoile';
+    const f = (s.c[i].rk - 1) / (s.players.length - 1), w = { turbo: 1.3 + 2 * f, banane: 2.5 - 1.8 * f, huile: 1.6 - 1.1 * f, bulle: 1.7, fantome: .5 + 1.1 * f, ballon: .2 + 2.2 * f, aimant: 1.9 * f, tarte: 1.7 * f, eclair: .4 * f + 1.6 * f * f, etoile: .4 * f + 1.6 * f * f };
     let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0);
     for (const k in w) if ((r -= w[k]) < 0) return k; return 'turbo';
   }
@@ -79,6 +82,13 @@
     if (it === 'turbo') boost(c, now, 1500);
     else if (it === 'bulle') c.sh = now + 7000;
     else if (it === 'banane') { const p = [c.x - Math.cos(c.a) * 1.5, c.y - Math.sin(c.a) * 1.5]; s.tr.push({ id: s.nid++, x: r3(p[0]), y: r3(p[1]), k: (c.k - 3 + T.N) % T.N, d: c.d, o: i, at: now }); if (s.tr.length > 14) s.tr.shift(); }
+    else if (it === 'huile') { const p = at(T, c.k - 5, U.clamp(c.d, -HW + .9, HW - .9)); s.tr.push({ id: s.nid++, t: 'h', x: r3(p[0]), y: r3(p[1]), k: (c.k - 5 + T.N) % T.N, d: c.d, o: i, at: now }); if (s.tr.length > 14) s.tr.shift(); }
+    else if (it === 'aimant') c.mg = now + 3200;
+    else if (it === 'etoile') { c.et = now + 4500; c.sp = c.oi = c.mi = c.ta = 0; }
+    else if (it === 'eclair' || it === 'tarte') { const pro = s.c.some((o, j) => j !== i && !o.fin && o.pr > c.pr); s.c.forEach((o, j) => { if (j === i || o.fin || (pro && o.pr < c.pr) || safe(o, now)) return; if (it === 'eclair') { o.mi = now + 3200; o.bo = 0; } else o.ta = now + 4200; }); if (it === 'eclair') { s.fl = (s.fl || 0) + 1; } }
+    else if (it === 'fantome') {   // invisible, il chipe l'objet de la voiture la plus proche devant
+      c.fa = now + 3600; let b = -1; s.c.forEach((o, j) => { if (j !== i && !o.fin && o.it && o.pr > c.pr && now >= o.et && now >= o.fa && (b < 0 || o.pr < s.c[b].pr)) b = j; }); if (b >= 0) { c.it = s.c[b].it; s.c[b].it = null; c.useAt = 0; }
+    }
     else s.sh.push({ id: s.nid++, k: c.k, d: U.clamp(c.d, -HW, HW), q: 2, o: i, until: now + 4500, x: c.x, y: c.y });
     return true;
   }
@@ -96,8 +106,8 @@
       if (c.it && !c.fin && now > (c.useAt || 0)) {
         if (!c.useAt) c.useAt = now + 900 + U.rnd(2500);
         else {
-          const near = s.c.some((o, j) => j !== i && (c.it === 'banane' ? c.pr - o.pr > 1 && c.pr - o.pr < 24 : o.pr - c.pr > 2 && o.pr - c.pr < 40)), str = Math.abs(wrap(T.A[(c.k + 14) % T.N] - T.A[c.k])) < .5;
-          if (c.it === 'bulle' || (c.it === 'turbo' ? str : near) || now > c.useAt + 6000) { use(s, i, now); c.useAt = 0; }
+          const drop = c.it === 'banane' || c.it === 'huile', near = s.c.some((o, j) => j !== i && (drop ? c.pr - o.pr > 1 && c.pr - o.pr < 24 : o.pr - c.pr > 2 && o.pr - c.pr < 40)), str = Math.abs(wrap(T.A[(c.k + 14) % T.N] - T.A[c.k])) < .5;
+          if (['bulle', 'etoile', 'fantome'].includes(c.it) || (['eclair', 'tarte'].includes(c.it) ? c.rk > 1 : c.it === 'turbo' ? str : near) || now > c.useAt + 6000) { use(s, i, now); c.useAt = 0; }
         }
       }
     }
@@ -109,7 +119,7 @@
   function physics(s, dt, now) {
     const T = track(s.tk), g = T.D.grip, lead = Math.max(...s.c.map(c => c.pr)), hum = Math.max(-1e9, ...s.c.map((c, i) => s.players[i].bot ? -1e9 : c.pr));
     s.c.forEach((c, i) => {
-      const bot = s.players[i].bot, auto = bot || c.fin, spin = now < c.sp; let st = c.st, dr = c.dr, thr = 1;
+      const bot = s.players[i].bot, auto = bot || c.fin, spin = now < c.sp, oil = now < c.oi, star = now < c.et; let st = c.st, dr = c.dr, thr = 1;
       if (auto) { const r = drive(s, c, i, now); st = r.st; dr = r.dr; }
       else if (c.ab) { const m = Math.hypot(c.ab[0], c.ab[1]); if (m > .22) { const rd = T.A[(c.k + 6) % T.N], e = wrap(Math.atan2(c.ab[1], c.ab[0]) - rd); st = U.clamp(wrap(rd + (s.aide && Math.abs(e) < 1.3 ? e * .5 : e) - c.a) * 3.2, -1, 1); } else { st = 0; thr = 0; } dr = 0; }
       else if (!auto && !c.ab) {   // aide à la conduite (réglage) : mains lâchées, la voiture suit la route. Toujours : déjà bien de travers, elle braque moins
@@ -117,15 +127,19 @@
         if (!st) { if (s.aide && Math.abs(e) < 1.1) c.a = wrap(c.a + e * 2.6 * dt); c.s = 0; }
         else { if (st * e < 0) st *= U.clamp(1 - (Math.abs(e) - .3) * 1.5, .25, 1); c.s = U.clamp((c.s || .55) + 4 * dt, 0, 1); st *= c.s; }
       }
+      if (oil) st = st * .55 + Math.sin(now / 130 + i) * .3;   // ça glisse !
+      if (auto && now < c.ta) st = U.clamp(st + Math.sin(now / 210 + i) * .45, -1, 1);
       if (spin) { st = 0; dr = 0; thr = 0; }
       let ca = Math.cos(c.a), sa = Math.sin(c.a), f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
       const on = now < c.bo, grass = Math.abs(c.d) > HW + .15;
       let max = VM * (1 + U.clamp((lead - c.pr) / T.N * .4, 0, .06));
       if (bot && !c.fin) { max *= BOT[s.lvl] || .92; if (hum > -1e8) max *= s.lvl === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.02, s.lvl === '1' ? .3 : .22); }
-      if (c.fin) max *= .6; if (dr) max *= .96; if (on) max *= 1.42; else if (grass) max *= .68;
+      if (now < c.mg) { let q = -1; s.c.forEach((o, j) => { if (j !== i && !o.fin && o.pr > c.pr + 2 && o.pr - c.pr < 60 && (q < 0 || o.pr < s.c[q].pr)) q = j; }); if (q >= 0) { max *= 1.26; s.c[q].dg = now + 80; } }   // l'aimant tire vers la voiture de devant, et la retient
+      if (now < c.dg) max *= .93; if (now < c.mi) max *= .66; if (star) max *= 1.2; if (now < c.ta && (auto || c.ab)) max *= .88;
+      if (c.fin) max *= .6; if (dr) max *= .96; if (on) max *= 1.42; else if (grass && !star) max *= .68;
       const tgt = max * thr, ac = on ? 26 : f > tgt ? (thr ? 7 : spin ? 9 : 11) : ACC * (g < 1 ? .85 : 1);
       f += U.clamp(tgt - f, -ac * dt, ac * dt);
-      l *= Math.exp(-(dr ? 3 : 9.5) * (g < 1 ? g : 1) * (spin ? .3 : 1) * dt);
+      l *= Math.exp(-(dr ? 3 : 9.5) * (g < 1 ? g : 1) * (spin ? .3 : 1) * (oil ? .16 : 1) * dt);
       c.vx = ca * f - sa * l; c.vy = sa * f + ca * l;
       c.a = wrap(c.a + st * TURN * (dr ? 1.42 : 1) * U.clamp(Math.abs(f) / 4 + .3, 0, 1) * dt);
       // dérapage tenu : il charge un mini-turbo, lâché avec le bouton
@@ -141,11 +155,13 @@
       }
       T.pads.forEach(q => { if (Math.abs(c.x - q.x) < 1.2 && Math.abs(c.y - q.y) < 1.2 && !c.fin) boost(c, now, 850); });
       if (!c.it && !c.fin) T.boxes.forEach((q, j) => { if (!c.it && now >= s.bx[j] && s.items && (c.x - q.x) ** 2 + (c.y - q.y) ** 2 < 1.1) { c.it = roll(s, i); c.useAt = 0; s.bx[j] = now + 4000; } });
-      if (!c.fin) for (let j = s.tr.length - 1; j >= 0; j--) { const q = s.tr[j]; if ((c.x - q.x) ** 2 + (c.y - q.y) ** 2 < .85 && !(q.o === i && now - q.at < 700)) { hit(c, now); s.tr.splice(j, 1); } }
+      if (!c.fin) for (let j = s.tr.length - 1; j >= 0; j--) { const q = s.tr[j]; if (q.t === 'h') { if (now - q.at > 15000) s.tr.splice(j, 1); else if ((c.x - q.x) ** 2 + (c.y - q.y) ** 2 < 1.7 && now > c.oi && !(q.o === i && now - q.at < 900) && now >= c.et && now >= c.fa) { if (now < c.sh) { c.sh = 0; c.oi = now; } else c.oi = now + 1300; } continue; }
+        if ((c.x - q.x) ** 2 + (c.y - q.y) ** 2 < .85 && !(q.o === i && now - q.at < 700)) { hit(c, now); s.tr.splice(j, 1); } }
     });
     // chocs entre voitures
     for (let i = 0; i < s.c.length; i++) for (let j = i + 1; j < s.c.length; j++) {
-      const a = s.c[i], b = s.c[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= 2 * RC || d < 1e-6 || a.fin || b.fin) continue;
+      const a = s.c[i], b = s.c[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= 2 * RC || d < 1e-6 || a.fin || b.fin || now < a.fa || now < b.fa) continue;
+      if (now < a.et && now >= b.et) hit(b, now); else if (now < b.et && now >= a.et) hit(a, now);
       const nx = dx / d, ny = dy / d, ov = 2 * RC - d; a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
       const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (rel > 0) { const k = rel * .8; a.vx -= k * nx; a.vy -= k * ny; b.vx += k * nx; b.vy += k * ny; }
     }
@@ -196,7 +212,7 @@
       { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
     ],
     rules: '<p>La voiture <b>avance toute seule</b>. Téléphone couché, <b>penche-le comme un volant</b> pour tourner (bouton 🎮 pour les flèches ◀ ▶ ou la sensibilité). Garde <b>Dérape 💨</b> appuyé dans un virage, puis relâche : tu gagnes un <b>mini-turbo</b> !</p>' +
-      '<p>Roule sur les flèches pour un coup de turbo, et dans les cubes <b>?</b> pour un objet : 🚀 turbo, 🍌 banane à laisser derrière toi, 🎈 ballon d\'eau qui vise la voiture de devant, 🫧 bulle qui te protège une fois. L\'herbe ralentit.</p>' +
+      '<p>Roule sur les flèches pour un coup de turbo, et dans les cubes <b>?</b> pour un objet : 🚀 turbo, 🍌 banane à laisser derrière toi, 🎈 ballon d\'eau qui vise la voiture de devant, 🫧 bulle qui te protège une fois, 🛢️ flaque d\'huile, 🧲 aimant qui t\'attire vers la voiture de devant, 🥧 tarte sur l\'écran des autres, ⚡ éclair qui les rend petites et lentes, 🌟 étoile : plus rien ne t\'arrête, 👻 fantôme qui traverse tout et chipe un objet. L\'herbe ralentit.</p>' +
       '<p><b>À plusieurs sur un téléphone</b> : on voit tout le circuit, et le joystick montre où aller. <b>Grand Prix</b> : quatre circuits, 10, 6, 3 et 1 points. Seul sans robot : bats ton record.</p>',
     init(players, o, now) {
       now = now || Date.now(); const k = TRACKS.findIndex(t => t.id === o.tr);
@@ -240,6 +256,6 @@
     },
     render(root, s, v) { if (window.__COURSE_RENDER) window.__COURSE_RENDER(root, s, v); },
   });
-  const api = { TRACKS, ITEMS, HW, WALL, STEP, VM, track, at, secs, wrap };
+  const api = { TRACKS, ITEMS, INAME, HW, WALL, STEP, VM, track, at, secs, wrap };
   if (typeof window !== 'undefined') window.__COURSE = api;
 })();
