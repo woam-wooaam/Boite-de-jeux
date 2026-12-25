@@ -319,13 +319,13 @@ function gameCard(id, onclick, selected, extra) {
 
 /* ---------- Rangement du menu des jeux ---------- */
 const FAMILIES = [
-  ['fete', '🎉 Ambiance', 'ambiance', ['petitbac', 'dessine', 'quiz', 'exagere', 'buzzer', 'dobble']],
+  ['fete', '🎉 Ambiance', 'ambiance', ['petitbac', 'dessine', 'quiz', 'exagere', 'simon', 'buzzer', 'dobble']],
   ['action', '🏃 Action', 'action', ['bombes', 'brique', 'toupies', 'hockey', 'gravity', 'snake', 'peinture', 'cuisine', 'taupe', 'corde', 'tourinf', 'golf']],
   ['plateau', '🧠 Plateau et stratégie', 'plateau', ['morpion', 'puissance4', 'othello', 'dames', 'chinoises', 'halma', 'quoridor', 'bataille', 'pointillo', 'points']],
   ['mots', '🔤 Mots et calcul', 'mots', ['motmystere', 'mots', 'pendu', 'calcul']],
   ['des', '🎲 Dés et cartes', 'dés & cartes', ['yams', 'chevaux', 'echelles', 'colorama', 'trios', 'memory', 'mastermind']],
 ];
-const NEW_GAMES = ['brique', 'bombes', 'motmystere', 'tourinf', 'petitbac', 'dessine'];   // badge « Nouveau » tant qu'on n'y a pas joué
+const NEW_GAMES = ['simon', 'brique', 'bombes', 'motmystere', 'tourinf', 'petitbac', 'dessine'];   // badge « Nouveau » tant qu'on n'y a pas joué
 function familyOf(id) { const f = FAMILIES.find(F => F[3].includes(id)); return f ? f[0] : 'autres'; }
 function gamesOf(fam) {
   if (fam === 'autres') return GAME_ORDER.filter(id => familyOf(id) === 'autres');

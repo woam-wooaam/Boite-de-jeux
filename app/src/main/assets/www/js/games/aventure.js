@@ -154,6 +154,7 @@
     gravity: { o: {}, how: 'Tape pour inverser la gravité et reste en course !', v: (s, i) => s.runners[i].alive ? ALIVE : s.runners[i].deadAt },
     bombes: { o: { target: '1' }, cap: 105000, how: 'Pose tes bombes et reste le dernier debout !', v: (s, i) => s.pl[i].alive ? ALIVE : s.pl[i].deadAt },
     brique: { o: { goal: '1' }, cap: 63000, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
+    simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
     hockey: { o: { target: '2' }, how: 'Le premier à 2 buts gagne !', v: (s, i) => s.scores[i] },
