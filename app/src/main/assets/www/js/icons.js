@@ -22,6 +22,7 @@ const ICONS = (function () {
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
     aventure: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.2-5.9 3.2 1.3-6.5L2.500 9.300l6.600-.8z" fill="Y" stroke="Y2"/>',
     bombes: '<circle cx="11" cy="14" r="7" fill="I"/><path d="M15 8l2-2.5" stroke-width="2.4"/><path d="M18 3.5l1 1M20.5 6l-1.2.3M17 2l.2 1.2" stroke="Y2"/><circle cx="8.5" cy="11.5" r="1.6" stroke="none" fill="#fff8"/>',
+    jam: '<rect x="3" y="3" width="7" height="12" rx="2" fill="R"/><rect x="12" y="3" width="9" height="6" rx="2" fill="B"/><rect x="12" y="11" width="9" height="6" rx="2" fill="Y2"/><path d="M6.5 11V7M5 8.5l1.5-1.5 1.5 1.5M15 6h3.5M15 14h3.5" stroke="W"/><path d="M3 20.5h18" stroke-dasharray="3 2"/>',
     course: '<path d="M3 15.5c0-2 1-3 3-3.3L8.5 8h6l2.5 4c2.5 .3 4 1.3 4 3.5v1.5H3z" fill="R"/><path d="M10 9.700h3.600l1.300 2.300H8.700z" fill="W"/><circle cx="7.500" cy="17" r="2.200" fill="I"/><circle cx="16.500" cy="17" r="2.200" fill="I"/><path d="M1.500 9h3M1 12h2" stroke="Y2"/>',
     simon: '<circle cx="8" cy="8.5" r="2.6" fill="G"/><circle cx="16" cy="8.5" r="2.6" fill="G"/><path d="M4 14c0-5 4-6 8-6s8 1 8 6-4 6-8 6-8-1-8-6z" fill="G"/><ellipse cx="12" cy="15" rx="3.4" ry="2.6" fill="R"/><circle cx="8" cy="8.5" r=".7" fill="I"/><circle cx="16" cy="8.5" r=".7" fill="I"/><path d="M20 5V2l2 .8"/>',
     brique: '<rect x="3" y="4" width="5" height="3" fill="R"/><rect x="9.5" y="4" width="5" height="3" fill="Y2"/><rect x="16" y="4" width="5" height="3" fill="G"/><rect x="6" y="8.5" width="5" height="3" fill="B"/><rect x="13" y="8.5" width="5" height="3" fill="R"/><circle cx="14" cy="15" r="1.8" fill="I"/><rect x="8" y="19" width="9" height="2" rx="1" fill="I"/>',
@@ -58,7 +59,7 @@ const ICONS = (function () {
   function el(id, size) { const s = document.createElement('span'); s.className = 'gicon'; s.innerHTML = svg(id, size); return s; }
   // familles de jeux pour les filtres
   const CAT = {
-    reflexion: ['simon', 'motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
+    reflexion: ['jam', 'simon', 'motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
     rapide: ['course', 'brique', 'bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
     fete: ['simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };

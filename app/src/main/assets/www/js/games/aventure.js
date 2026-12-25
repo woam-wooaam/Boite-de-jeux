@@ -154,6 +154,7 @@
     gravity: { o: {}, how: 'Tape pour inverser la gravité et reste en course !', v: (s, i) => s.runners[i].alive ? ALIVE : s.runners[i].deadAt },
     bombes: { o: { target: '1' }, cap: 105000, how: 'Pose tes bombes et reste le dernier debout !', v: (s, i) => s.pl[i].alive ? ALIVE : s.pl[i].deadAt },
     brique: { o: { goal: '1' }, cap: 63000, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
+    jam: { fam: 1, o: { goal: '1', diff: 'facile', lvl: '1' }, cap: 100000, how: 'Sors les voitures dans le bon ordre pour faire monter tous les passagers !', v: (s, i) => s.tour ? s.pts[i] : s.cl[i] * 1e6 + s.b[i].qi },
     course: { o: { tr: 'hasard', laps: '3', lvl: '1' }, cap: 90000, how: 'Trois tours de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },
     simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
