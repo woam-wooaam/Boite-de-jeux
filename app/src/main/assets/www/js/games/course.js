@@ -11,7 +11,7 @@
     { id: 'nuit', name: 'La Ville, la nuit', e: '🌃', grip: 1, off: .06, pts: [[-18, 12], [-18, 0], [-18, -12], [-13, -15], [-8, -12], [-8, -3], [-4, 1], [1, -2], [1, -12], [6, -15], [13, -15], [18, -11], [18, -2], [12, 3], [12, 8], [17, 13], [12, 16], [0, 11], [-10, 16]], box: [.21, .49, .78], pad: [[.08, 0], [.33, 0], [.87, 0]] },
   ];
   const ITEMS = { turbo: '🚀', banane: '🍌', bulle: '🫧', ballon: '🎈' };
-  const PTS = [10, 6, 3, 1], BOT = { '1': .8, '2': .91, '3': 1 };
+  const PTS = [10, 6, 3, 1], BOT = { '1': .8, '2': .855, '3': 1 };
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), r3 = v => Math.round(v * 1000) / 1000;
 
   /* ligne centrale : courbe fermée passant par les points, rééchantillonnée à pas constant */
@@ -111,17 +111,17 @@
     s.c.forEach((c, i) => {
       const bot = s.players[i].bot, auto = bot || c.fin, spin = now < c.sp; let st = c.st, dr = c.dr, thr = 1;
       if (auto) { const r = drive(s, c, i, now); st = r.st; dr = r.dr; }
-      else if (c.ab) { const m = Math.hypot(c.ab[0], c.ab[1]); if (m > .22) { const rd = T.A[(c.k + 6) % T.N], e = wrap(Math.atan2(c.ab[1], c.ab[0]) - rd); st = U.clamp(wrap(rd + (Math.abs(e) < 1.3 ? e * .5 : e) - c.a) * 3.2, -1, 1); } else { st = 0; thr = 0; } dr = 0; }
-      else if (!auto && !c.ab) {   // petite aide : mains lâchées, la voiture suit la route ; déjà bien de travers, elle braque moins
+      else if (c.ab) { const m = Math.hypot(c.ab[0], c.ab[1]); if (m > .22) { const rd = T.A[(c.k + 6) % T.N], e = wrap(Math.atan2(c.ab[1], c.ab[0]) - rd); st = U.clamp(wrap(rd + (s.aide && Math.abs(e) < 1.3 ? e * .5 : e) - c.a) * 3.2, -1, 1); } else { st = 0; thr = 0; } dr = 0; }
+      else if (!auto && !c.ab) {   // aide à la conduite (réglage) : mains lâchées, la voiture suit la route. Toujours : déjà bien de travers, elle braque moins
         const e = wrap(T.A[(c.k + 5) % T.N] - c.a);
-        if (!st) { if (Math.abs(e) < 1.1) c.a = wrap(c.a + e * 2.6 * dt); c.s = 0; }
+        if (!st) { if (s.aide && Math.abs(e) < 1.1) c.a = wrap(c.a + e * 2.6 * dt); c.s = 0; }
         else { if (st * e < 0) st *= U.clamp(1 - (Math.abs(e) - .3) * 1.5, .25, 1); c.s = U.clamp((c.s || .55) + 4 * dt, 0, 1); st *= c.s; }
       }
       if (spin) { st = 0; dr = 0; thr = 0; }
       let ca = Math.cos(c.a), sa = Math.sin(c.a), f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
       const on = now < c.bo, grass = Math.abs(c.d) > HW + .15;
       let max = VM * (1 + U.clamp((lead - c.pr) / T.N * .4, 0, .06));
-      if (bot && !c.fin) { max *= BOT[s.lvl] || .92; if (hum > -1e8) max *= s.lvl === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.08, s.lvl === '1' ? .3 : .22); }
+      if (bot && !c.fin) { max *= BOT[s.lvl] || .92; if (hum > -1e8) max *= s.lvl === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.02, s.lvl === '1' ? .3 : .22); }
       if (c.fin) max *= .6; if (dr) max *= .96; if (on) max *= 1.42; else if (grass) max *= .68;
       const tgt = max * thr, ac = on ? 26 : f > tgt ? (thr ? 7 : spin ? 9 : 11) : ACC * (g < 1 ? .85 : 1);
       f += U.clamp(tgt - f, -ac * dt, ac * dt);
@@ -192,6 +192,7 @@
       { key: 'laps', label: 'Tours', choices: [['3', '3'], ['5', '5'], ['8', '8']], def: '5' },
       { key: 'items', label: 'Objets', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Du dimanche'], ['2', 'Bons pilotes'], ['3', 'Champions']], def: '2' },
+      { key: 'aide', label: 'Aide à la conduite', choices: [['0', 'Non'], ['1', 'Oui, la voiture suit la route']], def: '0' },
       { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
     ],
     rules: '<p>La voiture <b>avance toute seule</b> : tourne avec ◀ ▶. Garde <b>Dérape 💨</b> appuyé dans un virage, puis relâche : tu gagnes un <b>mini-turbo</b> !</p>' +
@@ -199,7 +200,7 @@
       '<p><b>À plusieurs sur un téléphone</b> : on voit tout le circuit, et le joystick montre où aller. <b>Grand Prix</b> : quatre circuits, 10, 6, 3 et 1 points. Seul sans robot : bats ton record.</p>',
     init(players, o, now) {
       now = now || Date.now(); const k = TRACKS.findIndex(t => t.id === o.tr);
-      const s = { players, list: o.tr === 'gp' ? U.range(TRACKS.length) : [k < 0 ? U.rnd(TRACKS.length) : k], ti: 0, laps: +o.laps || 5, items: o.items !== '0', lvl: o.lvl || '2', vue: o.vue === '2d' ? '2d' : '3d', pts: players.map(() => 0), over: false };
+      const s = { players, list: o.tr === 'gp' ? U.range(TRACKS.length) : [k < 0 ? U.rnd(TRACKS.length) : k], ti: 0, laps: +o.laps || 5, items: o.items !== '0', lvl: o.lvl || '2', aide: o.aide === '1', vue: o.vue === '2d' ? '2d' : '3d', pts: players.map(() => 0), over: false };
       newRace(s, now); return s;
     },
     active: s => s.c.map((c, i) => c.fin ? -1 : i).filter(i => i >= 0),

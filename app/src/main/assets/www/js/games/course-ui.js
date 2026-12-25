@@ -205,6 +205,7 @@
           const L = U.h('div.co-b.arrow'), RR = U.h('div.co-b.arrow'), wheel = U.h('div.co-wheel', { role: 'group', 'aria-label': 'Tourner' }, L, RR); L.innerHTML = ar('M26 8L12 20L26 32Z'); RR.innerHTML = ar('M14 8L28 20L14 32Z'); let pid = null;
           const mv = e => { if (e.pointerId !== pid) return; const r = wheel.getBoundingClientRect(), q = e.clientX > r.left + r.width / 2; st.r = q ? 1 : 0; st.l = q ? 0 : 1; L.classList.toggle('on', !q); RR.classList.toggle('on', q); push(); }, end = e => { if (e.pointerId !== pid) return; pid = null; st.l = st.r = 0; L.classList.remove('on'); RR.classList.remove('on'); push(); };
           wheel.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { wheel.setPointerCapture(pid); } catch (er) { } mv(e); }); wheel.addEventListener('pointermove', mv); wheel.addEventListener('pointerup', end); wheel.addEventListener('pointercancel', end);
+          window.addEventListener('blur', () => { if (root._stop && root._key === key) { pid = null; root._stop(); } });   // appel, notification : aucune flèche ne reste enfoncée
           root._pos = U.h('div.co-pos'); root._lap = U.h('div.co-lap'); root._mini = U.h('canvas.co-mini', { width: 184, height: 160 }); root._mbg = mapCv(s.tk, 4, true);
           view.append(root._pos, root._lap, root._mini, wheel, U.h('div.co-right', null, s.items ? item(me) : null, drift));
           if (window.__coKey) ['keydown', 'keyup'].forEach(n => document.removeEventListener(n, window.__coKey));
