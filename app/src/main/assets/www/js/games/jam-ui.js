@@ -18,6 +18,7 @@
   const head = (c, k, r) => '<circle r="' + r + '" fill="' + COL[c][1] + '"/><circle r="' + r * .8 + '" fill="' + SK[k * 7 % 4] + '"/><path d="M' + -r * .8 + ' 0A' + r * .8 + ' ' + r * .8 + ' 0 0 1 ' + r * .8 + ' 0Q0 ' + -r * .5 + ' ' + -r * .8 + ' 0Z" fill="' + HR[k * 3 % 5] + '"/>';
   const folk = (c, k) => '<ellipse cx="0" cy="4.2" rx="2.8" ry=".9" fill="#0003"/><path d="M-2.7 4C-2.7 .2 -1.7 -.6 0 -.6S2.7 .2 2.7 4Z" fill="' + COL[c][0] + '" stroke="' + COL[c][1] + '" stroke-width=".5"/><circle cy="-2.2" r="2.25" fill="' + SK[k * 7 % 4] + '"/><path d="M-2.3 -2.2A2.3 2.3 0 0 1 2.3 -2.2Q0 -3.7 -2.3 -2.2Z" fill="' + HR[k * 3 % 5] + '"/><circle cx="-.8" cy="-1.9" r=".35" fill="#1b1b2f"/><circle cx=".8" cy="-1.9" r=".35" fill="#1b1b2f"/>';
 
+  const B3 = () => window.BJ3D, D3 = window.__JAM3D;
   class Lot {
     constructor(b, wide, opt) {
       this.o = opt; this.id = b.id; this.wide = wide; this.L = b.L; const L = b.L;
@@ -104,11 +105,19 @@
       const s = root._s, v = root._v;
       [...root._box.children].forEach((c, q) => {
         const p = c._p, b = s.b[p], wide = c._w.clientWidth > c._w.clientHeight * 1.05, X = root._lots[q];
-        let l = X; if (!l || l.id !== b.id || l.wide !== wide) {
+        // 3D pour un seul parking à l'écran ; à plat pour plusieurs côte à côte, ou quand la hauteur manque (téléphone couché)
+        let d3 = s.vue !== '2d' && show.length === 1 && c._w.clientHeight >= 300 && B3().canWebGL() && !B3().loadThree.failed;
+        if (d3 && !window.THREE) { if (!root._w3) { root._w3 = 1; B3().loadThree(() => { root._w3 = 0; if (root.isConnected && root._s) draw(); }); } if (!B3().loadThree.failed) { setTimeout(() => { if (!window.THREE && root.isConnected && B3().loadThree.failed) draw(); }, 1500); return; } d3 = false; }
+        let l = X; if (!l || l.id !== b.id || !!l.d3 !== d3 || (!d3 && l.wide !== wide)) {
           const tap = one >= 0 && !v.tv ? i => { const s = root._s, b = s.b[one], v = root._v, lot = root._lots[q], hum = s.tour ? v.me.includes(s.turn) && !s.players[s.turn].bot && !s.wait : true; if (s.over || !hum || b.done || b.jam || b.lot[i] !== 1) return; if (!J.free(b, i)) { lot.bump(i); Sfx.tone(311, .12, 'square', .06); Sfx.tone(392, .12, 'square', .05); return; } if (!b.sl.includes(-1)) { lot.refuse(); Sfx.play('bad'); return; } v.send(s.tour ? s.turn : one, { car: i }); } : null;
-          l = root._lots[q] = new Lot(b, wide, { tap }); c._w.replaceChildren(l.svg);
+          if (d3) try {
+            if (!root._st || root._st.dead) root._st = new D3.Stage(); if (root._st.el.parentNode !== c._w) c._w.replaceChildren(root._st.el, c._more = U.h('div.jm-more'));
+            l = root._lots[q] = new D3.Lot3(root._st, b, D3.THEMES[s.solo ? Math.floor((s.first + b.idx) / 5) % 3 : b.idx % 3], { tap });
+          } catch (e) { console.error(e); B3().loadThree.failed = true; if (root._st) root._st.dispose(); root._st = null; d3 = false; }
+          if (!d3) { if (root._st) { root._st.dispose(); root._st = null; } l = root._lots[q] = new Lot(b, wide, { tap }); c._w.replaceChildren(l.svg); }
         }
         l.update(b, !v.demo && (one >= 0 || (v.tv && show.length === 1)));
+        if (l.d3 && c._more) { c._more.textContent = l.more ? '+' + l.more : ''; }
         const m = b.done ? '🎉 Parking vidé !' : b.jam ? '😱 Embouteillage !' : ''; if (c._m !== m) { c._m = m; c._ban.textContent = m; c._ban.className = 'jm-ban' + (m ? b.jam ? ' bad' : '' : ' hidden'); if (m && !v.demo && one >= 0) Sfx.play(b.jam ? 'bad' : 'crown'); }
         c._w.classList.toggle('off', s.tour && one >= 0 && !v.tv && !(v.me.includes(s.turn) && !s.players[s.turn].bot));
       });

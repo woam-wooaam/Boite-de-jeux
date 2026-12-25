@@ -85,7 +85,7 @@
       if (best >= 0) { b.n[best]++; b.qi++; b.nb = now + GAP; b.last = best; if (s.tour && who >= 0) s.pts[who]++; if (b.n[best] === SEATS[b.L.cars[best].l]) (b.out = b.out || {})[best] = now + 380; ch = true; }
       else if (!coming && !b.sl.includes(-1) && !b.sl.some(i => b.out && b.out[i])) { b.jam = now + 2600; ch = true; }
     }
-    if (b.qi >= b.L.q.length && !b.sl.some(i => i >= 0)) { b.done = now + 1500; ch = true; }
+    if (b.qi >= b.L.q.length && !b.sl.some(i => i >= 0)) { b.done = now + 2300; ch = true; }
     return ch;
   }
   const settled = (b, now) => now >= b.nb && b.sl.every(i => i < 0 || (now >= b.at[i] && !(b.out && b.out[i]))) && !b.sl.some(i => i >= 0 && b.L.cars[i].c === +b.L.q[b.qi]);
@@ -105,6 +105,7 @@
       { key: 'goal', label: 'Niveaux (à plusieurs)', choices: [['1', '1'], ['3', '3'], ['5', '5']], def: '3' },
       { key: 'mode', label: 'À plusieurs', choices: [['course', 'Course'], ['tour', 'Chacun son tour']], def: 'course' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Tranquilles'], ['2', 'Malins'], ['3', 'Rapides']], def: '2' },
+      { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
     ],
     rules: '<p>Touche une voiture : elle sort <b>tout droit, dans le sens de sa flèche</b>, si rien ne la bloque. Elle se gare en haut et les passagers <b>de sa couleur</b> montent, dans l\'ordre de la file. Pleine, elle s\'en va.</p>' +
       '<p>Attention, il y a peu de places ! Si elles sont toutes prises et que le premier de la file ne peut monter nulle part, c\'est l\'<b>embouteillage</b> 😱 et le niveau recommence.</p>' +
@@ -112,7 +113,7 @@
       '<p><b>Course</b> : mêmes parkings pour tous, le premier à les vider gagne. <b>Chacun son tour</b> : un seul parking, un point par passager que ta voiture fait monter, 5 points de moins si tu bloques tout. Sur un seul téléphone, on joue toujours comme ça. Seul : les niveaux s\'enchaînent sans fin et ta progression est gardée, tu arrêtes quand tu veux.</p>',
     init(players, o, now) {
       now = now || Date.now(); const solo = players.length === 1, diff = DIFF[o.diff] ? o.diff : 'facile';
-      const s = { players, solo, diff, goal: solo && !players[0].bot ? 1e9 : +o.goal || 3, lvl: o.lvl || '2', tour: !solo && (o.mode === 'tour' || !!o.$local && players.filter(p => !p.bot).length > 1), net: !o.$local, first: solo && !players[0].bot ? Store.get('jam_' + diff, 0) : 0, seed: 1 + U.rnd(1e6), nid: 0, lv: [], pts: players.map(() => 0), cl: players.map(() => 0), bt: players.map(() => 0), turn: -1, t: now, t0: now, over: false };
+      const s = { players, solo, diff, vue: o.vue === '2d' ? '2d' : '3d', goal: solo && !players[0].bot ? 1e9 : +o.goal || 3, lvl: o.lvl || '2', tour: !solo && (o.mode === 'tour' || !!o.$local && players.filter(p => !p.bot).length > 1), net: !o.$local, first: solo && !players[0].bot ? Store.get('jam_' + diff, 0) : 0, seed: 1 + U.rnd(1e6), nid: 0, lv: [], pts: players.map(() => 0), cl: players.map(() => 0), bt: players.map(() => 0), turn: -1, t: now, t0: now, over: false };
       s.b = (s.tour ? [0] : players).map(() => fresh(s, 0, level(s, 0))); if (s.tour) { s.turn = U.rnd(players.length); s.lim = s.net ? now + 25000 : 0; }
       return s;
     },
