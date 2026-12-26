@@ -21,7 +21,7 @@
       { key: 'six', label: '6 = rejouer', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
       { key: 'exact', label: 'Arrivée', choices: [['1', 'Pile sur 100'], ['0', 'Dépasser OK']], def: '1' },
     ],
-    rules: '<p>Lance le dé 🎲 et avance ton pion du nombre de cases.</p><p>Tu arrives au pied d\'une <b>échelle</b> 🪜 ? Tu montes ! Sur la tête d\'un <b>serpent</b> 🐍 ? Tu redescends jusqu\'à sa queue…</p><p>Le premier sur la case <b>100</b> gagne. En mode « pile sur 100 », si le dé est trop fort tu recules du surplus.</p>',
+    rules: '<p>Lance le dé 🎲 (ou <b>secoue</b> ton téléphone 📱) et avance ton pion du nombre de cases.</p><p>Tu arrives au pied d\'une <b>échelle</b> 🪜 ? Tu montes ! Sur la tête d\'un <b>serpent</b> 🐍 ? Tu redescends jusqu\'à sa queue…</p><p>Le premier sur la case <b>100</b> gagne. En mode « pile sur 100 », si le dé est trop fort tu recules du surplus.</p>',
     init(players, o) {
       return { players, pos: players.map(() => 0), turn: 0, phase: 'roll', dice: 0, rolls: 0, steps: [], nextAt: 0, six: o.six !== '0', exact: o.exact !== '0', jump: null, over: false };
     },
@@ -132,7 +132,7 @@
       const dv = U.h('span.ch-die' + (rolling ? '.off' : ''), null, makeDie(s.phase === 'roll' ? 1 : s.dice || 1, false, s.players[s.turn]));
       const diceBtn = U.h('button.se-dice' + (my ? '.go' : ''), { disabled: !my, onclick: () => v.send(s.turn, { roll: 1 }) },
         dv, U.h('span.dl', null, my ? 'Lancer le dé !' : rolling ? 'Le dé roule…' : (s.phase === 'moving' ? 'Avance de ' + s.dice : 'Attends ton tour')));
-      root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), Dice.grab(diceBtn, a => v.send(s.turn, a))));
+      root.append(U.h('div.se-bar', null, start.length ? U.h('div.se-starts', null, U.h('small', null, 'Départ'), start) : U.h('span'), Dice.grab(s.phase === 'roll' ? Motion.shake(diceBtn, s, v) : diceBtn, a => v.send(s.turn, a))));
     },
   });
 })();

@@ -195,7 +195,7 @@
       { key: 'speed', label: 'Vitesse', choices: [['0.85', 'Tranquille'], ['1', 'Normale'], ['1.25', 'Rapide']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Champions']], def: '2' },
     ],
-    rules: '<p>Fais glisser ton doigt pour bouger la raquette et renvoie la balle pour casser toutes les briques. Touche l\'écran pour lancer la balle (au clavier : flèches et espace).</p>' +
+    rules: '<p>📱 Tu peux aussi <b>pencher</b> le téléphone : touche le bouton « Pencher ».</p><p>Fais glisser ton doigt pour bouger la raquette et renvoie la balle pour casser toutes les briques. Touche l\'écran pour lancer la balle (au clavier : flèches et espace).</p>' +
       '<p>Plus la balle tape près du bord de la raquette, plus elle part en biais. Briques foncées : 2 ou 3 coups. Briques dorées : incassables.</p>' +
       '<p>Quand il ne reste que 5 briques à casser, elles <b>explosent</b> toutes seules 💥</p>' +
       '<p>Attrape les bonus : ↔️ raquette large, ⚪ multi-balle, 🔥 balle de feu (traverse tout), 🐢 ralenti, ❤️ une vie.</p>' +
@@ -290,11 +290,13 @@
         root._local[p] = x;
         const n = performance.now(); if (v.local || n - last > 33) { last = n; root._v.send(p, { x: r4(x) }); }
       };
-      z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch (er) { } mv(e); root._v.send(p, { go: 1 }); });
-      z.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') mv(e); });
+      z.addEventListener('pointerdown', e => { e.preventDefault(); try { z.setPointerCapture(e.pointerId); } catch (er) { } if (!root._tilt.on) mv(e); root._v.send(p, { go: 1 }); });
+      z.addEventListener('pointermove', e => { if (root._tilt.on) return; if (e.buttons || e.pointerType !== 'mouse') mv(e); });
       pads.append(z);
     });
     if (humans.length) root.append(pads);
+    // pencher : la raquette suit l'inclinaison
+    let sentT = 0; root._tilt = humans.length === 1 && !v.demo ? Motion.toggle(pads, 'brique', ([a]) => { const p = humans[0], x = U.clamp(.5 + a / .62, 0, 1); if (root._local[p] != null && Math.abs(root._local[p] - x) < .004) return; root._local[p] = x; const n = performance.now(); if (n - sentT > 33) { sentT = n; root._v.send(p, { x: r4(x) }); } }) : { on: false };
     // le doigt sur le plateau marche aussi (colonne du joueur)
     const colAt = (e) => {
       const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, cols = layout(root._s, root._v, cv.width, cv.height);
@@ -302,7 +304,7 @@
       return c ? [c.p, U.clamp((fx * cv.width - c.ox) / c.unit, 0, 1)] : null;
     };
     cv.style.touchAction = 'none';
-    const cvMove = e => { const r = colAt(e); if (!r) return; root._local[r[0]] = r[1]; root._v.send(r[0], { x: r4(r[1]) }); };
+    const cvMove = e => { if (root._tilt.on) return; const r = colAt(e); if (!r) return; root._local[r[0]] = r[1]; root._v.send(r[0], { x: r4(r[1]) }); };
     cv.addEventListener('pointerdown', e => { e.preventDefault(); const r = colAt(e); if (r) { cvMove(e); root._v.send(r[0], { go: 1 }); } });
     cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse') cvMove(e); });
     // clavier

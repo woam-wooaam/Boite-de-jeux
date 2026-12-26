@@ -112,3 +112,24 @@ const Sense = {
     const box = U.h('div.pc-perm', null, U.h('span', null, k === 'mic' ? '🎤' : '📷'), U.h('b', null, k === 'mic' ? 'Ce jeu écoute ta voix' : 'Ce jeu regarde les couleurs'), U.h('p', null, k === 'mic' ? 'Le téléphone mesure seulement si tu parles fort ou doucement. Rien n\'est enregistré ni envoyé.' : 'Le téléphone lit seulement la couleur au centre de l\'image. Rien n\'est enregistré ni envoyé.'), U.h('button.btn.big', { onclick: () => { box.remove(); ask(); } }, 'Autoriser'), U.h('button.btn.ghost', { onclick: () => { box.remove(); go(false); } }, 'Jouer au doigt')); el.append(box);
   },
 };
+
+/* Pencher dans un jeu qui se joue d'abord au doigt : un bouton à cocher, le choix est gardé sur ce téléphone.
+   cb([droite, bas]) en radians, à chaque image, tant que c'est allumé. Renvoie un objet { on }. */
+Motion.toggle = function (host, id, cb, off) {
+  const st = { on: false }; if (!this.can()) return st; const N = new Neutral(), k = 'tilt_' + id, b = U.h('button.mo-tg', { type: 'button', 'aria-label': 'Jouer en penchant le téléphone' }); let was = false;
+  const show = () => { st.on = !!Store.get(k, 0); b.classList.toggle('on', st.on); b.textContent = st.on ? '📱 Pencher : oui' : '📱 Pencher'; };
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.addEventListener('click', () => { Store.set(k, st.on ? 0 : 1); show(); Sfx.play('tap'); N.p = null; if (st.on) Motion.use(b); else if (off) off(); }); show(); host.append(b); setTimeout(() => { if (st.on && b.isConnected) Motion.use(b); }, 0);
+  const loop = () => { if (b.isConnected) was = true; else if (was) return; requestAnimationFrame(loop); if (!st.on || !was) return; const m = Motion.read(); if (m) cb(N.read(m)); }; requestAnimationFrame(loop); return st;
+};
+/* Secouer pour lancer les dés : à celui qui a son téléphone pour lui seul, et seulement quand c'est à lui. */
+Motion.shake = function (btn, s, v) {
+  if (v.demo || !btn || btn.disabled || !this.can() || v.me.filter(i => !s.players[i].bot).length !== 1) return btn;
+  this.sb = btn; setTimeout(() => { if (!btn.isConnected || btn.disabled) return; this.use(btn.closest('.game-screen') || btn); if (!Store.get('tip_shake', 0)) { Store.set('tip_shake', 1); toast('📱 Tu peux aussi secouer le téléphone pour lancer !', 3200); } }, 0);
+  if (!this.si) { let hits = [], lm = null; this.si = setInterval(() => {
+    const b = this.sb; if (!b || !b.isConnected || b.disabled) { hits = []; if (!b || !b.isConnected) { clearInterval(this.si); this.si = 0; } return; }
+    const m = this.read(), n = performance.now(); if (!m || m === lm) return; lm = m; if (m.shake > 13 && (!hits.length || n - hits[hits.length - 1] > 70)) { hits.push(n); vibrate(14); Sfx.tone(300 + Math.random() * 400, .04, 'square', .05); }
+    hits = hits.filter(t => n - t < 1100); if (hits.length >= 4 || (hits.length >= 3 && n - hits[hits.length - 1] > 220)) { hits = []; this.sb = null; b.click(); }
+  }, 25); }
+  return btn;
+};

@@ -568,7 +568,11 @@
           return U.h('div.pa-pad', { style: { '--pc': pl.color } }, makeJoystick(pl.color, vec => root._v.send(p, { mv: vec }), flip), U.h('div.pa-side', null, U.h('div.pa-av', null, pl.avatar), go));
         };
         if (humans.length >= 2) root.append(partyLayout(humans, mid, p => pad(p, humans.indexOf(p) % 2 === 1)));
-        else { root.append(mid); if (humans.length) root.append(pad(humans[0], false)); }
+        else {
+          root.append(mid); if (humans.length) root.append(pad(humans[0], false));
+          // pencher : la toupie part du côté où l'on penche
+          if (humans.length && !v.demo) { let last = 0, was = [0, 0]; Motion.toggle(mid, 'toupies', ([a, b]) => { let x = a / .3, y = b / .3; const d = Math.hypot(x, y), n = performance.now(); if (d < .16) x = y = 0; else if (d > 1) { x /= d; y /= d; } if (n - last < 40 || Math.hypot(x - was[0], y - was[1]) < .05) return; last = n; was = [x, y]; root._v.send(humans[0], { mv: [Math.round(x * 100) / 100, Math.round(y * 100) / 100] }); }, () => root._v.send(humans[0], { mv: [0, 0] })); }
+        }
       } else {
         root.append(partyLayout(humans.length ? humans : [], mid, p => (root._btns[p] = partyBtn(s, p, 'Foncer !', () => v.send(p, { tap: 1 })))));
       }

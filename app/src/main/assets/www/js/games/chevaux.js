@@ -71,7 +71,7 @@
     id: 'chevaux', name: 'Petits chevaux', emoji: '🐴', color: '#8ac926',
     tag: 'La course en famille', seats: { min: 2, max: 4 },
     options: [{ key: 'need', label: 'Chevaux à ramener', choices: [['1', '1'], ['2', '2'], ['4', '4']], def: '2' }],
-    rules: '<p>Touche le dé 🎲, ou <b>attrape-le et lance-le</b> vers le plateau. Il faut un <b>6</b> pour sortir un cheval de l\'écurie. Un 6 permet aussi de <b>rejouer</b>.</p><p>Fais le tour du plateau puis monte dans ton couloir de couleur jusqu\'au centre (il faut le <b>chiffre exact</b>).</p><p>Si tu t\'arrêtes sur un cheval adverse, il <b>retourne à son écurie</b> !</p><p>Le premier qui ramène le nombre de chevaux choisi au centre gagne.</p>',
+    rules: '<p>Touche le dé 🎲, <b>secoue</b> ton téléphone 📱, ou <b>attrape-le et lance-le</b> vers le plateau. Il faut un <b>6</b> pour sortir un cheval de l\'écurie. Un 6 permet aussi de <b>rejouer</b>.</p><p>Fais le tour du plateau puis monte dans ton couloir de couleur jusqu\'au centre (il faut le <b>chiffre exact</b>).</p><p>Si tu t\'arrêtes sur un cheval adverse, il <b>retourne à son écurie</b> !</p><p>Le premier qui ramène le nombre de chevaux choisi au centre gagne.</p>',
     init(players, o) {
       const np = players.length;
       return { players, side: SEATS[np], horses: players.map(() => [-1, -1, -1, -1]), need: +o.need || 2, turn: 0, phase: 'roll', dice: 0, opts: [], steps: [], anim: null, nextAt: 0, pendingAt: 0, msg: '', over: false };
@@ -187,6 +187,7 @@
       const btn = U.h('button.ch-dice' + (myRoll ? '.go' : ''), { disabled: !myRoll, style: { '--pc': pl.color }, onclick: () => v.send(s.turn, { roll: 1 }) },
         U.h('span.ch-die' + (r ? '.off' : ''), null, makeDie(s.phase === 'roll' ? 1 : s.dice || 1, false, pl)),
         U.h('span.dl', null, myRoll ? 'Lance le dé !' : r ? 'Le dé roule…' : s.phase === 'choose' && canPlay(s, v, s.turn) ? 'Choisis un cheval' : 'Au tour de ' + pl.name));
+      if (s.phase === 'roll') Motion.shake(btn, s, v);
       root._bar.append(Dice.grab(btn, a => v.send(s.turn, a)));
     },
   });
