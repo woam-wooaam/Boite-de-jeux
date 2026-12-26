@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**46 jeux** : Labyrinthe · Duel au soleil · La Statue · Le Coffre-fort · Embouteillage · Petits bolides · Croa-Croa · Casse-brique · Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**48 jeux** : Mot sur le front · La Patate chaude · Labyrinthe · Duel au soleil · La Statue · Le Coffre-fort · Embouteillage · Petits bolides · Croa-Croa · Casse-brique · Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -52,6 +52,8 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🤠 Duel au soleil | 1–4 | oui | Téléphone baissé, on le relève à la cloche ; temps mesuré sur chaque téléphone |
 | 🗿 La Statue | 1–4 | oui | On danse téléphone en main, puis plus un geste quand la musique s'arrête |
 | 🔐 Le Coffre-fort | 1–4 | oui | On tourne le téléphone comme un cadran et on sent les crans vibrer |
+| 🤔 Mot sur le front | 2–4 | oui | Téléphone sur le front, les autres font deviner ; écran vers le sol = trouvé, vers le plafond = passer. Huit thèmes, plus de 350 mots |
+| 🥔 La Patate chaude | 2–4 | oui | Un thème, un mot, et on passe le téléphone avant l'explosion ; la secouer raccourcit la mèche |
 | 🚕 Embouteillage | 1–4 | oui | Façon Car Jam, en 3D (trois décors) : sortir les voitures du parking dans le bon ordre pour faire monter les passagers de leur couleur ; niveaux sans fin toujours faisables, 3 difficultés, indices calculés par un solveur ; course ou chacun son tour |
 | 🏎️ Petits bolides | 1–4 | oui | Course de petites voitures en 3D : 4 circuits ou Grand Prix, dérapages et mini-turbo, dix objets (turbo, banane, huile, ballon d'eau, bulle, aimant, éclair, étoile, tarte, fantôme) ; caméra derrière la voiture et téléphone couché qu'on penche comme un volant (ou flèches), vue d'ensemble à plusieurs sur un seul et sur la télé ; record en solo |
 | 🐸 Croa-Croa | 1–4 | oui | Façon Simon : des grenouilles chantent une mélodie à répéter, de plus en plus longue. Tous ensemble (chacun son écran) ou chacun ajoute une note ; 4 ou 6 grenouilles, 1 à 3 vies, record en solo |

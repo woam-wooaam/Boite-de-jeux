@@ -22,6 +22,8 @@ const ICONS = (function () {
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
     aventure: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.2-5.9 3.2 1.3-6.5L2.500 9.300l6.600-.8z" fill="Y" stroke="Y2"/>',
     bombes: '<circle cx="11" cy="14" r="7" fill="I"/><path d="M15 8l2-2.5" stroke-width="2.4"/><path d="M18 3.5l1 1M20.5 6l-1.2.3M17 2l.2 1.2" stroke="Y2"/><circle cx="8.5" cy="11.5" r="1.6" stroke="none" fill="#fff8"/>',
+    front: '<circle cx="12" cy="14" r="7.5" fill="Y2"/><rect x="4" y="3" width="16" height="8" rx="2" fill="B"/><path d="M8 7h8" stroke="W"/><circle cx="9.5" cy="14.5" r=".9" fill="I"/><circle cx="14.5" cy="14.5" r=".9" fill="I"/><path d="M9.5 18c1.5 1 3.5 1 5 0"/>',
+    patate: '<path d="M12 6c5 0 8 3.5 7.5 8S16 21 11.5 21 4 18 4.5 13.5 7.5 6 12 6z" fill="O"/><path d="M13 6c0-2 2-2 2.5-4"/><circle cx="16" cy="2.5" r="1.3" fill="R"/><circle cx="9.5" cy="12.5" r="1" fill="I"/><circle cx="14.5" cy="12.5" r="1" fill="I"/><path d="M9.5 17c1.5-1.2 3.5-1.2 5 0"/>',
     laby: '<rect x="3" y="3" width="18" height="18" rx="3" fill="O"/><path d="M8 3v8M13 8v13M17 3v9M8 15h5"/><circle cx="17" cy="17" r="2.2" fill="W"/>',
     coffre: '<rect x="3" y="3" width="18" height="18" rx="3" fill="B"/><circle cx="12" cy="12" r="5.5" fill="W"/><path d="M12 12V8.5M12 12l3 2" stroke="R"/>',
     duel: '<path d="M2 14c5 3 15 3 20 0-1-1.5-3-2-5-2l-1.5-6c-2.5 1.5-4.5 1.5-7 0L7 12c-2 0-4 .5-5 2z" fill="O"/><path d="M7.5 12c3 1 6 1 9 0" stroke="R"/>',
@@ -65,7 +67,7 @@ const ICONS = (function () {
   const CAT = {
     reflexion: ['laby', 'coffre', 'jam', 'simon', 'motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
     rapide: ['duel', 'statue', 'course', 'brique', 'bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
-    fete: ['duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
+    fete: ['front', 'patate', 'duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };
 })();
