@@ -4,11 +4,12 @@
 'use strict';
 (function () {
   const HW = 2.3, WALL = 3.5, STEP = 0.5, VM = 10.2, ACC = 9.5, TURN = 2.65, RC = 0.62, SUB = 5;
+  const MW = 66, MH = 56;   // taille du monde : tous les circuits y tiennent, centrés
   const TRACKS = [
-    { id: 'jardin', name: 'Le Jardin', e: '🌷', grip: 1, off: .06, pts: [[-16, 9], [-17, -4], [-11, -13], [-3, -11], [3, -7], [10, -12], [17, -7], [16, 6], [9, 12], [1, 6], [-7, 13]], box: [.16, .56], pad: [[.36, 0], [.8, .8]] },
-    { id: 'plage', name: 'La Plage', e: '🏖️', grip: 1, off: .045, pts: [[-17, 11], [-18, -1], [-14, -12], [-3, -14], [9, -14], [17, -11], [15, -4], [6, -4], [-2, -4], [-7, 0], [-3, 4.5], [6, 4], [15, 5], [17, 12], [8, 15], [-6, 14]], box: [.2, .55, .86], pad: [[.27, 0], [.42, -.8], [.68, .8]] },
-    { id: 'neige', name: 'La Montagne', e: '⛄', grip: .42, off: .04, pts: [[-17, 4], [-15, -9], [-7, -15], [2, -12], [3, -4], [9, -1], [16, -5], [18, 5], [12, 13], [2, 12], [-4, 6], [-10, 12], [-16, 12]], box: [.24, .7], pad: [[.1, 0], [.86, 0]] },
-    { id: 'nuit', name: 'La Ville, la nuit', e: '🌃', grip: 1, off: .06, pts: [[-18, 12], [-18, 0], [-18, -12], [-13, -15], [-8, -12], [-8, -3], [-4, 1], [1, -2], [1, -12], [6, -15], [13, -15], [18, -11], [18, -2], [12, 3], [12, 8], [17, 13], [12, 16], [0, 11], [-10, 16]], box: [.21, .49, .78], pad: [[.08, 0], [.33, 0], [.87, 0]] },
+    { id: 'jardin', name: 'Le Jardin', e: '🌷', grip: 1, off: .02, pts: [[-28, 14], [-28, -8], [-20, -21], [-8, -21], [-5, -11], [-15, -4], [-13, 6], [-2, 5], [5, -4], [6, -16], [14, -23], [26, -19], [28, -7], [18, -1], [16, 8], [26, 14], [22, 23], [8, 21], [0, 15], [-9, 20], [-20, 23]], box: [.14, .3, .56, .88], pad: [[.37, 0], [.76, 0]] },
+    { id: 'plage', name: 'La Plage', e: '🏖️', grip: 1, off: .02, pts: [[-28, 18], [-29, -6], [-24, -20], [-8, -23], [12, -23], [26, -20], [28, -9], [18, -6], [4, -12], [-8, -12], [-17, -7], [-17, 3], [-8, 5], [2, -1], [12, 3], [24, 3], [29, 12], [24, 22], [8, 23], [2, 14], [-8, 14], [-14, 22], [-23, 24]], box: [.1, .28, .5, .72, .9], pad: [[.16, 0], [.36, -.8], [.6, .8]] },
+    { id: 'neige', name: 'La Montagne', e: '⛄', grip: .42, off: .02, pts: [[28, 8], [27, -10], [18, -21], [4, -22], [-2, -13], [5, -5], [16, -4], [18, 5], [8, 8], [-4, 3], [-12, -6], [-12, -18], [-21, -23], [-29, -14], [-26, -2], [-17, 5], [-20, 14], [-14, 23], [0, 20], [10, 18], [20, 21]], box: [.15, .35, .56, .89], pad: [[.45, 0], [.63, 0], [.79, 0]] },
+    { id: 'nuit', name: 'La Ville, la nuit', e: '🌃', grip: 1, off: .02, pts: [[-28, 18], [-28, 0], [-28, -18], [-23, -23], [-17, -18], [-17, -4], [-12, 1], [-7, -4], [-7, -18], [-2, -23], [12, -23], [26, -23], [29, -18], [26, -12], [10, -12], [5, -7], [10, -1], [24, -1], [29, 4], [29, 18], [24, 23], [18, 18], [13, 9], [0, 9], [-6, 14], [-12, 22], [-23, 23]], box: [.14, .27, .54, .73, .9], pad: [[.03, 0], [.33, 0], [.46, 0]] },
   ];
   const ITEMS = { turbo: '🚀', banane: '🍌', bulle: '🫧', ballon: '🎈', huile: '🛢️', aimant: '🧲', eclair: '⚡', etoile: '🌟', tarte: '🥧', fantome: '👻' };
   const INAME = { turbo: 'Turbo', banane: 'Banane', bulle: 'Bulle', ballon: 'Ballon', huile: 'Huile', aimant: 'Aimant', eclair: 'Éclair', etoile: 'Étoile', tarte: 'Tarte', fantome: 'Fantôme' };
@@ -132,7 +133,7 @@
       if (spin) { st = 0; dr = 0; thr = 0; }
       let ca = Math.cos(c.a), sa = Math.sin(c.a), f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
       const on = now < c.bo, grass = Math.abs(c.d) > HW + .15;
-      let max = VM * (1 + U.clamp((lead - c.pr) / T.N * .4, 0, .06));
+      let max = VM * (1 + U.clamp((lead - c.pr) / 600, 0, .06));
       if (bot && !c.fin) { max *= BOT[s.lvl] || .92; if (hum > -1e8) max *= s.lvl === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.02, s.lvl === '1' ? .3 : .22); }
       if (now < c.mg) { let q = -1; s.c.forEach((o, j) => { if (j !== i && !o.fin && o.pr > c.pr + 2 && o.pr - c.pr < 60 && (q < 0 || o.pr < s.c[q].pr)) q = j; }); if (q >= 0) { max *= 1.26; s.c[q].dg = now + 80; } }   // l'aimant tire vers la voiture de devant, et la retient
       if (now < c.dg) max *= .93; if (now < c.mi) max *= .66; if (star) max *= 1.2; if (now < c.ta && (auto || c.ab)) max *= .88;
@@ -191,7 +192,7 @@
   function over(s) {
     s.over = true; const n = s.players.length, gp = s.list.length > 1;
     if (n === 1) {
-      const c = s.c[0], key = 'course_' + TRACKS[s.tk].id + '_' + s.laps, rec = Store.get(key, 0), t = c.fin ? c.fin - s.go : 0;
+      const c = s.c[0], key = 'course2_' + TRACKS[s.tk].id + '_' + s.laps, rec = Store.get(key, 0), t = c.fin ? c.fin - s.go : 0;
       s.winners = [0]; s.msg = t ? 'Temps : <b>' + secs(t) + ' s</b> · meilleur tour ' + secs(c.best) + ' s' : 'Course non terminée';
       if (t && !gp && !s.players[0].bot) { if (!rec || t < rec) { Store.set(key, t); s.msg += '<br>🏆 Nouveau record !'; } else s.msg += '<br>Record : ' + secs(rec) + ' s'; }
       return;
@@ -205,7 +206,7 @@
     tag: 'Course de petites voitures', seats: { min: 1, max: 4 },
     options: [
       { key: 'tr', label: 'Circuit', choices: TRACKS.map(t => [t.id, t.e + ' ' + t.name]).concat([['gp', '🏆 Grand Prix (les 4)']]), def: 'jardin' },
-      { key: 'laps', label: 'Tours', choices: [['3', '3'], ['5', '5'], ['8', '8']], def: '5' },
+      { key: 'nt', label: 'Tours', choices: [['1', '1'], ['2', '2'], ['3', '3']], def: '2' },
       { key: 'items', label: 'Objets', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Du dimanche'], ['2', 'Bons pilotes'], ['3', 'Champions']], def: '2' },
       { key: 'aide', label: 'Aide à la conduite', choices: [['0', 'Non'], ['1', 'Oui, la voiture suit la route']], def: '0' },
@@ -216,7 +217,7 @@
       '<p><b>À plusieurs sur un téléphone</b> : on voit tout le circuit, et le joystick montre où aller. <b>Grand Prix</b> : quatre circuits, 10, 6, 3 et 1 points. Seul sans robot : bats ton record.</p>',
     init(players, o, now) {
       now = now || Date.now(); const k = TRACKS.findIndex(t => t.id === o.tr);
-      const s = { players, list: o.tr === 'gp' ? U.range(TRACKS.length) : [k < 0 ? U.rnd(TRACKS.length) : k], ti: 0, laps: +o.laps || 5, items: o.items !== '0', lvl: o.lvl || '2', aide: o.aide === '1', vue: o.vue === '2d' ? '2d' : '3d', pts: players.map(() => 0), over: false };
+      const s = { players, list: o.tr === 'gp' ? U.range(TRACKS.length) : [k < 0 ? U.rnd(TRACKS.length) : k], ti: 0, laps: +o.nt || 2, items: o.items !== '0', lvl: o.lvl || '2', aide: o.aide === '1', vue: o.vue === '2d' ? '2d' : '3d', pts: players.map(() => 0), over: false };
       newRace(s, now); return s;
     },
     active: s => s.c.map((c, i) => c.fin ? -1 : i).filter(i => i >= 0),
@@ -252,10 +253,10 @@
     },
     status(s) {
       if (s.over) return ''; const D = TRACKS[s.tk];
-      return D.e + ' ' + D.name + (s.list.length > 1 ? ' · course <b>' + (s.ti + 1) + '/' + s.list.length + '</b>' : '') + ' · ' + s.laps + ' tours';
+      return D.e + ' ' + D.name + (s.list.length > 1 ? ' · course <b>' + (s.ti + 1) + '/' + s.list.length + '</b>' : '') + ' · ' + s.laps + (s.laps > 1 ? ' tours' : ' tour');
     },
     render(root, s, v) { if (window.__COURSE_RENDER) window.__COURSE_RENDER(root, s, v); },
   });
-  const api = { TRACKS, ITEMS, INAME, HW, WALL, STEP, VM, track, at, secs, wrap };
+  const api = { MW, MH, TRACKS, ITEMS, INAME, HW, WALL, STEP, VM, track, at, secs, wrap };
   if (typeof window !== 'undefined') window.__COURSE = api;
 })();

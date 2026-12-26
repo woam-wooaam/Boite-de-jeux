@@ -159,7 +159,7 @@
     poulet: { o: { goal: '1', diff: '1', lvl: '1' }, net: 1, cap: 75000, how: 'Parle pour avancer, crie pour sauter, et ramène le poulet à la ferme !', v: (s, i) => s.k[i] + s.pr[i] },
     duel: { o: { target: '3', lvl: '1' }, cap: 80000, how: 'Téléphone baissé… À la cloche, relève-le le plus vite possible !', v: (s, i) => s.sc[i] },
     jam: { fam: 1, o: { goal: '1', diff: 'facile', lvl: '1' }, cap: 100000, how: 'Sors les voitures dans le bon ordre pour faire monter tous les passagers !', v: (s, i) => s.tour ? s.pts[i] : s.cl[i] * 1e6 + s.b[i].qi },
-    course: { o: { tr: 'hasard', laps: '3', lvl: '1' }, cap: 90000, how: 'Trois tours de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },
+    course: { o: { tr: 'hasard', nt: '1', lvl: '1' }, cap: 90000, how: 'Un grand tour de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },
     simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
