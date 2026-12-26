@@ -460,13 +460,17 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .yz-sheet { width: min(96vw, 520px); box-sizing: border-box; padding: 6px 10px 9px; border: 7px solid #7a4a26; border-top: 0; border-radius: 0 0 20px 20px; background: #fffaf0; color: #23307a; }
 .yz-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: 'Caveat', cursive; font-size: 23px; font-weight: 700; line-height: 1.15; }
 .yz-top span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .yz-top b { color: #c0262d; white-space: nowrap; }
-.yz-cols { display: grid; grid-template-columns: 1fr 1.18fr; gap: 0 14px; }
+.yz-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 0 14px; }
 .yz-c { width: 100%; height: clamp(31px, 5.2vh, 42px); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 7px; margin: 0; border-radius: 0; background: none; color: inherit; border-bottom: 1.5px solid #b9c6e6; text-align: left; font-weight: 800; font-size: 14px; line-height: 1.05; opacity: 1; }
 .yz-c small { display: block; font-size: 10.5px; font-weight: 600; color: #5a659c; white-space: nowrap; }
 .yz-c b { font-family: 'Caveat', cursive; font-size: 25px; font-weight: 700; line-height: 1; }
 .yz-c.pot b { color: #7a84ad; }
 .yz-c.pick { cursor: pointer; border-radius: 9px; box-shadow: inset 0 0 0 1.5px #c9d3ec; border-color: transparent; background: #f1f4ff; }
 .yz-c.pick.some { background: #fff0b3; box-shadow: inset 0 0 0 2px #e0a100; } .yz-c.pick.some b { color: #8f5f00; }
+.yz-c.pick.zero { background: #ffecec; box-shadow: inset 0 0 0 1.5px #e58a8a; } .yz-c.zero b { font-family: inherit; font-size: 12px; font-weight: 900; color: #fff; background: #c8323a; padding: 4px 6px; border-radius: 8px; white-space: nowrap; }
+.yz-c.zero { gap: 3px; } .yz-c.zero > span { white-space: nowrap; }
+.yz-c.done.nil > span { text-decoration: line-through; opacity: .6; } .yz-c.done.nil b { color: #c0262d; }
+.yz-hint.nul { padding: 3px 12px; border-radius: 10px; background: #fff; color: #a3141c; font-weight: 900; } .yz-hint.late { animation: fadein .3s 1.3s both; }
 .yz-c.just { animation: pulse .6s 3; background: #fff0b3; }
 .yz-c.bonus { font-weight: 700; } .yz-c.bonus b { font-size: 21px; }
 .yz-sheet.wait .yz-c.pot b { animation: fadein .3s 1.3s both; }
@@ -2041,6 +2045,7 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
   .bn-bh { flex-direction: column; justify-content: center; width: 120px; height: auto; gap: 3px; text-align: center; } .bn-bh b { flex: none; max-width: 100%; font-size: 15px; white-space: normal; } .bn-bh em { padding: 0; }
 }
 /* Yams : ne pas dévoiler les bonnes cases avant que les dés soient tombés */
+.yz-sheet.wait .yz-c.pick.zero { animation: yzhide 1.3s step-end both; }
 .yz-sheet.wait .yz-c.pick.some { animation: yzhide 1.3s step-end both; } @keyframes yzhide { from { background: #f1f4ff; box-shadow: inset 0 0 0 1.5px #c9d3ec; } }
 /* Croa-Croa (façon Simon) */
 .si { position: relative; width: 100%; height: 100%; min-height: 0; flex: 1; container-type: size; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; box-sizing: border-box; border-radius: 20px; overflow: hidden; background: radial-gradient(120% 60% at 78% 0, #3d5a9e, transparent 60%), linear-gradient(#16244f, #173f63 34%, #0f5f6e 60%, #0a4657); user-select: none; -webkit-user-select: none; }

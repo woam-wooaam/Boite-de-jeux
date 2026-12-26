@@ -71,7 +71,7 @@
     id: 'yams', name: 'Yams', emoji: '🎲', color: '#06d6a0',
     tag: 'Dés, combinaisons et calcul', seats: { min: 1, max: 4 },
     options: [],
-    rules: '<p>📱 Avec un téléphone chacun, <b>secoue-le</b> pour lancer !</p><p>À ton tour : lance les 5 dés jusqu\'à <b>3 fois</b>. Touche un dé pour le <b>garder</b> 🔒 entre deux lancers.</p><p>Puis choisis une case de ta feuille de score (chaque case une seule fois) :</p><p>• <b>1 à 6</b> : total des dés de ce chiffre. Si la partie haute fait 63 ou plus : <b>+35</b> de bonus.<br>• Brelan / Carré : 3 ou 4 dés pareils → total des dés<br>• Full (3+2) : 25 · Petite suite (4) : 30 · Grande suite (5) : 40<br>• <b>Yams</b> (5 pareils) : 50 · Chance : total des dés</p><p>Une case sans combinaison vaut 0. Après 13 tours, le plus gros total gagne.</p>',
+    rules: '<p>📱 Avec un téléphone chacun, <b>secoue-le</b> pour lancer !</p><p>À ton tour : lance les 5 dés jusqu\'à <b>3 fois</b>. Touche un dé pour le <b>garder</b> 🔒 entre deux lancers.</p><p>Puis choisis une case de ta feuille de score (chaque case une seule fois) :</p><p>• <b>1 à 6</b> : total des dés de ce chiffre. Si la partie haute fait 63 ou plus : <b>+35</b> de bonus.<br>• Brelan / Carré : 3 ou 4 dés pareils → total des dés<br>• Full (3+2) : 25 · Petite suite (4) : 30 · Grande suite (5) : 40<br>• <b>Yams</b> (5 pareils) : 50 · Chance : total des dés</p><p><b>Rien ne rentre ?</b> Choisis quand même une case : elle est barrée et vaut <b>0</b>.</p><p>Après 13 tours, le plus gros total gagne.</p>',
     init(players) {
       return { players, dice: [0, 0, 0, 0, 0], held: [false, false, false, false, false], rolls: 0, turn: 0, round: 1, sheets: players.map(() => ({})), rollSeq: 0, lastScore: null, over: false };
     },
@@ -138,7 +138,11 @@
       const rollBtn = U.h('button.btn.yz-roll', { disabled: !my || s.rolls >= 3, onclick: () => v.send(s.turn, { roll: 1 }) },
         s.rolls === 0 ? '🎲 Lancer les dés' : s.rolls < 3 ? '🎲 Relancer (' + (3 - s.rolls) + ')' : 'Choisis une case ⬇️');
       if (my) Motion.shake(rollBtn, s, v);
-      const felt = U.h('div.yz-felt', null, row, U.h('div.yz-hint', null, s.rolls > 0 && s.rolls < 3 && my ? 'Touche les dés à garder 🔒' : ''), rollBtn);
+      // dernier lancer : dire clairement qu'on peut (ou qu'il faut) mettre 0 quelque part
+      const last = my && s.rolls >= 3, open = CATS.filter(([k]) => s.sheets[s.turn][k] == null);
+      const nul = last && open.every(([k]) => !value(k, s.dice)), zero = last && open.some(([k]) => !value(k, s.dice));
+      const felt = U.h('div.yz-felt', null, row, U.h('div.yz-hint' + (nul ? '.nul' : '') + (last && anim ? '.late' : ''), null,
+        nul ? '😬 Rien ne rentre : mets 0 dans une case' : zero ? '🟨 des points · 🟥 tu mets 0' : s.rolls > 0 && !last && my ? 'Touche les dés à garder 🔒' : ''), rollBtn);
       root.append(felt);
       if (anim && s.rolls > 0) { const free = U.range(5).filter(i => !(s.held[i] && s.rolls > 1)); if (free.length) Dice.cup(felt, free.map(i => row.children[i]), free.map(i => s.dice[i])); }
 
@@ -149,9 +153,10 @@
       const cell = ([k, lab]) => {
         const val = sh[k], b = U.h('b');
         const row = U.h('button.yz-c', { type: 'button', disabled: true }, U.h('span', null, lab, HINT[k] ? U.h('small', null, HINT[k]) : null), b);
-        if (val != null) { b.textContent = val; row.classList.add('done'); if (s.lastScore && s.lastScore.p === see && s.lastScore.cat === k) row.classList.add('just'); }
+        if (val != null) { b.textContent = val; row.classList.add('done'); if (!val) row.classList.add('nil'); if (s.lastScore && s.lastScore.p === see && s.lastScore.cat === k) row.classList.add('just'); }
         else if (mine && s.rolls > 0) {
           const pot = value(k, s.dice); b.textContent = pot; row.classList.add('pot'); if (pot) row.classList.add('some');
+          if (last && !pot) { row.classList.add('zero'); b.textContent = nul && innerWidth >= 380 ? 'Mettre 0' : '✕ 0'; row.setAttribute('aria-label', lab + ' : mettre 0'); }
           if (my) { row.classList.add('pick'); row.disabled = false; row.onclick = () => v.send(s.turn, { cat: k }); }
         }
         return row;
