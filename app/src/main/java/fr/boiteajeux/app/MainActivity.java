@@ -44,6 +44,8 @@ public class MainActivity extends Activity {
     private NsdHelper nsd;
     private Updater updater;
     private TiltSensor tilt;
+    private final MicLevel mic = new MicLevel();
+    private final ColorCamera camera = new ColorCamera();
     private boolean tv;   // Android TV / Google TV : l'appli sert d'écran télé
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -146,17 +148,37 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         tilt.pause();
+        mic.pause();
+        camera.pause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         tilt.resume();
+        mic.resume();
+        camera.resume();
+    }
+
+    private static String permission(String kind) {
+        return "mic".equals(kind) ? android.Manifest.permission.RECORD_AUDIO : "cam".equals(kind) ? android.Manifest.permission.CAMERA : null;
+    }
+
+    private void answer(String kind, boolean ok) {
+        js("window.__perm && window.__perm('" + kind + "'," + ok + ")");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] res) {
+        super.onRequestPermissionsResult(code, names, res);
+        if (code == 71 || code == 72) answer(code == 71 ? "mic" : "cam", res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
     }
 
     @Override
     protected void onDestroy() {
         tilt.stop();
+        mic.stop();
+        camera.stop();
         stopHosting();
         nsd.stopDiscovery();
         web.destroy();
@@ -341,6 +363,39 @@ public class MainActivity extends Activity {
         /** Gravité, secousse, rotation (voir TiltSensor.motion). */
         @JavascriptInterface
         public String getMotion() { return tilt.motion(); }
+
+        @JavascriptInterface
+        public boolean hasMic() { return !tv && getPackageManager().hasSystemFeature("android.hardware.microphone"); }
+
+        @JavascriptInterface
+        public boolean hasCam() { return !tv && ColorCamera.available(); }
+
+        /** Demande l'autorisation « mic » ou « cam » ; la réponse arrive dans window.__perm(genre, accordée). */
+        @JavascriptInterface
+        public void askPerm(String kind) {
+            final String p = permission(kind);
+            if (p == null) return;
+            if (checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) { answer(kind, true); return; }
+            runOnUiThread(() -> requestPermissions(new String[]{p}, "mic".equals(kind) ? 71 : 72));
+        }
+
+        @JavascriptInterface
+        public void startMic() { if (checkSelfPermission(permission("mic")) == android.content.pm.PackageManager.PERMISSION_GRANTED) mic.start(); }
+
+        @JavascriptInterface
+        public void stopMic() { mic.stop(); }
+
+        @JavascriptInterface
+        public float getMic() { return mic.level(); }
+
+        @JavascriptInterface
+        public void startCam() { runOnUiThread(() -> { if (checkSelfPermission(permission("cam")) == android.content.pm.PackageManager.PERMISSION_GRANTED) camera.start(); }); }
+
+        @JavascriptInterface
+        public void stopCam() { runOnUiThread(camera::stop); }
+
+        @JavascriptInterface
+        public String getCam() { return camera.take(); }
 
         @JavascriptInterface
         public void vibrate(int ms) {

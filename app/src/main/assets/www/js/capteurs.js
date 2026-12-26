@@ -98,3 +98,17 @@ function parcours(def) {
     },
   }, def.game));
 }
+
+/* ---------- micro et appareil photo ----------
+   On explique d'abord pourquoi, puis Android demande l'autorisation. Le son et les images restent sur le téléphone. */
+const Sense = {
+  has(k) { try { return !!(Bridge && Bridge.askPerm && (k === 'mic' ? Bridge.hasMic() : Bridge.hasCam())); } catch (e) { return false; } },
+  // ouvre le capteur pour l'élément `el` ; il se referme seul quand `el` quitte l'écran. cb(true/false)
+  open(k, el, cb) {
+    if (!this.has(k)) return cb(false); let done = false;
+    const go = ok => { if (done) return; done = true; if (!el.isConnected) return; if (ok) { Store.set('perm_' + k, 1); try { k === 'mic' ? Bridge.startMic() : Bridge.startCam(); } catch (e) { ok = false; } this.el = this.el || {}; this.el[k] = el; const iv = setInterval(() => { if (this.el[k] !== el) return clearInterval(iv); if (el.isConnected) return; clearInterval(iv); this.el[k] = null; try { k === 'mic' ? Bridge.stopMic() : Bridge.stopCam(); } catch (e) { } }, 600); } cb(ok); };
+    const ask = () => { window.__perm = (q, ok) => { if (q === k) go(ok); }; try { Bridge.askPerm(k); } catch (e) { go(false); } };
+    if (Store.get('perm_' + k, 0)) return ask();
+    const box = U.h('div.pc-perm', null, U.h('span', null, k === 'mic' ? '🎤' : '📷'), U.h('b', null, k === 'mic' ? 'Ce jeu écoute ta voix' : 'Ce jeu regarde les couleurs'), U.h('p', null, k === 'mic' ? 'Le téléphone mesure seulement si tu parles fort ou doucement. Rien n\'est enregistré ni envoyé.' : 'Le téléphone lit seulement la couleur au centre de l\'image. Rien n\'est enregistré ni envoyé.'), U.h('button.btn.big', { onclick: () => { box.remove(); ask(); } }, 'Autoriser'), U.h('button.btn.ghost', { onclick: () => { box.remove(); go(false); } }, 'Jouer au doigt')); el.append(box);
+  },
+};

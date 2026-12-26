@@ -156,6 +156,7 @@
     brique: { o: { goal: '1' }, cap: 63000, how: 'Casse ton mur de briques avant les autres !', v: (s, i) => s.b[i].cleared * 1e6 + s.b[i].score },
     laby: { fam: 1, o: { goal: '1', diff: '1', lvl: '1' }, net: 1, cap: 75000, how: 'Penche le téléphone pour mener la bille au trou doré, sans tomber !', v: (s, i) => s.k[i] + s.pr[i] },
     coffre: { fam: 1, o: { goal: '1', diff: '1', lvl: '1' }, net: 1, cap: 60000, how: 'Tourne le téléphone comme un cadran et arrête-toi quand il vibre fort !', v: (s, i) => s.k[i] + s.pr[i] },
+    poulet: { o: { goal: '1', diff: '1', lvl: '1' }, net: 1, cap: 75000, how: 'Parle pour avancer, crie pour sauter, et ramène le poulet à la ferme !', v: (s, i) => s.k[i] + s.pr[i] },
     duel: { o: { target: '3', lvl: '1' }, cap: 80000, how: 'Téléphone baissé… À la cloche, relève-le le plus vite possible !', v: (s, i) => s.sc[i] },
     jam: { fam: 1, o: { goal: '1', diff: 'facile', lvl: '1' }, cap: 100000, how: 'Sors les voitures dans le bon ordre pour faire monter tous les passagers !', v: (s, i) => s.tour ? s.pts[i] : s.cl[i] * 1e6 + s.b[i].qi },
     course: { o: { tr: 'hasard', laps: '3', lvl: '1' }, cap: 90000, how: 'Trois tours de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },

@@ -22,6 +22,8 @@ const ICONS = (function () {
     cuisine: '<path d="M7 14c-3 0-4-3-3-5s4-2 5-1c0-3 6-3 6 0 1-1 4-1 5 1s0 5-3 5"/><path d="M7 14v6h10v-6"/><path d="M9 17h6" stroke="R"/>',
     aventure: '<path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5-5.9-3.2-5.9 3.2 1.3-6.5L2.500 9.300l6.600-.8z" fill="Y" stroke="Y2"/>',
     bombes: '<circle cx="11" cy="14" r="7" fill="I"/><path d="M15 8l2-2.5" stroke-width="2.4"/><path d="M18 3.5l1 1M20.5 6l-1.2.3M17 2l.2 1.2" stroke="Y2"/><circle cx="8.5" cy="11.5" r="1.6" stroke="none" fill="#fff8"/>',
+    poulet: '<path d="M5 13c0-4 3-6 6-5l2-3c3-1 5 1 4.5 4l-1 6c-1 4-4 5-6.5 5-3 0-5-3-5-7z" fill="W"/><path d="M17.5 8l4 1-4 2z" fill="Y2"/><path d="M12.5 4.5c0-2 2-2.5 3-1" stroke="R"/><circle cx="15" cy="8" r=".9" fill="I"/><path d="M9 20v2.5M12.5 19.5V22" stroke="O"/>',
+    couleurs: '<rect x="2.5" y="6" width="19" height="14" rx="3" fill="W"/><path d="M8 6l1.5-2.5h5L16 6"/><circle cx="12" cy="13" r="4.8" fill="R"/><path d="M12 8.2a4.8 4.8 0 0 1 4.2 7.2L12 13z" fill="Y2"/><path d="M16.2 15.4a4.8 4.8 0 0 1-8.4 0L12 13z" fill="B"/>',
     front: '<circle cx="12" cy="14" r="7.5" fill="Y2"/><rect x="4" y="3" width="16" height="8" rx="2" fill="B"/><path d="M8 7h8" stroke="W"/><circle cx="9.5" cy="14.5" r=".9" fill="I"/><circle cx="14.5" cy="14.5" r=".9" fill="I"/><path d="M9.5 18c1.5 1 3.5 1 5 0"/>',
     patate: '<path d="M12 6c5 0 8 3.5 7.5 8S16 21 11.5 21 4 18 4.5 13.5 7.5 6 12 6z" fill="O"/><path d="M13 6c0-2 2-2 2.5-4"/><circle cx="16" cy="2.5" r="1.3" fill="R"/><circle cx="9.5" cy="12.5" r="1" fill="I"/><circle cx="14.5" cy="12.5" r="1" fill="I"/><path d="M9.5 17c1.5-1.2 3.5-1.2 5 0"/>',
     laby: '<rect x="3" y="3" width="18" height="18" rx="3" fill="O"/><path d="M8 3v8M13 8v13M17 3v9M8 15h5"/><circle cx="17" cy="17" r="2.2" fill="W"/>',
@@ -66,8 +68,8 @@ const ICONS = (function () {
   // familles de jeux pour les filtres
   const CAT = {
     reflexion: ['laby', 'coffre', 'jam', 'simon', 'motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
-    rapide: ['duel', 'statue', 'course', 'brique', 'bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
-    fete: ['front', 'patate', 'duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
+    rapide: ['poulet', 'couleurs', 'duel', 'statue', 'course', 'brique', 'bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
+    fete: ['poulet', 'couleurs', 'front', 'patate', 'duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };
 })();
