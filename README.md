@@ -45,7 +45,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🌌 Gravity Run | 1–4 | oui | Course où l'on inverse la gravité d'un tap , en esquivant les tirs laser ; vue verticale en portrait |
 | 🎤 Le Grand Quiz | 1–4 | oui | QCM sur un plateau télé en 3D : la question sur un écran géant, cours sur la bonne case en 15 s ; 10 questions aux points ou mort subite avec trappes ; près de 1 200 questions enfants, tout public ou difficiles, dont du cinéma et de la musique |
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
-| ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
+| ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots ; mode course : tout le monde tire en même temps, la première balle dans le trou marque |
 | 🐍 Snake | 1–4 | oui | Dans un jardin, au joystick ou en glissant le doigt. Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
 | 🎱 Labyrinthe | 1–4 | oui | On penche le téléphone pour mener la bille au trou doré ; plateau en bois 3D, niveaux sans fin en solo |
@@ -110,6 +110,8 @@ Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage s
 À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 32, rangés en trois familles : Action (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Petits bolides, Duel au soleil, Crie poulet, Croa-Croa, Memory, Tir à la corde, Tour infernale, Mini-golf, et Air hockey à 2), Méninges (Embouteillage, Labyrinthe, Le Coffre-fort, Le Grand Quiz, T'exagères !, Pendu, Mot mystère, Chasse aux mots) et Plateau et cartes (Morpion jusqu'à 3, Puissance 4, Points et carrés, Trios, et Pointillo à partir de 3). Mot mystère, Chasse aux mots et Trios ont des informations cachées : ils ne sont pas proposés à plusieurs sur un seul téléphone. Pas de répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
+
+Cases ❓ : quinze événements animés en 3D (vague, tornade, éruption, séisme, kraken, perroquet, tortue, singe, soucoupe, tir de canon, étoile en soldes…). Ils sont décrits dans `EVENTS` (`aventure.js`) et dessinés par `aventure-ev.js`.
 
 Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air hockey, Morpion, Puissance 4, Buzzer ou Calcul). Filou le raton vole des pièces, et parfois une étoile contre 30 pièces. En fin de partie, des étoiles bonus (réglage oui / non), puis le podium.
 

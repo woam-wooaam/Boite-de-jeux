@@ -2147,3 +2147,13 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
 /* Bouton « pencher » */
 .mo-tg { position: absolute; right: 8px; bottom: 8px; z-index: 4; min-height: 40px; padding: 4px 14px; border: 2px solid #fff8; border-radius: 99px; background: #17205cd0; color: #fff; font-weight: 900; font-size: 14px; } .mo-tg.on { background: #ff7b00; border-color: #fff; } .cb-pads { position: relative; }
 .pc-mini.left { right: auto; left: 8px; }
+
+/* Mini-golf en course */
+.gf-go { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; font-size: 44px; font-weight: 1000; color: #ffd60a; -webkit-text-stroke: 2px #1b2a20; text-shadow: 0 4px 0 #1b2a20; white-space: nowrap; animation: gfgo .35s cubic-bezier(.3, 1.6, .5, 1) both; } .gf-go.hidden { display: none; }
+@keyframes gfgo { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+.gf-pad { flex: 1; min-width: 0; height: clamp(84px, 14vh, 130px); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; border: 3px dashed var(--pc); background: color-mix(in srgb, var(--pc) 24%, #14102e); touch-action: none; user-select: none; }
+.gf-pad b { font-size: 30px; line-height: 1.1; } .gf-pad span { font-size: 12px; font-weight: 700; text-align: center; opacity: .9; }
+.gf-race .party, .g-golf .party { height: 100%; } .g-golf .party-mid { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; } .g-golf .py-row { gap: 8px; }
+@media (orientation: landscape) and (max-height: 500px) { .av-pan:has(> .av-ways):not(:has(.av-use)) { flex-direction: column; } .av-pan > .av-ways { width: 250px; gap: 6px; } .av-pan > .av-ways .av-way { min-height: 44px; padding: 4px; } .av-pan > .av-ways .av-way b { font-size: 15px; } .av-pan > .av-ways .av-way small { font-size: 12px; } }
+.gf-intro span { white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 500px) { .g-golf .party { flex-direction: row-reverse; } .g-golf .py-row { flex: 0 0 24%; flex-direction: column; } .g-golf .py-row.top { transform: none; } .g-golf .gf-pad { height: auto; } }

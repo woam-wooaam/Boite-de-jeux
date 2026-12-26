@@ -162,11 +162,12 @@
     const t0 = ptOf(s, now), from = [b.x, b.y];
     const ev = (ang, pw) => rate(simulate(b.x, b.y, Math.cos(ang) * pw * MAXS, Math.sin(ang) * pw * MAXS, hl, t0), hl, F, from);
     let cand = [];
-    for (let a = 0; a < 360; a += 4) for (let pw = 0.12; pw <= 1.001; pw += 0.11) {
+    const qk = s.race ? 1 : 0;   // en course, les robots calculent moins : le jeu ne doit jamais se figer
+    for (let a = 0; a < 360; a += qk ? 9 : 4) for (let pw = 0.12; pw <= 1.001; pw += qk ? 0.17 : 0.11) {
       const ang = a * Math.PI / 180; cand.push([ev(ang, pw), ang, pw]);
     }
     cand.sort((x, y) => x[0] - y[0]);
-    cand = cand.slice(0, L.refine > 1 ? 8 : 6);
+    cand = cand.slice(0, qk ? 2 : L.refine > 1 ? 8 : 6);
     if (L.refine) {
       const fine = [], st = L.refine > 1 ? 0.5 : 1, sp = L.refine > 1 ? 0.015 : 0.03;
       cand.forEach(([, a0, p0]) => {
@@ -177,7 +178,7 @@
       cand = cand.concat(fine).sort((x, y) => x[0] - y[0]).slice(0, 10);
     }
     // les meilleurs robots préfèrent un coup qui reste bon même légèrement raté
-    if (L.robust) {
+    if (L.robust && !qk) {
       const sig = Math.max(L.ang, 0.02), sp = Math.max(L.pw, 0.03);
       cand = cand.slice(0, 6).map(c => {
         let tot = c[0];
@@ -201,36 +202,76 @@
     s.turn = s.h % s.players.length; s.phase = 'aim'; s.nextAt = 0; s.lastIn = null; s.splash = null;
   }
 
+  /* ---------- course : tout le monde tire en même temps, la première balle dans le trou marque ----------
+     Balles : r = roule, at = moment où elle peut rejouer, far = distance qui reste (pour départager). Les balles se traversent. */
+  const RACE = ['j1', 'j2', 'j3', 'j4', 'j5', 'p1', 'p2', 'p4', 'c0', 'c1', 'c4'];
+  const lane = (s, i) => (i - (s.players.length - 1) / 2) * 6;      // départ côte à côte
+  function raceHole(s, now) {
+    s.h = (s.h == null ? -1 : s.h) + 1; if (s.h >= s.ids.length) s.ids.push(...U.shuffle(RACE.filter(id => id !== s.ids[s.ids.length - 1])));
+    const hl = holeOf(s), F = field(hl);
+    s.balls = s.players.map((_, i) => { const x = U.clamp(hl.start[0] + lane(s, i), BR + .5, W - BR - .5); return { x, y: hl.start[1], vx: 0, vy: 0, in: false, r: 0, n: 0, at: now + 2600, far: Math.round(F.at(x, hl.start[1])) }; });
+    s.turn = -1; s.phase = 'race'; s.go = now + 2600; s.nextAt = 0; s.rollT = Math.floor(ptOf(s, now)); s.lastIn = null; s.splash = null; s.firstIn = -1;
+  }
+  function raceTick(s, now) {
+    if (s.nextAt) {
+      if (now < s.nextAt) return false;
+      const best = Math.max(...s.won); if (best >= s.goal) { s.over = true; s.winners = s.players.map((_, i) => i).filter(i => s.won[i] === best); s.msg = '<b>' + best + '</b> trou' + (best > 1 ? 's' : '') + ' gagné' + (best > 1 ? 's' : ''); return true; }
+      raceHole(s, now); return true;
+    }
+    if (!s.gone && now >= s.go) { s.gone = s.h + 1; fx(s, 'go'); }
+    const hl = holeOf(s), to = Math.floor(ptOf(s, now)); let ch = false;
+    if (to - s.rollT > 20) s.rollT = to - 20;
+    for (; s.rollT < to; s.rollT++) s.balls.forEach((b, p) => {
+      if (!b.r || s.firstIn >= 0) return; ch = true; b.hit = b.bump = 0;
+      const stop = simStep(b, hl, s.rollT); b.steps++;
+      if (b.bump) { s.bumpN++; s.bumpAt = { i: b.bump - 1, n: s.bumpN }; fx(s, 'pew'); } else if (b.hit && b.steps % 3 === 0) fx(s, 'flip');
+      if (!stop && b.steps < STEPS) return;
+      b.r = 0; b.vx = b.vy = 0; b.at = now + 150;
+      if (b.water) { b.water = 0; s.splash = { x: b.x, y: b.y, n: (s.splash ? s.splash.n : 0) + 1 }; b.x = b.sx; b.y = b.sy; b.at = now + 1500; fx(s, 'splash'); }
+      if (b.in) { s.firstIn = p; s.won[p]++; b.far = 0; s.lastIn = { p, n: b.n, k: (s.inN = (s.inN || 0) + 1) }; s.gone = 0; s.nextAt = now + 2600; fx(s, 'win'); s.balls.forEach(q => { if (!q.in) { q.r = 0; q.vx = q.vy = 0; } }); }
+      else b.far = Math.round(field(hl).at(b.x, b.y));
+    });
+    s.clk = now; return ch || now - (s.pulse || 0) > 400 && !!(s.pulse = now);
+  }
+
   registerGame({
     id: 'golf', name: 'Mini-golf', emoji: '⛳', color: '#52b788', lowWins: true,
     tag: '3 parcours : jardin, plage et château', seats: { min: 1, max: 4 },
     options: [
       { key: 'course', label: 'Parcours', choices: [['j', '🌳 Jardin'], ['p', '🏖️ Plage'], ['c', '🏰 Château'], ['t', '🏆 18 trous']], def: 'j' },
+      { key: 'race', label: 'Règle', choices: [['0', 'Chacun son tour, le moins de coups'], ['1', '🏁 Course : tous en même temps']], def: '0' },
       { key: 'lvl', label: 'Force des robots', choices: [['1', 'Débutants'], ['2', 'Amateurs'], ['3', 'Bons'], ['4', 'Champions']], def: '2' },
     ],
     rules: '<p>À ton tour, <b>tire ton doigt en arrière</b> depuis n\'importe où sur le parcours (comme un lance-pierre) puis lâche : plus tu tires loin, plus c\'est fort.</p>' +
       '<p>Mets la balle dans le trou en un minimum de coups (6 maximum par trou). Le plus petit total gagne !</p>' +
       '<p>🏖️ <b>Sable</b> : la balle freine fort. 💧 <b>Eau</b> : +1 coup et retour à l\'endroit du tir. ❄️ <b>Glace</b> : ça glisse ! ➜ <b>Pentes</b> : la balle est entraînée dans le sens des flèches. 🔴 <b>Bumpers</b> : ils renvoient la balle plus fort. 🪵 Certains obstacles <b>bougent</b> : choisis le bon moment.</p>' +
+      '<p>🏁 <b>Course</b> : tout le monde tire en même temps, autant de fois qu\'il veut. La première balle dans le trou marque un point ; premier à 3 trous ! L\'eau te fait perdre du temps.</p>' +
       '<p>Parcours : 🌳 Jardin (facile), 🏖️ Plage (moyen), 🏰 Château (difficile), ou les 18 trous d\'affilée.</p>',
     init(players, o, now) {
-      const all = holesOf(o.course || 'j').map(h => h.id), ids = o.one ? [U.choice(all)] : all;   // one : un seul trou, pour La Course aux étoiles
-      const s = { players, ids, h: 0, strokes: players.map(() => []), lvl: o.lvl || '2', over: false, solo: players.length === 1, t0: now, bumpN: 0 };
+      const s = { players, ids: holesOf(o.course || 'j').map(h => h.id), h: 0, strokes: players.map(() => []), lvl: o.lvl || '2', over: false, solo: players.length === 1, t0: now, bumpN: 0 };
+      if (o.race === '1' && players.length > 1) { s.race = 1; s.goal = +o.goal || 3; s.won = players.map(() => 0); s.h = null; s.ids = U.shuffle(RACE.slice()); raceHole(s, now); return s; }
       startHole(s);
       return s;
     },
-    waiting: s => s.phase === 'aim' ? [s.turn] : [],
+    waiting: s => s.race ? s.nextAt ? [] : s.balls.map((b, i) => !b.r && !b.in && (s.clk || 0) > b.at + 700 ? i : -1).filter(i => i >= 0) : s.phase === 'aim' ? [s.turn] : [],
+    active: s => s.race ? s.players.map((_, i) => i) : [s.turn],
+    noTurnCue: s => !!s.race,
+    rankOf: (s, p) => s.race ? s.won[p] * 1000 - s.balls[p].far : -s.strokes[p].reduce((a, b) => a + b, 0),
     botDelay: 900,
-    score: (s, p) => s.strokes[p].reduce((a, b) => a + b, 0),
+    score: (s, p) => s.race ? s.won[p] : s.strokes[p].reduce((a, b) => a + b, 0),
     act(s, p, a, now) {
-      if (s.over || s.phase !== 'aim' || p !== s.turn || !a || a.vx == null) return false;
+      if (s.over || !a || a.vx == null) return false;
+      const R = s.race && s.balls[p]; if (R ? s.nextAt || R.r || R.in || now < R.at - 120 : s.phase !== 'aim' || p !== s.turn) return false;
       let vx = +a.vx, vy = +a.vy; const sp = Math.hypot(vx, vy);
       if (!(sp > 3)) return false;
       if (sp > MAXS) { vx *= MAXS / sp; vy *= MAXS / sp; }
       const b = s.balls[p]; b.vx = vx; b.vy = vy; b.sx = b.x; b.sy = b.y;
+      if (R) { b.r = 1; b.n++; b.steps = 0; fx(s, 'tap'); return true; }
       s.strokes[p][s.h]++; s.phase = 'roll'; s.rollT = ptOf(s, now || Date.now()); fx(s, 'tap');
       return true;
     },
     tick(s, now) {
+      if (s.race) return s.over ? false : raceTick(s, now);
       if (s.phase === 'between') {
         if (now < s.nextAt) return false;
         s.h++;
@@ -272,6 +313,7 @@
     status(s, v) {
       if (s.over) return '';
       const hl = holeOf(s);
+      if (s.race) return s.firstIn >= 0 ? '⛳ <b>' + U.esc(s.players[s.firstIn].name) + '</b> gagne le trou !' : '🏁 Trou <b>' + (s.h + 1) + '</b> · premier à <b>' + s.goal + '</b>';
       let t = (s.ids.length > 6 ? hl.course + ' · ' : '') + 'Trou <b>' + (s.h + 1) + '/' + s.ids.length + '</b> · par ' + hl.par;
       if (s.phase === 'between') return t + ' · ⛳ trou terminé !';
       if (s.lastIn && s.phase === 'aim' && s.lastIn.p !== s.turn) {
@@ -398,13 +440,26 @@
     root._s = s; root._v = v; root._t = performance.now();
     const key = s.gameNo + '|' + v.me.join(',');
     if (root._key !== key) {
-      root._key = key; root.innerHTML = ''; root._layers = {}; root._trail = []; root._fx = {};
+      root._key = key; root.innerHTML = ''; root._layers = {}; root._trail = []; root._trails = {}; root._fx = {}; root._aims = {};
       const cv = U.h('canvas.py-cv.gf-cv', { width: W * S, height: H * S });
       root._card = U.h('div.gf-card.hidden'); root._intro = U.h('div.gf-intro.hidden');
-      root.append(U.h('div.gf-mid', null, cv, root._intro, root._card));
+      const mid = U.h('div.gf-mid', null, cv, root._intro, root._card), hs = v.me.filter(i => !s.players[i].bot), pads = s.race && hs.length > 1;
+      root._go = U.h('div.gf-go.hidden'); mid.append(root._go);
+      // course : on vise depuis tout l'écran, ou chacun depuis sa zone sur un téléphone partagé
+      const ready = p => { const st = root._s, b = st.balls && st.balls[p]; return !st.over && !st.nextAt && b && !b.r && !b.in && root._v.now() >= b.at; };
+      const sling = (el, p, U0) => {
+        let id = null;
+        el.addEventListener('pointerdown', e => { if (id != null) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (er) { } id = e.pointerId; const q = U0(e); root._aims[p] = { from: q, to: q }; });
+        el.addEventListener('pointermove', e => { if (e.pointerId === id && root._aims[p]) root._aims[p].to = U0(e); });
+        el.addEventListener('pointerup', e => { if (e.pointerId !== id) return; id = null; const A = root._aims[p]; delete root._aims[p]; if (!A) return; const dx = A.from[0] - A.to[0], dy = A.from[1] - A.to[1], d = Math.hypot(dx, dy), pw = Math.min(1, d / 45); if (pw > .04 && ready(p)) root._v.send(p, { vx: dx / d * pw * MAXS, vy: dy / d * pw * MAXS }); });
+        ['pointercancel', 'lostpointercapture'].forEach(n => el.addEventListener(n, e => { if (e.pointerId === id) { id = null; delete root._aims[p]; } }));
+      };
+      if (pads) root.append(partyLayout(hs, mid, p => { const e = U.h('div.gf-pad', { style: { '--pc': s.players[p].color } }, U.h('b', null, s.players[p].avatar), U.h('span', null, 'Tire en arrière, lâche !')); sling(e, p, ev => [ev.clientX / 2, ev.clientY / 2]); return e; }));
+      else root.append(mid);
+      root.classList.toggle('gf-race', !!pads);
       let aim = null;
       const toC = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-      const can = () => { const st = root._s; return st.phase === 'aim' && canPlay(st, root._v, st.turn); };
+      const can = () => { const st = root._s; return !st.race && st.phase === 'aim' && canPlay(st, root._v, st.turn); };
       cv.addEventListener('pointerdown', e => { if (!can()) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (er) { } aim = { id: e.pointerId, from: toC(e), to: toC(e) }; root._aim = aim; });
       cv.addEventListener('pointermove', e => { if (aim && e.pointerId === aim.id) { aim.to = toC(e); } });
       const up = e => {
@@ -414,6 +469,7 @@
         if (pw > 0.04 && can()) { const d = Math.hypot(dx, dy); root._v.send(st.turn, { vx: dx / d * pw * MAXS, vy: dy / d * pw * MAXS }); }
       };
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { aim = null; root._aim = null; });
+      if (s.race && hs.length === 1) sling(cv, hs[0], toC);
       const ctx = cv.getContext('2d');
       const loop = () => {
         if (!cv.isConnected || root._key !== key) return;
@@ -484,8 +540,12 @@
         for (let k = 0; k <= 8; k++) ctx.lineTo(hx + k, hy - 16 + k * 0.32 + Math.sin(T * 5 - k * 0.7) * 0.5 * k / 8);
         for (let k = 8; k >= 0; k--) ctx.lineTo(hx + k, hy - 10.5 - k * 0.32 + Math.sin(T * 5 - k * 0.7) * 0.5 * k / 8);
         ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 3.4px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(st.h + 1), hx + 3.6, hy - 13.2);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 3.4px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String((st.h || 0) + 1), hx + 3.6, hy - 13.2);
         // traînée de la balle qui roule
+        if (st.race) st.balls.forEach((b, i) => {
+          const l = root._trails[i] || (root._trails[i] = []); if (b.r) { l.push([b.x + b.vx * dt, b.y + b.vy * dt]); if (l.length > 14) l.shift(); } else if (l.length) l.shift();
+          ctx.fillStyle = st.players[i].color; l.forEach((q, k) => { ctx.globalAlpha = .5 * k / l.length; ctx.beginPath(); ctx.arc(q[0], q[1], BR * .8 * k / l.length, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+        });
         const rolling = st.phase === 'roll' ? st.balls[st.turn] : null;
         if (rolling && !rolling.in) { root._trail.push([rolling.x + rolling.vx * dt, rolling.y + rolling.vy * dt]); if (root._trail.length > 16) root._trail.shift(); }
         else if (root._trail.length) root._trail.shift();
@@ -493,12 +553,16 @@
         // balles
         (st.balls || []).forEach((b, i) => {
           if (b.in) return;
-          const moving = st.phase === 'roll' && i === st.turn;
+          const moving = st.race ? b.r : st.phase === 'roll' && i === st.turn, mine = st.race && root._v.me.includes(i) && !st.players[i].bot;
           const x = b.x + (moving ? b.vx * dt : 0), y = b.y + (moving ? b.vy * dt : 0);
           ctx.fillStyle = '#00000050'; ctx.beginPath(); ctx.ellipse(x + 0.7, y + 1, BR, BR * 0.8, 0, 0, 7); ctx.fill();
           const g = ctx.createRadialGradient(x - BR * 0.4, y - BR * 0.4, 0.2, x, y, BR); g.addColorStop(0, '#fff'); g.addColorStop(0.7, '#eef0f2'); g.addColorStop(1, '#b9bec4');
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, BR, 0, 7); ctx.fill();
           ctx.strokeStyle = st.players[i].color; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(x, y, BR - 0.45, 0, 7); ctx.stroke();
+          if (st.race) {
+            ctx.font = (mine ? 7 : 5) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText(st.players[i].avatar, x, y - (mine ? 7.5 : 6));
+            if (mine && ready(i)) { ctx.beginPath(); ctx.arc(x, y, BR + 2 + Math.sin(T * 6), 0, 7); ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 0.7; ctx.stroke(); }
+          }
           if (i === st.turn && st.phase === 'aim') { ctx.beginPath(); ctx.arc(x, y, BR + 2 + Math.sin(T * 5), 0, 7); ctx.strokeStyle = '#ffbe0b'; ctx.lineWidth = 0.6; ctx.stroke(); }
         });
         // éclaboussure
@@ -517,7 +581,7 @@
         // balle dans le trou : étincelles et message
         if (st.lastIn && st.lastIn.k !== root._fx.ik) {
           root._fx.ik = st.lastIn.k;
-          if (!st.lastIn.max) { const d = st.lastIn.n - hl.par; root._fx.hin = { t: pnow, txt: st.lastIn.n === 1 ? 'TROU EN UN ! 🎉' : d <= -2 ? 'Aigle ! 🦅' : d === -1 ? 'Birdie ! 🐦' : d === 0 ? 'Par 👍' : d === 1 ? '+1' : '+' + d, big: st.lastIn.n === 1 || d < 0 }; }
+          if (!st.lastIn.max) { const d = st.lastIn.n - hl.par; root._fx.hin = { t: pnow, txt: st.race ? st.players[st.lastIn.p].avatar + ' marque !' : st.lastIn.n === 1 ? 'TROU EN UN ! 🎉' : d <= -2 ? 'Aigle ! 🦅' : d === -1 ? 'Birdie ! 🐦' : d === 0 ? 'Par 👍' : d === 1 ? '+1' : '+' + d, big: st.race || st.lastIn.n === 1 || d < 0 }; }
         }
         if (root._fx.hin) {
           const k = (pnow - root._fx.hin.t) / 1600;
@@ -532,9 +596,7 @@
           }
         }
         // visée
-        const A = root._aim;
-        if (A && st.phase === 'aim') {
-          const b = st.balls[st.turn];
+        const drawAim = (A, b) => {
           const dx = A.from[0] - A.to[0], dy = A.from[1] - A.to[1], d = Math.hypot(dx, dy) || 1, pw = Math.min(1, d / 45);
           const col = pw > 0.8 ? '#ff4d6d' : pw > 0.45 ? '#ffbe0b' : '#ffffff', ux = dx / d, uy = dy / d, len = 6 + pw * 36;
           ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([2.4, 1.6]); ctx.lineDashOffset = -T * 8;
@@ -543,7 +605,9 @@
           ctx.strokeStyle = '#00000055'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(b.x, b.y, BR + 2.6, 0, 7); ctx.stroke();
           ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, BR + 2.6, -Math.PI / 2, -Math.PI / 2 + pw * Math.PI * 2); ctx.stroke();
           ctx.fillStyle = '#fff'; ctx.font = 'bold 4px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(Math.round(pw * 100) + ' %', b.x, b.y - 7);
-        }
+        };
+        if (root._aim && st.phase === 'aim') drawAim(root._aim, st.balls[st.turn]);
+        if (st.race) Object.keys(root._aims).forEach(p => { if (ready(p)) drawAim(root._aims[p], st.balls[p]); });
         root._raf = requestAnimationFrame(loop);
       };
       cancelAnimationFrame(root._raf); loop();
@@ -551,10 +615,11 @@
     // présentation du trou
     if (root._h !== s.h && !s.over) {
       root._h = s.h; const hl = holeOf(s);
-      root._intro.innerHTML = '<small>' + hl.course + '</small><b>Trou ' + (s.h + 1) + '</b><span>Par ' + hl.par + '</span>';
+      root._intro.innerHTML = '<small>' + hl.course + '</small><b>Trou ' + (s.h + 1) + '</b><span>' + (s.race ? 'À vos marques…' : 'Par ' + hl.par) + '</span>';
       root._intro.classList.remove('hidden'); root._intro.style.animation = 'none'; void root._intro.offsetWidth; root._intro.style.animation = '';
       clearTimeout(root._introT); root._introT = setTimeout(() => root._intro.classList.add('hidden'), 1900);
     }
+    if (s.race) { const g = s.gone && s.gone === s.h + 1 ? s.gone : 0; if (g !== root._gk) { root._gk = g; root._go.classList.toggle('hidden', !g); if (g) { root._intro.classList.add('hidden'); root._go.textContent = 'Partez !'; clearTimeout(root._goT); root._goT = setTimeout(() => root._go.classList.add('hidden'), 900); } } }
     // carte des scores entre deux trous
     if (s.phase === 'between' && !s.over) {
       const b0 = Math.floor(s.h / 6) * 6, ids = s.ids.slice(b0, b0 + 6), pars = ids.map(id => ALL.find(h => h.id === id).par);
