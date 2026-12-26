@@ -2141,3 +2141,4 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
 .cl-pal { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); } .cl-pal div { display: grid; place-items: center; font-size: min(13cqw, 13cqh); } .cl-o { flex: none; display: flex; justify-content: center; gap: 8px; } .cl-o div { display: flex; align-items: center; gap: 6px; padding: 3px 13px; border-radius: 99px; background: #fff; color: #222; border: 3px solid var(--pc); font-size: 18px; } .cl.fin .cl-cam { border-color: #59d66b; }
 /* Bouton « pencher » */
 .mo-tg { position: absolute; right: 8px; bottom: 8px; z-index: 4; min-height: 40px; padding: 4px 14px; border: 2px solid #fff8; border-radius: 99px; background: #17205cd0; color: #fff; font-weight: 900; font-size: 14px; } .mo-tg.on { background: #ff7b00; border-color: #fff; } .cb-pads { position: relative; }
+.pc-mini.left { right: auto; left: 8px; }
