@@ -93,13 +93,13 @@
       if (!inside(s, h) || occ.has(k)) dead.push(i);
       else heads.forEach((h2, j) => { if (j !== i && h2 && h2[0] === h[0] && h2[1] === h[1]) dead.push(i); });
     });
-    // niveau facile : devant un obstacle, le serpent freine un instant au lieu de se cogner
-    const wait = i => { const sn = s.snakes[i]; if (!lvMix(s, i, 1, 0, 0) || (sn.brk || 0) >= 14) return false; sn.brk = (sn.brk || 0) + 1; return true; };
+    // devant un obstacle, un joueur a un petit instant pour tourner au lieu de se cogner aussitôt (plus long en « facile », rien en « difficile »)
+    const wait = i => { const sn = s.snakes[i], m = lvMix(s, i, 6, 2, 0); if (s.players[i].bot || (sn.brk || 0) >= m) return false; sn.brk = (sn.brk || 0) + 1; return true; };
     s.snakes.forEach((sn, i) => {
       if (!sn.alive) return;
       if (dead.includes(i) && wait(i)) return;
       if (dead.includes(i)) { sn.alive = false; sn.deadAt = s.steps; s.players[i].out = true; fx(s, 'boom'); return; }
-      sn.body.unshift(heads[i]);
+      sn.brk = 0; sn.body.unshift(heads[i]);
       if (eats[i] >= 0) { sn.grow += 2; sn.score++; fx(s, 'eat'); s.foods[eats[i]] = null; }
       if (sn.grow > 0) sn.grow--; else sn.body.pop();
     });
@@ -177,19 +177,17 @@
       }
     });
   }
-  /* Joystick : la direction change dès que le pouce part d'un côté */
-  function stick(onDir) {
-    const knob = U.h('i'), el = U.h('div.sn-joy', { 'aria-label': 'Joystick' }, ['U', 'R', 'D', 'L'].map(d => U.h('span.' + d, null, '▲')), knob);
+  /* Flèches façon clavier : on touche (ou on glisse vers) une flèche, le serpent part de ce côté de l'écran.
+     Le doigt n'a pas besoin d'être pile dessus : c'est la flèche la plus proche qui compte. */
+  function arrows(onDir, col, av) {
+    const B = ['U', 'L', 'D', 'R'].map(d => U.h('b.' + d, { 'data-d': d }, U.h('i'))), el = U.h('div.sn-arr', { role: 'group', 'aria-label': 'Flèches', style: { '--pc': col } }, B, av ? U.h('span', null, av) : null);
     let id = null, last = null;
     const mv = e => {
-      const r = el.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, n = Math.hypot(dx, dy), k = Math.min(1, r.width * 0.3 / (n || 1));
-      knob.style.transform = 'translate(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px)';
-      if (n < r.width * 0.1) return;
-      const d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
-      if (d !== last) { last = d; onDir(d); }
+      let b = null, bd = 1e9; B.forEach(q => { const r = q.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); if (d < bd) { bd = d; b = q; } });
+      if (b === last) return; if (last) last.classList.remove('on'); last = b; b.classList.add('on'); vibrate(8); onDir(b.dataset.d);
     };
-    const up = e => { if (e.pointerId !== id) return; id = last = null; knob.style.transform = ''; };
-    el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; last = null; try { el.setPointerCapture(id); } catch (er) { } mv(e); });
+    const up = e => { if (e.pointerId !== id) return; id = null; if (last) last.classList.remove('on'); last = null; };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (last) last.classList.remove('on'); id = e.pointerId; last = null; try { el.setPointerCapture(id); } catch (er) { } mv(e); });
     el.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     return el;
@@ -204,11 +202,11 @@
     id: 'snake', name: 'Snake', emoji: '🐍', color: '#2ec4b6',
     tag: 'Mange, grandis, survis !', seats: { min: 1, max: 4 },
     options: [
-      { key: 'speed', label: 'Vitesse', choices: [['180', 'Tortue'], ['130', 'Normal'], ['90', 'Fusée']], def: '130' },
+      { key: 'speed', label: 'Vitesse', choices: [['200', 'Tortue'], ['150', 'Normal'], ['100', 'Fusée']], def: '150' },
       { key: 'wrap', label: 'Bords', choices: [['0', 'Murs'], ['1', 'Passe-muraille']], def: '0' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Distraits'], ['2', 'Malins']], def: '2' },
     ],
-    rules: '<p>Dirige ton serpent pour manger les fruits 🍎 et grandir.</p><p>Ne touche ni les murs, ni ton corps, ni les autres serpents !</p><p>Seul : fais le plus gros score. À plusieurs : le dernier serpent en vie gagne.</p><p>Contrôles : pousse le joystick, ou glisse le doigt sur le terrain (flèches au clavier). À plusieurs sur un téléphone, chacun a ses boutons ⟲ ⟳ pour tourner à gauche / à droite.</p>',
+    rules: '<p>Dirige ton serpent pour manger les fruits 🍎 et grandir.</p><p>Ne touche ni les murs, ni ton corps, ni les autres serpents !</p><p>Seul : fais le plus gros score. À plusieurs : le dernier serpent en vie gagne.</p><p>Contrôles : touche une flèche et ton serpent part de ce côté de l\'écran. Tu peux aussi glisser le doigt sur le terrain. À plusieurs sur un téléphone, chacun a ses flèches. Devant un mur, tu as un petit instant pour tourner.</p>',
     init(players, o, now) {
       const np = players.length, solo = np === 1;
       const W = solo ? 15 : 18, H = W;
@@ -223,7 +221,7 @@
         const [body, dir] = solo ? starts : S[i];
         return { body: body.map(c => c.slice()), dir, queue: [], alive: true, score: 0, grow: 0 };
       });
-      const s = { players, W, H, snakes, foods: [], wrap: o.wrap === '1', stepMs: +o.speed || 130, lvl: o.lvl || '2', next: now + 3200, startAt: now + 3200, cd: 4, steps: 0, solo, over: false };
+      const s = { players, W, H, snakes, foods: [], wrap: o.wrap === '1', stepMs: +o.speed || 150, lvl: o.lvl || '2', next: now + 3200, startAt: now + 3200, cd: 4, steps: 0, solo, over: false };
       for (let i = 0; i < Math.max(2, np + 1); i++) { const f = spawnFood(s); if (f) s.foods.push(f); }
       return s;
     },
@@ -265,15 +263,9 @@
         root._cv = cv; root._count = U.h('div.db-count.hidden');
         wrap.append(root._count);
         if (humans.length >= 2) {
-          // boutons ⟲ ⟳ par joueur, en haut (retournés) et en bas
+          // des flèches par joueur, en haut et en bas ; elles montrent toujours le vrai côté de l'écran
           const top = U.h('div.sn-pads.top'), bot = U.h('div.sn-pads.bottom');
-          humans.forEach((p, k) => {
-            const pad = U.h('div.sn-pad', { style: { '--pc': s.players[p].color } },
-              U.tap(U.h('button', null, '⟲'), () => v.send(p, { turn: -1 })),
-              U.h('span', null, s.players[p].avatar),
-              U.tap(U.h('button', null, '⟳'), () => v.send(p, { turn: 1 })));
-            (humans.length === 2 ? (k === 0 ? top : bot) : (k < 2 ? top : bot)).append(pad);
-          });
+          humans.forEach((p, k) => (humans.length === 2 ? (k ? top : bot) : (k === 1 || k === 2 ? top : bot)).append(arrows(d => root._v.send(p, { d }), s.players[p].color, s.players[p].avatar)));
           root.append(top, wrap, bot);
         } else {
           root.append(wrap);
@@ -284,12 +276,12 @@
             wrap.addEventListener('pointermove', e => {
               if (!(e.buttons & 1) && e.pointerType === 'mouse') return;
               const dx = e.clientX - sx, dy = e.clientY - sy;
-              if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+              if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
               v.send(me, { d: Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U') });
               sx = e.clientX; sy = e.clientY;
             });
             wrap.style.touchAction = 'none';
-            root.append(stick(d => root._v.send(me, { d })));
+            root.append(arrows(d => root._v.send(me, { d }), s.players[me].color));
             const kmap = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', z: 'U', s: 'D', q: 'L', d: 'R', w: 'U', a: 'L' };
             if (window.__snKey) document.removeEventListener('keydown', window.__snKey);
             window.__snKey = e => { if (kmap[e.key] && root.isConnected) { e.preventDefault(); v.send(me, { d: kmap[e.key] }); } };

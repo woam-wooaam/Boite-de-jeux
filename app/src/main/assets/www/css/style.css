@@ -322,16 +322,13 @@ h3 { margin: 22px 0 10px; font-size: 15px; text-transform: uppercase; letter-spa
 .sn-wrap { position: relative; width: min(94vw, 58vh); aspect-ratio: 1; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 5px #2f7a2f, 0 10px 30px #0006; touch-action: none; }
 .sn-cv { width: 100%; height: 100%; display: block; image-rendering: auto; }
 .sn-wrap .db-count { font-size: 90px; }
-.sn-joy { position: relative; width: clamp(120px, 21vh, 176px); aspect-ratio: 1; margin-top: 12px; border-radius: 50%; background: radial-gradient(circle, #5aa755, #2c6e2b); box-shadow: 0 5px 0 #1d4d1c, inset 0 0 0 5px #ffffff2b; touch-action: none; cursor: pointer; }
-.sn-joy i { position: absolute; inset: 31%; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #ff9db0, #ff4d6d 45%, #c92a4a); box-shadow: 0 5px 8px #0006; }
-.sn-joy span { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; display: grid; place-items: center; color: #fff; font-size: 20px; opacity: .9; }
-.sn-joy .U { top: 14%; } .sn-joy .D { top: 86%; transform: rotate(180deg); } .sn-joy .L { left: 14%; transform: rotate(-90deg); } .sn-joy .R { left: 86%; transform: rotate(90deg); }
-.sn-pads { display: flex; justify-content: space-around; width: 100%; gap: 10px; }
-.sn-pads.top { transform: rotate(180deg); }
-.sn-pad { display: flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--pc) 35%, transparent); border: 2px solid var(--pc); border-radius: 20px; padding: 6px; }
-.sn-pad button { width: 64px; height: 56px; border-radius: 14px; background: var(--pc); font-size: 30px; font-weight: 900; box-shadow: 0 4px 0 #0005; }
-.sn-pad button:active { transform: translateY(3px); box-shadow: none; }
-.sn-pad span { font-size: 24px; }
+.sn-pads { display: flex; justify-content: space-around; width: 100%; gap: 14px; } .sn-pads.top { margin-bottom: 10px; } .sn-pads.bottom { margin-top: 10px; }
+.sn-arr { --k: clamp(62px, 10.5vh, 92px); position: relative; display: grid; grid-template: repeat(2, var(--k)) / repeat(3, calc(var(--k) * 1.25)); gap: 7px; margin-top: 14px; padding: 8px; touch-action: none; user-select: none; cursor: pointer; }
+.sn-arr .U { grid-area: 1 / 2; } .sn-arr .L { grid-area: 2 / 1; } .sn-arr .D { grid-area: 2 / 2; } .sn-arr .R { grid-area: 2 / 3; }
+.sn-arr b { display: grid; place-items: center; border-radius: 18px; background: var(--pc); box-shadow: 0 5px 0 #0006, inset 0 0 0 3px #ffffff40; pointer-events: none; } .sn-arr b.on { transform: translateY(4px); box-shadow: 0 1px 0 #0006, inset 0 0 0 4px #fff; filter: brightness(1.15); }
+.sn-arr i { width: 0; height: 0; border: calc(var(--k) * .2) solid transparent; border-top-width: 0; border-bottom: calc(var(--k) * .32) solid #fff; filter: drop-shadow(0 2px 1px #0005); } .sn-arr .D i { transform: rotate(180deg); } .sn-arr .L i { transform: rotate(-90deg); } .sn-arr .R i { transform: rotate(90deg); }
+.sn-arr span { position: absolute; left: 12px; top: 8px; font-size: calc(var(--k) * .55); line-height: 1.2; }
+.g-snake:has(.sn-pads) .sn-wrap { width: min(94vw, 41vh); } .sn-pads .sn-arr { --k: clamp(42px, 6.6vh, 62px); grid-template-columns: repeat(3, min(calc(var(--k) * 1.3), 13.4vw)); margin: 0; padding: 4px; gap: 5px; }
 
 /* ---------- Points et carrés ---------- */
 .pt-wrap { width: min(94vw, 62vh, 560px); }
@@ -2002,7 +1999,7 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
   .g-pendu { display: grid; grid-template-columns: 1fr 1.2fr; grid-template-rows: auto 1fr; gap: 0 12px; } .pd-scene { width: 100%; grid-row: 1 / 3; min-height: 0; align-self: stretch; } .g-pendu .pd-word { --cw: min(34px, calc((50vw - (var(--n, 8) - 1) * 4px) / var(--n, 8))); margin: 2px 0 7px; } .g-pendu .pd-kb { width: 100%; } .g-pendu .pd-k { height: 40px; }
   .mm-table, .bz-tv, .cd-scene { min-height: 0; }
   .bz-tv { flex-direction: row; width: min(96vw, 760px); padding: 8px 14px; } .bz-tv .bz-hint { display: none; } .bz-dome { width: min(44cqw, 100cqh); } .bz-pan { min-width: 0; flex: 0 1 auto; }
-  .g-snake { flex-direction: row; justify-content: center; gap: 24px; } .g-snake::before, .g-snake::after { display: none; } .g-snake .sn-wrap { width: min(56vw, 50vh); } .g-snake .sn-joy { width: min(42vh, 150px); margin: 0; } .g-snake .sn-pads { width: auto; flex-direction: column; }
+  .g-snake { flex-direction: row; justify-content: center; gap: 24px; } .g-snake::before, .g-snake::after { display: none; } .g-snake .sn-wrap { width: min(56vw, 50vh); } .g-snake .sn-arr { --k: min(21vh, 80px); margin: 0; } .g-snake .sn-pads { width: auto; flex-direction: column; margin: 0; } .g-snake:has(.sn-pads) .sn-wrap { width: min(50vw, 52vh); } .g-snake .sn-pads .sn-arr { --k: 12.5vh; grid-template-columns: repeat(3, 58px); }
   .g-corde .party { flex-direction: row-reverse; } .g-corde .py-row { flex: 0 0 22%; flex-direction: column; } .cd-gauge { top: 8px; height: 12px; }
 }
 .db-zones.n2 .bz-zone { width: 100%; box-sizing: border-box; flex: 1 1 0; min-height: 0; } .db-zones.n2 .db-mid { margin: 10px 0; }
@@ -2164,3 +2161,4 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
 .av-robs { flex: 1; display: flex; gap: 5px; min-width: 0; } .av-robs button { flex: 1; min-width: 0; min-height: 42px; padding: 4px; border-radius: 13px; background: color-mix(in srgb, var(--pc) 45%, #1b1240); color: #fff; font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .av-robs small { display: block; font-size: 12px; opacity: .9; }
 .av-rd span { position: relative; } .av-rd span small { position: absolute; right: -5px; bottom: -5px; font-size: 14px; line-height: 1; } .av-aid { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #ffe08a; }
 .ca-c.cut, .qz-a.cut, .qz-pb.cut { opacity: .28; text-decoration: line-through; pointer-events: none; }
+@media (orientation: portrait) and (max-height: 670px) { .g-snake .sn-wrap { width: min(94vw, 47vh); } .g-snake:has(.sn-pads) .sn-wrap { width: min(94vw, 34vh); } .sn-arr { --k: 10vh; margin-top: 10px; padding: 4px; } .sn-pads .sn-arr { --k: 6.2vh; } .sn-pads.top { margin-bottom: 6px; } .sn-pads.bottom { margin-top: 6px; } }

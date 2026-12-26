@@ -158,13 +158,13 @@
      NIV : réglages communs par niveau · AID : ce qui change pour un joueur facile (1) ou difficile (3) */
   const LEVELS = ['', '🙂 Facile', '😎 Normal', '🔥 Difficile'], lvP = (s, i) => (s.lv && s.lv[i]) || s.niv || 2;
   const NIV = {
-    calcul: [0, { lvl: '1' }, { lvl: '2' }, { lvl: '3' }], buzzer: [0, { traps: '0' }, {}, {}], duel: [0, { traps: '0' }, {}, {}], snake: [0, { speed: '165' }, { speed: '135' }, { speed: '105' }], gravity: [0, { speed: '4.5' }, { speed: '5.5' }, { speed: '6.5' }],
+    calcul: [0, { lvl: '1' }, { lvl: '2' }, { lvl: '3' }], buzzer: [0, { traps: '0' }, {}, {}], duel: [0, { traps: '0' }, {}, {}], snake: [0, { speed: '180' }, { speed: '150' }, { speed: '120' }], gravity: [0, { speed: '4.5' }, { speed: '5.5' }, { speed: '6.5' }],
     simon: [0, { from: 2 }, { from: 3 }, { from: 4 }], quiz: [0, { qs: 'enfants' }, { qs: 'mix' }, { qs: 'dur' }], exagere: [0, { qs: 'facile' }, { qs: 'mix' }, { qs: 'dur' }], motmystere: [0, {}, { diff: 'tous' }, { diff: 'tous', len: '6' }], jam: [0, { diff: 'facile' }, { diff: 'moyen' }, { diff: 'difficile' }],
     laby: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], coffre: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], poulet: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], memory: [0, { pairs: '6' }, { pairs: '6' }, { pairs: '8' }],
   };
   const AID = {
     buzzer: ['quelques centièmes offerts', 'quelques centièmes en moins'], duel: ['quelques centièmes offerts', 'quelques centièmes en moins'], taupe: ['taper à côté ne coûte rien', 'taper à côté coûte 2 points'], calcul: ['deux mauvaises réponses barrées', 'une erreur bloque plus longtemps'], dobble: ['le bon symbole finit par briller', 'une erreur bloque plus longtemps'],
-    peinture: ['un peu plus rapide, plus d\'encre', 'un peu plus lent, moins d\'encre'], toupies: ['toupie plus lourde', 'toupie plus légère'], snake: ['le serpent freine devant un obstacle', ''], gravity: ['une chute pardonnée', ''], bombes: ['un bouclier et des bombes plus fortes au départ', ''], brique: ['raquette large, balle plus lente', 'raquette étroite, balle plus rapide'],
+    peinture: ['un peu plus rapide, plus d\'encre', 'un peu plus lent, moins d\'encre'], toupies: ['toupie plus lourde', 'toupie plus légère'], snake: ['plus de temps pour tourner devant un obstacle', 'aucun délai devant un obstacle'], gravity: ['une chute pardonnée', ''], bombes: ['un bouclier et des bombes plus fortes au départ', ''], brique: ['raquette large, balle plus lente', 'raquette étroite, balle plus rapide'],
     laby: ['labyrinthe facile', 'labyrinthe difficile'], coffre: ['coffre facile', 'coffre difficile'], poulet: ['parcours facile', 'parcours difficile'], jam: ['parking facile', 'parking difficile'], course: ['volant aidé, un peu plus rapide', 'un peu moins rapide'], simon: ['une vie de plus', ''], corde: ['tu tires plus fort', 'tu tires moins fort'],
     tourinf: ['les pièces tombent moins vite', 'les pièces tombent plus vite'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
   };
