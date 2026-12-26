@@ -4,7 +4,7 @@
    out : ce que l'animation demande au plateau (pions soulevés, caméra, étoile, secousses). */
 'use strict';
 window.__AV_EV = function (X) {
-  const { T, scene, emojiTex, canvasTex, N, V, top, pawns, spit, star, ship } = X, A = window.__AV;
+  const { T, scene, emojiTex, canvasTex, N, V, top, pawns, spit, star, ship, th } = X, A = window.__AV;
   const TAU = Math.PI * 2, sm = (k, a, b) => { const x = Math.min(1, Math.max(0, (k - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, k) => a + (b - a) * k;
   let cur = null, bin = [];
   const own = o => (bin.push(o), o);
@@ -35,9 +35,9 @@ window.__AV_EV = function (X) {
     /* la vague : un rouleau qui balaie toute l'île ; les pions flottent à son passage */
     vague(g) {
       const s = new T.Shape(); s.moveTo(-5, 0); s.quadraticCurveTo(-1.6, .5, -.4, 3); s.quadraticCurveTo(.5, 4.1, 1.9, 2.9); s.quadraticCurveTo(.5, 2.9, .55, 1.6); s.quadraticCurveTo(.7, .5, 1.7, 0); s.lineTo(-5, 0);
-      const w = new T.Group(); g.add(w); const m = add(w, new T.ExtrudeGeometry(s, { depth: 44, bevelEnabled: false, curveSegments: 10 }), mat(0x1583c4, { roughness: .3, side: T.DoubleSide }), 0, 0, 0); m.rotation.y = -Math.PI / 2; m.position.x = 24;
-      const light = add(w, new T.ExtrudeGeometry(s, { depth: 44, bevelEnabled: false, curveSegments: 8 }), mat(0x4fc3ef, { roughness: .3, side: T.DoubleSide }), 24, -.2, .25); light.rotation.y = -Math.PI / 2; light.scale.y = .72;
-      const foam = swarm(w, Sp(.5, 8), mat(0xffffff, { roughness: 1, emissive: 0x8fb8c8, emissiveIntensity: .35 }), 240);
+      const w = new T.Group(); g.add(w); const m = add(w, new T.ExtrudeGeometry(s, { depth: 44, bevelEnabled: false, curveSegments: 10 }), mat(th.wave[0], { roughness: .3, side: T.DoubleSide }), 0, 0, 0); m.rotation.y = -Math.PI / 2; m.position.x = 24;
+      const light = add(w, new T.ExtrudeGeometry(s, { depth: 44, bevelEnabled: false, curveSegments: 8 }), mat(th.wave[1], { roughness: .3, side: T.DoubleSide }), 24, -.2, .25); light.rotation.y = -Math.PI / 2; light.scale.y = .72;
+      const foam = swarm(w, Sp(.5, 8), mat(th.wave[2], { roughness: 1, emissive: th.wave[1], emissiveIntensity: .3 }), 240);
       return (k, a, t, out) => {
         const z = mix(-22, 17, k), h = sm(k, 0, .16) * (1 - sm(k, .86, 1)); w.position.set(0, -.5, z); w.scale.y = Math.max(.01, h * 1.45); w.visible = a < .2;
         for (let i = 0; i < 240; i++) { const r = (i * 73 % 97) / 97, u = (i * 41 % 89) / 89; if (i < 150) foam.put(i, -20 + i / 150 * 44 + r * .5, 3 + (u - .4) * .55 + Math.sin(t * 6 + i) * .1, 1.55 + (r - .5) * 1.1, .55 + u * .75 + .15 * Math.sin(i * 3.1 + t * 5)); else foam.put(i, -20 + (i - 150) / 90 * 44 + r, .05 + Math.abs(Math.sin(t * 6 + i)) * .35, 1.9 + u * 1.3, .5 + r * .7); }
@@ -47,7 +47,7 @@ window.__AV_EV = function (X) {
     },
     /* une trombe d'eau emporte l'étoile, qui retombe ailleurs */
     maree(g, ev) {
-      const c = cell(ev.star), rings = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const o = add(g, To(.55 + i * .13, .15), mat(i % 2 ? 0xbdf0ff : 0x29a9e0, { transparent: true, opacity: .85 })); o.rotation.x = Math.PI / 2; return o; });
+      const c = cell(ev.star), rings = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const o = add(g, To(.55 + i * .13, .15), mat(i % 2 ? th.wave[1] : th.wave[0], { transparent: true, opacity: .85 })); o.rotation.x = Math.PI / 2; return o; });
       const foam = swarm(g, Sp(.22, 8), mat(0xffffff), 18);
       return (k, a, t, out, C, s) => {
         const up = sm(k, .3, 1), h = sm(k, 0, .35) * (a > 0 ? 1 - sm(a, 0, .5) : 1);
@@ -84,16 +84,16 @@ window.__AV_EV = function (X) {
     },
     /* éruption : colonne de fumée et bombes de lave */
     volcan(g, ev) {
-      const lava = mat(0xff7a18, { emissive: 0xff3c00, emissiveIntensity: 1.3 }), rock = mat(0x4a2c22, { flatShading: true }), B = Array.from({ length: 18 }, (_, i) => {
+      const lava = mat(th.lava, { emissive: th.glow, emissiveIntensity: 1.2 }), rock = mat(th.rock, { flatShading: true }), B = Array.from({ length: 18 }, (_, i) => {
         const o = add(g, i % 3 ? Sp(.2 + (i % 4) * .05, 8) : new T.DodecahedronGeometry(.3), i % 3 ? lava : rock); const h = ev.hit[i % 6 === 0 ? i / 6 : 99], q = i * 2.4, r = 4 + (i * 37 % 10) * .55; return { o, x: h != null ? pawns[h].x : V.x + Math.cos(q) * r, z: h != null ? pawns[h].z : V.z + Math.sin(q) * r, y: h != null ? pawns[h].y + 1 : .1, d: .42 + i * .028, h: 4 + i % 4 };
       });
-      const col = add(g, new T.CylinderGeometry(.75, .5, 5, 14, 1, true), mat(0xff8a1c, { emissive: 0xff5200, emissiveIntensity: 1.2, transparent: true, opacity: .85, side: T.DoubleSide }), V.x, V.h + 2, V.z), smoke = swarm(g, Sp(.9, 8), mat(0x5b4a48, { transparent: true, opacity: .75 }), 14);
+      const col = add(g, new T.CylinderGeometry(.75, .5, 5, 14, 1, true), mat(th.lava, { emissive: th.glow, emissiveIntensity: 1.2, transparent: true, opacity: .85, side: T.DoubleSide }), V.x, V.h + 2, V.z), smoke = swarm(g, Sp(.9, 8), mat(th.snow ? 0xffffff : th.dark ? 0x3d8f6a : th.tree === 'sucette' ? 0xffc4dd : 0x5b4a48, { transparent: true, opacity: .75 }), 14);
       return (k, a, t, out, C) => {
         const on = sm(k, .38, .5) * (a > 0 ? 1 - sm(a, 0, .9) : 1); out.shake = k < .38 ? .12 + k * .4 : on * .35; out.hot = on;
         col.scale.set(1 + Math.sin(t * 24) * .1, Math.max(.01, on * (.8 + .2 * Math.sin(t * 17))), 1); col.position.y = V.h + 2.5 * on;
         for (let i = 0; i < 14; i++) { const q = (t * .5 + i / 14) % 1; smoke.put(i, V.x + Math.sin(i * 2 + t) * (.4 + q * 1.4), V.h + .6 + q * 6, V.z + Math.cos(i * 3) * q * 1.4, (.35 + q * 1.3) * Math.max(on, sm(k, .05, .35) * .7) * (1 - q * .6)); }
-        if (on > .4) once(C, 1, () => burst(8, V.x, V.h, V.z, '🔥', 6));
-        B.forEach((b, i) => { const f = ((k * 3200 + Math.max(0, a) * 1000) / 3200 - b.d) / .42; b.o.visible = f > 0 && f < 1.15; if (f > 1) once(C, 'b' + i, () => burst(2, b.x, b.y, b.z, i % 3 ? '🔥' : '💥', 1.6)); const q = Math.min(1, Math.max(0, f)); b.o.position.set(mix(V.x, b.x, q), mix(V.h + .3, b.y, q) + Math.sin(q * Math.PI) * b.h, mix(V.z, b.z, q)); b.o.rotation.set(t * 5, t * 4, 0); });
+        if (on > .4) once(C, 1, () => burst(8, V.x, V.h, V.z, th.spit, 6));
+        B.forEach((b, i) => { const f = ((k * 3200 + Math.max(0, a) * 1000) / 3200 - b.d) / .42; b.o.visible = f > 0 && f < 1.15; if (f > 1) once(C, 'b' + i, () => burst(2, b.x, b.y, b.z, i % 3 ? th.spit : '💥', 1.6)); const q = Math.min(1, Math.max(0, f)); b.o.position.set(mix(V.x, b.x, q), mix(V.h + .3, b.y, q) + Math.sin(q * Math.PI) * b.h, mix(V.z, b.z, q)); b.o.rotation.set(t * 5, t * 4, 0); });
         look(out, { x: V.x, y: 1.4, z: V.z + .6 }, 1.45);
       };
     },
@@ -154,7 +154,7 @@ window.__AV_EV = function (X) {
     /* canon : le bateau pirate tire, le boulet retombe sur sa cible */
     canon(g, ev) {
       const c = cell(ev.from[ev.who]), S = ship.position, gun = new T.Group(); g.add(gun); const iron = mat(0x2b2d42, { metalness: .5, roughness: .4 }), a0 = Math.atan2(c.x - S.x, c.z - S.z), ba = add(gun, Cy(.24, .34, 1.7, 14), iron, 0, .3, .5); ba.rotation.x = 1.05; add(gun, Sp(.36), iron, 0, 0, -.2); const muz = [S.x + Math.sin(a0) * 1.9, 2.4, S.z + Math.cos(a0) * 1.9];
-      gun.position.set(S.x + Math.sin(a0) * .8, 1.75, S.z + Math.cos(a0) * .8); gun.rotation.y = a0; const ball = add(g, Sp(.36), iron), aim = face(g, '🎯', 1.1), sh = add(g, new T.CircleGeometry(.8, 20), glow(0x000000, .3), c.x, c.y + .14, c.z); sh.rotation.x = -Math.PI / 2;
+      gun.position.set(S.x + Math.sin(a0) * .8, 1.75, S.z + Math.cos(a0) * .8); gun.rotation.y = a0; const ball = add(g, Sp(.36), mat(th.ball, th.dark ? { emissive: th.ball } : {})), aim = face(g, '🎯', 1.1), sh = add(g, new T.CircleGeometry(.8, 20), glow(0x000000, .3), c.x, c.y + .14, c.z); sh.rotation.x = -Math.PI / 2;
       return (k, a, t, out, C) => {
         const f = Math.min(1, Math.max(0, (k - .34) / .66)); gun.scale.setScalar(1 + (k < .34 ? Math.max(0, Math.sin(k * 40)) * .06 : 0)); if (k > .34) once(C, 1, () => { burst(7, muz[0], muz[1], muz[2], '💨', 1.5); burst(3, muz[0], muz[1], muz[2], '🔥', 1); if (X.sound) X.sound('boom'); });
         ball.visible = f > 0 && a <= 0; ball.position.set(mix(muz[0], c.x, f), mix(muz[1], c.y + 1, f) + Math.sin(f * Math.PI) * 6, mix(muz[2], c.z, f)); aim.visible = a <= 0; aim.position.set(c.x, c.y + 2.5 + Math.sin(t * 6) * .12, c.z); aim.scale.setScalar(1 + Math.sin(t * 9) * .12); sh.scale.setScalar(.2 + f); sh.visible = a <= 0 && f > .2;

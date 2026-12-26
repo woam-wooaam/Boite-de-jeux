@@ -120,13 +120,19 @@ function header(title, onBack, gameId) {
 
 /* ======================= MISES À JOUR (GitHub) ======================= */
 const Updater = {
-  info: null, manual: false, modal: null, checked: false,
+  info: null, manual: false, modal: null, last: 0, timer: 0, GAP: 60000,
   version() { try { return Bridge && Bridge.getVersion ? Bridge.getVersion() : null; } catch (e) { return null; } },
   check(manual) {
     if (!Bridge || !Bridge.checkUpdate) return;
-    this.manual = manual; this.checked = true;
+    if (manual) this.manual = true;
+    this.last = Date.now(); clearTimeout(this.timer);
     if (manual) toast('Recherche de mise à jour…');
     Bridge.checkUpdate();
+  },
+  // à chaque arrivée au menu : au plus une demande par minute (GitHub limite à 60 par heure), sinon on attend la fin de la minute
+  auto() {
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { if (App._cls === 'home' && !document.querySelector('.up-modal') && !document.hidden) this.check(false); }, Math.max(800, this.last + this.GAP - Date.now()));
   },
   open() {
     const r = this.info; if (!r) return;
@@ -149,9 +155,10 @@ const Updater = {
 };
 window.__onUpdate = (json) => {
   let r; try { r = JSON.parse(json); } catch (e) { return; }
-  if (r.error) { if (Updater.manual) toast('Mise à jour : ' + r.error, 3500); return; }
-  if (r.available) { Updater.info = r; const b = document.querySelector('.up-banner'); if (b) b.classList.remove('hidden'); if (Updater.manual) Updater.open(); }
-  else if (Updater.manual) toast('Tu as la dernière version (' + r.current + ') ✅');
+  const manual = Updater.manual; Updater.manual = false;
+  if (r.error) { if (manual) toast('Mise à jour : ' + r.error, 3500); return; }
+  if (r.available) { Updater.info = r; const b = document.querySelector('.up-banner'); if (b) b.classList.remove('hidden'); if (manual) Updater.open(); }
+  else if (manual) toast('Tu as la dernière version (' + r.current + ') ✅');
 };
 window.__onUpdateProgress = (pct) => {
   const m = Updater.modal; if (!m) return;
@@ -166,6 +173,9 @@ window.__onUpdateState = (json) => {
   if (r.state === 'error' || r.state === 'permission') { m._go.disabled = false; m._bar.classList.remove('on'); if (App.tv) m._go.focus(); }
   if (r.state === 'installing') m._bar.firstChild.style.width = '100%';
 };
+
+// l'appli revient au premier plan sur le menu : on vérifie aussi
+document.addEventListener('visibilitychange', () => { if (!document.hidden && App._cls === 'home') Updater.auto(); });
 
 /* ======================= FACE À FACE ======================= */
 function duelsScreen(filter) {
@@ -263,7 +273,7 @@ function home() {
       '🎁 Nouvelle version disponible !', U.h('b', null, 'Mettre à jour')), s.querySelector('.profile'));
     s.append(U.h('div.version', null, 'Version ' + ver + ' · ',
       U.h('button.link', { onclick: () => Updater.check(true) }, 'Vérifier les mises à jour')));
-    if (!Updater.checked) setTimeout(() => Updater.check(false), 800);
+    Updater.auto();
   }
 
   fillHomeFriends();

@@ -6,40 +6,13 @@
   const STAR = 20, SALE = 10, START_COINS = 10, LIMIT = 20000, READY = 25000, SPIN = 4200, CAP = 90000;
   const STEP = 400, DICE = 1500;
 
-  /* ---------- le plateau : l'Île au trésor ---------- */
-  // courbe lissée passant par des points, découpée en n cases régulières (extrémités exclues)
-  function along(pts, n) {
-    const P = i => pts[Math.max(0, Math.min(pts.length - 1, i))], fine = [];
-    for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 24; k++) {
-      const t = k / 24, a = P(i - 1), b = P(i), c = P(i + 1), d = P(i + 2);
-      fine.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)));
-    }
-    fine.push(pts[pts.length - 1]);
-    const len = [0]; for (let i = 1; i < fine.length; i++) len.push(len[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
-    const out = [], L = len[len.length - 1];
-    for (let k = 1; k <= n; k++) { const w = L * k / (n + 1); let i = 1; while (len[i] < w) i++; const f = (w - len[i - 1]) / (len[i] - len[i - 1] || 1); out.push([0, 1].map(j => fine[i - 1][j] + (fine[i][j] - fine[i - 1][j]) * f)); }
-    return out;
-  }
-  const RING = 28, VOLCAN = { x: -0.5, z: -1.5, r: 4.5, top: 1.1, h: 4 };
-  // hauteur du flanc du volcan
-  const hill = (x, z) => { const r = Math.hypot(x - VOLCAN.x, z - VOLCAN.z); return r >= VOLCAN.r ? 0 : VOLCAN.h * Math.min(1, (VOLCAN.r - r) / (VOLCAN.r - VOLCAN.top)); };
-  // b : bonus, r : malus, q : surprise, i : objet offert, s : boutique, d : duel, v : voleur
-  const RT = 'ibqvbrqsbdrbqibqbrvbqsrdbbqb';
-  const N = [];
-  for (let i = 0; i < RING; i++) { const a = i / RING * Math.PI * 2; N.push({ x: 11.5 * Math.cos(a), z: 8.5 * Math.sin(a), y: 0, t: RT[i], next: [(i + 1) % RING], zone: 'plage' }); }
-  function branch(from, to, mid, types, zone) {
-    const cells = along([[N[from].x, N[from].z], ...mid, [N[to].x, N[to].z]], types.length), base = N.length;
-    cells.forEach((c, k) => N.push({ x: c[0], z: c[1], y: zone === 'volcan' ? hill(c[0], c[1]) : 0, t: types[k], next: [k === cells.length - 1 ? to : base + k + 1], zone }));
-    N[from].next.push(base);
-  }
-  branch(4, 14, [[3, 3.4], [-1, 1.5], [-6, 1.6]], 'rqrrqr', 'volcan');
-  branch(16, 22, [[-13.4, -7], [-10, -11.2], [-4.5, -12.4], [0.5, -11.4]], 'bqdbiqb', 'jungle');
-  branch(24, 1, [[10.5, -10.8], [15.5, -11.2], [20, -8], [20.4, -3.4], [16.5, 0.4]], 'bqibbqb', 'bateau');
-  const START = 8;
-  const SITES = [2, 11, 19, 26, 30, 37, 44];         // endroits où l'étoile peut apparaître
-  const ZONES = { plage: ['🏖️', 'Plage'], volcan: ['🌋', 'Volcan'], jungle: ['🌴', 'Jungle'], bateau: ['🏴‍☠️', 'Bateau'] };
-
-  const PREV = N.map((_, i) => { const l = N.map((n, j) => j).filter(j => N[j].next.includes(i)); const q = l.find(j => N[j].zone === N[i].zone); return q == null ? l[0] : q; });
+  /* ---------- le plateau ----------
+     Les plateaux sont décrits dans aventure-maps.js. N, PREV… désignent celui de la partie en cours de calcul :
+     chaque entrée du jeu (init, act, tick, bot, affichage) appelle use(s) d'abord. */
+  const MAPS = window.__AV_MAPS;
+  let MAP, N, PREV, START, SITES, ZONES;
+  const use = s => { const m = MAPS.get(s && s.map); if (m !== MAP) { MAP = m; N = m.N; PREV = m.PREV; START = m.start; SITES = m.sites; ZONES = m.zones; } return m; };
+  use();
   const price = s => s.sale ? SALE : STAR;             // étoile en soldes : événement
 
   // nombre de cases entre deux points (en suivant les flèches)
@@ -360,14 +333,15 @@
   const poorest = s => s.pl.map((_, i) => i).sort((a, b) => value(s, a) - value(s, b))[0];
   const lose = (s, i, n) => { const v = Math.min(s.pl[i].coins, n); s.pl[i].coins -= v; return v; };
   const pc = v => v + ' pièce' + (v > 1 ? 's' : '');
+  const say = (k, w, d) => (MAP.txt[k] || {})[w] || d;
   const EVENTS = {
     coffre: { e: '🧰', t: 'Qu\'est-ce qui brille dans le sable ?', ms: 2600, w: 2, prep: (s, ev) => { ev.v = 3 + U.rnd(4); }, do: (s, ev, p) => { give(s, p, ev.v); note(s, '🧰', 'Un trésor : <b>+' + ev.v + ' pièces</b> !', 'good'); fx(s, 'good'); } },
-    vague: { e: '🌊', t: 'Une vague géante arrive !', ms: 3800, fx: 'splash', do: s => { s.pl.forEach((_, i) => lose(s, i, 3)); note(s, '🌊', 'Tout le monde est trempé : <b>−3 pièces</b> chacun', 'bad'); fx(s, 'splash'); } },
+    vague: { e: '🌊', t: 'Une vague géante arrive !', ms: 3800, fx: 'splash', do: s => { s.pl.forEach((_, i) => lose(s, i, 3)); note(s, say('vague', 'e', '🌊'), say('vague', 'r', 'Tout le monde est trempé') + ' : <b>−3 pièces</b> chacun', 'bad'); fx(s, 'splash'); } },
     maree: { e: '⭐', t: 'La mer emporte l\'étoile…', ms: 2800, fx: 'splash', do: s => { moveStar(s); s.show = s.star; note(s, '⭐', 'L\'étoile retombe <b>ici</b> !', 'star'); fx(s, 'crown'); } },
     vent: { e: '🌪️', t: 'Une tornade fonce sur toi !', ms: 2600, fx: 'up', prep: (s, ev, p) => { ev.to = U.choice(N.map((_, i) => i).filter(i => i !== s.pl[p].at && i !== s.star)); }, do: (s, ev, p) => { s.pl[p].at = ev.to; note(s, '🌪️', 'Atterrissage : <b>' + ZONES[N[ev.to].zone].join(' ') + '</b>', ''); fx(s, 'up'); } },
     perroquet: { e: '🦜', t: 'Un perroquet avec une bourse !', ms: 3200, fx: 'turn', prep: (s, ev) => { ev.who = poorest(s); }, do: (s, ev) => { give(s, ev.who, 5); note(s, '🦜', 'Il lâche <b>5 pièces</b> au dernier : ' + names(s, [ev.who]), 'good'); fx(s, 'good'); } },
     volcan: { e: '🌋', t: 'Le volcan gronde…', ms: 3200, fx: 'down', prep: (s, ev) => { ev.hit = s.pl.map((_, i) => i).filter(i => N[s.pl[i].at].zone === 'volcan'); },
-      do: (s, ev, p) => { if (ev.hit.length) { ev.hit.forEach(i => lose(s, i, 6)); note(s, '🌋', 'Éruption ! <b>−6 pièces</b> pour ' + names(s, ev.hit), 'bad'); } else { give(s, p, 3); note(s, '🌋', 'Personne sur le volcan : une pépite pour toi, <b>+3 pièces</b>', 'good'); } fx(s, 'boom'); } },
+      do: (s, ev, p) => { if (ev.hit.length) { ev.hit.forEach(i => lose(s, i, 6)); note(s, say('volcan', 'e', '🌋'), say('volcan', 'r', 'Éruption !') + ' <b>−6 pièces</b> pour ' + names(s, ev.hit), 'bad'); } else { give(s, p, 3); note(s, say('volcan', 'e', '🌋'), say('volcan', 'n', 'Personne sur le volcan') + ' : une pépite pour toi, <b>+3 pièces</b>', 'good'); } fx(s, 'boom'); } },
     pluie: { e: '🌧️', t: 'Drôle de nuage doré…', ms: 3000, fx: 'up', do: s => { s.pl.forEach(q => { q.coins += 2; }); note(s, '🪙', 'Pluie de pièces : <b>+2 pièces</b> pour tout le monde !', 'good'); fx(s, 'good'); } },
     seisme: { e: '💥', t: 'La terre tremble !', ms: 2600, fx: 'boom', do: s => { s.pl.forEach(q => { q.at = PREV[PREV[q.at]]; }); note(s, '💥', 'Tout le monde <b>recule de 2 cases</b> !', 'bad'); fx(s, 'down'); } },
     kraken: { e: '🐙', t: 'Des tentacules sortent du sol !', ms: 3000, fx: 'down', ok: s => s.pl.some(q => q.coins > 3), prep: (s, ev) => { ev.who = s.pl.map((_, i) => i).sort((a, b) => s.pl[b].coins - s.pl[a].coins)[0]; },
@@ -387,26 +361,29 @@
     const k = U.choice(l.concat(l.includes('coffre') ? ['coffre'] : [])), E = EVENTS[k], ev = s.ev = { k, p, id: ((s.ev && s.ev.id) || 0) + 1, at: now, ms: E.ms, from: s.pl.map(q => q.at), star: s.star };
     old.push(k); if (old.length > 3) old.shift();
     if (E.prep) E.prep(s, ev, p);
-    note(s, E.e, E.t, ''); if (E.fx) fx(s, E.fx); go(s, 'event', now, E.ms);
+    const X = MAP.txt[k] || {}; note(s, X.e || E.e, X.t || E.t, ''); if (E.fx) fx(s, E.fx); go(s, 'event', now, E.ms);
   }
 
   registerGame({
     id: 'aventure', special: true, name: 'La Course aux étoiles', emoji: '⭐', color: '#ffb703', tag: 'Le grand jeu de plateau', seats: { min: 2, max: 4 },
-    options: [{ key: 'rounds', label: 'Durée', choices: [['5', '5 tours'], ['10', '10 tours'], ['15', '15 tours'], ['20', '20 tours']], def: '10' },
+    options: [{ key: 'map', label: 'Plateau', choices: MAPS.ids.map(k => [k, MAPS.DEFS[k].e + ' ' + MAPS.DEFS[k].s]).concat([['hasard', '🎲 Hasard']]), def: 'ile' },
+      { key: 'rounds', label: 'Durée', choices: [['5', '5 tours'], ['10', '10 tours'], ['15', '15 tours'], ['20', '20 tours']], def: '10' },
       { key: 'mean', label: 'Ambiance', choices: [['gentil', 'Gentil'], ['normal', 'Normal'], ['pitie', 'Sans pitié']], def: 'normal' },
       { key: 'bonus', label: 'Étoiles bonus à la fin', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' }],
-    rules: '<p>Fais le tour de l\'<b>Île au trésor</b> et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
+    rules: '<p>Choisis ton <b>plateau</b> (île au trésor, neige, bonbons ou espace), fais-en le tour et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
       '<p>À ton tour, lance le dé 🎲. L\'étoile coûte <b>20 pièces 🪙</b> : il suffit de <b>passer</b> dessus pour l\'acheter, puis elle part ailleurs.</p>' +
       '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ un événement : vague, tornade, kraken, perroquet, étoile en soldes… · 🎁 un objet offert.</p>' +
       '<p>Passe devant une <b>boutique 🛒</b> pour acheter des objets (3 maximum). Tu peux en utiliser <b>un avant de lancer le dé</b> : avancer plus vite, poser un piège, voler les autres… Le bouclier 🛡️, lui, marche tout seul.</p>' +
       '<p>⚔️ <b>Duel</b> : choisis un adversaire et une mise, le gagnant prend tout. 🦝 <b>Filou</b> le raton vole des pièces pour toi… et parfois une étoile, contre 30 pièces.</p>' +
       '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
-      '<p>Aux croisements, <b>touche la flèche</b> de la route que tu veux : le <b>volcan 🌋</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
+      '<p>Aux croisements, <b>touche la flèche</b> de la route que tu veux : la route de la <b>montagne</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
       '<p>Avant de partir, chacun <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
       '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 5 pièces pour le 1er, puis 3, 2 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
+      const map = o.map === 'hasard' ? U.choice(MAPS.ids) : MAPS.DEFS[o.map] ? o.map : 'ile'; use({ map });
       const s = {
+        map,
         net: !o.$local, rounds: Math.max(1, +o.rounds || 10), round: 1, oi: 0, order: U.shuffle(players.map((_, i) => i)), turn: -1,
         pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0, mini: 0, used: 0, duel: 0, items: [], slow: false, skip: false })), star: -1, mean: MEAN[o.mean] == null ? 1 : MEAN[o.mean], bonus: o.bonus !== '0', traps: {}, atk: null, endTurn: false, award: null, podium: null, offer: [], dice: [], bag: [], mini: null, res: null, left: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
       };
@@ -419,6 +396,7 @@
     },
     act(s, p, a, now) {
       if (s.over || !a) return false;
+      use(s);
       if (s.phase === 'vote') {
         const l = s.votes[p]; if (!l || s.players[p].bot) return false;
         if (a.vote) { if (s.vok[p] || !POOL().includes(a.vote) || !fits(s, a.vote)) return false; const k = l.indexOf(a.vote); if (k >= 0) l.splice(k, 1); else l.push(a.vote); fx(s, 'tap'); return true; }
@@ -464,6 +442,7 @@
       return false;
     },
     tick(s, now) {
+      use(s);
       if (s.phase === 'mini') return tickMini(s, now);
       if (s.phase === 'vote' && (voted(s) || (s.until && now >= s.until))) { firstStar(s, now); return true; }   // tout le monde a choisi, est parti, ou le temps est écoulé
       if (s.phase === 'ready' && s.until > now + 500 && s.players.every((q, i) => q.bot || s.mini.ready[i])) { s.until = now + 500; return true; }
@@ -496,7 +475,7 @@
     },
     waiting(s) { return s.phase === 'dodge' ? [s.atk.to] : ['roll', 'fork', 'star', 'shop', 'duel', 'thief'].includes(s.phase) ? [s.turn] : []; },
     bot(s, p) {
-      const q = s.pl[p];
+      use(s); const q = s.pl[p];
       const need = q.coins >= price(s), d = dist(q.at, s.star), rich = l => l.slice().sort((a, b) => value(s, b) - value(s, a))[0];
       if (s.phase === 'dodge') return { dodge: Math.random() < 0.45 ? 1 : 0 };
       if (s.phase === 'duel') { const f = others(s, p).filter(i => stakes(s, p, i).length), w = U.choice(f), l = stakes(s, p, w); return { who: w, stake: l[Math.min(U.rnd(2), l.length - 1)] }; }
@@ -544,7 +523,7 @@
     restored(s, now) { loadData(); s.until = 0; s.limit = s.net ? now + LIMIT + 5000 : 0; },
     // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
-    render(root, s, v) { window.__AV_RENDER(root, s, v); },
+    render(root, s, v) { use(s); window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { EVENTS, price, FAMS, chosen, weight, fits, draw, N, START, SITES, ZONES, VOLCAN, STAR, STEP, SPIN, MINI, POOL, dist, hill, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
+  window.__AV = { EVENTS, price, FAMS, chosen, weight, fits, draw, use, STAR, STEP, SPIN, MINI, POOL, dist, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
 })();

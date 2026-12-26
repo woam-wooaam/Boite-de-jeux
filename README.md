@@ -103,7 +103,7 @@ Chaque fois qu'au moins deux joueurs (pas des robots) finissent une partie ensem
 
 ## La Course aux étoiles (grand jeu de plateau)
 
-De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. On fait le tour de l'Île au trésor en 3D : lancer de dé, trois croisements (volcan, jungle, bateau pirate), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. En WiFi et en ligne, un joueur qui ne répond pas pendant 20 secondes est joué automatiquement.
+De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. Quatre plateaux en 3D, chacun avec son tracé, son décor et ses événements : l'Île au trésor, le Mont Givré, le Royaume des bonbons, la Base lunaire (ou au hasard). Lancer de dé, trois croisements (montagne, sentier, pontons), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. En WiFi et en ligne, un joueur qui ne répond pas pendant 20 secondes est joué automatiquement.
 
 Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage se fait parmi les jeux choisis : un jeu choisi par deux joueurs a deux fois plus de poids. S'il y en a moins que de tours, ils passent tous une fois avant d'être tirés à nouveau. Sans aucun choix, tous les jeux sont en lice ; en salon, la partie démarre au bout de 90 secondes.
 
@@ -111,7 +111,7 @@ Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage s
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
 
-Cases ❓ : quinze événements animés en 3D (vague, tornade, éruption, séisme, kraken, perroquet, tortue, singe, soucoupe, tir de canon, étoile en soldes…). Ils sont décrits dans `EVENTS` (`aventure.js`) et dessinés par `aventure-ev.js`.
+Cases ❓ : quinze événements animés en 3D (vague, tornade, éruption, séisme, kraken, perroquet, tortue, singe, soucoupe, tir de canon, étoile en soldes…). Les plateaux sont décrits dans `aventure-maps.js`. Les événements sont décrits dans `EVENTS` (`aventure.js`) et dessinés par `aventure-ev.js`.
 
 Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air hockey, Morpion, Puissance 4, Buzzer ou Calcul). Filou le raton vole des pièces, et parfois une étoile contre 30 pièces. En fin de partie, des étoiles bonus (réglage oui / non), puis le podium.
 

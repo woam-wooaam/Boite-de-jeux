@@ -2157,3 +2157,4 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
 @media (orientation: landscape) and (max-height: 500px) { .av-pan:has(> .av-ways):not(:has(.av-use)) { flex-direction: column; } .av-pan > .av-ways { width: 250px; gap: 6px; } .av-pan > .av-ways .av-way { min-height: 44px; padding: 4px; } .av-pan > .av-ways .av-way b { font-size: 15px; } .av-pan > .av-ways .av-way small { font-size: 12px; } }
 .gf-intro span { white-space: nowrap; }
 @media (orientation: landscape) and (max-height: 500px) { .g-golf .party { flex-direction: row-reverse; } .g-golf .py-row { flex: 0 0 24%; flex-direction: column; } .g-golf .py-row.top { transform: none; } .g-golf .gf-pad { height: auto; } }
+.av-map { border: 1.5px solid #ffffff55; }

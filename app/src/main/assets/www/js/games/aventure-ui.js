@@ -1,15 +1,9 @@
 /* La Course aux étoiles : affichage (île en 3D avec three.js, ou carte à plat si l'appareil ne sait pas faire). */
 'use strict';
 (function () {
-  const A = window.__AV, N = A.N, V = A.VOLCAN;
+  const A = window.__AV, MAPS = window.__AV_MAPS;
   const CELL = { b: ['#2f7df6', '🪙'], r: ['#e5383b', '💥'], q: ['#8a4fd8', '❓'], i: ['#1f9d55', '🎁'], s: ['#ff9f1c', '🛒'], d: ['#d6336c', '⚔️'], v: ['#495057', '🦝'] };
-  // contour de l'île, avec une avancée pour la jungle
-  function shore(a) {
-    const e = 1 / Math.hypot(Math.cos(a) / 14, Math.sin(a) / 11.2);
-    let d = Math.abs(a - 4.1); if (d > Math.PI) d = 2 * Math.PI - d;
-    return e + 5 * Math.exp(-d * d / 0.42) + Math.sin(a * 7) * 0.25;
-  }
-  const inIsle = (x, z, m) => Math.hypot(x, z) < shore((Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2)) - m;
+  const hex = c => '#' + c.toString(16).padStart(6, '0');
   // place de chaque pion quand plusieurs sont sur la même case
   function slot(s, p) {
     const same = s.pl.map((q, i) => i).filter(i => s.pl[i].at === s.pl[p].at);
@@ -19,14 +13,15 @@
 
   function make3D(host, s0, root) {
     const T = THREE, { canvasTex, emojiTex } = window.BJ3D;
+    const M = MAPS.get(s0.map), N = M.N, V = M.vol, th = M.th, shore = M.shore, inIsle = (x, z, m) => Math.hypot(x, z) < shore((Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2)) - m;
     const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     let ratio = Math.min(2, window.devicePixelRatio || 1); renderer.setPixelRatio(ratio);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
     host.append(renderer.domElement);
-    const scene = new T.Scene(); scene.background = new T.Color(0x8fdcff); scene.fog = new T.Fog(0x8fdcff, 70, 190);
+    const scene = new T.Scene(); scene.background = new T.Color(th.sky); scene.fog = new T.Fog(th.sky, 70, 190);
     const cam = new T.PerspectiveCamera(42, 1, 0.5, 160);
-    scene.add(new T.HemisphereLight(0xf2fbff, 0xd9b36a, 1.25));
-    const sun = new T.DirectionalLight(0xfff1d0, 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+    scene.add(th.dark ? new T.HemisphereLight(0xe4deff, 0x8a7bd8, 1.5) : new T.HemisphereLight(0xf2fbff, M.id === 'ile' ? 0xd9b36a : 0xd8cfd8, 1.25));
+    const sun = new T.DirectionalLight(M.id === 'ile' ? 0xfff1d0 : th.snow ? 0xf4f8ff : 0xffffff, th.snow ? 1.9 : 2.2); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50 }); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.03;
     scene.add(sun, sun.target);
     const trash = [], keep = o => (trash.push(o), o);
@@ -43,10 +38,10 @@
 
     /* --- mer --- */
     const seaTex = keep(canvasTex(256, 256, g => {
-      g.fillStyle = '#1ba3d6'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#ffffff30'; g.lineWidth = 4; g.lineCap = 'round';
+      g.fillStyle = th.sea; g.fillRect(0, 0, 256, 256); if (th.stars) { for (let k = 0; k < 46; k++) { g.fillStyle = ['#ffffff', '#ffe9a8', '#b9c8ff'][k % 3]; g.globalAlpha = .4 + k % 5 * .15; g.beginPath(); g.arc(k * 97 % 256, k * 61 % 251, .7 + k % 4 * .5, 0, 7); g.fill(); } return; } g.strokeStyle = '#ffffff30'; g.lineWidth = 4; g.lineCap = 'round';
       [[30, 40], [150, 30], [90, 110], [200, 120], [30, 190], [140, 210]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 12, x + 28, y); g.quadraticCurveTo(x + 42, y + 12, x + 56, y); g.stroke(); });
-    }, [26, 26]));
-    const sea = mesh(keep(new T.PlaneGeometry(220, 220)), std(0xffffff, { map: seaTex, roughness: 0.45 }), 0, -0.55, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false;
+    }, th.stars ? [12, 12] : [26, 26]));
+    const sea = mesh(keep(new T.PlaneGeometry(220, 220)), th.stars ? keep(new T.MeshBasicMaterial({ map: seaTex })) : std(0xffffff, { map: seaTex, roughness: 0.45 }), 0, th.stars ? -6 : -0.55, 0); sea.rotation.x = -Math.PI / 2; sea.castShadow = false;
 
     /* --- île : écume, sable, herbe --- */
     const slab = (off, depth, mat, top) => {
@@ -54,14 +49,14 @@
       const o = mesh(keep(new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.16, bevelSegments: 2 })), mat, 0, top - depth - 0.16, 0);
       o.rotation.x = -Math.PI / 2; o.castShadow = false; return o;
     };
-    const foam = slab(0.9, 0.1, std(0xe6fbff, { transparent: true, opacity: 0.75 }), -0.36);
-    slab(0, 0.7, std(0xf6dc9a), 0);
-    slab(-3.3, 0.1, std(0x7fce5a), 0.07);
+    const foam = slab(0.9, 0.1, std(th.foam, { transparent: true, opacity: 0.75 }), -0.36);
+    slab(0, 0.7, std(th.sand), 0);
+    slab(-3.3, 0.1, std(th.grass), 0.07);
 
     /* --- volcan --- */
-    mesh(keep(new T.CylinderGeometry(V.top, V.r, V.h, 22, 5, false)), std(0x7a5548, { flatShading: true, roughness: 1 }), V.x, V.h / 2, V.z);
-    mesh(keep(new T.TorusGeometry(V.top * 0.95, 0.24, 8, 20)), std(0x5d4037, { flatShading: true }), V.x, V.h, V.z).rotation.x = Math.PI / 2;
-    const lavaM = std(0xff6a00, { emissive: 0xff4800, emissiveIntensity: 1.1 });
+    mesh(keep(new T.CylinderGeometry(V.top, V.r, V.h, 22, 5, false)), std(th.rock, { flatShading: true, roughness: 1 }), V.x, V.h / 2, V.z);
+    mesh(keep(new T.TorusGeometry(V.top * 0.95, 0.24, 8, 20)), std(th.rim, { flatShading: true }), V.x, V.h, V.z).rotation.x = Math.PI / 2;
+    const lavaM = std(th.lava, { emissive: th.glow, emissiveIntensity: 1.1 });
     mesh(keep(new T.CylinderGeometry(V.top * 0.9, V.top * 0.9, 0.1, 20)), lavaM, V.x, V.h + 0.03, V.z).castShadow = false;
     [2.3, 3.9, 5.6, 0.7].forEach((a, i) => {   // coulées de lave
       const g = new T.Group(), L = 2.4 + i % 2 * 0.9, sl = Math.hypot(V.h, V.r - V.top), dir = Math.atan2(V.r - V.top, V.h);
@@ -69,6 +64,10 @@
       const h = new T.Group(); m.position.set(0, -L / 2, 0); h.add(m); h.rotation.z = dir; h.position.set(V.top + 0.04, 0, 0); g.add(h);
       g.position.set(V.x, V.h + 0.05, V.z); g.rotation.y = a; scene.add(g);
     });
+    if (th.snow || th.tree === 'sucette') {   // sommet enneigé, ou coulis de crème
+      const q = 0.42, rr = V.top + (V.r - V.top) * q, cap = new T.CylinderGeometry(V.top + 0.05, rr + 0.12, V.h * q, 22, 1, true), pa = cap.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) < 0) { const k = Math.round((Math.atan2(pa.getZ(i), pa.getX(i)) + 7) * 3.5) % 3, f = 1 + k * 0.13; pa.setY(i, pa.getY(i) - k * 0.55); pa.setX(i, pa.getX(i) * f); pa.setZ(i, pa.getZ(i) * f); } cap.computeVertexNormals();
+      mesh(keep(cap), std(th.snow ? 0xffffff : 0xfff3e2, { flatShading: true, side: T.DoubleSide }), V.x, V.h * (1 - q / 2) + 0.02, V.z);
+    }
     const puffTex = keep(canvasTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 4, 32, 32, 30); r.addColorStop(0, '#ffffffcc'); r.addColorStop(1, '#ffffff00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }));
     const puffs = [0, 1, 2, 3, 4].map(i => { const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, color: 0xe8e2df }))); sp.userData.k = i / 5; scene.add(sp); return sp; });
 
@@ -78,13 +77,13 @@
     const link = (w, h, dy) => ([a, b]) => o => { const L = Math.hypot(b.x - a.x, b.z - a.z, b.y - a.y); o.position.set((a.x + b.x) / 2, (top(a) + top(b)) / 2 + dy, (a.z + b.z) / 2); o.lookAt(b.x, top(b) + dy + (top(a) - top(b)) * 0, b.z); o.scale.set(w, h, L); };
     const wet = l => l[0].zone === 'bateau' || l[1].zone === 'bateau';
     const box = () => new T.BoxGeometry(1, 1, 1);
-    many(box(), std(0xfff3d0), lk.filter(l => !wet(l)).map(link(0.5, 0.08, -0.05)));
+    many(box(), std(th.path), lk.filter(l => !wet(l)).map(link(0.5, 0.08, -0.05)));
     const planks = []; lk.filter(wet).forEach(([a, b]) => { const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.round(L / 0.42); for (let k = 0; k < n; k++) planks.push(o => { const f = (k + 0.5) / n; o.position.set(a.x + (b.x - a.x) * f, 0.02, a.z + (b.z - a.z) * f); o.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); o.scale.set(1.3, 0.12, 0.34); }); });
-    many(box(), std(0xa86b3c), planks);
+    many(box(), std(th.plank), planks);
     const cy = (r1, r2, h, k) => new T.CylinderGeometry(r1, r2, h, k || 24);
-    many(cy(0.12, 0.14, 1.6, 8), std(0x7a4a22), N.filter(n => n.zone === 'bateau').flatMap(n => [-0.7, 0.7].map(d => o => o.position.set(n.x + d, -0.5, n.z))));
-    many(cy(0.8, 1.05, 1), std(0x8d6e63, { flatShading: true }), N.filter(n => n.y > 0).map(n => o => { o.position.set(n.x, n.y / 2, n.z); o.scale.y = n.y; }));
-    many(cy(0.93, 0.98, 0.2), std(0xffffff), N.map(n => o => o.position.set(n.x, top(n), n.z)));
+    many(cy(0.12, 0.14, 1.6, 8), std(th.post), N.filter(n => n.zone === 'bateau').flatMap(n => [-0.7, 0.7].map(d => o => o.position.set(n.x + d, -0.5, n.z))));
+    many(cy(0.8, 1.05, 1), std(th.stone, { flatShading: true }), N.filter(n => n.y > 0).map(n => o => { o.position.set(n.x, n.y / 2, n.z); o.scale.y = n.y; }));
+    many(cy(0.93, 0.98, 0.2), std(th.edge), N.map(n => o => o.position.set(n.x, top(n), n.z)));
     const topG = keep(new T.CircleGeometry(0.82, 28)), topM = {};
     Object.keys(CELL).forEach(k => { topM[k] = std(0xffffff, { roughness: 0.6, map: keep(canvasTex(128, 128, g => { g.fillStyle = CELL[k][0]; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#ffffff55'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); g.font = '58px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(CELL[k][1], 64, 69); })) }); });
     N.forEach(n => { const m = mesh(topG, topM[n.t], n.x, top(n) + 0.105, n.z); m.rotation.x = -Math.PI / 2; m.castShadow = false; });
@@ -92,22 +91,63 @@
     /* --- palmiers, rochers, buissons --- */
     const free = (x, z, m) => N.every(n => Math.hypot(n.x - x, n.z - z) > m) && Math.hypot(x - V.x, z - V.z) > V.r + 0.7;
     // jamais de palmier juste devant une case : il cacherait le pion
-    const clear = (x, z) => N.every(n => !(Math.abs(n.x - x) < 1.7 && z > n.z && z - n.z < 3.6));
-    const palms = [], rocks = [], bush = [];
-    for (let k = 0; k < 2600 && palms.length < 40; k++) { const x = -19 + rnd() * 34, z = -17 + rnd() * 30; if (inIsle(x, z, 0.9) && free(x, z, 1.55) && clear(x, z) && palms.every(q => Math.hypot(q.x - x, q.z - z) > (z < -6 && x < 2 ? 1.25 : 2.6)) && (z < 9 || Math.abs(x) > 6)) palms.push({ x, z, h: 1.7 + rnd() * 1.1, a: rnd() * 7 }); }
-    for (let k = 0; k < 900 && bush.length < 34; k++) { const x = -18 + rnd() * 32, z = -16 + rnd() * 28; if (inIsle(x, z, 3.2) && free(x, z, 1.3)) bush.push({ x, z, s: 0.25 + rnd() * 0.35 }); }
+    const far = M.id === 'ile' ? [1.7, 3.6] : [2, 4.4], clear = (x, z) => N.every(n => !(Math.abs(n.x - x) < far[0] && z > n.z && z - n.z < far[1]));
+    const palms = [], rocks = [], bush = [], bx0 = M.box.x0 - 5, bw = M.box.x1 - M.box.x0 + 10, bz0 = M.box.z0 - 4, bh = M.box.z1 - M.box.z0 + 8, wet0 = N.filter(n => n.zone === 'bateau'), dry = (x, z) => wet0.every(n => Math.hypot(n.x - x, n.z - z) > 1.9);
+    const tall = M.id === 'ile' ? 0 : 1;      // sur les autres plateaux, pas d'arbre juste devant le relief non plus
+    for (let k = 0; k < 3600 && palms.length < 40; k++) { const x = bx0 + rnd() * bw, z = bz0 + rnd() * bh; if (inIsle(x, z, 0.9) && free(x, z, 1.55) && dry(x, z) && clear(x, z) && !(tall && Math.abs(x - V.x) < 4.5 && z > V.z && z < V.z + V.r + 3.4) && palms.every(q => Math.hypot(q.x - x, q.z - z) > (z < -6 && x < 2 ? 1.25 : 2.6)) && (tall || z < 9 || Math.abs(x) > 6)) palms.push({ x, z, h: 1.7 + rnd() * 1.1, a: rnd() * 7 }); }
+    for (let k = 0; k < 900 && bush.length < 34; k++) { const x = bx0 + rnd() * bw, z = bz0 + rnd() * bh; if (inIsle(x, z, 3.2) && free(x, z, 1.3)) bush.push({ x, z, s: 0.25 + rnd() * 0.35 }); }
     for (let k = 0; k < 24; k++) { const a = rnd() * Math.PI * 2, r = shore(a) + 0.6 + rnd() * 1.6; const x = Math.cos(a) * r, z = Math.sin(a) * r; if (free(x, z, 1.8)) rocks.push({ x, z, s: 0.3 + rnd() * 0.5 }); }
-    many(cy(0.09, 0.16, 1, 7), std(0xa9743f), palms.map(p => o => { o.position.set(p.x, p.h / 2, p.z); o.rotation.set(0.08, p.a, 0.06); o.scale.y = p.h; }));
-    const leaf = new T.SphereGeometry(0.5, 8, 5); leaf.scale(1.7, 0.13, 0.5); leaf.translate(0.72, 0, 0);
-    many(leaf, std(0x2f9e44, { flatShading: true }), palms.flatMap(p => [0, 1, 2, 3, 4, 5].map(k => o => { o.position.set(p.x, p.h, p.z); o.rotation.order = 'YXZ'; o.rotation.set(0, p.a + k * Math.PI / 3, -0.38); })));
-    many(new T.SphereGeometry(0.13, 8, 6), std(0x6d4020), palms.flatMap(p => [0, 2].map(k => o => o.position.set(p.x + Math.cos(p.a + k) * 0.16, p.h - 0.12, p.z + Math.sin(p.a + k) * 0.16))));
-    many(new T.IcosahedronGeometry(1, 1), std(0x4caf50, { flatShading: true }), bush.map(b => o => { o.position.set(b.x, 0.1 + b.s * 0.5, b.z); o.scale.setScalar(b.s); }));
-    many(new T.DodecahedronGeometry(1, 0), std(0x90a4ae, { flatShading: true }), rocks.map(b => o => { o.position.set(b.x, -0.45, b.z); o.scale.setScalar(b.s); o.rotation.set(b.x, b.z, 0); }));
+    // une série de pièces du même objet, posée à chaque emplacement (y et taille relatifs)
+    const plant = (list, geo, mat, y, k, fx) => many(geo, mat, list.map((p, i) => o => { o.position.set(p.x, y * p.h, p.z); o.rotation.set(0, p.a, 0); o.scale.setScalar(p.h * (k || 1)); if (fx) fx(o, p, i); }));
+    const third = q => palms.filter((_, i) => i % 3 === q), COLS = [0xff5fa8, 0x35c9f0, 0xffd447];
+    if (th.tree === 'palm') {
+      many(cy(0.09, 0.16, 1, 7), std(0xa9743f), palms.map(p => o => { o.position.set(p.x, p.h / 2, p.z); o.rotation.set(0.08, p.a, 0.06); o.scale.y = p.h; }));
+      const leaf = new T.SphereGeometry(0.5, 8, 5); leaf.scale(1.7, 0.13, 0.5); leaf.translate(0.72, 0, 0);
+      many(leaf, std(0x2f9e44, { flatShading: true }), palms.flatMap(p => [0, 1, 2, 3, 4, 5].map(k => o => { o.position.set(p.x, p.h, p.z); o.rotation.order = 'YXZ'; o.rotation.set(0, p.a + k * Math.PI / 3, -0.38); })));
+      many(new T.SphereGeometry(0.13, 8, 6), std(0x6d4020), palms.flatMap(p => [0, 2].map(k => o => o.position.set(p.x + Math.cos(p.a + k) * 0.16, p.h - 0.12, p.z + Math.sin(p.a + k) * 0.16))));
+    } else if (th.tree === 'sapin') {
+      const cone = (a, b) => new T.ConeGeometry(a, b, 9); plant(palms, cy(0.1, 0.13, 0.4, 7), std(0x6d4a30), 0.15);
+      [[0.52, 0.62, 0.52, 0x2c7a5a], [0.42, 0.55, 0.84, 0x35906a], [0.3, 0.5, 1.14, 0x3fa479]].forEach(([a, b, y, c]) => { plant(palms, cone(a, b), std(c, { flatShading: true }), y); plant(palms, cone(a * 0.72, b * 0.5), std(0xffffff), y + b * 0.29); });
+      // bonshommes de neige
+      const men = []; for (let k = 0; k < 900 && men.length < 6; k++) { const x = bx0 + rnd() * bw, z = bz0 + rnd() * bh; if (inIsle(x, z, 2) && free(x, z, 1.7) && dry(x, z) && clear(x, z) && palms.concat(men).every(q => Math.hypot(q.x - x, q.z - z) > 1.7)) men.push({ x, z, h: 1, a: rnd() - 0.5 }); }
+      const wh = std(0xffffff), bk = std(0x23233a), ball = q => new T.SphereGeometry(q, 14, 10); plant(men, ball(0.46), wh, 0.4); plant(men, ball(0.32), wh, 1.02); plant(men, ball(0.23), wh, 1.48); plant(men, cy(0.17, 0.17, 0.26, 14), bk, 1.8); plant(men, cy(0.3, 0.3, 0.05, 14), bk, 1.68);
+      const nose = new T.ConeGeometry(0.06, 0.34, 8); nose.rotateX(Math.PI / 2); nose.translate(0, 0, 0.32); plant(men, nose, std(0xff8a3d), 1.48); const eye = new T.SphereGeometry(0.035, 6, 5); [-0.08, 0.08].forEach(d => { const e = eye.clone(); e.translate(d, 0.07, 0.21); plant(men, e, bk, 1.48); });
+    } else if (th.tree === 'sucette') {
+      // sucettes à spirale, cannes de sucre et cupcakes
+      palms.forEach(p => { p.h *= 0.85; }); const L = palms.filter((_, i) => i % 5 < 3), C = palms.filter((_, i) => i % 5 === 3), K = palms.filter((_, i) => i % 5 === 4), disc = cy(0.5, 0.5, 0.17, 26); disc.rotateX(Math.PI / 2); plant(L, cy(0.05, 0.05, 1, 8), std(0xffffff), 0.5);
+      COLS.concat(0x8fe07a).forEach((c, q) => { const tx = keep(canvasTex(128, 128, g => { g.fillStyle = hex(c); g.fillRect(0, 0, 128, 128); g.strokeStyle = '#fff'; g.lineWidth = 11; g.beginPath(); for (let a = 0; a < 19; a += 0.15) { const w = a * 3.3; g.lineTo(64 + Math.cos(a) * w, 64 + Math.sin(a) * w); } g.stroke(); })), l = L.filter((_, i) => i % 4 === q); plant(l, disc.clone(), std(0xffffff, { map: tx, roughness: 0.35 }), 1.35, 1, (o, p) => { o.rotation.y = (p.a % 1) - 0.5; }); });
+      const st = keep(canvasTex(16, 64, g => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#fff' : '#e5383b'; g.fillRect(0, k * 8, 16, 8); } })), sm = std(0xffffff, { map: st, roughness: 0.35 }), hook = new T.TorusGeometry(0.22, 0.09, 8, 14, Math.PI); plant(C, cy(0.09, 0.09, 1.1, 10), sm, 0.55); hook.translate(0.22, 0, 0); plant(C, hook, std(0xe5383b, { roughness: 0.35 }), 1.1);
+      plant(K, cy(0.42, 0.3, 0.42, 14), std(0xd98f4e, { flatShading: true }), 0.21); [[0.44, 0.52, 0xffb3d6], [0.32, 0.76, 0xffd3e8], [0.18, 0.97, 0xffeaf4]].forEach(([a, y, c]) => plant(K, new T.SphereGeometry(a, 14, 10), std(c), y, 1, o => { o.scale.y *= 0.62; })); plant(K, new T.SphereGeometry(0.09, 10, 8), std(0xe5383b, { roughness: 0.3 }), 1.13);
+    } else {
+      // champignons lumineux et cristaux
+      palms.forEach(p => { p.h *= 0.66; }); const S = palms.filter((_, i) => i % 3 < 2), X = third(2), cap = new T.SphereGeometry(0.55, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2); cap.scale(1, 0.8, 1); plant(S, cy(0.1, 0.17, 0.95, 10), std(0xe9e4ff), 0.47);
+      [[0x35e0d0, 0x0fa89a], [0xff6ad5, 0xb02a88], [0xffb347, 0xb86a00]].forEach(([c, e], q) => plant(S.filter((_, i) => i % 3 === q), cap.clone(), std(c, { emissive: e, emissiveIntensity: 0.55 }), 0.86)); plant(S, new T.TorusGeometry(0.5, 0.06, 8, 20).rotateX(Math.PI / 2), std(0xffffff, { emissive: 0x8888aa }), 0.87);
+      [0, 1, 2].forEach(q => { const g = new T.ConeGeometry(0.17 - q * 0.03, 1.1 - q * 0.25, 5); g.translate(0, 0.5 - q * 0.1, 0); g.rotateZ([0, 0.45, -0.5][q]); plant(X, g, std([0x8f7bff, 0x5fd4ff, 0xc58bff][q], { emissive: [0x3a22c0, 0x0f6fa0, 0x6a22b0][q], emissiveIntensity: 0.6, flatShading: true, roughness: 0.3 }), 0); });
+    }
+    th.bush.forEach((c, q) => many(th.tree === 'sucette' ? new T.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2) : new T.IcosahedronGeometry(1, 1), std(c, th.tree === 'champi' ? { emissive: c, emissiveIntensity: 0.25, flatShading: true } : { flatShading: th.tree !== 'sucette', roughness: th.tree === 'sucette' ? 0.35 : 0.8 }), bush.filter((_, i) => i % th.bush.length === q).map(b => o => { o.position.set(b.x, 0.1 + (th.tree === 'sucette' ? 0 : b.s * 0.5), b.z); o.scale.setScalar(b.s); })));
+    many(new T.DodecahedronGeometry(1, 0), std(th.cliff, { flatShading: true }), rocks.map(b => o => { o.position.set(b.x, -0.45, b.z); o.scale.setScalar(b.s); o.rotation.set(b.x, b.z, 0); }));
+
+    /* --- ciel : flocons, ou planètes et étoiles --- */
+    let flakes = null, orbs = null;
+    if (th.snow) {
+      const n = 460, p = new Float32Array(n * 3); for (let k = 0; k < n; k++) { p[k * 3] = (rnd() - 0.5) * 34; p[k * 3 + 1] = rnd() * 16; p[k * 3 + 2] = (rnd() - 0.5) * 34; }
+      const g = keep(new T.BufferGeometry()); g.setAttribute('position', new T.BufferAttribute(p, 3)); flakes = new T.Points(g, keep(new T.PointsMaterial({ color: 0xffffff, size: 0.34, transparent: true, opacity: 0.9, map: puffTex, depthWrite: false }))); flakes.frustumCulled = false; scene.add(flakes);
+    }
+    if (th.stars) {
+      orbs = new T.Group(); scene.add(orbs); const B = th.view || M.box;
+      [[B.x0 - 11, -3, B.z0 - 9, 4.2, 0xff8a5c, 1], [B.x1 + 9, -4, B.z0 - 12, 2.8, 0x5fb8ff, 0], [B.x1 + 8, -3, B.z1 + 9, 1.9, 0xffd447, 0], [B.x0 - 9, -4, B.z1 + 7, 2.6, 0x7ee0a1, 1]].forEach(([x, y, z, q, c, w]) => {
+        const tx = keep(canvasTex(64, 64, g => { g.fillStyle = hex(c); g.fillRect(0, 0, 64, 64); g.fillStyle = '#ffffff44'; [[8, 6], [24, 9], [44, 5]].forEach(([yy, hh]) => g.fillRect(0, yy, 64, hh)); })), o = mesh(keep(new T.SphereGeometry(q, 26, 18)), std(0xffffff, { map: tx }), x, y, z, orbs); o.castShadow = false; o.rotation.z = 0.4;
+        if (w) { const k = mesh(keep(new T.RingGeometry(q * 1.35, q * 1.9, 40)), std(0xffe9c4, { side: T.DoubleSide, transparent: true, opacity: 0.75 }), x, y, z, orbs); k.rotation.set(-1.2, 0.35, 0); k.castShadow = false; }
+      });
+    }
 
     /* --- boutiques --- */
-    const awn = std(0xffffff, { map: keep(canvasTex(128, 16, g => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#e5383b'; g.fillRect(k * 16, 0, 16, 16); } })) }), counter = std(0xb5793f), sb = keep(box());
+    const awn = std(0xffffff, { map: keep(canvasTex(128, 16, g => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#ffffff' : th.awn; g.fillRect(k * 16, 0, 16, 16); } })) }), counter = std(0xb5793f), sb = keep(box());
     N.filter(n => n.t === 's').forEach(n => {
-      const L = Math.hypot(n.x, n.z), g = new T.Group(); g.position.set(n.x - n.x / L * 2.1, 0, n.z - n.z / L * 2.1); scene.add(g);
+      const L = Math.hypot(n.x, n.z), g = new T.Group(); let px = n.x - n.x / L * 2.1, pz = n.z - n.z / L * 2.1;
+      // autres plateaux : la boutique se met là où elle ne cache aucune case
+      if (M.id !== 'ile') { let best = -1e9; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, x = n.x + Math.cos(a) * 2.2, z = n.z + Math.sin(a) * 2.2; let q = inIsle(x, z, 1) ? 0 : -3; N.forEach(o => { q -= Math.max(0, 2 - Math.hypot(o.x - x, o.z - z)) * 3; if (Math.abs(o.x - x) < 1.4 && z > o.z && z - o.z < 3) q -= 2; }); if (Math.hypot(x - V.x, z - V.z) < V.r + 0.9) q -= 4; palms.forEach(o => { if (Math.hypot(o.x - x, o.z - z) < 1.2) q -= 0.5; }); if (q > best) { best = q; px = x; pz = z; } } }
+      g.position.set(px, 0, pz); scene.add(g);
       const part = (m, x, y, z, a, b, c) => { const o = mesh(sb, m, x, y, z, g); o.scale.set(a, b, c); return o; };
       part(counter, 0, 0.4, 0.2, 1.7, 0.8, 0.7); [-0.8, 0.8].forEach(x => part(counter, x, 0.95, -0.3, 0.1, 1.9, 0.1)); part(awn, 0, 1.95, 0.1, 2, 0.12, 1.4).rotation.x = 0.28;
       ['🧲', '🎲', '🛡️'].forEach((e, i) => { const sp = new T.Sprite(keep(new T.SpriteMaterial({ map: emojiTex(e) }))); sp.scale.setScalar(0.5); sp.position.set((i - 1) * 0.5, 1.05, 0.35); g.add(sp); });
@@ -115,8 +155,14 @@
     const traps = new Map();
 
     /* --- bateau pirate --- */
-    const ship = new T.Group(); ship.position.set(16.2, -0.35, -5.6); ship.rotation.y = 0.25; scene.add(ship);
-    const wood = std(0x8b5a2b), dark = std(0x5c3a1e), sail = std(0xf8f4e6, { side: T.DoubleSide });
+    const ship = new T.Group(); ship.position.set(M.ship.x, -0.35, M.ship.z); ship.rotation.y = M.ship.ry; scene.add(ship);
+    const wood = std(th.hull), dark = std(th.deck), sail = std(0xffffff, { side: T.DoubleSide, map: keep(canvasTex(128, 16, g => { for (let k = 0; k < 8; k++) { g.fillStyle = th.sail[k % th.sail.length]; g.fillRect(k * 16, 0, 16, 16); } })) });
+    if (th.stars) {   // fusée posée sur sa plateforme
+      const pts = [[0, 5.2], [0.35, 4.7], [0.75, 3.8], [0.98, 2.6], [0.95, 1.4], [0.7, 0.6]].map(([x, y]) => new T.Vector2(x, y)).reverse(), lat = mesh(keep(new T.LatheGeometry(pts, 24)), std(0xf2f4fb, { roughness: 0.4, side: T.DoubleSide }), 0, 0.35, 0, ship); lat.castShadow = true;
+      mesh(keep(new T.ConeGeometry(0.62, 1.15, 24)), dark, 0, 5.05, 0, ship); mesh(keep(cy(0.72, 0.5, 0.5, 20)), std(0x4a4f6a), 0, 0.75, 0, ship); mesh(keep(cy(2.1, 2.3, 0.4, 32)), std(0x7d88ad), 0, 0.15, 0, ship);
+      const fin = new T.Shape(); fin.moveTo(0, 0); fin.lineTo(0.95, -0.75); fin.lineTo(0.95, 0.1); fin.lineTo(0, 1.4); const fg = keep(new T.ExtrudeGeometry(fin, { depth: 0.12, bevelEnabled: false })); [0, 1, 2].forEach(k => { const h = new T.Group(); h.rotation.y = k / 3 * Math.PI * 2 + 0.5; ship.add(h); mesh(fg, dark, 0.78, 1.25, -0.06, h); });
+      const wd = mesh(keep(new T.TorusGeometry(0.34, 0.09, 10, 22)), dark, 0, 3.4, 0.86, ship), gl = mesh(keep(new T.CircleGeometry(0.33, 20)), std(0x7ff0ff, { emissive: 0x2288aa }), 0, 3.4, 0.9, ship); wd.rotation.x = gl.rotation.x = -0.12;
+    } else {
     const hs = new T.Shape(); hs.moveTo(-1.1, -2.6); hs.lineTo(1.1, -2.6); hs.quadraticCurveTo(1.5, 0.8, 0, 3.2); hs.quadraticCurveTo(-1.5, 0.8, -1.1, -2.6);
     const hull = mesh(keep(new T.ExtrudeGeometry(hs, { depth: 1.05, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.1, bevelSegments: 1 })), wood, 0, 0, 0, ship); hull.rotation.x = -Math.PI / 2;
     const bx = keep(box()); const bxm = (m, x, y, z, a, b, c) => { const o = mesh(bx, m, x, y, z, ship); o.scale.set(a, b, c); return o; };
@@ -126,7 +172,8 @@
       const g = keep(new T.PlaneGeometry(2.3, h * 0.55, 6, 4)), pa = g.attributes.position; for (let i = 0; i < pa.count; i++) pa.setZ(i, -0.35 * (1 - Math.pow(pa.getX(i) / 1.15, 2))); g.computeVertexNormals();
       mesh(g, sail, 0, 1.1 + h * 0.6, z, ship);
     });
-    const skull = new T.Sprite(keep(new T.SpriteMaterial({ map: emojiTex('🏴‍☠️') }))); skull.position.set(0, 5.5, 0.6); skull.scale.setScalar(1); ship.add(skull);
+    }
+    const skull = new T.Sprite(keep(new T.SpriteMaterial({ map: emojiTex(th.flag) }))); skull.position.set(0, th.stars ? 6.4 : 5.5, th.stars ? 0 : 0.6); skull.scale.setScalar(1); ship.add(skull);
 
     /* --- étoile --- */
     const ss = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? 0.36 : 0.78; ss[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
@@ -150,7 +197,7 @@
     const arrW = std(0xffffff), arrows = [0, 1].map(k => { const h = new T.Group(), w = mesh(keep(new T.ExtrudeGeometry(arrG, { depth: 0.1, bevelEnabled: true, bevelSize: 0.13, bevelThickness: 0.02, bevelSegments: 1 })), arrW, 0, -0.06, 0, h), m = mesh(keep(new T.ExtrudeGeometry(arrG, { depth: 0.14, bevelEnabled: false })), std(k ? 0xff8a3d : 0x35c759, { emissive: k ? 0xff5a00 : 0x0f8a2f, emissiveIntensity: 0.4 }), 0, 0, 0, h); [m, w].forEach(o => { o.rotation.x = -Math.PI / 2; o.rotation.z = Math.PI; }); h.visible = false; scene.add(h); return h; });
     /* --- pièces qui volent --- */
     const coins = []; let gainId = s0.gain ? s0.gain.id : 0, shake = 0;
-    const EV = window.__AV_EV({ T, scene, emojiTex, canvasTex, N, V, top, pawns, spit: (...a) => spit(...a), star, ship, sound: k => { if (!root._v.demo) Sfx.play(k); } });
+    const EV = window.__AV_EV({ T, scene, emojiTex, canvasTex, N, V, top, pawns, spit: (...a) => spit(...a), star, ship, th, sound: k => { if (!root._v.demo) Sfx.play(k); } });
     const promo = new T.Sprite(keep(new T.SpriteMaterial({ map: keep(canvasTex(256, 128, g => { g.fillStyle = '#e5383b'; g.beginPath(); g.moveTo(30, 8); g.lineTo(226, 8); g.lineTo(250, 64); g.lineTo(226, 120); g.lineTo(30, 120); g.lineTo(6, 64); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#fff'; g.font = '900 62px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('−50 %', 128, 68); })), transparent: true }))); promo.scale.set(1.7, 0.85, 1); promo.position.y = 3.2; promo.visible = false; star.add(promo);
     // flèche (ou case) touchée au croisement : la plus proche du doigt
     const pv = new T.Vector3(); const wayAt = (x, y) => {
@@ -161,7 +208,7 @@
     const coinTex = emojiTex('🪙');
 
     /* --- caméra --- */
-    const at = new T.Vector3(N[A.START].x, 0, N[A.START].z), pos = new T.Vector3(0, 30, 34), wAt = new T.Vector3(), wPos = new T.Vector3();
+    const at = new T.Vector3(N[M.start].x, 0, N[M.start].z), pos = new T.Vector3(0, 30, 34), wAt = new T.Vector3(), wPos = new T.Vector3();
     let portrait = true, asp = 1;
     function resize() {
       const w = host.clientWidth || 300, h = host.clientHeight || 300; renderer.setSize(w, h, false); asp = cam.aspect = w / h; portrait = asp < 1; cam.updateProjectionMatrix();
@@ -176,7 +223,8 @@
       if (now - last < 400) { slow += now - last; if (++nf === 50) { if (slow / nf > 38) { if (ratio > 1) { ratio = Math.max(1, ratio - 0.5); renderer.setPixelRatio(ratio); resize(); } else if (sun.castShadow) sun.castShadow = false; } slow = nf = 0; } }
       last = now;
       seaTex.offset.set(t * 0.012, Math.sin(t * 0.3) * 0.05); foam.scale.setScalar(1 + Math.sin(t * 1.2) * 0.012); foam.scale.z = 1;
-      ship.position.y = -0.35 + Math.sin(t * 1.1) * 0.07; ship.rotation.z = Math.sin(t * 0.9) * 0.035;
+      if (!th.stars) { ship.position.y = -0.35 + Math.sin(t * 1.1) * 0.07; ship.rotation.z = Math.sin(t * 0.9) * 0.035; } else orbs.children.forEach((o, i) => { if (o.geometry.type === 'SphereGeometry') o.rotation.y = t * 0.08 * (i % 2 ? 1 : -1); });
+      if (flakes) { const p = flakes.geometry.attributes.position; for (let k = 0; k < p.count; k++) { let y = p.getY(k) - dt * (1.1 + k % 5 * 0.25); if (y < 0) y += 16; p.setY(k, y); p.setX(k, p.getX(k) + Math.sin(t + k) * dt * 0.4); } p.needsUpdate = true; flakes.position.set(at.x, 0, at.z); }
       lavaM.emissiveIntensity = 0.9 + Math.sin(t * 3) * 0.3;
       const E = EV.frame(s, root._v.now(), t); if (E.shake) shake = Math.max(shake, E.shake); if (E.hot) lavaM.emissiveIntensity = 1 + E.hot;
       puffs.forEach(p => { p.userData.k = (p.userData.k + dt * (shake > 0.05 ? 0.6 : 0.13)) % 1; const k = p.userData.k; p.position.set(V.x + Math.sin(k * 5) * 0.4, V.h + 0.3 + k * 4, V.z); p.scale.setScalar(0.9 + k * 2.4); p.material.opacity = (1 - k) * 0.6; });
@@ -212,8 +260,8 @@
       // caméra
       const seeAll = root._map || (s.phase === 'show' && !s.back && s.until && root._v.now() < s.until - 2200);
       if (seeAll) {
-        const tan = Math.tan(cam.fov * Math.PI / 360), W2 = portrait ? 15.5 : 20.5, H2 = portrait ? 20.5 : 15.5, d = Math.max(W2 / (tan * asp), H2 / tan) * 1.04;
-        wAt.set(2.5, 0, -2.5); if (portrait) wPos.set(2.5 - d * 0.32, d * 0.95, -2.5); else wPos.set(2.5, d * 0.9, -2.5 + d * 0.42);
+        const tan = Math.tan(cam.fov * Math.PI / 360), B = M.view, W2 = portrait ? B.h : B.w, H2 = portrait ? B.w : B.h, d = Math.max(W2 / (tan * asp), H2 / tan) * 1.04;
+        wAt.set(B.x, 0, B.z); if (portrait) wPos.set(B.x - d * 0.32, d * 0.95, B.z); else wPos.set(B.x, d * 0.9, B.z + d * 0.42);
       } else {
         const shown = s.show >= 0 ? N[s.show] : null, P = aP || pawns[s.over ? s.winners[0] || 0 : 0], z = portrait ? 1.18 : root._v.tv ? 1.12 : 0.95;
         if (shown) wAt.set(shown.x, top(shown) + 1, shown.z); else wAt.set(P.x, P.y + 0.6, P.z);
@@ -239,17 +287,17 @@
 
   /* --- secours sans 3D : la carte vue de dessus --- */
   function draw2D(cv, root) {
-    const s = root._s, w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return;
+    const s = root._s, M = MAPS.get(s.map), N = M.N, V = M.vol, th = M.th, shore = M.shore, W = M.view, w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return;
     if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
-    const g = cv.getContext('2d'), port = h > w, k = Math.min((port ? w : h) / 31, (port ? h : w) / 43);
-    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#1ba3d6'; g.fillRect(0, 0, w, h);
-    const P = (x, z) => port ? [w / 2 + (z + 1.5) * k, h / 2 - (x - 2) * k] : [w / 2 + (x - 2) * k, h / 2 + (z + 1.5) * k];
+    const g = cv.getContext('2d'), port = h > w, k = Math.min((port ? w : h) / (2 * W.h), (port ? h : w) / (2 * W.w + 2));
+    g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = th.sea; g.fillRect(0, 0, w, h);
+    const P = (x, z) => port ? [w / 2 + (z - W.z - 1) * k, h / 2 - (x - W.x + .5) * k] : [w / 2 + (x - W.x + .5) * k, h / 2 + (z - W.z - 1) * k];
     const blob = (off, c) => { g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, q = shore(a) + off; g.lineTo(...P(Math.cos(a) * q, Math.sin(a) * q)); } g.fillStyle = c; g.fill(); };
-    blob(0, '#f6dc9a'); blob(-3.3, '#7fce5a');
-    const vp = P(V.x, V.z); g.fillStyle = '#7a5548'; g.beginPath(); g.arc(vp[0], vp[1], V.r * k * 0.8, 0, 7); g.fill();
+    blob(0, hex(th.sand)); blob(-3.3, hex(th.grass));
+    const vp = P(V.x, V.z); g.fillStyle = hex(th.rock); g.beginPath(); g.arc(vp[0], vp[1], V.r * k * 0.8, 0, 7); g.fill();
     const em = (e, p, z) => { g.font = z * k + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(e, p[0], p[1]); };
-    em('🌋', vp, 3); em('🏴‍☠️', P(16.2, -5.6), 2.4);
-    g.strokeStyle = '#fff3d0'; g.lineWidth = k * 0.45; N.forEach(n => n.next.forEach(j => { g.beginPath(); g.moveTo(...P(n.x, n.z)); g.lineTo(...P(N[j].x, N[j].z)); g.stroke(); }));
+    em(M.zones.volcan[0], vp, 3); em(M.zones.bateau[0], P(M.ship.x, M.ship.z), 2.4);
+    g.strokeStyle = hex(th.path); g.lineWidth = k * 0.45; N.forEach(n => n.next.forEach(j => { g.beginPath(); g.moveTo(...P(n.x, n.z)); g.lineTo(...P(N[j].x, N[j].z)); g.stroke(); }));
     N.forEach(n => { const p = P(n.x, n.z); g.fillStyle = '#fff'; g.beginPath(); g.arc(p[0], p[1], k * 0.92, 0, 7); g.fill(); g.fillStyle = CELL[n.t][0]; g.beginPath(); g.arc(p[0], p[1], k * 0.78, 0, 7); g.fill(); });
     Object.keys(s.traps).forEach(i => em('🪤', P(N[i].x, N[i].z), 1.2));
     const big = root.big || 1;
@@ -349,7 +397,7 @@
 
   A.drawMap = draw2D;   // carte à plat : aussi utilisée sur la télé
   window.__AV_RENDER = function (root, s, v) {
-    root._s = s; root._v = v;
+    root._s = s; root._v = v; const M = A.use(s), N = M.N;
     const B = window.BJ3D, want = B.canWebGL() && !B.loadThree.failed;
     if (want && !window.THREE) B.loadThree(() => { if (root.isConnected && root._s) { root._key = null; window.__AV_RENDER(root, root._s, root._v); } });
     const use3d = want && !!window.THREE, key = s.gameNo + (use3d ? '|3d' : '|2d');
@@ -417,7 +465,7 @@
     }
     if (s.phase === 'roll' && q.items.length && !s.used) root._pan.append(U.h('div.av-items', null, q.items.map(k => U.h('button.av-item', { onclick: () => again(k) }, U.h('span', null, A.ITEMS[k].e), U.h('small', null, A.ITEMS[k].n)))));
     if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.price(s) ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.price(s) - q.coins) + ' 🪙')), Dice.grab(Motion.shake(U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, makeDie(1, false, pl), s.two ? makeDie(1, false, pl) : null, U.h('span', null, (s.two ? 'Lance les dés' : 'Lance le dé') + (q.slow ? ' 🐌' : ' !'))), s, v), a => send(a)()));
-    else if (s.phase === 'fork') root._pan.append(U.h('div.av-info', null, '👆 Touche la flèche de ton choix'), U.h('div.av-ways', null, N[q.at].next.map((n, i) => { const z = A.ZONES[N[n].zone], k = A.dist(q.at, s.star, n); return U.h('button.av-way.w' + i, { onclick: send({ way: n }) }, U.h('b', null, z.join(' ')), U.h('small', null, '⭐ à ' + k + ' case' + (k > 1 ? 's' : ''))); })));
+    else if (s.phase === 'fork') root._pan.append(U.h('div.av-info', null, '👆 Touche la flèche de ton choix'), U.h('div.av-ways', null, N[q.at].next.map((n, i) => { const z = M.zones[N[n].zone], k = A.dist(q.at, s.star, n); return U.h('button.av-way.w' + i, { onclick: send({ way: n }) }, U.h('b', null, z.join(' ')), U.h('small', null, '⭐ à ' + k + ' case' + (k > 1 ? 's' : ''))); })));
     else if (s.phase === 'star') root._pan.append(U.h('div.av-info', null, 'Tu as ' + q.coins + ' 🪙. Acheter l\'étoile ?'), U.h('div.av-ways', null, U.h('button.av-way.w0', { onclick: send({ buy: 1 }) }, U.h('b', null, '⭐ Oui !'), U.h('small', null, A.price(s) + ' pièces' + (s.sale ? ' (soldes !)' : ''))), U.h('button.av-way.no', { onclick: send({ buy: 0 }) }, U.h('b', null, 'Non'), U.h('small', null, 'je garde mes pièces'))));
   };
 })();
