@@ -38,7 +38,7 @@
     s.pl = s.players.map((_, p) => {
       const [cx, cy] = CORNERS[p];
       const keepHearts = s.pl && s.pl[p] ? s.pl[p].hearts : s.lives;
-      return { x: cx + 0.5, y: cy + 0.5, alive: s.mode !== 'patate' || keepHearts > 0, mv: [0, 0], boxes: 0, kills: 0, bombs: 1, fire: 2, speed: 3.4, shield: 0, inv: 0, pass: [], hearts: keepHearts, sprintTo: 0, sprintCd: 0 };
+      return { x: cx + 0.5, y: cy + 0.5, alive: s.mode !== 'patate' || keepHearts > 0, mv: [0, 0], boxes: 0, kills: 0, bombs: 1, fire: lvMix(s, p, 3, 2, 2), speed: 3.4, shield: lvMix(s, p, 1, 0, 0), inv: 0, pass: [], hearts: keepHearts, sprintTo: 0, sprintCd: 0 };
     });
     if (s.mode === 'patate') {
       const alive = s.pl.map((q, i) => q.alive ? i : -1).filter(i => i >= 0);
@@ -175,7 +175,7 @@
   }
   const BOT = { '1': { think: 330, safe: 0.8, aim: 0.5 }, '2': { think: 200, safe: 1, aim: 0.8 }, '3': { think: 120, safe: 1, aim: 1 } };
   function botClassic(s, p, now) {
-    const q = s.pl[p], L = BOT[s.lvl] || BOT['2'], me = cellOf(q), mi = idx(...me);
+    const q = s.pl[p], L = BOT[lvRob(s, p)] || BOT['2'], me = cellOf(q), mi = idx(...me);
     const D = dangerMap(s);
     const go = j => { q.goal = j; };
     const safeNow = j => D[j] === Infinity;
@@ -251,16 +251,16 @@
       if (tgt < 0) { q.goal = null; q.mv = [0, 0]; return; }
       if (tgt === mi) { const o = s.pl.find((o, k) => k !== p && o.alive && idx(...cellOf(o)) === tgt); q.goal = null; q.mv = [o.x - q.x, o.y - q.y].map(v => U.clamp(v * 4, -1, 1)); }
       else go(firstStep(B.prev, mi, tgt));
-      if (bd <= 2 && (s.lvl !== '1')) sprint(s, p, now);
+      if (bd <= 2 && (lvRob(s, p) !== '1')) sprint(s, p, now);
       return;
     }
     // fuir le porteur : la case accessible la plus éloignée de lui (sans trop s'éloigner de soi)
     const h = s.pl[s.hot]; if (!h || !h.alive) { q.goal = null; q.mv = [0, 0]; return; }
     const HB = bfs(s, null, cellOf(h), null, now, 1);
     let best = mi, bs = -1e9;
-    B.order.forEach(j => { if (B.dist[j] > 6) return; const sc = (HB.dist[j] < 0 ? 30 : HB.dist[j]) * 2 - B.dist[j] * 0.6 + Math.random() * (s.lvl === '1' ? 3 : 0.5); if (sc > bs) { bs = sc; best = j; } });
+    B.order.forEach(j => { if (B.dist[j] > 6) return; const sc = (HB.dist[j] < 0 ? 30 : HB.dist[j]) * 2 - B.dist[j] * 0.6 + Math.random() * (lvRob(s, p) === '1' ? 3 : 0.5); if (sc > bs) { bs = sc; best = j; } });
     if (best === mi) go(mi); else go(firstStep(B.prev, mi, best));
-    if (HB.dist[mi] >= 0 && HB.dist[mi] <= 2 && s.lvl === '3') sprint(s, p, now);
+    if (HB.dist[mi] >= 0 && HB.dist[mi] <= 2 && lvRob(s, p) === '3') sprint(s, p, now);
   }
 
   /* ---------- actions ---------- */
@@ -371,7 +371,7 @@
       s.pl.forEach((q, p) => {
         if (!q.alive) return;
         if (s.players[p].bot) {
-          if (now >= (q.botAt || 0)) { q.botAt = now + (BOT[s.lvl] || BOT['2']).think; (s.mode === 'patate' ? botPatate : botClassic)(s, p, now); }
+          if (now >= (q.botAt || 0)) { q.botAt = now + (BOT[lvRob(s, p)] || BOT['2']).think; (s.mode === 'patate' ? botPatate : botClassic)(s, p, now); }
           if (q.goal != null) {
             const tx = q.goal % W + 0.5, ty = ((q.goal / W) | 0) + 0.5, d = Math.hypot(tx - q.x, ty - q.y);
             q.mv = d < 0.06 ? [0, 0] : [tx - q.x, ty - q.y].map(v => U.clamp(v * 4, -1, 1));

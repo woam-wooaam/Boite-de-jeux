@@ -111,6 +111,11 @@ function toast(msg, ms = 2200) {
 
 /* Ajoute un effet sonore à l'état (joué chez tout le monde) */
 function fx(s, name) { (s.fx || (s.fx = [])).push(name); }
+/* Niveau propre à chaque joueur (1 facile, 2 normal, 3 difficile), posé par La Course aux étoiles dans players[i].lv ; sans lui, rien ne change.
+   lvRob : force du robot p · lvMix : coup de pouce ou handicap d'un joueur humain (les robots gardent la valeur normale) */
+const lvOf = (s, p) => (s.players[p] && +s.players[p].lv) || 0;
+const lvRob = (s, p) => String(lvOf(s, p) || s.lvl || '2');
+const lvMix = (s, p, easy, normal, hard) => { const l = s.players[p] && !s.players[p].bot ? lvOf(s, p) : 0; return l === 1 ? easy : l === 3 ? hard : normal; };
 function pname(s, p) { const pl = s.players[p]; return pl ? pl.avatar + ' ' + pl.name : '?'; }
 
 /* =========================================================

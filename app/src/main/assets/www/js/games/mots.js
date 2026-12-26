@@ -66,11 +66,10 @@
   }
   // les robots choisissent à l'avance les mots qu'ils « trouveront » et à quel moment
   function planBots(s, who, from, to) {
-    const f = BOT[s.lvl] || BOT['2'];
     s.botPlan = s.botPlan || {};
     who.forEach(p => {
       if (!s.players[p].bot) return;
-      const pick = s.sol.filter(w => Math.random() < f * (w.length <= 3 ? 1.6 : w.length === 4 ? 1.3 : w.length === 5 ? 0.9 : w.length === 6 ? 0.55 : 0.3));
+      const f = BOT[lvRob(s, p)] || BOT['2'], pick = s.sol.filter(w => Math.random() < f * (w.length <= 3 ? 1.6 : w.length === 4 ? 1.3 : w.length === 5 ? 0.9 : w.length === 6 ? 0.55 : 0.3));
       s.botPlan[p] = U.shuffle(pick).map(w => ({ w, at: from + 1500 + Math.random() * (to - from - 2500) })).sort((a, b) => a.at - b.at);
     });
   }
@@ -84,7 +83,7 @@
   }
   function addWord(s, p, w) {
     if (s.found[p].some(x => x.w === w)) return 'dup';
-    s.found[p].push({ w, pts: PTS(w) });
+    s.found[p].push({ w, pts: PTS(w) + lvMix(s, p, 1, 0, 0) });
     return 'ok';
   }
   function finish(s) {
@@ -145,7 +144,7 @@
       if (w.length < s.min) res = 'short';
       else if (!DSET.has(w)) res = 'unknown';
       else res = addWord(s, p, w);
-      s.last = s.last || {}; s.last[p] = { w, res, n: (s.last[p] ? s.last[p].n : 0) + 1, pts: res === 'ok' ? PTS(w) : 0 };
+      s.last = s.last || {}; s.last[p] = { w, res, n: (s.last[p] ? s.last[p].n : 0) + 1, pts: res === 'ok' ? PTS(w) + lvMix(s, p, 1, 0, 0) : 0 };
       fx(s, res === 'ok' ? 'good' : 'bad');
       return true;
     },

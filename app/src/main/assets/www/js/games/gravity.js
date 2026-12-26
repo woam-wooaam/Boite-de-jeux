@@ -99,6 +99,13 @@
     if (laserHit(p, bolts, tau || 0)) { p.zap = 1; return false; }
     return !(p.x + S < cam - 0.2 || p.y > H + 2 || p.y < -2 - S);
   }
+  // niveau facile : une chute pardonnée, on est remis en piste et protégé deux secondes
+  function saved(s, r, i) {
+    if (!lvMix(s, i, 1, 0, 0) || (r.sv && s.t > r.sv)) return false;
+    if (!r.sv) { r.sv = s.t + 2; fx(s, 'down'); } r.zap = 0;
+    const n = Object.assign({}, r, { x: s.cam + OFF + (r.lane || 0), y: H / 2 - S / 2, vy: 0, g: false, q: 0 }), up = simulateAlive(s.seed, Object.assign({}, n, { dir: -1 }), s.cam, s.speed, false, 70, []), dn = simulateAlive(s.seed, Object.assign({}, n, { dir: 1 }), s.cam, s.speed, false, 70, []);
+    Object.assign(r, n, { dir: up > dn ? -1 : 1 }); return true;
+  }
   // reflip : pas de simulation où le robot redemande un retournement (plan en deux coups)
   function simulateAlive(seed, p0, cam, speed, flip, steps, bolts, reflip) {
     const p = Object.assign({}, p0); p.q = 0; if (flip) { p.dir = -p.dir; p.g = false; }
@@ -200,21 +207,22 @@
       s.players.forEach((pl, i) => {
         const r = s.runners[i];
         if (!pl.bot || !r.alive || !r.g) return;
+        const lv = lvRob(s, i);
         if (r.think && now < r.think) return;
-        r.think = now + ({ '1': 260, '2': 120, '3': 40 }[s.lvl] || 120);
-        const hz = { '1': 58, '2': 70, '3': 100 }[s.lvl] || 70;          // jusqu'où le robot « voit »
+        r.think = now + ({ '1': 260, '2': 120, '3': 40 }[lv] || 120);
+        const hz = { '1': 58, '2': 70, '3': 100 }[lv] || 70;          // jusqu'où le robot « voit »
         let keep = simulateAlive(s.seed, r, s.cam, s.speed, false, hz, s.bolts), flip = simulateAlive(s.seed, r, s.cam, s.speed, true, hz, s.bolts);
         // les deux choix simples finissent mal : on cherche un plan en deux coups (rester puis se retourner, ou l'inverse)
-        const stepJ = { '1': 0, '2': 10, '3': 6 }[s.lvl] || 10;
+        const stepJ = { '1': 0, '2': 10, '3': 6 }[lv] || 10;
         if (stepJ && Math.max(keep, flip) < hz) {
           const plan = (fl, best) => { for (let j = 6; best < hz && j < hz - 8; j += stepJ) best = Math.max(best, simulateAlive(s.seed, r, s.cam, s.speed, fl, hz, s.bolts, j)); return best; };
           keep = plan(false, keep); flip = plan(true, flip);
         }
         let doFlip = flip > keep + 2;
-        const err = ({ '1': 0.03, '2': 0.012, '3': 0.004 }[s.lvl] || 0.012) * (s.speed / s.base);
+        const err = ({ '1': 0.03, '2': 0.012, '3': 0.004 }[lv] || 0.012) * (s.speed / s.base);
         // les robots aussi se trompent (les débutants même quand c'est dangereux)
         const risky = Math.min(keep, flip) < hz;                           // l'un des deux choix est mortel (trou, mur, tir laser)
-        if (keep !== flip && Math.random() < err * (risky ? ({ '1': 0.6, '2': 0.12, '3': 0 }[s.lvl] || 0.12) : 1)) doFlip = !doFlip;
+        if (keep !== flip && Math.random() < err * (risky ? ({ '1': 0.6, '2': 0.12, '3': 0 }[lv] || 0.12) : 1)) doFlip = !doFlip;
         if (doFlip) { r.dir = -r.dir; r.g = false; }
       });
       for (let k = 0; k < 6; k++) {
@@ -225,7 +233,7 @@
         s.bolts = s.bolts.filter(b => b[0] + BL > s.cam - 2);
         s.runners.forEach((r, i) => {
           if (!r.alive) return;
-          if (!step(s.seed, r, s.cam, s.speed, s.bolts, 0)) { r.alive = false; r.deadAt = s.t; s.players[i].out = true; fx(s, r.zap ? 'bad' : 'boom'); }
+          if (!step(s.seed, r, s.cam, s.speed, s.bolts, 0) && !saved(s, r, i)) { r.alive = false; r.deadAt = s.t; s.players[i].out = true; fx(s, r.zap ? 'bad' : 'boom'); }
           else r.dist = Math.max(r.dist, r.x);
         });
       }

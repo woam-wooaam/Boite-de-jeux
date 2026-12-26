@@ -32,15 +32,15 @@
     s.pos = s.players.map(() => -1); s.pickAt = s.players.map(() => 0);
     s.lastSec = 99;
     // les robots décident quand et où aller (parfois ils hésitent et changent de case)
-    const Q = s.qs[s.qi];
+    const Q = s.qs[s.qi]; s.cut = U.shuffle([0, 1, 2, 3].filter(k => k !== Q.c)).slice(0, 2);   // deux mauvaises réponses barrées pour un joueur « facile »
     s.bp = s.players.map((pl, i) => {
       if (!pl.bot || !s.alive[i]) return null;
-      const acc = U.clamp((BOT[s.lvl] || 0.66) - (Q.lvl - 2) * 0.1, 0.15, 0.97);
+      const acc = U.clamp((BOT[lvRob(s, i)] || 0.66) - (Q.lvl - 2) * 0.1, 0.15, 0.97);
       const ok = Math.random() < acc, k = ok ? Q.c : U.choice([0, 1, 2, 3].filter(x => x !== Q.c));
-      const t = now + (s.lvl === '3' ? 1500 + Math.random() * 4500 : 2500 + Math.random() * 8000);
+      const t = now + (lvRob(s, i) === '3' ? 1500 + Math.random() * 4500 : 2500 + Math.random() * 8000);
       const plan = [{ at: t, k }];
       if (Math.random() < 0.25) plan.unshift({ at: now + 1200 + Math.random() * 1500, k: U.rnd(4) });
-      if (Math.random() < 0.04 && s.lvl === '1') plan.length = 0;   // un apprenti peut rester figé !
+      if (Math.random() < 0.04 && lvRob(s, i) === '1') plan.length = 0;   // un apprenti peut rester figé !
       return plan;
     });
   }
@@ -112,7 +112,7 @@
     noTurnCue: () => true,
     act(s, p, a, now) {
       if (s.over || s.phase !== 'q' || !s.alive[p] || !a || !(a.pick >= 0 && a.pick < 4)) return false;
-      if (s.pos[p] === a.pick) return false;
+      if (s.pos[p] === a.pick || (lvMix(s, p, 1, 0, 0) && (s.cut || []).includes(a.pick))) return false;
       s.pos[p] = a.pick | 0; s.pickAt[p] = now; fx(s, 'tap');
       return true;
     },
@@ -164,6 +164,7 @@
 
   function quizRender(root, s, v) {
     const humans = v.me.filter(i => !s.players[i].bot);
+    if (root._pads) humans.forEach(p => { if (root._pads[p]) root._pads[p].forEach((b, k) => b.classList.toggle('cut', s.phase === 'q' && !!lvMix(s, p, 1, 0, 0) && (s.cut || []).includes(k))); });
     root._s = s; root._v = v;
     const key = s.gameNo + '|' + humans.join(',');
     if (root._key !== key) {
@@ -221,7 +222,7 @@
       U.h('div.qz-q' + (Q.q.length > 70 ? '.long' : ''), null, nbsp(Q.q)),
       U.h('div.qz-ans', null, Q.a.map((t, k) => {
         const on = s.players.map((pl, i) => s.alive[i] && s.pos[i] === k ? pl.avatar : null).filter(Boolean);
-        const cls = s.phase === 'reveal' ? (k === Q.c ? '.ok' : '.ko') : '';
+        const cls = s.phase === 'reveal' ? (k === Q.c ? '.ok' : '.ko') : humans.length === 1 && lvMix(s, humans[0], 1, 0, 0) && (s.cut || []).includes(k) ? '.cut' : '';
         return U.h('div.qz-a' + cls, { style: { '--c': COLORS[k] }, onclick: humans.length === 1 ? () => { if (s.phase === 'q' && s.alive[humans[0]]) root._v.send(humans[0], { pick: k }); } : null },
           U.h('b', null, LET[k]), U.h('span', null, nbsp(t)), on.length ? U.h('i', null, on.join('')) : null);
       })),

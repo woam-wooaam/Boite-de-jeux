@@ -60,7 +60,7 @@
         let dist = 99;
         s.foods.forEach(f => { if (!f) return; const dd = Math.abs(f[0] - p[0]) + Math.abs(f[1] - p[1]); if (dd < dist) dist = dd; });
         sc = (area >= Math.min(sn.body.length + 3, 60) ? 1000 : area * 10) - dist * 3 - danger * 300 + Math.random();
-        if (s.lvl === '1' && Math.random() < 0.15) sc += Math.random() * 40;
+        if (lvRob(s, i) === '1' && Math.random() < 0.15) sc += Math.random() * 40;
       }
       if (sc > bestSc) { bestSc = sc; best = d; }
     }
@@ -93,8 +93,11 @@
       if (!inside(s, h) || occ.has(k)) dead.push(i);
       else heads.forEach((h2, j) => { if (j !== i && h2 && h2[0] === h[0] && h2[1] === h[1]) dead.push(i); });
     });
+    // niveau facile : devant un obstacle, le serpent freine un instant au lieu de se cogner
+    const wait = i => { const sn = s.snakes[i]; if (!lvMix(s, i, 1, 0, 0) || (sn.brk || 0) >= 14) return false; sn.brk = (sn.brk || 0) + 1; return true; };
     s.snakes.forEach((sn, i) => {
       if (!sn.alive) return;
+      if (dead.includes(i) && wait(i)) return;
       if (dead.includes(i)) { sn.alive = false; sn.deadAt = s.steps; s.players[i].out = true; fx(s, 'boom'); return; }
       sn.body.unshift(heads[i]);
       if (eats[i] >= 0) { sn.grow += 2; sn.score++; fx(s, 'eat'); s.foods[eats[i]] = null; }

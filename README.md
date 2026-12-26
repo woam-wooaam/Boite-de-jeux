@@ -111,6 +111,8 @@ Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage s
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
 
+Niveaux : facile, normal ou difficile, pour toute la partie (réglage) et pour chaque joueur, robots compris (écran de choix des mini-jeux). Le niveau d'un joueur est posé dans `players[i].lv` ; les mini-jeux le lisent avec `lvRob` (force d'un robot) et `lvMix` (coup de pouce ou handicap d'un humain), voir `core.js`. Les réglages communs sont dans `NIV` et les textes dans `AID` (`aventure.js`).
+
 Cases ❓ : quinze événements animés en 3D (vague, tornade, éruption, séisme, kraken, perroquet, tortue, singe, soucoupe, tir de canon, étoile en soldes…). Les plateaux sont décrits dans `aventure-maps.js`. Les événements sont décrits dans `EVENTS` (`aventure.js`) et dessinés par `aventure-ev.js`.
 
 Cases duel : on choisit un adversaire et une mise, puis un mini-jeu à deux (Air hockey, Morpion, Puissance 4, Buzzer ou Calcul). Filou le raton vole des pièces, et parfois une étoile contre 30 pièces. En fin de partie, des étoiles bonus (réglage oui / non), puis le podium.

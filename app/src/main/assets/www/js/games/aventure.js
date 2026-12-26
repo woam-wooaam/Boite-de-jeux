@@ -153,6 +153,22 @@
     points: { fam: 2, turn: 1, o: { size: '3' }, cap: 105000, how: 'Trace des traits et ferme le plus de carrés !', v: (s, i) => s.scores[i] },
     trios: { fam: 2, net: 1, turn: 1, o: { win: '1' }, cap: 105000, how: 'Retrouve 3 cartes pareilles : le premier trio gagne !', v: (s, i) => s.trios[i].length },
   };
+  /* ---------- niveaux ----------
+     niv : niveau général de la partie (contenu commun : calculs, questions, vitesse…) ; s.lv[i] : niveau de chaque joueur, robots compris.
+     NIV : réglages communs par niveau · AID : ce qui change pour un joueur facile (1) ou difficile (3) */
+  const LEVELS = ['', '🙂 Facile', '😎 Normal', '🔥 Difficile'], lvP = (s, i) => (s.lv && s.lv[i]) || s.niv || 2;
+  const NIV = {
+    calcul: [0, { lvl: '1' }, { lvl: '2' }, { lvl: '3' }], buzzer: [0, { traps: '0' }, {}, {}], duel: [0, { traps: '0' }, {}, {}], snake: [0, { speed: '165' }, { speed: '135' }, { speed: '105' }], gravity: [0, { speed: '4.5' }, { speed: '5.5' }, { speed: '6.5' }],
+    simon: [0, { from: 2 }, { from: 3 }, { from: 4 }], quiz: [0, { qs: 'enfants' }, { qs: 'mix' }, { qs: 'dur' }], exagere: [0, { qs: 'facile' }, { qs: 'mix' }, { qs: 'dur' }], motmystere: [0, {}, { diff: 'tous' }, { diff: 'tous', len: '6' }], jam: [0, { diff: 'facile' }, { diff: 'moyen' }, { diff: 'difficile' }],
+    laby: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], coffre: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], poulet: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], memory: [0, { pairs: '6' }, { pairs: '6' }, { pairs: '8' }],
+  };
+  const AID = {
+    buzzer: ['quelques centièmes offerts', 'quelques centièmes en moins'], duel: ['quelques centièmes offerts', 'quelques centièmes en moins'], taupe: ['taper à côté ne coûte rien', 'taper à côté coûte 2 points'], calcul: ['deux mauvaises réponses barrées', 'une erreur bloque plus longtemps'], dobble: ['le bon symbole finit par briller', 'une erreur bloque plus longtemps'],
+    peinture: ['un peu plus rapide, plus d\'encre', 'un peu plus lent, moins d\'encre'], toupies: ['toupie plus lourde', 'toupie plus légère'], snake: ['le serpent freine devant un obstacle', ''], gravity: ['une chute pardonnée', ''], bombes: ['un bouclier et des bombes plus fortes au départ', ''], brique: ['raquette large, balle plus lente', 'raquette étroite, balle plus rapide'],
+    laby: ['labyrinthe facile', 'labyrinthe difficile'], coffre: ['coffre facile', 'coffre difficile'], poulet: ['parcours facile', 'parcours difficile'], jam: ['parking facile', 'parking difficile'], course: ['volant aidé, un peu plus rapide', 'un peu moins rapide'], simon: ['une vie de plus', ''], corde: ['tu tires plus fort', 'tu tires moins fort'],
+    tourinf: ['les pièces tombent moins vite', 'les pièces tombent plus vite'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
+  };
+  const aidOf = (s, id, i) => { const l = lvP(s, i), A = AID[id]; return s.players[i].bot || !A || l === 2 ? '' : A[l === 1 ? 0 : 1]; };
   const GAIN = [5, 3, 2, 1];
   const POOL = () => Object.keys(MINI).filter(id => GAMES[id]);
   /* Choix des mini-jeux : avant la partie, chacun coche ceux qui lui plaisent (les robots ne votent pas). Personne n'a rien coché : tous les jeux. */
@@ -185,9 +201,9 @@
   function loadData() { ['loadQuiz', 'loadExagere', 'loadMots'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { } }); }
   function startMini(s, now) {
     const m = s.mini, g = GAMES[m.id];
-    const R = ruleOf(m.id), o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, R.o); if (!s.net) o.$local = true;
+    const R = ruleOf(m.id), o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, R.o, (NIV[m.id] || [])[s.niv || 2]); o.lvl = m.id === 'calcul' ? o.lvl : String(s.niv || 2); if (!s.net) o.$local = true;
     const who = m.map ? m.map.map(i => s.players[i]) : s.players;      // en duel : deux joueurs seulement
-    const st = g.init(who.map(p => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: p.color })), o, now);
+    const st = g.init(who.map((p, k) => ({ name: p.name, avatar: p.avatar, bot: !!p.bot, color: p.color, lv: lvP(s, m.map ? m.map[k] : k) })), o, now);
     st.players = st.players || JSON.parse(JSON.stringify(who)); st.fx = []; st.gameNo = (s.gameNo || 0) * 1000 + (s.mn = (s.mn || 0) + 1); st.now = now; st.seq = 1;
     if (R.turn && st.turn != null) st.turn = U.rnd(st.players.length);
     m.s = st; m.cap = now + (R.cap || CAP); s.phase = 'mini'; s.until = 0; s.limit = 0;
@@ -204,7 +220,7 @@
       for (const p of g.waiting(st) || []) {
         if (!st.players[p] || !st.players[p].bot) { delete at[p]; continue; }
         if (!at[p]) at[p] = now + (g.botDelay || 700) + U.rnd(400);
-        else if (now >= at[p]) { delete at[p]; const a = g.bot(st, p, now); if (a) ch = g.act(st, p, a, now) || ch; }
+        else if (now >= at[p]) { delete at[p]; const l0 = st.lvl; st.lvl = lvRob(st, p); const a = g.bot(st, p, now); st.lvl = l0; if (a) ch = g.act(st, p, a, now) || ch; }
       }
     }
     if (!st.over && now >= m.cap) { st.over = true; st.winners = []; m.late = true; ch = true; fx(st, 'go'); }
@@ -368,6 +384,7 @@
     id: 'aventure', special: true, name: 'La Course aux étoiles', emoji: '⭐', color: '#ffb703', tag: 'Le grand jeu de plateau', seats: { min: 2, max: 4 },
     options: [{ key: 'map', label: 'Plateau', choices: MAPS.ids.map(k => [k, MAPS.DEFS[k].e + ' ' + MAPS.DEFS[k].s]).concat([['hasard', '🎲 Hasard']]), def: 'ile' },
       { key: 'rounds', label: 'Durée', choices: [['5', '5 tours'], ['10', '10 tours'], ['15', '15 tours'], ['20', '20 tours']], def: '10' },
+      { key: 'niv', label: 'Niveau des mini-jeux', choices: [['1', '🙂 Facile'], ['2', '😎 Normal'], ['3', '🔥 Difficile']], def: '2' },
       { key: 'mean', label: 'Ambiance', choices: [['gentil', 'Gentil'], ['normal', 'Normal'], ['pitie', 'Sans pitié']], def: 'normal' },
       { key: 'bonus', label: 'Étoiles bonus à la fin', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' }],
     rules: '<p>Choisis ton <b>plateau</b> (île au trésor, neige, bonbons ou espace), fais-en le tour et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
@@ -377,19 +394,20 @@
       '<p>⚔️ <b>Duel</b> : choisis un adversaire et une mise, le gagnant prend tout. 🦝 <b>Filou</b> le raton vole des pièces pour toi… et parfois une étoile, contre 30 pièces.</p>' +
       '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
       '<p>Aux croisements, <b>touche la flèche</b> de la route que tu veux : la route de la <b>montagne</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
-      '<p>Avant de partir, chacun <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
+      '<p>Avant de partir, chacun choisit son <b>niveau</b> (un joueur « facile » a un petit coup de pouce dans la plupart des mini-jeux) et <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
       '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 5 pièces pour le 1er, puis 3, 2 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
       const map = o.map === 'hasard' ? U.choice(MAPS.ids) : MAPS.DEFS[o.map] ? o.map : 'ile'; use({ map });
       const s = {
-        map,
+        map, niv: U.clamp(+o.niv || 2, 1, 3), lv: null,
         net: !o.$local, rounds: Math.max(1, +o.rounds || 10), round: 1, oi: 0, order: U.shuffle(players.map((_, i) => i)), turn: -1,
         pl: players.map(() => ({ at: START, coins: START_COINS, stars: 0, bad: 0, steps: 0, mini: 0, used: 0, duel: 0, items: [], slow: false, skip: false })), star: -1, mean: MEAN[o.mean] == null ? 1 : MEAN[o.mean], bonus: o.bonus !== '0', traps: {}, atk: null, endTurn: false, award: null, podium: null, offer: [], dice: [], bag: [], mini: null, res: null, left: 0, rolls: 0, over: false, winners: [], overDelay: 1800,
       };
       moveStar(s);
       s.players = players;
       loadData();
+      s.lv = players.map(() => s.niv);
       s.votes = players.map(() => []); s.vok = players.map(p => !!p.bot);
       if (voted(s)) firstStar(s, now); else { s.show = -1; go(s, 'vote', now, s.net ? VOTE : 0); }
       return s;
@@ -399,6 +417,8 @@
       use(s);
       if (s.phase === 'vote') {
         const l = s.votes[p]; if (!l || s.players[p].bot) return false;
+        // niveau : chacun le sien, et n'importe qui règle les robots
+        if (a.lv != null) { const w = a.who == null ? p : a.who | 0; if (!s.players[w] || (w !== p && !s.players[w].bot) || (w === p && s.vok[p]) || ![1, 2, 3].includes(+a.lv)) return false; s.lv[w] = +a.lv; fx(s, 'tap'); return true; }
         if (a.vote) { if (s.vok[p] || !POOL().includes(a.vote) || !fits(s, a.vote)) return false; const k = l.indexOf(a.vote); if (k >= 0) l.splice(k, 1); else l.push(a.vote); fx(s, 'tap'); return true; }
         if (a.fam != null) {      // toute une famille d'un coup : on coche tout, ou on décoche si tout l'était déjà
           if (s.vok[p]) return false; const ids = POOL().filter(id => fits(s, id) && (MINI[id].fam || 0) === a.fam), all = ids.every(id => l.includes(id));
@@ -525,5 +545,5 @@
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { use(s); window.__AV_RENDER(root, s, v); },
   });
-  window.__AV = { EVENTS, price, FAMS, chosen, weight, fits, draw, use, STAR, STEP, SPIN, MINI, POOL, dist, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
+  window.__AV = { LEVELS, lvP, aidOf, NIV, AID, EVENTS, price, FAMS, chosen, weight, fits, draw, use, STAR, STEP, SPIN, MINI, POOL, dist, isFinal, ranksOf, ITEMS, BAG, desc, targets, ruleOf, stakes, pull, STARFEE };
 })();

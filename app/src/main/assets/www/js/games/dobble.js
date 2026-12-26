@@ -41,8 +41,8 @@
   }
 
   function resetBots(s, now) {
-    const [a, b] = SPEED[s.lvl] || SPEED['2'];
-    s.botAt = s.players.map(p => p.bot ? now + a + Math.random() * (b - a) : 0);
+    s.botAt = s.players.map((p, i) => { const [a, b] = SPEED[lvRob(s, i)] || SPEED['2']; return p.bot ? now + a + Math.random() * (b - a) : 0; });
+    s.tip = 0; s.tipAt = s.players.some((_, i) => lvMix(s, i, 1, 0, 0)) ? now + 3500 : 0;   // niveau facile : le bon symbole finit par briller
   }
 
   registerGame({
@@ -85,7 +85,7 @@
         s.hands[p] = s.deck.pop();
         resetBots(s, now);
       } else {
-        s.frozen[p] = now + 1500; s.errors[p]++;
+        s.frozen[p] = now + lvMix(s, p, 800, 1500, 2500); s.errors[p]++;
         fx(s, 'bad');
       }
       return true;
@@ -98,6 +98,7 @@
       }
       let ch = false;
       if (s.cd !== 0) { s.cd = 0; fx(s, 'go'); ch = true; }
+      if (s.tipAt && now >= s.tipAt) { s.tipAt = 0; s.tip = 1; ch = true; }
       for (let p = 0; p < s.players.length; p++) {
         if (s.players[p].bot && s.botAt[p] && now >= s.botAt[p]) {
           const sym = s.hands[p].find(x => s.center.includes(x));
@@ -117,7 +118,7 @@
     },
     render(root, s, v) {
       root.innerHTML = '';
-      const now = v.now();
+      const now = v.now(), tip = p => s.tip && lvMix(s, p, 1, 0, 0) ? s.hands[p].find(x => s.center.includes(x)) : null;
       const humans = v.me.filter(i => !s.players[i].bot);
       const centerCard = cardEl(s.center, { cls: 'center' + (s.last ? '.k' + (s.last.k % 2) : ''), hl: s.last && s.last.sym });
       if (s.cd > 0) root.append(U.h('div.db-count', null, String(s.cd)));
@@ -127,7 +128,7 @@
         wrap.append(U.h('div.db-lab', null, 'Carte du milieu'), centerCard);
         if (me != null) {
           const frozen = s.frozen[me] > now;
-          const mine = cardEl(s.hands[me], { cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(me, { sym }) });
+          const mine = cardEl(s.hands[me], { hl: tip(me), cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(me, { sym }) });
           wrap.append(U.h('div.db-lab', null, 'Ta carte — touche le symbole commun !'), mine);
           if (frozen) wrap.append(U.h('div.db-frz', null, '🥶 Raté ! Attends…'));
         }
@@ -141,7 +142,7 @@
         const flip = humans.length === 2 ? k === 0 : k < 2;
         const z = U.h('div.db-zone' + (flip ? '.flip' : ''), { style: { '--pc': s.players[p].color } },
           U.h('div.db-zname', null, s.players[p].avatar + ' ' + s.players[p].name + ' · ' + s.scores[p]),
-          cardEl(s.hands[p], { cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(p, { sym }) }));
+          cardEl(s.hands[p], { hl: tip(p), cls: 'mine' + (frozen ? '.frozen' : ''), onTap: sym => v.send(p, { sym }) }));
         if (frozen) z.append(U.h('div.db-frz', null, '🥶'));
         zones.append(z);
       });

@@ -2158,3 +2158,9 @@ body.tv .gate-modal { align-items: stretch; align-content: stretch; } body.tv .g
 .gf-intro span { white-space: nowrap; }
 @media (orientation: landscape) and (max-height: 500px) { .g-golf .party { flex-direction: row-reverse; } .g-golf .py-row { flex: 0 0 24%; flex-direction: column; } .g-golf .py-row.top { transform: none; } .g-golf .gf-pad { height: auto; } }
 .av-map { border: 1.5px solid #ffffff55; }
+
+/* Niveaux par joueur */
+.av-lv { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; } .av-lv > b { flex: none; width: 74px; text-align: left; font-size: 14px; } .av-seg { flex: 1; display: flex; gap: 5px; } .av-seg button { flex: 1; min-height: 42px; padding: 4px 2px; border-radius: 13px; background: #ffffff22; color: #fff; font-size: 14px; font-weight: 800; white-space: nowrap; } .av-seg button.on { background: #ffcc26; color: #3b2300; box-shadow: 0 3px 0 #b07d00; }
+.av-robs { flex: 1; display: flex; gap: 5px; min-width: 0; } .av-robs button { flex: 1; min-width: 0; min-height: 42px; padding: 4px; border-radius: 13px; background: color-mix(in srgb, var(--pc) 45%, #1b1240); color: #fff; font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .av-robs small { display: block; font-size: 12px; opacity: .9; }
+.av-rd span { position: relative; } .av-rd span small { position: absolute; right: -5px; bottom: -5px; font-size: 14px; line-height: 1; } .av-aid { margin: 0 0 12px; font-size: 14.5px; font-weight: 700; color: #ffe08a; }
+.ca-c.cut, .qz-a.cut, .qz-pb.cut { opacity: .28; text-decoration: line-through; pointer-events: none; }

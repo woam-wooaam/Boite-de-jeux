@@ -5,9 +5,9 @@
 (function () {
   const WINDOW = 500, BOT = { '1': [620, 950], '2': [420, 680], '3': [290, 460] };
   function round(s, now) { s.phase = 'arm'; s.round++; s.low = s.players.map(() => false); s.rt = s.players.map(() => null); s.fs = s.players.map(() => false); s.goAt = 0; s.dec = null; s.decide = 0; s.win = -1; s.until = now + 16000; s.bl = s.players.map(p => p.bot ? now + 600 + U.rnd(900) : 0); }
-  function wait(s, now) { s.phase = 'wait'; s.goAt = now + 2200 + Math.random() * 4200; if (s.traps && Math.random() < .6) s.dec = now + 1100 + Math.random() * (s.goAt - now - 1900); const [a, b] = BOT[s.lvl] || BOT['2']; s.bt = s.players.map(p => p.bot ? (s.dec && Math.random() < (s.lvl === '1' ? .12 : .04) ? s.dec + 250 : s.goAt + a + Math.random() * (b - a)) : 0); s.until = 0; }
+  function wait(s, now) { s.phase = 'wait'; s.goAt = now + 2200 + Math.random() * 4200; if (s.traps && Math.random() < .6) s.dec = now + 1100 + Math.random() * (s.goAt - now - 1900); s.bt = s.players.map((p, i) => { const l = lvRob(s, i), [a, b] = BOT[l] || BOT['2']; return p.bot ? (s.dec && Math.random() < (l === '1' ? .12 : .04) ? s.dec + 250 : s.goAt + a + Math.random() * (b - a)) : 0; }); s.until = 0; }
   function end(s, now) {
-    let b = -1; s.rt.forEach((t, i) => { if (t != null && !s.fs[i] && (b < 0 || t < s.rt[b])) b = i; }); s.phase = 'res'; s.win = b; s.until = now + 3000;
+    let b = -1; const at = i => s.rt[i] - lvMix(s, i, 160, 0, -80); s.rt.forEach((t, i) => { if (t != null && !s.fs[i] && (b < 0 || at(i) < at(b))) b = i; }); s.phase = 'res'; s.win = b; s.until = now + 3000;
     if (b >= 0) { s.sc[b]++; s.best[b] = Math.min(s.best[b] || 9999, Math.round(s.rt[b])); } fx(s, b >= 0 ? 'splash' : 'bad'); if (s.solo && b >= 0) s.times.push(Math.round(s.rt[0]));
   }
   const ok = s => s.players.map((_, i) => i).filter(i => s.low[i] && !s.fs[i]);

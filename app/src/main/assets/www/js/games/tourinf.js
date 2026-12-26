@@ -128,6 +128,7 @@
     T.active = { body, kind, rot: 0 }; T.contact = false;
     t.fast = false; t.rot = 0; t.spawnAt = now;
     t.speed = s.mode === 'survie' ? Math.min(4.5, 1.9 + t.placed * 0.035) : 2;
+    t.speed *= lvMix(s, p, 0.7, 1, 1.3);
   }
   function release(s, p, now, slam) {
     const T = worldsOf(s)[p], A = T.active; if (!A) return;
@@ -239,7 +240,7 @@
   let tickT0 = 0;   // les essais des robots ne prennent pas plus de 4 ms par instant, pour ne pas ralentir le jeu
   function botStep(s, p, now) {
     const T = worldsOf(s)[p], t = s.tw[p], A = T.active; if (!A) return;
-    const L = BOT[s.lvl] || BOT['2'];
+    const L = BOT[lvRob(s, p)] || BOT['2'];
     // réfléchir : quelques essais à chaque instant
     if (!T.plan || T.plan.body !== A.body) T.plan = { body: A.body, cands: candidates(T, A.kind).slice(0, L.tries), i: 0, pick: null };
     const pl = T.plan;
@@ -259,7 +260,7 @@
     if (A.rot !== g.rot) { if (!doRotate(s, p)) g.rot = A.rot; return; }
     const x = A.body.getPosition().x;
     if (Math.abs(x - g.x) > 0.2) { if (!doMove(s, p, (g.x > x ? 1 : -1) * (Math.abs(x - g.x) < 0.75 ? NUDGE : 1))) g.x = x; return; }
-    if (s.lvl === '3' || (s.lvl === '2' && now - t.spawnAt > 1600)) t.fast = true;
+    if (lvRob(s, p) === '3' || (lvRob(s, p) === '2' && now - t.spawnAt > 1600)) t.fast = true;
   }
 
   if (typeof window !== 'undefined') window.__tourinf = { WORLDS, candidates, trial, newWorld, makePiece };   // pour les tests

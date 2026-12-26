@@ -16,14 +16,13 @@
       s.decoy = { at, until: at + 750, e: U.choice(['🛑', '🔴', '🙈', '💣']) };
     }
     s.fs = s.players.map(() => false);
-    const [a, b] = SPEED[s.lvl] || SPEED['2'];
-    s.botAt = s.players.map(p => p.bot ? s.goAt + a + Math.random() * (b - a) : 0);
+    s.botAt = s.players.map((p, i) => { const [a, b] = SPEED[lvRob(s, i)] || SPEED['2']; return p.bot ? s.goAt + a + Math.random() * (b - a) : 0; });
     s.winner = -1; s.rt = 0; s.taps = s.players.map(() => null); s.decideAt = 0;
   }
 
   function decide(s, now) {
-    let best = -1;
-    s.taps.forEach((t, i) => { if (t != null && !s.fs[i] && (best < 0 || t < s.taps[best])) best = i; });
+    let best = -1; const at = i => s.taps[i] - lvMix(s, i, 140, 0, -70);   // niveau du joueur : quelques centièmes offerts ou retirés
+    s.taps.forEach((t, i) => { if (t != null && !s.fs[i] && (best < 0 || at(i) < at(best))) best = i; });
     if (best < 0) return false;
     const p = best;
     s.winner = p; s.rt = Math.round(s.taps[p]);

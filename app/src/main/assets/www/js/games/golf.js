@@ -90,8 +90,8 @@
       if (vn < 0) { b.vx -= 2.25 * vn * nx; b.vy -= 2.25 * vn * ny; const s2 = Math.hypot(b.vx, b.vy); if (s2 < 45) { b.vx += nx * (45 - s2); b.vy += ny * (45 - s2); } b.bump = i + 1; }
     }
     const hd = Math.hypot(b.x - hl.hole[0], b.y - hl.hole[1]);
-    if (hd < HR && Math.hypot(b.vx, b.vy) < 105) { b.in = true; b.x = hl.hole[0]; b.y = hl.hole[1]; b.vx = b.vy = 0; return true; }
-    if (hd < HR) { b.vx += (hl.hole[0] - b.x) * 40 * DT; b.vy += (hl.hole[1] - b.y) * 40 * DT; }
+    if (hd < (b.hr || HR) && Math.hypot(b.vx, b.vy) < 105) { b.in = true; b.x = hl.hole[0]; b.y = hl.hole[1]; b.vx = b.vy = 0; return true; }
+    if (hd < (b.hr || HR)) { b.vx += (hl.hole[0] - b.x) * 40 * DT; b.vy += (hl.hole[1] - b.y) * 40 * DT; }
     const v2 = Math.hypot(b.vx, b.vy);
     if (slope) return v2 < 1.5 && Math.hypot(b.x - px, b.y - py) < 0.02;
     return v2 < 1.5;
@@ -209,7 +209,7 @@
   function raceHole(s, now) {
     s.h = (s.h == null ? -1 : s.h) + 1; if (s.h >= s.ids.length) s.ids.push(...U.shuffle(RACE.filter(id => id !== s.ids[s.ids.length - 1])));
     const hl = holeOf(s), F = field(hl);
-    s.balls = s.players.map((_, i) => { const x = U.clamp(hl.start[0] + lane(s, i), BR + .5, W - BR - .5); return { x, y: hl.start[1], vx: 0, vy: 0, in: false, r: 0, n: 0, at: now + 2600, far: Math.round(F.at(x, hl.start[1])) }; });
+    s.balls = s.players.map((_, i) => { const x = U.clamp(hl.start[0] + lane(s, i), BR + .5, W - BR - .5); return { x, y: hl.start[1], vx: 0, vy: 0, in: false, r: 0, n: 0, hr: lvMix(s, i, 6.6, 0, 0), at: now + 2600, far: Math.round(F.at(x, hl.start[1])) }; });
     s.turn = -1; s.phase = 'race'; s.go = now + 2600; s.nextAt = 0; s.rollT = Math.floor(ptOf(s, now)); s.lastIn = null; s.splash = null; s.firstIn = -1;
   }
   function raceTick(s, now) {
@@ -596,7 +596,11 @@
           }
         }
         // visée
-        const drawAim = (A, b) => {
+        const drawAim = (A, b, easy) => {
+          if (easy) {   // niveau facile : on voit où la balle va aller
+            const x = A.from[0] - A.to[0], y = A.from[1] - A.to[1], l = Math.hypot(x, y) || 1, w = Math.min(1, l / 45) * MAXS, q = { x: b.x, y: b.y, vx: x / l * w, vy: y / l * w, hr: b.hr }, t0 = Math.floor(ptOf(st, root._v.now()));
+            ctx.fillStyle = '#ffffffcc'; for (let k = 0; k < 200; k++) { if (simStep(q, hl, t0 + k)) break; if (k % 7 === 6) { ctx.beginPath(); ctx.arc(q.x, q.y, 0.8, 0, 7); ctx.fill(); } }
+          }
           const dx = A.from[0] - A.to[0], dy = A.from[1] - A.to[1], d = Math.hypot(dx, dy) || 1, pw = Math.min(1, d / 45);
           const col = pw > 0.8 ? '#ff4d6d' : pw > 0.45 ? '#ffbe0b' : '#ffffff', ux = dx / d, uy = dy / d, len = 6 + pw * 36;
           ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.setLineDash([2.4, 1.6]); ctx.lineDashOffset = -T * 8;
@@ -607,7 +611,7 @@
           ctx.fillStyle = '#fff'; ctx.font = 'bold 4px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(Math.round(pw * 100) + ' %', b.x, b.y - 7);
         };
         if (root._aim && st.phase === 'aim') drawAim(root._aim, st.balls[st.turn]);
-        if (st.race) Object.keys(root._aims).forEach(p => { if (ready(p)) drawAim(root._aims[p], st.balls[p]); });
+        if (st.race) Object.keys(root._aims).forEach(p => { if (ready(p)) drawAim(root._aims[p], st.balls[p], lvMix(st, p, 1, 0, 0)); });
         root._raf = requestAnimationFrame(loop);
       };
       cancelAnimationFrame(root._raf); loop();

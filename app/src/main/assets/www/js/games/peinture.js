@@ -84,7 +84,7 @@
     return [(best % G) + 0.5, ((best / G) | 0) + 0.5];
   }
   function botThink(s, p, now) {
-    const c = s.ch[p], smart = s.lvl === '2';
+    const c = s.ch[p], smart = lvRob(s, p) !== '1';
     if (c.think > now) return; c.think = now + (smart ? 120 : 220);
     const me = String(p);
     // tirer sur un adversaire visible
@@ -184,7 +184,7 @@
       s.players.forEach((pl, i) => { if (pl.bot) botThink(s, i, now); });
       s.ch.forEach((c, i) => {
         const me = String(i), under = g[(c.y | 0) * G + (c.x | 0)];
-        let sp = SPEED * (under === me ? 1.22 : (under !== '.' ? 0.72 : 1)) * (c.fast > now ? 1.45 : 1);
+        let sp = SPEED * (under === me ? 1.22 : (under !== '.' ? 0.72 : 1)) * (c.fast > now ? 1.45 : 1) * lvMix(s, i, 1.14, 1, 0.94);
         let tx = c.mv[0] * sp, ty = c.mv[1] * sp;
         if (c.stun > now) { tx = 0; ty = 0; }
         const k = Math.min(1, dt * 14);
@@ -196,7 +196,7 @@
           if (dy && free(s, c.x, c.y + dy, R)) c.y += dy; else if (dy) c.vy *= 0.3;
         }
         if (c.stun <= now) splat(g, i, c.x, c.y, c.big > now ? BIG : BRUSH);
-        c.ink = Math.min(100, c.ink + dt * (under === me ? 34 : 9) * (s.rush ? 1.5 : 1));
+        c.ink = Math.min(100, c.ink + dt * (under === me ? 34 : 9) * (s.rush ? 1.5 : 1) * lvMix(s, i, 1.4, 1, 0.85));
         const ii = s.items.findIndex(it => Math.hypot(it.x - c.x, it.y - c.y) < 1.4);
         if (ii >= 0 && c.stun <= now) {
           const it = s.items.splice(ii, 1)[0];

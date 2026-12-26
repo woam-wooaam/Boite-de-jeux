@@ -14,8 +14,8 @@
     s.qd = q; s.bids = []; s.phase = 'bid'; s.result = null;
     s.turn = s.starter;
     // estimation secrète de chaque robot
-    const sig = BOT[s.lvl] || 0.35, ans = q[1], an = q[3] === 'an';
-    s.est = s.players.map(p => !p.bot ? 0 : an ? Math.round(ans + (Math.random() * 2 - 1) * (BOT_AN[s.lvl] || 35)) : Math.max(1, Math.round(ans * Math.exp((Math.random() * 2 - 1) * sig))));
+    const sg = i => BOT[lvRob(s, i)] || 0.35, ans = q[1], an = q[3] === 'an';
+    s.est = s.players.map((p, i) => !p.bot ? 0 : an ? Math.round(ans + (Math.random() * 2 - 1) * (BOT_AN[lvRob(s, i)] || 35)) : Math.max(1, Math.round(ans * Math.exp((Math.random() * 2 - 1) * sg(i)))));
   }
   const lastBid = s => s.bids.length ? s.bids[s.bids.length - 1] : null;
   // seules les questions de la partie sont gardées (et envoyées aux autres téléphones)

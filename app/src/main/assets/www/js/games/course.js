@@ -102,7 +102,7 @@
       let want = c.lane;
       if (!c.it && !c.fin) { let b = 1e9; T.boxes.forEach((q, j) => { const f = ahead(q.k); if (f > 3 && f < 26 && s.bx[j] <= now) { const e = Math.abs(q.d - c.d); if (e < b) { b = e; want = q.d; } } }); }
       T.pads.forEach(q => { const f = ahead(q.k); if (f > 3 && f < 22) want = q.d; });
-      if (s.lvl !== '1') s.tr.forEach(q => { const f = ahead(q.k); if (f > 1 && f < 16 && Math.abs(q.d - want) < 1) want = q.d > 0 ? q.d - 1.4 : q.d + 1.4; });
+      if (lvRob(s, i) !== '1') s.tr.forEach(q => { const f = ahead(q.k); if (f > 1 && f < 16 && Math.abs(q.d - want) < 1) want = q.d > 0 ? q.d - 1.4 : q.d + 1.4; });
       c.want = want;
       if (c.it && !c.fin && now > (c.useAt || 0)) {
         if (!c.useAt) c.useAt = now + 900 + U.rnd(2500);
@@ -114,7 +114,7 @@
     }
     const look = Math.round((2.4 + v * .3) / STEP), p = at(T, c.k + look, U.clamp(c.want || 0, -1.6, 1.6)), e = wrap(Math.atan2(p[1] - c.y, p[0] - c.x) - c.a);
     const turn = Math.abs(wrap(T.A[(c.k + look + 6) % T.N] - T.A[c.k]));
-    return { st: U.clamp(e * 2.6, -1, 1), dr: s.lvl === '3' && T.D.grip === 1 && Math.abs(e) > .55 && turn > .9 ? 1 : 0 };
+    return { st: U.clamp(e * 2.6, -1, 1), dr: lvRob(s, i) === '3' && T.D.grip === 1 && Math.abs(e) > .55 && turn > .9 ? 1 : 0 };
   }
 
   function physics(s, dt, now) {
@@ -122,10 +122,10 @@
     s.c.forEach((c, i) => {
       const bot = s.players[i].bot, auto = bot || c.fin, spin = now < c.sp, oil = now < c.oi, star = now < c.et; let st = c.st, dr = c.dr, thr = 1;
       if (auto) { const r = drive(s, c, i, now); st = r.st; dr = r.dr; }
-      else if (c.ab) { const m = Math.hypot(c.ab[0], c.ab[1]); if (m > .22) { const rd = T.A[(c.k + 6) % T.N], e = wrap(Math.atan2(c.ab[1], c.ab[0]) - rd); st = U.clamp(wrap(rd + (s.aide && Math.abs(e) < 1.3 ? e * .5 : e) - c.a) * 3.2, -1, 1); } else { st = 0; thr = 0; } dr = 0; }
+      else if (c.ab) { const m = Math.hypot(c.ab[0], c.ab[1]); if (m > .22) { const rd = T.A[(c.k + 6) % T.N], e = wrap(Math.atan2(c.ab[1], c.ab[0]) - rd); st = U.clamp(wrap(rd + ((s.aide || lvMix(s, i, 1, 0, 0)) && Math.abs(e) < 1.3 ? e * .5 : e) - c.a) * 3.2, -1, 1); } else { st = 0; thr = 0; } dr = 0; }
       else if (!auto && !c.ab) {   // aide à la conduite (réglage) : mains lâchées, la voiture suit la route. Toujours : déjà bien de travers, elle braque moins
         const e = wrap(T.A[(c.k + 5) % T.N] - c.a);
-        if (!st) { if (s.aide && Math.abs(e) < 1.1) c.a = wrap(c.a + e * 2.6 * dt); c.s = 0; }
+        if (!st) { if ((s.aide || lvMix(s, i, 1, 0, 0)) && Math.abs(e) < 1.1) c.a = wrap(c.a + e * 2.6 * dt); c.s = 0; }
         else { if (st * e < 0) st *= U.clamp(1 - (Math.abs(e) - .3) * 1.5, .25, 1); c.s = U.clamp((c.s || .55) + 4 * dt, 0, 1); st *= c.s; }
       }
       if (oil) st = st * .55 + Math.sin(now / 130 + i) * .3;   // ça glisse !
@@ -134,7 +134,8 @@
       let ca = Math.cos(c.a), sa = Math.sin(c.a), f = c.vx * ca + c.vy * sa, l = -c.vx * sa + c.vy * ca;
       const on = now < c.bo, grass = Math.abs(c.d) > HW + .15;
       let max = VM * (1 + U.clamp((lead - c.pr) / 600, 0, .06));
-      if (bot && !c.fin) { max *= BOT[s.lvl] || .92; if (hum > -1e8) max *= s.lvl === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.02, s.lvl === '1' ? .3 : .22); }
+      const lv = lvRob(s, i); max *= lvMix(s, i, 1.05, 1, .975);
+      if (bot && !c.fin) { max *= BOT[lv] || .92; if (hum > -1e8) max *= lv === '3' ? (c.pr > hum + 30 ? .95 : 1) : 1 - U.clamp((c.pr - hum - 2) / 60, -.02, lv === '1' ? .3 : .22); }
       if (now < c.mg) { let q = -1; s.c.forEach((o, j) => { if (j !== i && !o.fin && o.pr > c.pr + 2 && o.pr - c.pr < 60 && (q < 0 || o.pr < s.c[q].pr)) q = j; }); if (q >= 0) { max *= 1.26; s.c[q].dg = now + 80; } }   // l'aimant tire vers la voiture de devant, et la retient
       if (now < c.dg) max *= .93; if (now < c.mi) max *= .66; if (star) max *= 1.2; if (now < c.ta && (auto || c.ab)) max *= .88;
       if (c.fin) max *= .6; if (dr) max *= .96; if (on) max *= 1.42; else if (grass && !star) max *= .68;

@@ -39,24 +39,25 @@
       s.grids = s.players.map(() => []); s.done = s.players.map(() => 0);   // 0 = en cours, n = trouvé en n essais, -1 = raté
       s.cur = 0;
       s.startAt = s.relay ? null : now + 1500; s.endAt = s.relay ? null : s.startAt + (s.ms || ROUND_MS);
-      s.botNext = s.players.map(p => p.bot ? now + 1500 + delay(s) : 0);
+      s.botNext = s.players.map((p, i) => p.bot ? now + 1500 + delay(s, i) : 0);
     }
   }
-  const delay = s => { const [a, b] = BOT[s.lvl] || BOT['2']; return a + Math.random() * (b - a); };
+  const delay = (s, p) => { const [a, b] = BOT[lvRob(s, p)] || BOT['2']; return a + Math.random() * (b - a); };
 
   // un robot choisit un mot compatible avec ce qu'il sait
-  function botGuess(s, lines) {
+  function botGuess(s, lines, p) {
+    const lvl = lvRob(s, p == null ? s.turn : p);
     const pool = list(s.len), first = s.first ? s.word[0] : null;
     const ok = w => {
       if (first && w[0] !== first) return false;
       return lines.every(L => {
         const r = judge(w, L.w);
-        if (s.lvl === '1') return L.r.every((x, i) => x !== 2 || w[i] === L.w[i]);   // ne tient compte que des lettres bien placées
+        if (lvl === '1') return L.r.every((x, i) => x !== 2 || w[i] === L.w[i]);   // ne tient compte que des lettres bien placées
         return r.join() === L.r.join();
       });
     };
     let c = pool.filter(w => ok(w) && !lines.some(L => L.w === w));
-    if (s.lvl === '2' && Math.random() < 0.25) c = pool.filter(w => (!first || w[0] === first) && !lines.some(L => L.w === w));
+    if (lvl === '2' && Math.random() < 0.25) c = pool.filter(w => (!first || w[0] === first) && !lines.some(L => L.w === w));
     if (!c.length) c = pool.filter(w => !first || w[0] === first);
     return U.choice(c.length ? c : pool);
   }
@@ -76,7 +77,7 @@
       if (s.finder >= 0) s.gain[s.finder] = TRIES + 1 - s.lines.length;
     } else {
       let firstAt = Infinity, first = -1;
-      s.done.forEach((d, p) => { if (d > 0) { s.gain[p] = TRIES + 1 - d; if (!s.relay && s.solvedAt[p] < firstAt) { firstAt = s.solvedAt[p]; first = p; } } });
+      s.done.forEach((d, p) => { if (d > 0) { s.gain[p] = TRIES + 1 - d + lvMix(s, p, 2, 0, 0); if (!s.relay && s.solvedAt[p] < firstAt) { firstAt = s.solvedAt[p]; first = p; } } });
       if (first >= 0 && s.players.length > 1) s.gain[first] += 1;
       s.firstP = first;
     }
@@ -113,7 +114,7 @@
   function botsFinish(s, now) {
     s.players.forEach((pl, p) => {
       if (!pl.bot) return;
-      while (s.done[p] === 0) { const g = botGuess(s, s.grids[p]); const r = judge(s.word, g); s.grids[p].push({ w: g, r, p }); if (r.every(x => x === 2)) s.done[p] = s.grids[p].length; else if (s.grids[p].length >= TRIES) s.done[p] = -1; }
+      while (s.done[p] === 0) { const g = botGuess(s, s.grids[p], p); const r = judge(s.word, g); s.grids[p].push({ w: g, r, p }); if (r.every(x => x === 2)) s.done[p] = s.grids[p].length; else if (s.grids[p].length >= TRIES) s.done[p] = -1; }
     });
     finishRound(s, now);
   }
@@ -194,8 +195,8 @@
       if (s.startAt == null) return false;
       if (!s.relay) s.players.forEach((pl, p) => {
         if (!pl.bot || s.done[p] !== 0 || now < s.botNext[p] || now < s.startAt) return;
-        s.botNext[p] = now + delay(s);
-        guess(s, p, botGuess(s, s.grids[p]), now); ch = true;
+        s.botNext[p] = now + delay(s, p);
+        guess(s, p, botGuess(s, s.grids[p], p), now); ch = true;
       });
       if (s.phase === 'play' && now >= s.endAt) {
         if (s.relay) { const cur = humansOf(s)[s.cur]; s.done[cur] = -1; endCheck(s, now); }

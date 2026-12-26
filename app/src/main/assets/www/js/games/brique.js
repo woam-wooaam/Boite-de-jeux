@@ -27,14 +27,14 @@
   const levelOf = n => LEVELS[(n - 1) % LEVELS.length];
   const bricksOf = n => { const L = levelOf(n), out = []; for (let y = 0; y < 8; y++) out.push((L[y] || '..........').padEnd(COLS, '.')); return out.join(''); };
   const left = br => [...br].filter(c => c >= '1' && c <= '3').length;
-  const paddleW = (t, now) => t.wideTo > now ? PWIDE : PW;
+  const paddleW = (t, now) => (t.wideTo > now ? PWIDE : PW) * (t.pk || 1);
 
   /* ---------- un plateau ---------- */
   function newBoard(s, p) {
-    return { px: 0.5, tx: 0.5, lives: s.lives, score: 0, level: 1, cleared: 0, br: bricksOf(1), balls: [stuckBall()], caps: [], wideTo: 0, fireTo: 0, slowTo: 0, out: false, nextAt: 0, autoAt: 0, hits: 0 };
+    return { pk: lvMix(s, p, 1.25, 1, 0.9), sk: lvMix(s, p, 0.8, 1, 1.15), px: 0.5, tx: 0.5, lives: s.lives, score: 0, level: 1, cleared: 0, br: bricksOf(1), balls: [stuckBall()], caps: [], wideTo: 0, fireTo: 0, slowTo: 0, out: false, nextAt: 0, autoAt: 0, hits: 0 };
   }
   function stuckBall() { return { x: 0.5, y: PY - R - 0.002, vx: 0, vy: 0, stuck: 0.02 }; }
-  function speedOf(s, t, now) { return (0.98 + Math.min(0.45, t.hits * 0.02) + (t.level - 1) * 0.03) * s.speed * (t.slowTo > now ? 0.68 : 1); }
+  function speedOf(s, t, now) { return (0.98 + Math.min(0.45, t.hits * 0.02) + (t.level - 1) * 0.03) * s.speed * (t.sk || 1) * (t.slowTo > now ? 0.68 : 1); }
   function launch(s, t, now) {
     t.balls.forEach(b => {
       if (b.stuck == null) return;
@@ -100,7 +100,7 @@
       return;
     }
     // la raquette suit le doigt (vite, mais pas instantanément)
-    const max = (s.players[p].bot ? BOT[s.lvl].v : 6) * dt, w = paddleW(t, now);
+    const max = (s.players[p].bot ? BOT[lvRob(s, p)].v : 6) * dt, w = paddleW(t, now);
     t.tx = U.clamp(t.tx, w / 2, BW - w / 2);
     t.px += U.clamp(t.tx - t.px, -max, max);
     if (t.balls.some(b => b.stuck != null) && now >= t.autoAt) launch(s, t, now);
@@ -153,7 +153,7 @@
     return x + R;
   }
   function botThink(s, t, p, now) {
-    const L = BOT[s.lvl] || BOT['2'];
+    const L = BOT[lvRob(s, p)] || BOT['2'];
     if (now < (t.botAt || 0)) return;
     t.botAt = now + L.react;
     // la balle la plus urgente (la plus basse qui descend), sinon un bonus, sinon le centre

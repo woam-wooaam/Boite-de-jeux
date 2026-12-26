@@ -68,7 +68,7 @@
   const plan = b => solve(b.L, b.lot, slotsOf(b), b.qi, b.sl.length);
 
   function fresh(s, idx, L) { return { L, idx, lot: L.cars.map(() => 1), sl: new Array(L.S).fill(-1), at: L.cars.map(() => 0), n: L.cars.map(() => 0), qi: 0, nb: 0, jam: 0, done: 0, id: ++s.nid, hint: null, hints: s.solo ? 3 : 1, plus: 1, mv: 0 }; }
-  const level = (s, k) => s.lv[k] || (s.lv[k] = build(s.diff, s.first + k, s.solo ? (s.first + k) * 31 + 5 : s.seed + k * 101));
+  const DL = ['', 'facile', 'moyen', 'difficile'], level = (s, k, p) => { const d = !s.tour && p != null && !s.players[p].bot && DL[lvOf(s, p)] || s.diff, q = d === s.diff ? k : d + k; return s.lv[q] || (s.lv[q] = build(d, s.first + k, s.solo ? (s.first + k) * 31 + 5 : s.seed + k * 101)); };
   const free = (b, i) => b.lot[i] === 1 && clear(b.L, b.lot, i);
 
   function send(s, b, i, now) {
@@ -114,7 +114,7 @@
     init(players, o, now) {
       now = now || Date.now(); const solo = players.length === 1, diff = DIFF[o.diff] ? o.diff : 'facile';
       const s = { players, solo, diff, vue: o.vue === '2d' ? '2d' : '3d', goal: solo && !players[0].bot ? 1e9 : +o.goal || 3, lvl: o.lvl || '2', tour: !solo && (o.mode === 'tour' || !!o.$local && players.filter(p => !p.bot).length > 1), net: !o.$local, first: solo && !players[0].bot ? Store.get('jam_' + diff, 0) : 0, seed: 1 + U.rnd(1e6), nid: 0, lv: [], pts: players.map(() => 0), cl: players.map(() => 0), bt: players.map(() => 0), turn: -1, t: now, t0: now, over: false };
-      s.b = (s.tour ? [0] : players).map(() => fresh(s, 0, level(s, 0))); if (s.tour) { s.turn = U.rnd(players.length); s.lim = s.net ? now + 25000 : 0; }
+      s.b = (s.tour ? [0] : players).map((_, p) => fresh(s, 0, level(s, 0, p))); if (s.tour) { s.turn = U.rnd(players.length); s.lim = s.net ? now + 25000 : 0; }
       return s;
     },
     active: s => s.tour ? [s.turn] : s.players.map((_, i) => i),
@@ -137,23 +137,23 @@
         if (b.done && now >= b.done) {
           ch = true; const k = b.idx + 1; if (s.tour) s.cl[0] = k; else s.cl[p] = k;
           if (s.solo && !s.players[0].bot) Store.set('jam_' + s.diff, Math.max(Store.get('jam_' + s.diff, 0), s.first + k));
-          if (k < s.goal) { s.b[p] = fresh(s, k, level(s, k)); s.bt[p] = 0; } else if (s.tour) { const m = Math.max(...s.pts); return finish(s, s.pts.map((v, i) => v === m ? i : -1).filter(i => i >= 0)); } else b.end = 1;
+          if (k < s.goal) { s.b[p] = fresh(s, k, level(s, k, p)); s.bt[p] = 0; } else if (s.tour) { const m = Math.max(...s.pts); return finish(s, s.pts.map((v, i) => v === m ? i : -1).filter(i => i >= 0)); } else b.end = 1;
         } else if (b.jam && now >= b.jam) { ch = true; if (s.tour) s.pts[who] = Math.max(0, s.pts[who] - 5); s.b[p] = Object.assign(fresh(s, b.idx, b.L), { hints: b.hints, plus: s.tour ? 1 : b.plus }); s.bt[p] = 0; }
       });
       if (s.over) return true;
       if (!s.tour && s.b.some(b => b.end)) { finish(s, s.b.map((b, i) => b.end ? i : -1).filter(i => i >= 0)); return true; }
-      const pace = { '1': 2700, '2': 1700, '3': 950 }[s.lvl] || 1700;
+      const paceOf = p => ({ '1': 2700, '2': 1700, '3': 950 }[lvRob(s, p)] || 1700);
       if (s.tour) {
         const b = s.b[0]; if (b.done || b.jam) return ch;
         if (s.wait && settled(b, now) && b.qi < b.L.q.length) { s.wait = 0; s.turn = (s.turn + 1) % s.players.length; s.bt[s.turn] = 0; s.lim = s.net ? now + 25000 : 0; ch = true; }
         const late = s.lim && now > s.lim;
-        if (!s.wait && (s.players[s.turn].bot || late)) { if (!s.bt[s.turn]) s.bt[s.turn] = now + 700 + pace * .35 * Math.random(); else if (now >= s.bt[s.turn] || late) { const r = plan(b), f = b.lot.map((v, i) => v === 1 && free(b, i) ? i : -1).filter(i => i >= 0), oops = { '1': .3, '2': .1 }[s.lvl] || 0; const i = r && r.length && Math.random() >= oops ? r[0] : f.length ? U.choice(f) : -1; if (i >= 0 && send(s, b, i, now)) { s.wait = 1; ch = true; } } }
+        if (!s.wait && (s.players[s.turn].bot || late)) { if (!s.bt[s.turn]) s.bt[s.turn] = now + 700 + paceOf(s.turn) * .35 * Math.random(); else if (now >= s.bt[s.turn] || late) { const r = plan(b), f = b.lot.map((v, i) => v === 1 && free(b, i) ? i : -1).filter(i => i >= 0), oops = { '1': .3, '2': .1 }[lvRob(s, s.turn)] || 0; const i = r && r.length && Math.random() >= oops ? r[0] : f.length ? U.choice(f) : -1; if (i >= 0 && send(s, b, i, now)) { s.wait = 1; ch = true; } } }
         return ch;
       }
       s.b.forEach((b, p) => {   // robots : ils suivent la solution, plus ou moins vite
         if (!s.players[p].bot || b.done || b.jam || now < s.bt[p]) return;
-        if (!s.bt[p]) { s.bt[p] = now + 900 + Math.random() * pace; return; }
-        s.bt[p] = now + pace * (.7 + Math.random() * .7); if (b.sl.filter(i => i >= 0).length >= b.L.k) return;
+        if (!s.bt[p]) { s.bt[p] = now + 900 + Math.random() * paceOf(p); return; }
+        s.bt[p] = now + paceOf(p) * (.7 + Math.random() * .7); if (b.sl.filter(i => i >= 0).length >= b.L.k) return;
         let i = b.L.sol.find(i => b.lot[i] === 1); if (i == null) return; if (!free(b, i)) { const r = plan(b); i = r && r.length ? r[0] : -1; }
         if (send(s, b, i, now)) ch = true;
       });

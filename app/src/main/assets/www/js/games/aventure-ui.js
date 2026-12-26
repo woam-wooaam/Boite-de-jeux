@@ -416,7 +416,9 @@
     const clock = U.h('span'), tick = () => { if (!clock.isConnected && root._vt) return clearInterval(root._vt); const l = Math.max(0, Math.ceil((s.until - v.now()) / 1000)); clock.textContent = s.until && l <= 30 ? ' · ⏱️ ' + l + ' s' : ''; };
     ov.append(U.h('div.av-box.av-vote' + (again ? '.still' : ''), null,
       U.h('h2', null, me != null && mine.length > 1 ? s.players[me].avatar + ' À ' + s.players[me].name + ' de choisir' : '🎮 Vos mini-jeux'),
-      U.h('p.av-how', null, 'Plus un jeu est choisi, plus il a de chances de sortir.'),
+      me != null ? U.h('div.av-lv', null, U.h('b', null, mine.length > 1 ? 'Son niveau' : 'Ton niveau'), U.h('div.av-seg', null, [1, 2, 3].map(l => U.h('button' + (A.lvP(s, me) === l ? '.on' : ''), { type: 'button', 'aria-pressed': String(A.lvP(s, me) === l), onclick: () => root._v.send(me, { lv: l }) }, A.LEVELS[l])))) : null,
+      me != null && s.players.some(p => p.bot) ? U.h('div.av-lv.rob', null, U.h('b', null, 'Robots'), U.h('div.av-robs', null, s.players.map((p, i) => p.bot ? U.h('button', { type: 'button', style: { '--pc': p.color }, 'aria-label': 'Niveau de ' + p.name, onclick: () => root._v.send(me, { who: i, lv: A.lvP(s, i) % 3 + 1 }) }, p.avatar + ' ' + p.name, U.h('small', null, A.LEVELS[A.lvP(s, i)])) : null))) : null,
+      U.h('p.av-how', null, 'Coche tes jeux préférés : plus un jeu est choisi, plus il a de chances de sortir.'),
       A.FAMS.map((f, k) => {
         const ids = pool.filter(id => (A.MINI[id].fam || 0) === k), all = ids.every(id => my.includes(id)); if (!ids.length) return null;
         return U.h('section.av-vf', null, U.h('div.av-vh', null, U.h('b', null, f), me != null ? U.h('button', { type: 'button', onclick: () => root._v.send(me, { fam: k }) }, all ? 'Aucun' : 'Tous') : null), U.h('div.av-vg', null, ids.map(tile)));
@@ -446,7 +448,7 @@
   /* roulette des mini-jeux, écran « prêts ? » et résultats */
   function miniOverlay(root, s, v) {
     const shop = s.phase === 'shop' && canPlay(s, v, s.turn), dodge = s.phase === 'dodge' && canPlay(s, v, s.atk.to);
-    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok, s.lv]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
     if (ok === root._ok) return; const again = s.phase === 'vote' && String(root._ok).startsWith('vote'); root._ok = ok; clearTimeout(root._spin); clearInterval(root._vt);
     const ov = root._ov, top = again ? ov.scrollTop : 0; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
     if (s.phase === 'vote') { voteBox(root, s, v, ov, again); ov.scrollTop = top; }
@@ -482,7 +484,8 @@
       const id = s.mini.id, g = GAMES[id], mine = v.me.filter(i => !s.players[i].bot), wait = mine.filter(i => !s.mini.ready[i]);
       const others = s.players.filter((p, i) => !p.bot && !s.mini.ready[i]);
       ov.append(U.h('div.av-box', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), s.mini.map ? U.h('p.av-duel', null, '⚔️ Duel pour ' + s.mini.stake + ' 🪙') : null, U.h('p.av-how', null, A.ruleOf(id).how),
-        U.h('div.av-rd', null, s.players.map((p, i) => s.mini.map && !s.mini.map.includes(i) ? null : U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar))),
+        U.h('div.av-rd', null, s.players.map((p, i) => s.mini.map && !s.mini.map.includes(i) ? null : U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar, U.h('small', null, A.LEVELS[A.lvP(s, i)].split(' ')[0])))),
+        mine.map(i => (!s.mini.map || s.mini.map.includes(i)) && A.aidOf(s, id, i) ? U.h('p.av-aid', null, A.LEVELS[A.lvP(s, i)].split(' ')[0] + ' ' + (mine.length > 1 ? s.players[i].name + ' : ' : '') + A.aidOf(s, id, i)) : null),
         wait.length ? U.h('button.btn.big', { onclick: () => wait.forEach(i => root._v.send(i, { ready: 1 })) }, wait.length > 1 ? 'Tout le monde est prêt !' : 'Je suis prêt !') : U.h('div.av-w8', null, others.length ? '⏳ On attend ' + others.map(p => p.name).join(', ') + '…' : 'C\'est parti !')));
     } else {
       const MED = ['🥇', '🥈', '🥉', '4e'];

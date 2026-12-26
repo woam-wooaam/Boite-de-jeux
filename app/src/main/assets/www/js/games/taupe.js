@@ -106,9 +106,9 @@
   }
 
   function planMole(s, m) {
-    const L = BOT[s.lvl] || BOT['2'];
     s.players.forEach((pl, b) => {
       if (!pl.bot || !sees(m, b)) return;
+      const L = BOT[lvRob(s, b)] || BOT['2'];
       const react = () => Math.max(160, L.react + (Math.random() * 2 - 1) * L.spread);
       if (BAD[m.t]) { if (Math.random() < L.trap) s.bq.push({ p: b, k: m.k, at: m.at + react() }); return; }
       if (Math.random() > L.hit) return;
@@ -205,7 +205,7 @@
         const i = +a.miss;
         if (!(i >= 0 && i < s.n * s.n) || now < s.frozen[p] || now - s.lastMiss[p] < 120) return false;
         if (holeBusy(s, p, i, now, 150, 400)) return false;   // une bête vient de passer : pas de pénalité
-        s.lastMiss[p] = now; st.miss++; s.combo[p] = 0; addPts(s, p, -1);
+        s.lastMiss[p] = now; st.miss++; s.combo[p] = 0; addPts(s, p, lvMix(s, p, 0, -1, -2));
         return true;
       }
       const m = s.moles[a.k];
@@ -242,8 +242,8 @@
       while (s.bp < s.baseN && s.moles[s.bp].at <= now) { planMole(s, s.moles[s.bp]); s.bp++; }
       while (s.bq.length && s.bq[0].at <= now) { const h = s.bq.shift(); if (this.act(s, h.p, { k: h.k, t: h.at }, h.at)) ch = true; }
       if (s.shared && this.resolve(s, now)) ch = true;
-      const L = BOT[s.lvl] || BOT['2'];
       s.players.forEach((pl, b) => {
+        const L = BOT[lvRob(s, b)] || BOT['2'];
         if (pl.bot && now < s.endP[b] && Math.random() < L.miss * 0.05) { if (this.act(s, b, { miss: U.rnd(s.n * s.n) }, now)) ch = true; }
       });
       if (now >= Math.max(...s.endP)) {

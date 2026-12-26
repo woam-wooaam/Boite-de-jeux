@@ -115,7 +115,7 @@
   }
 
   const radius = (s, i) => statsOf(s, i).r * (s.tops[i].big > s.now0 ? 1.45 : 1);
-  const mass = (s, i) => statsOf(s, i).m * (s.tops[i].big > s.now0 ? 2.2 : 1);
+  const mass = (s, i) => lvMix(s, i, 1.45, 1, 0.85) * statsOf(s, i).m * (s.tops[i].big > s.now0 ? 2.2 : 1);
 
   function physicsArena(s, now) {
     const A = ARENAS[s.arena], t = s.tops, el = (now - s.roundStart) / 1000, k = s.k;
@@ -260,7 +260,7 @@
   }
   function botThink(s, i, now) {
     const a = s.tops[i]; if (a.out) return;
-    const lvl = s.lvl;
+    const lvl = lvRob(s, i);
     let best = null, bd = 9;
     s.tops.forEach((o, j) => { if (j !== i && !o.out) { const d = Math.hypot(o.x - a.x, o.y - a.y); if (d < bd) { bd = d; best = o; } } });
     if (s.joy) {

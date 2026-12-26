@@ -86,7 +86,7 @@
       if (!pl.bot || s.phase !== 'repeat' || s.st[p] !== 'go') return;
       let b = s.bt[p];
       if (!b) {
-        const len = s.mel.length, L = (SKILL[s.lvl] || 9) - (s.n > 4 ? 1 : 0), fail = Math.random() < 1 / (1 + Math.exp((L - len) / 1.3));
+        const len = s.mel.length, L = (SKILL[lvRob(s, p)] || 9) - (s.n > 4 ? 1 : 0), fail = Math.random() < 1 / (1 + Math.exp((L - len) / 1.3));
         b = s.bt[p] = { at: now + 600 + U.rnd(500), gap: 380 + U.rnd(170), bad: fail ? Math.floor(len * (.4 + Math.random() * .6)) : -1 };
       }
       if (now < b.at) return;
@@ -118,7 +118,7 @@
       const s = {
         players, n: +o.n || 4, lvl: o.lvl || '2', from: +o.from || 2, net: !o.$local, solo: players.length === 1,
         tour: players.length > 1 && (o.mode === 'tour' || !!o.$local && humans > 1),
-        mel: [], round: 0, no: 0, lives: z(+o.lives || 2), max: +o.lives || 2, best: z(0), outAt: z(0), at: z(0), st: z(''), bad: z(null), bt: z(null), turn: -1, last: null, over: false,
+        mel: [], round: 0, no: 0, lives: players.map(p => (+o.lives || 2) + (!p.bot && +p.lv === 1 ? 1 : 0)), max: +o.lives || 2, best: z(0), outAt: z(0), at: z(0), st: z(''), bad: z(null), bt: z(null), turn: -1, last: null, over: false,
       };
       if (s.tour) { s.turn = U.rnd(players.length) - 1; if (s.turn < 0) s.turn = players.length - 1; nextTurn(s); listen(s, now); } else round(s, now, true);
       return s;

@@ -31,10 +31,11 @@
   function nextQ(s, now) {
     s.n++; s.q = question(s.lvl); s.phase = 'q'; s.winner = -1; s.qAt = now;
     s.frozen = s.players.map(() => 0);
-    const [a, b, acc] = BOT[s.botLvl] || BOT['3'];
+    const B = s.players.map((_, i) => BOT[lvOf(s, i) || s.botLvl] || BOT['3']);
+    s.cut = s.q.ch.map((n, c) => n === s.q.ans ? -1 : c).filter(c => c >= 0).slice(0, 2);   // réponses barrées pour un joueur « facile »
     const k = s.q.diff || 1;
-    s.botAt = s.players.map(p => p.bot ? now + (a + Math.random() * (b - a)) * k : 0);
-    s.botOk = s.players.map(() => Math.random() < acc);
+    s.botAt = s.players.map((p, i) => p.bot ? now + (B[i][0] + Math.random() * (B[i][1] - B[i][0])) * k : 0);
+    s.botOk = s.players.map((_, i) => Math.random() < B[i][2]);
   }
 
   registerGame({
@@ -61,7 +62,7 @@
           s.over = true; s.winners = [p];
           if (s.solo) s.msg = '<b>' + s.target + '</b> calculs en <b>' + U.fmtTime(now - s.start) + '</b> · ' + s.errors[0] + ' erreur(s)';
         }
-      } else { s.frozen[p] = now + 2000; s.errors[p]++; s.wrong = { p, c: a.c }; fx(s, 'bad'); }
+      } else { s.frozen[p] = now + lvMix(s, p, 1200, 2000, 3000); s.errors[p]++; s.wrong = { p, c: a.c }; fx(s, 'bad'); }
       return true;
     },
     tick(s, now) {
@@ -95,7 +96,8 @@
           let cls = '';
           if (s.phase === 'res' && n === s.q.ans) cls = '.ok';
           if (frozen && s.wrong && s.wrong.p === p && s.wrong.c === c) cls = '.ko';
-          const b = U.h('button.ca-c' + cls, { disabled: s.phase !== 'q' || frozen }, String(n));
+          const cut = lvMix(s, p, 1, 0, 0) && (s.cut || []).includes(c); if (cut) cls = '.cut';
+          const b = U.h('button.ca-c' + cls, { disabled: s.phase !== 'q' || frozen || cut }, String(n)); if (cut) { grid.append(b); return; }
           U.tap(b, () => { if (s.phase === 'q' && !(s.frozen[p] > v.now())) v.send(p, { c }); });
           grid.append(b);
         });

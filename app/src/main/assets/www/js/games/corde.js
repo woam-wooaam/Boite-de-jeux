@@ -3,7 +3,7 @@
 (function () {
   const RATE = { '1': 4.5, '2': 6.5, '3': 8.5 }; // tapes par seconde des robots
 
-  function botNext(s, now) { return now + 1000 / ((RATE[s.lvl] || 6.5) * (0.75 + Math.random() * 0.5)); }
+  function botNext(s, now, i) { return now + 1000 / ((RATE[lvRob(s, i)] || 6.5) * (0.75 + Math.random() * 0.5)); }
 
   registerGame({
     side: (s, p) => s.team[p],
@@ -15,7 +15,7 @@
       const team = players.map((_, i) => i % 2 === 0 ? 0 : 1);
       const size = [team.filter(t => t === 0).length, team.filter(t => t === 1).length];
       const s = { players, team, size, pos: 0, taps: players.map(() => 0), startAt: now + 3200, endAt: now + 3200 + 30000, cd: 4, lvl: o.lvl || '2', over: false };
-      s.botAt = players.map(p => p.bot ? botNext(s, s.startAt) : 0);
+      s.botAt = players.map((p, i) => p.bot ? botNext(s, s.startAt, i) : 0);
       return s;
     },
     score: (s, p) => s.taps[p],
@@ -25,7 +25,7 @@
       s.taps[p]++;
       // l'équipe qui mène tire un peu plus fort : les parties se terminent
       const sign = s.team[p] === 1 ? 1 : -1, lead = Math.sign(s.pos) === sign ? Math.abs(s.pos) / 100 : 0;
-      s.pos += sign * 2.6 * (1 + lead * 0.8) / s.size[s.team[p]];
+      s.pos += sign * 2.6 * lvMix(s, p, 1.35, 1, 0.85) * (1 + lead * 0.8) / s.size[s.team[p]];
       if (Math.abs(s.pos) >= 100) {
         const win = s.pos > 0 ? 1 : 0;
         s.pos = Math.sign(s.pos) * 100;
@@ -49,7 +49,7 @@
         return true;
       }
       s.players.forEach((p, i) => {
-        if (p.bot && now >= s.botAt[i]) { s.botAt[i] = botNext(s, now); if (!s.over && this.act(s, i, { tap: 1 }, now)) ch = true; }
+        if (p.bot && now >= s.botAt[i]) { s.botAt[i] = botNext(s, now, i); if (!s.over && this.act(s, i, { tap: 1 }, now)) ch = true; }
       });
       return ch;
     },

@@ -28,8 +28,9 @@ class Neutral {
    Base commune du Labyrinthe, du Coffre-fort et de Crie, poulet ! : le même parcours pour tous, joué sur le téléphone de chacun.
    Le téléphone calcule sa partie (aucun retard) et annonce son avancée. Seul : niveaux sans fin. À plusieurs sur un téléphone : chacun son tour, au chrono. */
 function parcours(def) {
-  const id = def.id, botMs = (s, k) => def.botTime(s.lvl, s.diff, k) * (.8 + Math.random() * .45);
-  const start = (s, p, now) => { s.t1[p] = now; s.pr[p] = 0; s.pos[p] = null; if (s.players[p].bot) s.bt[p] = now + botMs(s, s.k[p]); };
+  const diffOf = (s, p) => s.players[p].bot ? s.diff : lvOf(s, p) || s.diff;   // un joueur humain a son propre parcours
+  const id = def.id, botMs = (s, k, p) => def.botTime(lvRob(s, p), diffOf(s, p), k) * (.8 + Math.random() * .45);
+  const start = (s, p, now) => { s.t1[p] = now; s.pr[p] = 0; s.pos[p] = null; if (s.players[p].bot) s.bt[p] = now + botMs(s, s.k[p], p); };
   function next(s, now) {   // au tour par tour : joueur suivant, ou fin
     const n = s.players.length; let q = s.turn; for (let i = 0; i < n; i++) { q = (q + 1) % n; if (s.k[q] < s.goal) { s.turn = q; s.go = 0; if (s.players[q].bot) { s.go = 1; start(s, q, now); } return; } }
     const m = Math.min(...s.tm); s.over = true; s.winners = s.tm.map((t, i) => t === m ? i : -1).filter(i => i >= 0); s.msg = 'Meilleur temps : <b>' + U.fmtTime(m) + '</b>'; fx(s, 'win');
@@ -67,7 +68,7 @@ function parcours(def) {
     tick(s, now) {
       if (s.over) return false; let ch = false;
       s.players.forEach((pl, p) => {
-        if (s.over || !pl.bot || !s.go || (s.tour && p !== s.turn)) return; if (!s.bt[p]) s.bt[p] = now + botMs(s, s.k[p]);
+        if (s.over || !pl.bot || !s.go || (s.tour && p !== s.turn)) return; if (!s.bt[p]) s.bt[p] = now + botMs(s, s.k[p], p);
         if (now >= s.bt[p]) { s.bt[p] = 0; this.act(s, p, { k: s.k[p], done: 1 }, now); ch = true; return; }
         const f = U.clamp((now - s.t1[p]) / (s.bt[p] - s.t1[p]), 0, .97); if (f - s.pr[p] > .025) { s.pr[p] = f; ch = true; }
       });
@@ -87,7 +88,7 @@ function parcours(def) {
           const pl = s.players[p]; view.append(U.h('div.pc-pass', null, U.h('span.pc-av', null, pl.avatar), U.h('h2', null, 'À toi, ' + pl.name + ' !'), U.h('p', null, def.how), U.h('button.btn.big', { onclick: () => { Sfx.play('tap'); v.send(p, { go: 1 }); } }, 'C\'est parti')));
         } else if (p >= 0 || v.demo) {
           const me = p >= 0 ? p : 0, k = s.k[me], idx = s.first + k; let sent = 0, dead = false;
-          const api = { demo: !!v.demo, idx, diff: s.diff, seed: s.endless ? idx * 97 + 13 : s.seed + k * 131, s, live: () => view.isConnected && root._key === key && !dead,
+          const api = { demo: !!v.demo, idx, diff: diffOf(s, me), seed: s.endless ? idx * 97 + 13 : s.seed + k * 131, s, live: () => view.isConnected && root._key === key && !dead,
             progress(pr, pos) { const n = performance.now(); if (n - sent < 180 || v.demo) return; sent = n; root._v.send(me, { k, pr: Math.round(pr * 100) / 100, pos }); },
             fall() { if (!v.demo) root._v.send(me, { k, fall: 1 }); }, done() { if (dead || v.demo) return; dead = true; root._v.send(me, { k, done: 1 }); } };
           root._g = def.play(view, api);

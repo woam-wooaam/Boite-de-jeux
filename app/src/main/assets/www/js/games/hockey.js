@@ -16,7 +16,7 @@
     // maillets : vers leur cible, vitesse limitée
     s.mallets.forEach((m, p) => {
       const [tx, ty] = clampMallet(p, m.tx, m.ty);
-      const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), mx = (s.players[p].bot ? SPEED[s.lvl] || 2.6 : MSPD) * DT;
+      const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), mx = (s.players[p].bot ? SPEED[lvRob(s, p)] || 2.6 : MSPD) * DT;
       const k = d > mx ? mx / d : 1;
       m.vx = dx * k / DT; m.vy = dy * k / DT;
       m.x += dx * k; m.y += dy * k;
