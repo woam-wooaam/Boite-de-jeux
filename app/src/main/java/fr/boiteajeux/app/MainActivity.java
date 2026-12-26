@@ -338,6 +338,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public float getTilt() { return tilt.angle(); }
 
+        /** Gravité, secousse, rotation (voir TiltSensor.motion). */
+        @JavascriptInterface
+        public String getMotion() { return tilt.motion(); }
+
         @JavascriptInterface
         public void vibrate(int ms) {
             try {

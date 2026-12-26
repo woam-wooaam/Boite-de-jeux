@@ -2,7 +2,7 @@
 
 Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
-**42 jeux** : Embouteillage · Petits bolides · Croa-Croa · Casse-brique · Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
+**46 jeux** : Labyrinthe · Duel au soleil · La Statue · Le Coffre-fort · Embouteillage · Petits bolides · Croa-Croa · Casse-brique · Bombes · Mot mystère · Tour infernale · Petit bac · Dessine et devine · Le Grand Quiz · Chasse aux mots · Chefs en folie · Quoridor · Gravity Run · Trios · Morpion · Puissance 4 · Othello · Pointillo · T'exagères ! · Bataille navale · Dobble · Réflexe buzzer · Tape-taupe · Tir à la corde · Duel de calcul · Bataille de peinture · Toupies sumo · Air hockey · Mini-golf · Snake · Points et carrés · Memory · Pendu · Mastermind · Yams · Colorama · Dames · Dames chinoises · Halma · Petits chevaux · Serpents & échelles
 
 | Mode | Comment |
 |---|---|
@@ -48,6 +48,10 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots |
 | 🐍 Snake | 1–4 | oui | Dans un jardin, au joystick ou en glissant le doigt. Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
 | 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
+| 🎱 Labyrinthe | 1–4 | oui | On penche le téléphone pour mener la bille au trou doré ; plateau en bois 3D, niveaux sans fin en solo |
+| 🤠 Duel au soleil | 1–4 | oui | Téléphone baissé, on le relève à la cloche ; temps mesuré sur chaque téléphone |
+| 🗿 La Statue | 1–4 | oui | On danse téléphone en main, puis plus un geste quand la musique s'arrête |
+| 🔐 Le Coffre-fort | 1–4 | oui | On tourne le téléphone comme un cadran et on sent les crans vibrer |
 | 🚕 Embouteillage | 1–4 | oui | Façon Car Jam, en 3D (trois décors) : sortir les voitures du parking dans le bon ordre pour faire monter les passagers de leur couleur ; niveaux sans fin toujours faisables, 3 difficultés, indices calculés par un solveur ; course ou chacun son tour |
 | 🏎️ Petits bolides | 1–4 | oui | Course de petites voitures en 3D : 4 circuits ou Grand Prix, dérapages et mini-turbo, dix objets (turbo, banane, huile, ballon d'eau, bulle, aimant, éclair, étoile, tarte, fantôme) ; caméra derrière la voiture et téléphone couché qu'on penche comme un volant (ou flèches), vue d'ensemble à plusieurs sur un seul et sur la télé ; record en solo |
 | 🐸 Croa-Croa | 1–4 | oui | Façon Simon : des grenouilles chantent une mélodie à répéter, de plus en plus longue. Tous ensemble (chacun son écran) ou chacun ajoute une note ; 4 ou 6 grenouilles, 1 à 3 vies, record en solo |
@@ -99,7 +103,7 @@ De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si o
 
 Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage se fait parmi les jeux choisis : un jeu choisi par deux joueurs a deux fois plus de poids. S'il y en a moins que de tours, ils passent tous une fois avant d'être tirés à nouveau. Sans aucun choix, tous les jeux sont en lice ; en salon, la partie démarre au bout de 90 secondes.
 
-À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 28, rangés en trois familles : Action (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Petits bolides, Croa-Croa, Memory, Tir à la corde, Tour infernale, Mini-golf, et Air hockey à 2), Méninges (Embouteillage, Le Grand Quiz, T'exagères !, Pendu, Mot mystère, Chasse aux mots) et Plateau et cartes (Morpion jusqu'à 3, Puissance 4, Points et carrés, Trios, et Pointillo à partir de 3). Mot mystère, Chasse aux mots et Trios ont des informations cachées : ils ne sont pas proposés à plusieurs sur un seul téléphone. Pas de répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
+À la fin de chaque tour, une roulette choisit un mini-jeu en version courte parmi 31, rangés en trois familles : Action (Buzzer, Tape-taupe, Duel de calcul, Dobble, Bataille de peinture, Toupies, Snake, Gravity Run, Bombes, Casse-brique, Petits bolides, Duel au soleil, Croa-Croa, Memory, Tir à la corde, Tour infernale, Mini-golf, et Air hockey à 2), Méninges (Embouteillage, Labyrinthe, Le Coffre-fort, Le Grand Quiz, T'exagères !, Pendu, Mot mystère, Chasse aux mots) et Plateau et cartes (Morpion jusqu'à 3, Puissance 4, Points et carrés, Trios, et Pointillo à partir de 3). Mot mystère, Chasse aux mots et Trios ont des informations cachées : ils ne sont pas proposés à plusieurs sur un seul téléphone. Pas de répétition tant que tous ne sont pas passés. Gains : 10, 6, 3 et 1 pièces selon le classement.
 
 Deux boutiques vendent 10 objets (3 maximum par joueur, un seul utilisé par tour) : double dé, dé pipé, bouclier, longue-vue, dé escargot, piège, aimant, pickpocket, échange et sablier. Quand on se fait voler, on peut esquiver en touchant l'écran au bon moment. Trois ambiances : Gentil, Normal ou Sans pitié.
 
