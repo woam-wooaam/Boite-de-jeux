@@ -108,6 +108,7 @@
       { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
     ],
     rules: '<p>Touche une voiture : elle sort <b>tout droit, dans le sens de sa flèche</b>, si rien ne la bloque. Elle se gare en haut et les passagers <b>de sa couleur</b> montent, dans l\'ordre de la file. Pleine, elle s\'en va.</p>' +
+      '<p>Le <b>bandeau blanc</b> montre la file, groupe par groupe : le grand carré est celui qui attend sa voiture, les suivants viennent après, avec leur nombre.</p>' +
       '<p>Attention, il y a peu de places ! Si elles sont toutes prises et que le premier de la file ne peut monter nulle part, c\'est l\'<b>embouteillage</b> 😱 et le niveau recommence.</p>' +
       '<p>💡 montre un bon coup, 🅿️ ajoute une place, 🔄 recommence le niveau.</p>' +
       '<p><b>Course</b> : mêmes parkings pour tous, le premier à les vider gagne. <b>Chacun son tour</b> : un seul parking, un point par passager que ta voiture fait monter, 5 points de moins si tu bloques tout. Sur un seul téléphone, on joue toujours comme ça. Seul : les niveaux s\'enchaînent sans fin et ta progression est gardée, tu arrêtes quand tu veux.</p>',

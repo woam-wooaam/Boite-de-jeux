@@ -140,7 +140,7 @@
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
     hockey: { o: { target: '2' }, how: 'Le premier à 2 buts gagne !', v: (s, i) => s.scores[i] },
-    tourinf: { o: { goal: '8' }, cap: 100000, how: 'Empile les pièces : la première tour à la ligne d\'arrivée gagne !', v: (s, i) => s.tw[i].h },
+    tourinf: { o: { goal: '12' }, cap: 120000, how: 'Glisse le curseur pour empiler les pièces, méfie-toi du vent : la première tour à la ligne gagne !', v: (s, i) => s.tw[i].h },
     golf: { o: { race: '1', goal: 2, lvl: '1' }, cap: 105000, how: 'Tout le monde joue en même temps : la première balle dans le trou marque. Premier à 2 trous !', v: (s, i) => s.won[i] * 1000 - s.balls[i].far },
     quiz: { fam: 1, o: { nq: 4 }, how: '4 questions : va sur la case de la bonne réponse !', v: (s, i) => s.scores[i] },
     exagere: { fam: 1, o: { qs: 'facile', rounds: '3' }, cap: 120000, how: 'Annonce plus haut que le joueur d\'avant, ou crie « T\'exagères ! »', v: (s, i) => -s.ducks[i] },
@@ -160,13 +160,14 @@
   const NIV = {
     calcul: [0, { lvl: '1' }, { lvl: '2' }, { lvl: '3' }], buzzer: [0, { traps: '0' }, {}, {}], duel: [0, { traps: '0' }, {}, {}], snake: [0, { speed: '180' }, { speed: '150' }, { speed: '120' }], gravity: [0, { speed: '4.5' }, { speed: '5.5' }, { speed: '6.5' }],
     simon: [0, { from: 2 }, { from: 3 }, { from: 4 }], quiz: [0, { qs: 'enfants' }, { qs: 'mix' }, { qs: 'dur' }], exagere: [0, { qs: 'facile' }, { qs: 'mix' }, { qs: 'dur' }], motmystere: [0, {}, { diff: 'tous' }, { diff: 'tous', len: '6' }], jam: [0, { diff: 'facile' }, { diff: 'moyen' }, { diff: 'difficile' }],
+    tourinf: [0, { goal: '10', meteo: '0' }, { goal: '12' }, { goal: '14' }],
     laby: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], coffre: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], poulet: [0, { diff: '1' }, { diff: '2' }, { diff: '3' }], memory: [0, { pairs: '6' }, { pairs: '6' }, { pairs: '8' }],
   };
   const AID = {
     buzzer: ['quelques centièmes offerts', 'quelques centièmes en moins'], duel: ['quelques centièmes offerts', 'quelques centièmes en moins'], taupe: ['taper à côté ne coûte rien', 'taper à côté coûte 2 points'], calcul: ['deux mauvaises réponses barrées', 'une erreur bloque plus longtemps'], dobble: ['le bon symbole finit par briller', 'une erreur bloque plus longtemps'],
     peinture: ['un peu plus rapide, plus d\'encre', 'un peu plus lent, moins d\'encre'], toupies: ['toupie plus lourde', 'toupie plus légère'], snake: ['plus de temps pour tourner devant un obstacle', 'aucun délai devant un obstacle'], gravity: ['une chute pardonnée', ''], bombes: ['un bouclier et des bombes plus fortes au départ', ''], brique: ['raquette large, balle plus lente', 'raquette étroite, balle plus rapide'],
     laby: ['labyrinthe facile', 'labyrinthe difficile'], coffre: ['coffre facile', 'coffre difficile'], poulet: ['parcours facile', 'parcours difficile'], jam: ['parking facile', 'parking difficile'], course: ['volant aidé, un peu plus rapide', 'un peu moins rapide'], simon: ['une vie de plus', ''], corde: ['tu tires plus fort', 'tu tires moins fort'],
-    tourinf: ['les pièces tombent moins vite', 'les pièces tombent plus vite'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
+    tourinf: ['les pièces tombent moins vite, moins de vent', 'les pièces tombent plus vite, plus de vent'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
   };
   const aidOf = (s, id, i) => { const l = lvP(s, i), A = AID[id]; return s.players[i].bot || !A || l === 2 ? '' : A[l === 1 ? 0 : 1]; };
   const GAIN = [5, 3, 2, 1];

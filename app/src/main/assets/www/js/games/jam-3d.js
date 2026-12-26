@@ -84,16 +84,16 @@
     constructor(stage, b, theme, opt) {
       const st = this.st = stage, T = st.T, L = this.L = b.L; this.o = opt; this.id = b.id; this.d3 = true; this.W = L.W; this.H = L.H; this.th = theme; st.clear(); st.lot = this; st.fk = null;
       this.CX = L.W / 2; this.CZ = L.H / 2; this.SZ = -this.CZ - RD - 1.75; this.QZ = this.SZ - 2.3; this.AZ = -this.CZ - RD * .5;
-      this.per = Math.max(9, Math.min(13, Math.floor((L.W + 2 * RD + 1.2) / .8))); this.qx = (this.per - 1) * .4; this.V = this.per * 2;
+      this.per = Math.max(9, Math.min(13, Math.floor((L.W + 2 * RD + 1.2) / .8))); this.qx = (this.per - 1) * .4; this.V = this.per;
       this.decor(theme); this.gs = new T.Group(); st.world.add(this.gs); this.n = 0; this.pax = new Map(); this.first = true;
       this.cars = L.cars.map((c, i) => { const g = st.car(c.c, c.l, false), h = this.home(i); g.position.set(h.x, YR, h.z); g.rotation.y = h.r; st.world.add(g); return { g, st: 1, n: 0, h, men: [] }; });
-      this.ring = new T.Mesh(st.geo('ring', () => new T.TorusGeometry(.4, .05, 8, 28).rotateX(Math.PI / 2)), st.mat('ring', () => new T.MeshBasicMaterial({ color: '#ffb300' }))); this.ring.position.set(-this.qx, .24, this.QZ + .55); st.world.add(this.ring);
+      this.ring = new T.Mesh(st.geo('ring', () => new T.TorusGeometry(.4, .05, 8, 28).rotateX(Math.PI / 2)), st.mat('ring', () => new T.MeshBasicMaterial({ color: '#ffb300' }))); this.ring.position.set(-this.qx, .24, this.QZ + .3); st.world.add(this.ring);
       this.cars.forEach((o, i) => { if (b.lot[i] !== 1) return; o.g.position.y = 9; o.g.visible = false; st.anim(330, t => { o.g.visible = true; o.g.position.y = YR + 6 * (1 - t) ** 2 + (t > .8 ? Math.sin((t - .8) * 15.7) * .08 : 0); }, () => { o.g.position.y = YR; }, 30 + i * 14); });
       this.nextHop = performance.now() + 900; st.dirty = 2;
     }
     home(i) { const c = this.L.cars[i], k = (c.l - 1) / 2; return { x: c.x + .5 + DX[c.d] * k - this.CX, z: c.y + .5 + DY[c.d] * k - this.CZ, r: -c.d * Math.PI / 2 }; }
     slot(k) { return (k - (this.n - 1) / 2) * Math.min(1.62, 9.4 / this.n); }
-    place(k) { const p = this.per; return k < p ? [-this.qx + k * .8, this.QZ + .55] : [this.qx - (k - p) * .8, this.QZ - .5]; }
+    place(k) { return [-this.qx + k * .8, this.QZ + .3]; }   // une seule rangée, le premier à gauche
 
     decor(th) {
       const st = this.st, T = st.T, w = st.world, W = this.W, H = this.H, night = th === 'nuit', A = st.bag(), G = st.bag(), box = st.prim('box'), ball = st.prim('ball'), cyl = st.prim('cyl'), CX = this.CX, CZ = this.CZ;
@@ -189,7 +189,7 @@
     }
     // un passager court jusqu'à son siège
     sit(o, s, c, key, k) {
-      const st = this.st, m = st.man(c, key == null ? k : key), src = key != null && this.pax.get(key), to = new st.T.Vector3(o.g.position.x + s[1], .3, this.SZ - s[0]), from = src ? src.position.clone() : new st.T.Vector3(-this.qx, .2, this.QZ + .55), sc = .62;
+      const st = this.st, m = st.man(c, key == null ? k : key), src = key != null && this.pax.get(key), to = new st.T.Vector3(o.g.position.x + s[1], .3, this.SZ - s[0]), from = src ? src.position.clone() : new st.T.Vector3(-this.qx, .2, this.QZ + .3), sc = .62;
       const seat = () => { m.removeFromParent(); m.scale.setScalar(sc); m.position.set(s[0], .33, s[1]); m.rotation.set(0, Math.PI / 2, 0); o.g.add(m); st.dirty = 2; };
       if (key == null) return seat(); st.world.add(m); m.position.copy(from); const an = Math.atan2(to.x - from.x, to.z - from.z);
       st.anim(300, t => { m.position.lerpVectors(from, to, t); m.position.y += Math.abs(Math.sin(t * 9.4)) * .14 + (t > .7 ? Math.sin((t - .7) / .3 * 3.14) * .5 : 0); m.rotation.set(.18, an, Math.sin(t * 28) * .16); m.scale.setScalar(.92 + (sc - .92) * t); }, seat);

@@ -31,7 +31,7 @@
       s.innerHTML = '<rect x="-60" y="-60" width="400" height="400" fill="#7ecb62"/>' + pav + '<rect x="' + (this.x0 - 2 * R) + '" y="' + (this.y0 - 2 * R) + '" width="' + (w + 4 * R) + '" height="' + (h + 4 * R) + '" rx="' + (R + 3) + '" fill="' + road + '"/>' + (wide ? '<rect x="' + this.x1 + '" y="' + (this.acc - R) + '" width="' + (214 - this.x1) + '" height="' + 2 * R + '" fill="' + road + '"/>' : '') +
         '<rect x="' + (this.x0 - R) + '" y="' + (this.y0 - R) + '" width="' + (w + 2 * R) + '" height="' + (h + 2 * R) + '" rx="' + R + '" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray="2.5 2.5" opacity=".55"/>' +
         '<rect x="' + (this.x0 - .6) + '" y="' + (this.y0 - .6) + '" width="' + (w + 1.2) + '" height="' + (h + 1.2) + '" rx="2" fill="#8088a3"/>' + U.range(L.W * L.H).map(k => (k % L.W + (k / L.W | 0)) % 2 ? '' : '<rect x="' + (this.x0 + k % L.W * this.u) + '" y="' + (this.y0 + (k / L.W | 0) * this.u) + '" width="' + this.u + '" height="' + this.u + '" fill="#fff" opacity=".07"/>').join('') +
-        '<g class="jm-sl"></g><circle class="jm-1" cx="' + this.place(0)[0] + '" cy="' + (this.place(0)[1] + .3) + '" r="5.4"/><g class="jm-q"></g><g class="jm-cars"></g><g class="jm-fly"></g><g class="jm-cnt"></g>';
+        '<g class="jm-sl"></g><circle class="jm-1" cx="' + this.place(0)[0] + '" cy="' + (this.place(0)[1] + .3) + '" r="6.4"/><g class="jm-q"></g><g class="jm-cars"></g><g class="jm-fly"></g><g class="jm-cnt"></g>';
       [this.gs, this.gq, this.gc, this.gf, this.gn] = ['sl', 'q', 'cars', 'fly', 'cnt'].map(k => s.querySelector('.jm-' + k));
       this.cars = L.cars.map((c, i) => {
         const g = U.svg('g', { class: 'jm-car', 'data-i': i }), p = this.home(i); g.innerHTML = '<g class="jm-sh">' + carSvg(c) + '</g>'; g.style.transform = p.css; this.gc.append(g);
@@ -43,7 +43,7 @@
     css(x, y, a, s) { return { x, y, a, s, css: 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + a + 'deg) scale(' + s.toFixed(3) + ')' }; }
     home(i) { const c = this.L.cars[i], k = (c.l - 1) / 2; return this.css(this.x0 + (c.x + .5 + DX[c.d] * k) * this.u, this.y0 + (c.y + .5 + DY[c.d] * k) * this.u, c.d * 90, this.u / 12); }
     slot(k) { const n = this.n, w = Math.min(16, (this.wide ? 104 : 96) / n), x = (this.wide ? 160 : 50) + (k - (n - 1) / 2) * w; return this.css(x, this.sy, 270, this.ss); }
-    place(k) { return this.wide ? [112 + (k % 13) * 7.6, 7.5 + (k / 13 | 0) * 9.5] : k < 14 ? [6 + k * 6.8, 6.5] : [94.4 - (k - 14) * 6.8, 15.5]; }
+    place(k) { return this.wide ? [114 + k * 9, 12] : [7 + k * 8, 11]; }   // une seule rangée, le premier à gauche
     // trajet d'une voiture : tout droit, puis le tour du parking jusqu'à sa place
     drive(i, k) {
       const c = this.L.cars[i], h = this.home(i), t = this.slot(k), R = this.rd, l = this.x0 - R, r = this.x1 + R, u = this.y0 - R, d = this.y1 + R, P = [[h.x, h.y]];
@@ -79,10 +79,10 @@
         if (b.n[i] !== o.n) { const box = o.g.firstChild, c = this.L.cars[i]; for (let q = o.n; q < b.n[i]; q++) { const e = U.svg('g', { class: 'jm-hd', transform: 'translate(' + c.seats[q][0] + ' ' + c.seats[q][1] + ') rotate(90)' }); e.innerHTML = '<g>' + head(c.c, i * 5 + q, 2.35) + '</g>'; box.append(e); } o.n = b.n[i]; }
       });
       // file d'attente
-      const V = this.wide ? 26 : 28, L = this.L; if (this.qi == null) this.qi = b.qi;
-      for (let k = b.qi; k < Math.min(L.q.length, b.qi + V); k++) { let e = this.pax.get(k); const p = this.place(k - b.qi); if (!e) { e = U.svg('g', { class: 'jm-px' }); e.innerHTML = '<g>' + folk(+L.q[k], k) + '</g>'; this.gq.append(e); this.pax.set(k, e); } e.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; e.classList.toggle('one', k === b.qi); }
+      const V = this.wide ? 11 : 12, L = this.L; if (this.qi == null) this.qi = b.qi;
+      for (let k = b.qi; k < Math.min(L.q.length, b.qi + V); k++) { let e = this.pax.get(k); const p = this.place(k - b.qi); if (!e) { e = U.svg('g', { class: 'jm-px' }); e.innerHTML = '<g><g transform="scale(1.3)">' + folk(+L.q[k], k) + '</g></g>'; this.gq.append(e); this.pax.set(k, e); } e.style.transform = 'translate(' + p[0] + 'px,' + p[1] + 'px)'; e.classList.toggle('one', k === b.qi); }
       if (b.qi !== this.qi) { const i = b.last, sp = i != null && this.cars[i] ? this.slot(Math.max(0, b.sl.indexOf(i))) : null; for (let k = this.qi; k < b.qi; k++) { const e = this.pax.get(k); if (!e) continue; this.pax.delete(k); if (sp) { e.style.transform = 'translate(' + sp.x + 'px,' + sp.y + 'px) scale(.7)'; e.classList.add('go'); } setTimeout(() => e.remove(), 170); } this.qi = b.qi; if (snd && i != null) Sfx.tone(440 + (b.n[i] || 0) * 70, .06, 'triangle', .09); }
-      const left = L.q.length - b.qi; if (this.lf !== left) { this.lf = left; const over = left - V; this.gn.innerHTML = over > 0 ? '<g transform="translate(' + (this.wide ? '207 21' : '7 16') + ')"><rect x="-6.5" y="-3.3" width="13" height="6.6" rx="3.3" fill="#23307a"/><text text-anchor="middle" y="1.7" font-size="4.8" font-weight="900" fill="#fff" font-family="sans-serif">+' + over + '</text></g>' : ''; }
+      const left = L.q.length - b.qi; if (this.lf !== left) { this.lf = left; const over = left - V; this.gn.innerHTML = 0 && over > 0 ? '<g transform="translate(' + (this.wide ? '207 21' : '7 16') + ')"><rect x="-6.5" y="-3.3" width="13" height="6.6" rx="3.3" fill="#23307a"/><text text-anchor="middle" y="1.7" font-size="4.8" font-weight="900" fill="#fff" font-family="sans-serif">+' + over + '</text></g>' : ''; }
       // indice
       const hi = b.hint && b.hint.i >= 0 ? b.hint.i : -1; if (this.hi !== hi) { if (this.hi >= 0) this.cars[this.hi].g.classList.remove('hint'); this.hi = hi; if (hi >= 0) { this.gc.append(this.cars[hi].g); this.cars[hi].g.classList.add('hint'); } }
       this.svg.classList.toggle('jam', !!b.jam);
@@ -90,12 +90,22 @@
     refuse() { this.gs.classList.remove('no'); void this.gs.getBoundingClientRect(); this.gs.classList.add('no'); }
   }
 
+  /* Bandeau de la file : les passagers regroupés par couleur, dans l'ordre où ils montent.
+     Une coche sur le premier groupe quand une voiture de sa couleur l'attend déjà. */
+  function strip(c, b) {
+    const L = b.L, q = L.q, wait = b.sl.some(i => i >= 0 && L.cars[i].c === +q[b.qi] && b.n[i] < (L.cars[i].l === 3 ? 6 : 4)), key = b.id + '|' + b.qi + '|' + wait + '|' + c.clientWidth; if (c._sk === key) return; c._sk = key;
+    const G = []; for (let k = b.qi; k < q.length; k++) { const g = G[G.length - 1]; if (g && g.c === +q[k]) g.n++; else G.push({ c: +q[k], n: 1, k }); }
+    const fit = Math.max(2, Math.floor((c.clientWidth - 238) / 41)), pill = (g, one) => { const e = U.h('span.jm-g' + (one ? '.one' + (wait ? '.ok' : '') : ''), { style: { '--c': COL[g.c][0], '--d': COL[g.c][1] } }); e.innerHTML = '<svg viewBox="-3.6 -5 7.2 10">' + folk(g.c, g.k) + '</svg><b>' + g.n + '</b>'; return e; };
+    c._str.replaceChildren(...(G.length ? [U.h('small', null, wait ? 'Ils montent' : 'Sors une'), pill(G[0], 1), U.h('i', null, 'puis'), ...G.slice(1, 1 + fit).map(g => pill(g)), U.h('em', null, G.length > 1 + fit ? '… ' : '', U.h('b', null, String(q.length - b.qi)), U.h('small', null, 'en tout'))] : [U.h('small', null, 'Plus personne !')]));
+    c._str.setAttribute('aria-label', G.slice(0, 5).map(g => g.n + ' ' + J.NAMES[g.c]).join(', '));
+  }
+
   window.__JAM_RENDER = function (root, s, v) {
     const hs = v.me.filter(i => !s.players[i].bot), one = s.tour ? 0 : hs.length ? hs[0] : -1, me = s.tour ? (hs.includes(s.turn) ? s.turn : -1) : one;
     const show = one >= 0 ? [one] : v.demo ? [0] : s.b.map((_, i) => i), key = s.gameNo + '|' + show.join() + '|' + s.tour; root._s = s; root._v = v;
     if (root._key !== key) {
       root._key = key; root.innerHTML = ''; root._lots = []; root._bn = {}; root._hk = null;
-      root._box = U.h('div.jm-box' + (show.length > 1 ? '.many' : ''), null, show.map(p => { const c = U.h('div.jm-one'); c._p = p; c._ban = U.h('div.jm-ban.hidden'); if (show.length > 1) c.append(U.h('div.jm-nm', { style: { '--pc': s.players[p].color } }, s.players[p].avatar + ' ' + s.players[p].name)); const w = c._w = U.h('div.jm-w'); c.append(w, c._ban); return c; }));
+      root._box = U.h('div.jm-box' + (show.length > 1 ? '.many' : ''), null, show.map(p => { const c = U.h('div.jm-one'); c._p = p; c._ban = U.h('div.jm-ban.hidden'); if (show.length > 1) c.append(U.h('div.jm-nm', { style: { '--pc': s.players[p].color } }, s.players[p].avatar + ' ' + s.players[p].name)); const w = c._w = U.h('div.jm-w'); c.append(c._str = U.h('div.jm-str'), w, c._ban); return c; }));
       const b = (k, ic, lab, a) => { const e = U.h('button.jm-b', { type: 'button', 'aria-label': lab, onclick: () => { Sfx.play('tap'); root._v.send(one, a); } }, U.h('span', null, ic), U.h('small', null, lab)); const n = U.h('i'); e.append(n); e._n = n; root._bn[k] = e; return e; };
       root._pl = U.h('div.si-pls.jm-pls'); root._root = U.h('div.jm', null, root._box, show.length === 1 && !s.tour && !s.solo ? root._pl : null, hs.length && !s.tour && !v.tv ? U.h('div.jm-bar', null, b('hint', '💡', 'Indice', { hint: 1 }), b('plus', '🅿️', 'Une place', { plus: 1 }), b('re', '🔄', 'Refaire', { re: 1 })) : null); root.append(root._root);
       if (root._ro) root._ro.disconnect(); if (window.ResizeObserver) { root._ro = new ResizeObserver(() => { if (root.isConnected && root._s) draw(); }); root._ro.observe(root._box); }
@@ -104,9 +114,9 @@
     function draw() {
       const s = root._s, v = root._v;
       [...root._box.children].forEach((c, q) => {
-        const p = c._p, b = s.b[p], wide = c._w.clientWidth > c._w.clientHeight * 1.05, X = root._lots[q];
+        const p = c._p, b = s.b[p], wide = c._w.clientWidth > c._w.clientHeight * 1.35, X = root._lots[q];
         // 3D pour un seul parking à l'écran ; à plat pour plusieurs côte à côte, ou quand la hauteur manque (téléphone couché)
-        let d3 = s.vue !== '2d' && show.length === 1 && c._w.clientHeight >= 300 && B3().canWebGL() && !B3().loadThree.failed;
+        let d3 = s.vue !== '2d' && show.length === 1 && c._w.clientHeight >= 250 && B3().canWebGL() && !B3().loadThree.failed;
         if (d3 && !window.THREE) { if (!root._w3) { root._w3 = 1; B3().loadThree(() => { root._w3 = 0; if (root.isConnected && root._s) draw(); }); } if (!B3().loadThree.failed) { setTimeout(() => { if (!window.THREE && root.isConnected && B3().loadThree.failed) draw(); }, 1500); return; } d3 = false; }
         let l = X; if (!l || l.id !== b.id || !!l.d3 !== d3 || (!d3 && l.wide !== wide)) {
           const tap = one >= 0 && !v.tv ? i => { const s = root._s, b = s.b[one], v = root._v, lot = root._lots[q], hum = s.tour ? v.me.includes(s.turn) && !s.players[s.turn].bot && !s.wait : true; if (s.over || !hum || b.done || b.jam || b.lot[i] !== 1) return; if (!J.free(b, i)) { lot.bump(i); Sfx.tone(311, .12, 'square', .06); Sfx.tone(392, .12, 'square', .05); return; } if (!b.sl.includes(-1)) { lot.refuse(); Sfx.play('bad'); return; } v.send(s.tour ? s.turn : one, { car: i }); } : null;
@@ -117,7 +127,7 @@
           if (!d3) { if (root._st) { root._st.dispose(); root._st = null; } l = root._lots[q] = new Lot(b, wide, { tap }); c._w.replaceChildren(l.svg); }
         }
         l.update(b, !v.demo && (one >= 0 || (v.tv && show.length === 1)));
-        if (l.d3 && c._more) { c._more.textContent = l.more ? '+' + l.more : ''; }
+        strip(c, b);
         const m = b.done ? '🎉 Parking vidé !' : b.jam ? '😱 Embouteillage !' : ''; if (c._m !== m) { c._m = m; c._ban.textContent = m; c._ban.className = 'jm-ban' + (m ? b.jam ? ' bad' : '' : ' hidden'); if (m && !v.demo && one >= 0) Sfx.play(b.jam ? 'bad' : 'crown'); }
         c._w.classList.toggle('off', s.tour && one >= 0 && !v.tv && !(v.me.includes(s.turn) && !s.players[s.turn].bot));
       });
