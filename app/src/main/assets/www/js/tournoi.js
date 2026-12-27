@@ -83,9 +83,10 @@ const Tour = {
     return U.h('div.tr-final', null,
       U.h('div.tr-cup', null, '🏆'),
       U.h('h2.tr-champ', null, champs.map(r => r.p.avatar + ' ' + r.p.name).join(' & ') + (champs.length > 1 ? ' gagnent le tournoi !' : ' gagne le tournoi !')),
-      U.h('div.tr-podium', null, order.map((r, k) => r ? U.h('div.tr-step.s' + [2, 1, 3][k], null,
+      Podium3D.upgrade(U.h('div.tr-podium', null, order.map((r, k) => r ? U.h('div.tr-step.s' + [2, 1, 3][k], null,
         U.h('span.tr-pav', null, r.p.avatar), U.h('span.tr-pn', null, r.p.name), U.h('span.tr-pp', null, r.pts + ' pt' + (r.pts > 1 ? 's' : '')),
-        U.h('div.tr-blk', null, String(r.rank))) : U.h('div.tr-step.empty'))));
+        U.h('div.tr-blk', null, String(r.rank))) : U.h('div.tr-step.empty'))),
+        order.filter(Boolean).map(r => ({ avatar: r.p.avatar, color: r.p.color, name: r.p.name, rank: r.rank, label: r.pts + ' pt' + (r.pts > 1 ? 's' : ''), mood: r.rank === 1 ? 'win' : 'ok' })), { step: 0.9 }));
   },
   /* jeux jouables avec ce nombre de joueurs (les jeux solo ne comptent pas) */
   fits(id, total) { const g = GAMES[id]; return g && g.seats.max >= 2 && total >= g.seats.min && total <= g.seats.max; },

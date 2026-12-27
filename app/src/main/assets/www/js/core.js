@@ -522,7 +522,7 @@ class GameView {
     if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
     if (g.fit) this.fitBody(g.fit);
     s = outer;
-    if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; const ro = this.el.querySelector('.over-reopen'); if (ro) ro.remove(); }
+    if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); if (this.overSeq != null) this.overlay.innerHTML = ''; this.overSeq = null; const ro = this.el.querySelector('.over-reopen'); if (ro) ro.remove(); }
   }
   /* Bien montrer à qui c'est le tour : cadre lumineux, bandeau coloré et message « À toi ! » */
   turnCue(s, active, me) {
@@ -618,7 +618,7 @@ class GameView {
     this.overlay.classList.toggle('pod', pod);
     if (pod) this.overlay.append(U.h('div.op-rays'), U.h('div.op-curt'), U.h('div.op-in', null,
       U.h('div.op-head', null, U.h('h2', null, title), s.msg ? U.h('p.over-msg', { html: s.msg }) : null),
-      Decor.podium(this.game, s), U.h('div.op-foot', null, duels, btns)));
+      Decor.podium(this.game, s, this.cfg.demo), U.h('div.op-foot', null, duels, btns)));
     else this.overlay.append(U.h('div.over-box', null,
       U.h('div.over-emoji', null, emoji), U.h('h2', null, title),
       s.msg ? U.h('p.over-msg', { html: s.msg }) : null,

@@ -475,10 +475,10 @@
         U.h('div.av-aws', null, U.h('div.av-rd', null, w.who.map(i => U.h('span.ok', { style: { '--pc': s.players[i].color } }, s.players[i].avatar))), U.h('b', null, w.who.map(i => s.players[i].name).join(' et ')), U.h('small', null, w.t + ' · +1 ⭐'))));
     } else if (s.phase === 'podium' || s.phase === 'end') {
       const order = s.podium, H = [150, 108, 76, 50], place = order.length > 2 ? [1, 0, 2, 3] : [1, 0], seen = s.phase === 'end';
-      ov.append(U.h('div.av-pod' + (seen ? '.seen' : ''), null, U.h('h2', null, '🏆 Le podium'), U.h('div.av-steps', null, place.filter(n => order[n]).map(n => {
+      ov.append(U.h('div.av-pod' + (seen ? '.seen' : ''), null, U.h('h2', null, '🏆 Le podium'), (v.demo ? x => x : Podium3D.upgrade.bind(Podium3D))(U.h('div.av-steps', null, place.filter(n => order[n]).map(n => {
         const x = order[n], q = s.pl[x.p], p = s.players[x.p], del = (order.length - 1 - n) * 1.4 + 0.3;
         return U.h('div.av-st', { style: { '--pc': p.color, '--d': del + 's' } }, U.h('div.av-sw', null, U.h('span.av-sa', null, p.avatar), x.k === 0 ? U.h('span.av-cr', null, '👑') : null, U.h('b', null, p.name), U.h('small', null, '⭐' + q.stars + ' 🪙' + q.coins)), U.h('div.av-bl', { style: { height: H[x.k] + 'px' } }, String(x.k + 1)));
-      }))));
+      })), place.filter(n => order[n]).map(n => { const x = order[n], q = s.pl[x.p], p = s.players[x.p]; return { avatar: p.avatar, color: p.color, name: p.name, rank: x.k + 1, label: '⭐' + q.stars + ' 🪙' + q.coins, mood: x.k === 0 ? 'win' : x.k === order.length - 1 && order.length > 2 ? 'sad' : 'ok' }; }), { step: 1.4, seen })));
       if (!seen && !v.demo) setTimeout(() => { if (ov.isConnected && root._s && root._s.phase === 'podium') confetti(root, true); }, (order.length - 1) * 1400 + 500);
     }
     else if (s.phase === 'roulette') {
@@ -529,7 +529,8 @@
       view.addEventListener('pointercancel', () => { root._hot = -1; });
       const loop = () => {
         if (!stage.isConnected || root._key !== key) { if (three && root._three === three) root._three = null; if (three) { three.dispose(); three = null; } return; }
-        if (three) three.frame(); else draw2D(view, root);
+        const pod = root._s.phase === 'podium' || root._s.phase === 'end'; root._pf = (root._pf || 0) + 1;   // pendant le podium 3D, le plateau derrière tourne au ralenti
+        if (three) { if (!pod || root._pf % 5 === 0) three.frame(); } else draw2D(view, root);
         root._raf = requestAnimationFrame(loop);
       };
       cancelAnimationFrame(root._raf); loop();

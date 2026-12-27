@@ -30,13 +30,13 @@ Decor.places = function (g, s) {
   const cmp = (a, b) => { const x = key(a), y = key(b); for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return y[k] - x[k]; return 0; };
   return s.players.map((_, i) => 1 + s.players.filter((_, j) => cmp(j, i) < 0).length);
 };
-Decor.podium = function (g, s) {
+Decor.podium = function (g, s, flat) {
   const coop = !!(g.coop && g.coop(s)), solo = s.players.length === 1, won = !!(s.winners || []).length;
   const rk = coop || solo ? s.players.map(() => 1) : Decor.places(g, s);
   const order = s.players.map((_, i) => i).sort((a, b) => rk[a] - rk[b] || a - b);
   const slots = order.length > 2 ? [order[1], order[0], ...order.slice(2)] : order.length === 2 ? [order[1], order[0]] : order;
   const cheer = i => rk[i] === 1 && (won || s.draw);
-  return U.h('div.op-steps.n' + slots.length, null, slots.map(i => {
+  const el = U.h('div.op-steps.n' + slots.length, null, slots.map(i => {
     const p = s.players[i], sc = g.score ? g.score(s, i) : null, r = rk[i], up = cheer(i);
     return U.h('div.op-st.r' + r + (up ? '.up' : ''), { style: { '--pc': p.color } },
       up && !coop && !solo ? U.h('span.op-crown', null, '👑') : null,
@@ -44,6 +44,13 @@ Decor.podium = function (g, s) {
       U.h('b.op-name', null, p.name + (p.resigned ? ' 🏳️' : '')),
       U.h('div.op-bl', null, coop || solo ? null : U.h('b', null, String(r)), sc == null || sc === '' ? null : U.h('small', null, String(sc))));
   }));
+  if (flat || typeof Podium3D === 'undefined') return el;
+  // en 3D, avec les personnages de La Course aux étoiles
+  const team = coop || solo;
+  return Podium3D.upgrade(el, slots.map(i => ({
+    avatar: s.players[i].avatar, color: s.players[i].color, name: s.players[i].name + (s.players[i].resigned ? ' 🏳️' : ''), rank: rk[i], label: g.score ? g.score(s, i) : null,
+    mood: cheer(i) ? 'win' : coop || (rk[i] === s.players.length && s.players.length > 2) ? 'sad' : 'ok',
+  })), { flat: team, step: 0.55 });
 };
 
 /* ---------- Le dé ---------- makeDie (core.js) dessine le cube ; ici, on le lance.
