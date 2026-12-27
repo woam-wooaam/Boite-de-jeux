@@ -1240,7 +1240,7 @@ function fillHomeFriends() {
   const row = U.h('div.hf-row');
   if (!Online.ok) row.append(U.h('span.hf-empty', null, 'Tes amis s\'afficheront ici'));
   else if (!F) row.append(U.h('span.hf-empty', null, 'Chargement…'));
-  else if (!on.length) row.append(U.h('span.hf-empty', null, F.friends.length ? 'Aucun ami en ligne pour l\'instant' : 'Ajoute des amis pour les voir ici'));
+  else if (!on.length && !F.friends.some(f => f.bell)) row.append(U.h('span.hf-empty', null, F.friends.length ? 'Aucun ami en ligne pour l\'instant' : 'Ajoute des amis pour les voir ici'));
   on.forEach(f => {
     const pend = Online.pending.has(f.pid);
     const go = canJoin(f);
@@ -1257,7 +1257,10 @@ function fillHomeFriends() {
       },
     }, U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, go ? 'rejoindre' : pend ? '⏳ invité' : f.busy ? 'en partie' : 'inviter')));
   });
-  el.append(row);
+  // hors ligne, mais joignables par notification
+  if (Online.ok && F) F.friends.filter(f => !f.on && f.bell).sort((a, b) => (a.name || a.pseudo).localeCompare(b.name || b.pseudo)).forEach(f => row.append(U.h('button.hf-chip.bell' + (Notifs.told(f) ? '.pend' : ''), { onclick: () => Notifs.ring(f) },
+    U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, Notifs.told(f) ? '🔔 prévenu' : '🔔 prévenir'))));
+  el.append(row, Notifs.box('.home'));
 }
 
 // rejoindre le salon d'un ami, sans code ni invitation
@@ -1273,6 +1276,7 @@ const joinBtn = f => U.h('button.ol-inv.ol-go', { onclick: () => joinFriend(f) }
 
 // bouton « Inviter » pour un ami (le même système d'invitation que pour les joueurs connectés)
 function friendInviteBtn(f) {
+  if (!f.on && f.bell) return U.h('button.ol-inv.ol-bell' + (Notifs.told(f) ? '.pend' : ''), { onclick: () => Notifs.ring(f) }, Notifs.told(f) ? '🔔 prévenu' : '🔔 Prévenir');
   if (!f.on) return U.h('span.ol-tag', null, 'hors ligne');
   if (f.v != null && f.v !== ONLINE_V) return U.h('span.ol-tag', null, 'autre version');
   if (canJoin(f)) return joinBtn(f);
@@ -1287,9 +1291,9 @@ const frDot = f => U.h('span.fr-dot' + (f.on ? (f.busy ? '.busy' : '.on') : ''))
 function fillFriendInvites(el) {
   el.innerHTML = '';
   const F = Online.friends;
-  const fs = F ? F.friends.filter(f => f.on && !(App.lobby && App.lobby.players.some(p => p.name === f.name && !p.bot))) : [];
+  const fs = F ? F.friends.filter(f => (f.on || f.bell) && !(App.lobby && App.lobby.players.some(p => p.name === f.name && !p.bot))) : [];
   if (!fs.length) { el.append(U.h('div.ol-empty', null, F && F.friends.length ? 'Aucun ami connecté pour l\'instant.' : 'Ajoute des amis depuis « Jouer en ligne ▸ Mes amis ».')); return; }
-  fs.sort((a, b) => (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
+  fs.sort((a, b) => (b.on - a.on) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
     .forEach(f => el.append(U.h('div.ol-row' + (f.busy ? '.busy' : ''), null, frDot(f), U.h('span.av-small', null, f.av || '🙂'), frName(f), friendInviteBtn(f))));
 }
 function friendsScreen(back) {
@@ -1307,7 +1311,7 @@ function friendsScreen(back) {
   } }, 'OK');
   psIn.addEventListener('keydown', e => { if (e.key === 'Enter') psSave.click(); });
   const vis = U.h('button.fr-vis', { onclick: () => { Sfx.play('tap'); Online.send({ t: 'hidden', on: !(Online.me && Online.me.hidden) }); } });
-  me.append(U.h('div.fr-me-row', null, U.h('span.av-small', null, App.profile.avatar), U.h('label.fr-at', null, '@'), psIn, psSave), vis);
+  me.append(U.h('div.fr-me-row', null, U.h('span.av-small', null, App.profile.avatar), U.h('label.fr-at', null, '@'), psIn, psSave), vis, Notifs.box());
   // recherche
   const q = U.h('input.fr-search', { placeholder: '🔍 Chercher un joueur (début du pseudo)', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Chercher un joueur' });
   const found = U.h('div.fr-list.fr-found');
@@ -1496,6 +1500,8 @@ function showInvite(m) {
 }
 
 Online.ui = {
+  hello: (m) => { Notifs.hello(m); Notifs.tapped(); fillHomeFriends(); Notifs.paint(); },
+  rung: (m) => Notifs.rung(m),
   beat: () => Presence.sync(),
   status: () => { if (Online.ok) Presence.sync(); if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); if (Online.ui.friendsView && App._cls === 'friends') Online.ui.friendsView.draw(); refreshOnlineLists(); fillHomeFriends(); netBanner(); },
   list: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); Online.pending.forEach(id => { if (!Online.list.some(p => p.id === id)) Online.pending.delete(id); }); refreshOnlineLists(); fillHomeFriends(); },
@@ -1504,7 +1510,7 @@ Online.ui = {
   declined: (m) => { Online.pending.delete(m.from); if (m.name) toast(m.name + ' ne peut pas jouer maintenant'); refreshOnlineLists(); fillHomeFriends(); },
   accepted: (m) => { Online.pending.delete(m.from); refreshOnlineLists(); },
   room: (m) => { document.querySelectorAll('.inv-modal').forEach(x => x.remove()); Online.pending.clear(); if (m.role === 'host') startOnlineHost(); else startOnlineClient(); },
-  err: (m) => toast(m.msg || 'Erreur', 3500),
+  err: (m) => { toast(m.msg || 'Erreur', 3500); if (m.code === 'bell') Notifs.failed(); },
   friends: () => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.draw(); refreshOnlineLists(); fillHomeFriends(); },
   found: (m) => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.found(m); },
   freqIn: (m) => { Sfx.play('turn'); toast('🤝 @' + m.from.pseudo + ' veut être ton ami', 3500); },
@@ -1522,6 +1528,8 @@ document.addEventListener('contextmenu', e => e.preventDefault());
   if (code && /^[A-Za-z]{4}$/.test(code)) { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); } onlineHub({ code }); }
   else home();
 })();
+// ouverte en touchant une notification d'invitation
+setTimeout(() => Notifs.tapped(), 300);
 // démarré sans erreur : les jeux téléchargés sont bons
 setTimeout(() => {
   window.__booted = true; if (window.__bootErr || !document.querySelector('#app').children.length) return;

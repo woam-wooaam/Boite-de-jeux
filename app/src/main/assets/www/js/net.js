@@ -186,7 +186,7 @@ const Online = {
         // retour après une coupure : on reprend sa partie
         if (R && R.role === 'host') { this.resuming = true; this.send({ t: 'rehost', code: R.code, key: R.key, peers: s && s.peers ? [...s.peers] : [] }); }
         else if (R && R.role === 'client') { this.resuming = true; this.send({ t: 'join', code: R.code, cid: R.cid, ck: R.ck }); }
-        this.emit('status');
+        this.emit('status'); this.emit('hello', m);
         break;
       case 'hb': break;
       case 'friends': this.friends = m; this.me = m.me; this.emit('friends', m); break;

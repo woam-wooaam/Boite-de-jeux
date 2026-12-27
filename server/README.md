@@ -53,6 +53,26 @@ Garde cette adresse pour toi (favori du navigateur). Pour changer de clé : arr�
 
 Ce qui est compté : par jour et par téléphone, le nombre de parties, le nombre de personnes autour du téléphone et les jeux lancés. L'appli envoie un numéro tiré au hasard, dont seule l'empreinte SHA-256 est gardée. Ni prénom, ni adresse IP, ni position ne sont enregistrés. Chacun peut couper le comptage en bas de l'accueil de l'appli. Le détail est gardé pour l'année en cours et la précédente, puis il ne reste qu'un bilan par année.
 
+## Prévenir un ami hors ligne (notifications)
+
+Facultatif. Sans ces fichiers, tout le reste marche et le bouton « 🔔 Prévenir » n'apparaît pas. Le service de Google (Firebase Cloud Messaging) est gratuit.
+
+1. Sur https://console.firebase.google.com, crée un projet (Google Analytics est inutile).
+2. Dans ce projet, ajoute une application **Android**. Nom du package, exactement : `fr.boiteajeux.app`. Télécharge `google-services.json`, puis passe les étapes suivantes (le code de l'appli est déjà prêt).
+3. Roue dentée ▸ **Paramètres du projet** ▸ **Comptes de service** ▸ **Générer une nouvelle clé privée**. Un deuxième fichier `.json` est téléchargé.
+4. Copie les deux fichiers sur le Pi dans `Boite-de-jeux/server/firebase/` (leur nom n'a pas d'importance), puis :
+
+   ```bash
+   cd Boite-de-jeux/server && docker compose up -d --build && docker compose restart relay
+   docker compose logs relay | grep Notifications      # « Notifications : actives (projet …) »
+   ```
+
+   Si le journal dit « illisible (EACCES) », le conteneur (utilisateur 1000) n'a pas le droit de lire : `sudo chown 1000 firebase/*.json`.
+
+⚠️ La clé du compte de service est **secrète** : elle permet d'envoyer des notifications à toutes les applis. Ne la publie pas et ne l'envoie à personne. Le dossier `firebase/` est ignoré par git. En cas de fuite : même page, supprime la clé et génères-en une autre.
+
+Règles : seulement entre amis acceptés, et seulement si l'ami l'a activé. Un même ami au plus toutes les 2 minutes, 20 envois par heure et par joueur. L'adresse du téléphone chez Google est gardée dans `comptes.json` et n'est jamais montrée aux autres joueurs. Google voit passer l'identifiant du téléphone, le prénom et l'avatar de celui qui invite.
+
 ## Sans Docker
 
 ```bash
@@ -73,6 +93,8 @@ Il faut alors un reverse proxy HTTPS devant (Caddy, nginx…) : l'appli Android 
 | `rehost {code, key, peers?}` | l'hôte revient après une coupure |
 | `msg {d, to?}` | message de jeu (`d` = JSON en texte, jamais lu par le relais) |
 | `busy {on}` | je joue sur mon téléphone ou en WiFi : affiché « en partie », pas d'invitation |
+| `push {tok}` | adresse de ce téléphone pour les notifications (`null` : ne plus en recevoir) |
+| `ring {uid}` | prévenir un ami hors ligne ; crée le salon si besoin (réponse `rung`) |
 | `leave` / `kick {id}` / `hb` | quitter / retirer un invité / battement de cœur |
 
 | Relais → joueur | |
