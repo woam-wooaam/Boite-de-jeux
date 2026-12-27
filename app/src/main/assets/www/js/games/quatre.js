@@ -169,7 +169,7 @@
       '<p>Retourné, coincé ou tombé dans un ravin ? Le <b>treuil 🪝</b> te sort de là, mais il coûte de l\'essence.</p>',
     init(players, o, now) {
       const ks = Object.keys(BIOMES), bio = BIOMES[o.bio] ? o.bio : o.bio === 'hasard' ? U.choice(ks) : 'foret', tank = o.tank || 'normal';
-      const s = { players, bio, tank, use: { petit: 2.5, normal: 1.65, grand: 1.1 }[tank] || 1, lvl: o.lvl || '2', seed: 1 + U.rnd(2e9), lone: 0, startAt: now + 3400, cd: 0, over: false, t: now, noPhys: !PL() };
+      const s = { players, bio, tank, use: ({ petit: 2.5, normal: 1.65, grand: 1.1 }[tank] || 1) * (bio === 'lune' ? 0.75 : 1), lvl: o.lvl || '2', seed: 1 + U.rnd(2e9), lone: 0, startAt: now + 3400, cd: 0, over: false, t: now, noPhys: !PL() };
       const T = track(s), y = T.at(X0) + 0.95;
       s.c = players.map(() => ({ x: X0, y, a: 0, v: 0, w: [[AY, 0], [AY, 0]], f: 100, d: 0, k: 0, g: false, b: false, air: false, z: '', o: [], px: X0, pt: 0, ft: 0, wi: 0, wn: 0, why: '', gt: 0, et: 0, end: 0 }));
       if (s.noPhys) { s.over = true; s.winners = []; s.msg = 'Ce téléphone ne sait pas calculer la physique du jeu.'; }
