@@ -126,7 +126,7 @@
     active: s => s.phase === 'end' ? [] : [s.turn],
     botDelay: 900, lowWins: true,
     privateFor: s => s.phase === 'end' ? null : s.viewer,
-    score: (s, p) => s.rounds > 1 ? s.tot[p] + ' pts' : s.phase === 'end' ? s.tot[p] + ' pts' : s.hands[p].length + '🂠',
+    score: (s, p) => s.phase === 'end' ? s.tot[p] + ' pts' : (s.open[p] ? '✅ ' : '') + s.hands[p].length + '🂠' + (s.rounds > 1 ? ' · ' + s.tot[p] : ''),   // ✅ : a fait sa première pose
     rankOf: (s, p) => -(s.rounds > 1 || s.phase === 'end' ? s.tot[p] : s.hands[p].length),
     act(s, p, a, now) {
       if (s.over || p !== s.turn || !a) return false;
@@ -218,6 +218,27 @@
   });
 
   /* ---------- affichage ---------- */
+  const COLN = ['pique', 'cœur', 'trèfle', 'carreau'], PLUR = { 1: 'as', 11: 'valets', 12: 'dames', 13: 'rois' }, cap = x => x[0].toUpperCase() + x.slice(1);
+  // le nom d'une combinaison : « Suite 7-8-9 de cœur », « 3 rois »
+  function nameOf(m) {
+    if (m.t === 'set') return m.c.length + ' ' + (PLUR[va(m.c[0])] || '« ' + va(m.c[0]) + ' »') + (m.j ? ' avec joker' : '');
+    const r = m.c.map(c => isJ(c) ? RANK[m.j.v] : RANK[va(c)]); return 'Suite ' + (r.length > 5 ? r[0] + ' à ' + r[r.length - 1] : r.join('-')) + ' de ' + COLN[su(m.c.find(c => !isJ(c)))] + (m.j ? ' (★ = ' + RANK[m.j.v] + ')' : '');
+  }
+  // pourquoi ces cartes ne vont pas ensemble
+  function why(S) {
+    const cs = S.filter(c => !isJ(c)), v = cs.map(va), same = cs.every(c => va(c) === v[0]), suit = cs.every(c => su(c) === su(cs[0]));
+    if (S.length > 3) { const b = best(S); if (b.melds.length && b.rest.length) return nameOf(b.melds[0]) + ' est bon, mais ' + b.rest.map(c => isJ(c) ? 'le joker' : RANK[va(c)] + SUIT[su(c)]).join(', ') + (b.rest.length > 1 ? ' sont en trop' : ' est en trop'); }
+    if (S.length - cs.length > 1) return 'un seul joker par combinaison';
+    if (cs.length > 1 && same) return new Set(cs.map(su)).size < cs.length ? 'deux fois la même couleur : il en faut des différentes' : S.length < 3 ? 'début de groupe : ajoute une carte de même valeur' : 'un groupe a 4 cartes au plus';
+    if (cs.length > 1 && suit) {
+      if (new Set(v).size < v.length) return 'deux fois la même carte dans la suite';
+      const w = v.includes(1) && Math.max(...v) > 7 ? v.map(x => x === 1 ? 14 : x) : v, lo = Math.min(...w), hi = Math.max(...w), miss = []; for (let x = lo; x <= hi; x++) if (!w.includes(x)) miss.push(RANK[x]);
+      if (miss.length > S.length - cs.length) return miss.length > 3 ? 'ces cartes sont trop éloignées pour une suite' : 'pour une suite, il manque : ' + miss.join(', ') + ' de ' + COLN[su(cs[0])];
+      if (S.length < 3) return 'début de suite : ajoute une carte qui suit';
+    }
+    if (S.length < 3 && S.length > cs.length) return 'le joker complète 2 cartes qui vont ensemble';
+    return 'il faut des cartes qui se suivent dans la même couleur, ou de même valeur';
+  }
   function cardEl(c, o = {}) {
     if (c == null) return U.h('span.ra-c.back' + (o.cls || ''));
     const j = isJ(c), k = su(c), f = va(c) > 10;
@@ -228,12 +249,9 @@
     const s = root._s, v = root._v, me = v.me.length ? v.me[0] : -1, my = me >= 0 && s.turn === me && !s.over && s.phase !== 'end' && canPlay(s, v, me);
     const h = me >= 0 ? s.hands[me] : [], sel = root._sel; [...sel].forEach(c => { if (!h.includes(c)) sel.delete(c); });
     const send = a => v.send(me, a), again = () => draw(root), play = my && s.phase === 'play', get = my && s.phase === 'draw', S = h.filter(c => sel.has(c));
-    const say = (t, soft) => { if (!soft) Sfx.play('bad'); root._say = { t, end: Date.now() + 4500 }; const I = root.querySelector('.ra-info'); if (I) { I.textContent = t; I.classList.remove('warn'); void I.offsetWidth; I.classList.add('warn'); } clearTimeout(root._sayT); root._sayT = setTimeout(() => { root._say = null; if (root.isConnected && root._s === s) again(); }, 4600); }, scroll = root._felt ? root._felt.scrollTop : 0;
+    const say = (t, soft) => { if (!soft) Sfx.play('bad'); root._say = { t, end: Date.now() + 4500 }; const I = root.querySelector('.ra-tray'); if (I) { I.innerHTML = ''; I.append(U.h('p.ra-say', null, t)); } clearTimeout(root._sayT); root._sayT = setTimeout(() => { root._say = null; if (root.isConnected && root._s === s) again(); }, 4600); }, scroll = root._felt ? root._felt.scrollTop : 0;
     root.innerHTML = '';
     if (s.phase === 'end') return drawEnd(root, s);
-    // adversaires
-    root.append(U.h('div.ra-opps', null, s.players.map((pl, i) => i === me ? null : U.h('div.ra-opp' + (i === s.turn ? '.cur' : ''), { style: { '--pc': pl.color } },
-      U.h('span', null, pl.avatar), U.h('span.ra-fan', null, U.range(Math.min(7, s.hands[i].length)).map(() => U.h('i'))), U.h('b', null, String(s.hands[i].length)), s.open[i] ? U.h('small', { title: 'a fait sa première pose' }, '✅') : null))));
     // table
     const top = s.pile[s.pile.length - 1], can = play && canAdd(s, me);
     const addTo = i => {
@@ -263,22 +281,33 @@
     const tap = c => () => { if (sel.has(c)) sel.delete(c); else sel.add(c); Sfx.play('tap'); again(); };
     const list = [].concat(...groups.map((m, g) => m.c.map(c => [c, '.g' + g % 4]))).concat(rest.map(c => [c, '']));
     root.append(U.h('div.ra-hand', { style: { '--n': Math.max(5, list.length > 7 ? Math.ceil(list.length / 2) : list.length) } }, list.map(([c, g]) => cardEl(c, { cls: g + (sel.has(c) ? '.sel' : '') + (c === s.fresh && my ? '.fresh' : ''), on: tap(c) }))));
+    // bandeau : ce que vaut la sélection, en toutes lettres ; sans sélection, les combinaisons trouvées dans la main
+    const L = S.length ? split(S.slice()) : null, o = L ? openState(s, me, L) : null, op = openState(s, me), first = !s.open[me];
+    const chip = (m, g, on, tapIt) => U.h((tapIt ? 'button' : 'div') + '.ra-chip.g' + g % 4 + (on ? '.on' : ''), tapIt ? { onclick: tapIt } : null, U.h('span.ra-mini', null, m.c.map(c => cardEl(c))), U.h('span.ra-ct', null, U.h('b', null, nameOf(m)), U.h('small', null, m.pts + ' points')));
+    const tray = U.h('div.ra-tray' + ((L || (S.length ? [] : B.melds)).length > 1 ? '.multi' : '')), word = root._say && root._say.end > Date.now() ? root._say.t : '', p2 = (a, b) => U.h('p', null, U.h('b', null, a), b ? U.h('span', null, b) : null);
+    if (word) tray.append(U.h('p.ra-say', null, word));
+    else if (get && !S.length) tray.append(p2('1. Pioche une carte', 'dans le paquet, ou prends la défausse'));
+    else if (L) tray.append(...L.map((m, g) => chip(m, g, true)));
+    else if (S.length) tray.append(p2(S.length === 1 ? cap(nm(S[0])) : 'Pas encore une combinaison', S.length === 1 ? (play ? (can && s.melds.some((m, i) => good(i)) ? 'touche une combinaison entourée pour l\'ajouter, ou jette-la' : 'touche « Jeter », ou choisis d\'autres cartes pour une combinaison') : 'attends ton tour pour jouer') : why(S)));
+    else if (B.melds.length) tray.append(...B.melds.map((m, g) => chip(m, g, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })));
+    else tray.append(p2(play ? '2. Choisis une carte à jeter' : 'Pas de combinaison dans ta main', play ? 'pas de combinaison dans ta main pour l\'instant' : 'il faut 3 cartes qui se suivent, ou 3 pareilles'));
+    root.append(tray);
+    // première pose : où on en est
+    if (first && s.need) {
+      const lay0 = op.pts, plus = L && play ? o.pts : lay0, okAll = L && play ? o.ok : op.ok, pc = v => Math.min(100, v / s.need * 100) + '%';
+      root.append(U.h('div.ra-first' + (okAll ? '.ok' : ''), null, U.h('span', null, 'Première pose'), U.h('div', null, U.h('i.a', { style: { width: pc(plus) } }), U.h('i', { style: { width: pc(lay0) } })), U.h('b', null, plus + ' / ' + s.need + (okAll ? ' ✓' : plus >= s.need ? ' · suite sans joker !' : ''))));
+    }
     // commandes
-    const L = S.length ? split(S.slice()) : null, o = L ? openState(s, me, L) : null, pend = !s.open[me] && newMelds(s, me).length, op = openState(s, me);
     const lay = () => {
-      if (!L) return say('Ces cartes ne forment pas une combinaison.');
-      if (S.length === h.length && !s.open[me] && !o.ok) return say('Garde une carte à jeter.');
-      if (!s.open[me] && !o.ok && !root._warn) { root._warn = 1; say(o.pts < s.need ? 'Première pose : ' + o.pts + ' points sur ' + s.need + '. Il faudra poser encore avant de jeter.' : 'Il faudra aussi une suite sans joker.', 1); }
+      if (!L) return say(why(S));
+      if (S.length === h.length && first && !o.ok) return say('Garde une carte à jeter.');
       send({ lay: S });
     };
-    const inB = [].concat(...B.melds.map(m => m.c)), pick = play && !S.length && inB.length;
     const TRI = { g: 'Combis', c: 'Couleurs', v: 'Valeurs' }, nx = { g: 'c', c: 'v', v: 'g' };
-    const word = root._say && root._say.end > Date.now() ? root._say.t : '';
-    root.append(U.h('div.ra-info' + (word ? '.warn' : ''), null, word || (get ? 'Pioche dans le paquet ou prends la défausse' : pend && op.ok && !S.length ? 'Première pose réussie : ' + op.pts + ' points ✓ Complète la table ou jette' : pend && !op.ok ? 'Première pose : ' + op.pts + ' / ' + s.need + ' points' + (op.pts >= s.need ? ' · il manque une suite sans joker' : '') : L && !s.open[me] ? o.pts + ' points' + (s.need ? ' / ' + s.need : '') + (o.ok ? ' ✓' : o.pts >= s.need ? ' · il manque une suite sans joker' : '') : !s.open[me] && s.need ? 'Dans ta main : ' + B.pts + ' points à poser sur ' + s.need : play ? 'Pose, complète la table, puis jette une carte' : 'En attendant ton tour, prépare tes cartes')));
     root.append(U.h('div.ra-bar', null,
       U.h('button.ra-b.tri', { onclick: () => { Store.set('ramiTri', nx[mode]); Sfx.play('tap'); again(); } }, U.h('small', null, 'Tri'), TRI[mode]),
       play && s.melds.some(m => m.n) ? U.h('button.ra-b', { onclick: () => { sel.clear(); send({ undo: 1 }); } }, 'Reprendre') : null,
-      pick ? U.h('button.ra-b.lay', { onclick: () => { inB.forEach(c => sel.add(c)); Sfx.play('tap'); again(); } }, 'Tout choisir') : U.h('button.ra-b.lay', { disabled: !play || S.length < 3, onclick: lay }, 'Poser'),
+      U.h('button.ra-b.lay', { disabled: !play || !L, onclick: lay }, 'Poser', L && L.length > 1 ? U.h('small', null, L.length + ' combinaisons') : null),
       U.h('button.ra-b.toss', { disabled: !play || S.length !== 1, onclick: toss }, 'Jeter')));
   }
   function drawEnd(root, s) {
@@ -286,5 +315,5 @@
       s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + (s.rounds > 1 ? ' · total ' + s.tot[i] : ''))),
         U.h('div.ra-el', null, s.hands[i].slice().sort(sortBy.c).map(c => cardEl(c)))))));
   }
-  window.__RAMI = { meldOf, best, split, isJ, su, va, openState };
+  window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState };
 })();

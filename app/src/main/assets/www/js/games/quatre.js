@@ -17,30 +17,37 @@
     const hard = x => U.clamp((x - 20) / 420, 0, 1);
     for (let i = 0; i <= n; i++) {
       const x = i * DX, a = hard(x), soft = U.clamp((x - 11) / 16, 0, 1), k = B.h * soft;
-      H.push(k * ((1.5 + 1.9 * a) * Math.sin(x * 0.068 + ph[0]) + (0.35 + 0.75 * a) * Math.sin(x * 0.171 + ph[1]) + 0.13 * a * Math.sin(x * 0.47 + ph[2]) + 1.6 * a * Math.sin(x * 0.021 + ph[3])));
+      H.push(k * ((2.2 + 1.9 * a) * Math.sin(x * 0.068 + ph[0]) + (0.75 + 0.75 * a) * Math.sin(x * 0.171 + ph[1]) + (0.1 + 0.12 * a) * Math.sin(x * 0.47 + ph[2]) + 1.6 * a * Math.sin(x * 0.021 + ph[3])));
     }
     const at = x => { const f = U.clamp(x / DX, 0, n - 1.001), i = Math.floor(f); return H[i] + (H[i + 1] - H[i]) * (f - i); };
     // obstacles : de plus en plus serrés et gros
     let x = 27, last = '';
     while (x < LEN - 60) {
-      const a = hard(x), kinds = ['r', 'l', 'c', 'm', 'r', 'l'].concat(x > 90 ? ['e', 'g', 'c'] : [], a > 0.35 ? ['g', 'r', 'm'] : []);
-      let k = kinds[Math.floor(rnd() * kinds.length)]; if (k === last) k = kinds[Math.floor(rnd() * kinds.length)]; last = k;
+      const a = hard(x), kinds = ['r', 'l', 'c', 'm', 'b', 'b', 'j'].concat(x > 45 ? ['g', 'g', 'e'] : [], a > 0.25 ? ['g', 'g', 'b', 'r'] : []);
+      let k = kinds[Math.floor(rnd() * kinds.length)]; if (k === last) k = kinds[Math.floor(rnd() * kinds.length)]; if (!ob.some(o => o.k === 'g') && x > 60) k = 'g'; last = k;
       const o = { k, x: R2(x) };
       if (k === 'r') { o.p = []; const m = 2 + Math.floor(rnd() * (2 + a * 2)); let q = 0; for (let j = 0; j < m; j++) { const r = 0.3 + rnd() * (0.16 + 0.24 * a); o.p.push([R2(q), R2(r)]); q += r * 2 + 0.25 + rnd() * 1.1; } o.w = q; }
       else if (k === 'l') { o.n = 3 + Math.floor(rnd() * (1 + a * 3)); o.w = 3; }
       else if (k === 'c') { o.n = 2 + Math.floor(rnd() * (2 + a * 2)); o.w = 3; }
       else if (k === 'm') o.w = R2(5 + rnd() * (2 + a * 4));
       else if (k === 'e') { o.w = R2(7 + rnd() * 3); dig(o.x, o.w, 0.9 + a * 0.35); }
-      else if (k === 'g') { o.w = R2(2.4 + a * 2 + rnd() * 0.9); ramp(o.x, o.w); }
-      ob.push(o); x += o.w + 13 + rnd() * 11 - a * 5;
+      else if (k === 'b') { const n = 3 + Math.floor(rnd() * (2 + a * 3)), p = 3.4 + rnd() * 1.4; o.w = R2(n * p); bumps(o.x, n, p, 0.5 + a * 0.4 + rnd() * 0.25); }
+      else if (k === 'j') { o.w = 6; kick(o.x, 1.1 + a * 0.7 + rnd() * 0.4); }
+      else if (k === 'g') { o.w = R2(2.6 + a * 1.5 + rnd() * 1.1); ramp(o.x, o.w); }
+      ob.push(o); x += o.w + 10 + rnd() * 9 - a * 3;
+      // ravin double : un îlot, puis un second vide
+      if (k === 'g' && a > 0.15 && rnd() < 0.4) { const q = { k: 'g', x: R2(o.x + o.w + 13), w: R2(2.2 + a * 1.1 + rnd() * 0.7) }; ramp(q.x, q.w); ob.push(q); x = q.x + q.w + 11 + rnd() * 7; }
     }
     function dig(x0, w, d) { const y0 = at(x0), y1 = at(x0 + w); for (let i = Math.ceil(x0 / DX); i * DX <= x0 + w; i++) { const f = (i * DX - x0) / w; H[i] = Math.min(H[i], y0 + (y1 - y0) * f - Math.sin(f * Math.PI) * d); } }
+    // série de bosses ; tremplin : montée douce, puis la terre se dérobe
+    function bumps(x0, n, p, h) { for (let i = Math.ceil(x0 / DX); i * DX <= x0 + n * p; i++) H[i] += h * (1 - Math.cos((i * DX - x0) / p * 6.2832)) / 2; }
+    function kick(x0, h) { const i0 = Math.round(x0 / DX); for (let j = 0; j <= 8; j++) { const f = j / 8; H[i0 + j] += h * f * f; } H[i0 + 9] += h * 0.45; }
     // ravin : tremplin avant, bord un peu plus bas après
     function ramp(x0, w) { const i0 = Math.round(x0 / DX), i1 = Math.round((x0 + w) / DX), base = H[i0]; for (let j = 0; j <= 6; j++) { const f = 1 - j / 6; H[i0 - j] = H[i0 - j] * (1 - f) + (base + 0.62 * f * f) * f; } for (let j = 0; j <= 9; j++) { const f = 1 - j / 9; H[i1 + j] = H[i1 + j] * (1 - f) + (base - 0.35) * f; } }
     // ravins : les points entre les deux bords tombent
     ob.filter(o => o.k === 'g').forEach(o => { const a0 = Math.round(o.x / DX), b0 = Math.round((o.x + o.w) / DX); o.a = a0; o.b = b0; o.y = Math.min(H[a0], H[b0]); });
     // jerricans : de plus en plus espacés
-    let c = 46, gap = 50; while (c < LEN - 60) { let q = c; const g = ob.find(o => 'ge'.includes(o.k) && q > o.x - 3 && q < o.x + o.w + 3); if (g) q = g.x + g.w + 5; cans.push(R2(q)); c = q + gap; gap *= 1.085; }
+    let c = 46, gap = 46; while (c < LEN - 60) { let q = c; const g = ob.find(o => 'ge'.includes(o.k) && q > o.x - 3 && q < o.x + o.w + 3); if (g) q = g.x + g.w + 5; cans.push(R2(q)); c = q + gap; gap *= 1.085; }
     const T = { H, at, ob, cans, B, n, slope: x => Math.atan2(at(x + 0.7) - at(x - 0.7), 1.4), gapAt: x => ob.find(o => o.k === 'g' && x > o.a * DX && x < o.b * DX) };
     if (CACHE.size > 3) CACHE.clear(); CACHE.set(key, T); return T;
   }
