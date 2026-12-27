@@ -266,11 +266,19 @@
     const q = s.pl[p], v = Math.max(-q.coins, n);
     q.coins += v; s.gain = { p, v, id: ((s.gain && s.gain.id) || 0) + 1 }; return v;
   }
-  // l'étoile apparaît à portée : ni sous le nez de quelqu'un, ni à l'autre bout de l'île
-  function moveStar(s) {
-    const free = SITES.filter(i => i !== s.star), near = i => Math.min(...s.pl.map(q => dist(q.at, i)));
-    const ok = free.filter(i => near(i) >= 5 && near(i) <= 13);
-    s.star = U.choice(ok.length ? ok : free.filter(i => near(i) > 0));
+  // l'étoile apparaît à portée : ni sous le nez de quelqu'un, ni à l'autre bout de l'île.
+  // Elle tombe plutôt sur la route de ceux qui ont le moins d'étoiles, et jamais exprès sur celle du joueur qui vient d'en acheter une (last)
+  function moveStar(s, last) {
+    const free = SITES.filter(i => i !== s.star), least = Math.min(...s.pl.filter((_, i) => i !== last).map(q => q.stars));
+    const poor = s.pl.filter((q, i) => i !== last && q.stars === least), rich = s.pl.filter(q => !poor.includes(q)), near = (l, i) => Math.min(...l.map(q => dist(q.at, i)));
+    let ok = free.filter(i => near(s.pl, i) >= 4 && near(poor, i) <= 14);
+    if (!ok.length) ok = free.filter(i => near(s.pl, i) > 0);
+    if (rich.length) {   // avance des moins riches sur les autres, en cases
+      const lead = i => near(rich, i) - near(poor, i), far = free.filter(i => near(s.pl, i) >= 3 && near(poor, i) <= 20);
+      const good = [ok, far].map(l => l.filter(i => lead(i) >= 3)).find(l => l.length);
+      ok = good || ok.concat(far).sort((a, b) => lead(b) - lead(a)).slice(0, 1);
+    }
+    s.star = U.choice(ok);
   }
   function beginTurn(s, now) {
     s.turn = cur(s); s.left = 0; s.dice = []; s.asked = s.shopped = s.used = s.two = false; s.show = -1;
@@ -480,7 +488,7 @@
         case 'item': s.show = -1; if (s.endTurn) { s.endTurn = false; nextTurn(s, now); break; } go(s, 'roll', now, 0); break;
         case 'dodge': steal(s, false, now); break;
         case 'skip': nextTurn(s, now); break;
-        case 'got': moveStar(s); s.show = s.star; s.back = true; note(s, '⭐', 'La nouvelle étoile est ici !', 'star'); fx(s, 'crown'); go(s, 'show', now, 2800); break;
+        case 'got': moveStar(s, s.turn); s.show = s.star; s.back = true; note(s, '⭐', 'La nouvelle étoile est ici !', 'star'); fx(s, 'crown'); go(s, 'show', now, 2800); break;
         case 'event': EVENTS[s.ev.k].do(s, s.ev, s.turn); go(s, 'tile', now, 2800); break;
         case 'tile': s.show = -1; s.ev = s.ev ? { id: s.ev.id } : null; nextTurn(s, now); break;
         case 'roulette': fx(s, 'crown'); go(s, 'ready', now, s.players.every(q => q.bot) ? 2500 : s.net ? READY : 0); break;
