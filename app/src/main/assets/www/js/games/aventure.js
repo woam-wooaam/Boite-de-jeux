@@ -136,6 +136,7 @@
     duel: { o: { target: '3', lvl: '1' }, cap: 80000, how: 'Téléphone baissé… À la cloche, relève-le le plus vite possible !', v: (s, i) => s.sc[i] },
     jam: { fam: 1, o: { goal: '1', diff: 'facile', lvl: '1' }, cap: 100000, how: 'Sors les voitures dans le bon ordre pour faire monter tous les passagers !', v: (s, i) => s.tour ? s.pts[i] : s.cl[i] * 1e6 + s.b[i].qi },
     course: { o: { tr: 'hasard', nt: '1', lvl: '1' }, cap: 90000, how: 'Un grand tour de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },
+    quatre: { o: { tank: 'petit', bio: 'hasard', lvl: '1' }, cap: 110000, how: 'Un petit plein d\'essence : va le plus loin possible avec ton 4x4 !', v: (s, i) => s.c[i].d },
     simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
@@ -167,7 +168,7 @@
     buzzer: ['quelques centièmes offerts', 'quelques centièmes en moins'], duel: ['quelques centièmes offerts', 'quelques centièmes en moins'], taupe: ['taper à côté ne coûte rien', 'taper à côté coûte 2 points'], calcul: ['deux mauvaises réponses barrées', 'une erreur bloque plus longtemps'], dobble: ['le bon symbole finit par briller', 'une erreur bloque plus longtemps'],
     peinture: ['un peu plus rapide, plus d\'encre', 'un peu plus lent, moins d\'encre'], toupies: ['toupie plus lourde', 'toupie plus légère'], snake: ['plus de temps pour tourner devant un obstacle', 'aucun délai devant un obstacle'], gravity: ['une chute pardonnée', ''], bombes: ['un bouclier et des bombes plus fortes au départ', ''], brique: ['raquette large, balle plus lente', 'raquette étroite, balle plus rapide'],
     laby: ['labyrinthe facile', 'labyrinthe difficile'], coffre: ['coffre facile', 'coffre difficile'], poulet: ['parcours facile', 'parcours difficile'], jam: ['parking facile', 'parking difficile'], course: ['volant aidé, un peu plus rapide', 'un peu moins rapide'], simon: ['une vie de plus', ''], corde: ['tu tires plus fort', 'tu tires moins fort'],
-    tourinf: ['les pièces tombent moins vite, moins de vent', 'les pièces tombent plus vite, plus de vent'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
+    tourinf: ['les pièces tombent moins vite, moins de vent', 'les pièces tombent plus vite, plus de vent'], quatre: ['le 4x4 consomme moins', 'le 4x4 consomme plus'], golf: ['trou plus large et trajet affiché', ''], quiz: ['deux mauvaises réponses barrées', ''], motmystere: ['2 points de plus si tu trouves', ''], mots: ['1 point de plus par mot', ''],
   };
   const aidOf = (s, id, i) => { const l = lvP(s, i), A = AID[id]; return s.players[i].bot || !A || l === 2 ? '' : A[l === 1 ? 0 : 1]; };
   const GAIN = [5, 3, 2, 1];
