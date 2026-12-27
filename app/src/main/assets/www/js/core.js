@@ -454,6 +454,14 @@ class GameView {
     if (m === 'humans') return s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
     return m;
   }
+  // rétrécit l'aire de jeu (sélecteur `fit` du jeu) quand l'écran est trop court, pour ne jamais couper les commandes
+  fitBody(sel) {
+    const now = Date.now(), b = this.body; if (now - (this._fitAt || 0) < 400 || !b.clientHeight) return; this._fitAt = now;
+    const els = [...b.querySelectorAll(sel)]; if (!els.length) return;
+    const size = b.clientWidth + 'x' + b.clientHeight; if (els[0]._fit !== size) { els.forEach(e => { e._fit = size; e.style.width = ''; }); }
+    const over = b.scrollHeight - b.clientHeight; if (over < 2) return;
+    els.forEach(e => { const w = e.offsetWidth, h = e.offsetHeight; if (h > 80) e.style.width = Math.max(100, Math.floor(w - (over / els.length + 1) * w / h)) + 'px'; });
+  }
   update(s) {
     this.state = s;
     if (s.now) this.clockOff = s.now - Date.now();
@@ -511,6 +519,7 @@ class GameView {
     this.status.style.display = st ? '' : 'none';
     this.turnCue(s, active, me);
     if (me.length || !this.cfg.mono) { try { g.render(this.body, s, this.view); } catch (e) { console.error(e); this.body.textContent = 'Erreur : ' + e.message; } }
+    if (g.fit) this.fitBody(g.fit);
     s = outer;
     if (s.over) this.showOver(s); else { this.overlay.classList.add('hidden'); this.overSeq = null; const ro = this.el.querySelector('.over-reopen'); if (ro) ro.remove(); }
   }

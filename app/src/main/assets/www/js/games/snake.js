@@ -199,7 +199,7 @@
   }
 
   registerGame({
-    id: 'snake', name: 'Snake', emoji: '🐍', color: '#2ec4b6',
+    id: 'snake', fit: '.sn-wrap', name: 'Snake', emoji: '🐍', color: '#2ec4b6',
     tag: 'Mange, grandis, survis !', seats: { min: 1, max: 4 },
     options: [
       { key: 'speed', label: 'Vitesse', choices: [['200', 'Tortue'], ['150', 'Normal'], ['100', 'Fusée']], def: '150' },

@@ -170,7 +170,7 @@
   }
 
   registerGame({
-    id: 'taupe', name: 'Tape-taupe', emoji: '🐹', color: '#bc6c25',
+    id: 'taupe', fit: '.tp-solo, .tp-grid', name: 'Tape-taupe', emoji: '🐹', color: '#bc6c25',
     tag: 'Tape vite, vise juste, gare aux pièges', seats: { min: 1, max: 4 },
     options: [
       { key: 'mode', label: 'Grilles', choices: [['own', 'Chacun la sienne'], ['shared', 'Une pour tous']], def: 'own' },

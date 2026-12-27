@@ -456,6 +456,16 @@
         slider(p), U.h('div.ti-bs', null, btn('⟳', { rot: 1 }, 'rot'), btn('⬇', 'fast', 'down')));
     };
     if (humans.length) root.append(U.h('div.ti-pads' + (humans.length > 2 ? '.two' : ''), null, humans.map(pad)));
+    // taille de l'aire de jeu : ce qui reste entre l'en-tête et les commandes, pour ne jamais couper les boutons
+    const wrap = cv.parentNode, pads = root.querySelector('.ti-pads'), fit = () => {
+      const cs = getComputedStyle(root), row = cs.flexDirection === 'row', R = cv.width / cv.height;
+      const w = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (h < 60 || w < 60) return;
+      const free = pads && !row ? h - pads.offsetHeight - 12 : h;
+      const W2 = Math.floor(Math.min(row && pads ? w * 0.46 : w, Math.max(110, free) * R));
+      if (W2 !== root._fw) { root._fw = W2; wrap.style.width = W2 + 'px'; }
+    };
+    root._fw = 0; fit();
     // clavier : flèches + espace
     if (window.__tiKey) { document.removeEventListener('keydown', window.__tiKey); document.removeEventListener('keyup', window.__tiKey); }
     if (humans.length) {
@@ -475,6 +485,7 @@
     const ctx = cv.getContext('2d'), cams = [];
     const loop = () => {
       if (!cv.isConnected || root._key !== key) return;
+      if (!(root._fn = ((root._fn || 0) + 1) % 15)) fit();
       const st = root._s, vv = root._v, W = cv.width, H = cv.height;
       ctx.fillStyle = '#0b132b'; ctx.fillRect(0, 0, W, H);
       const n = st.players.length, mine = vv.me.filter(i => !st.players[i].bot);

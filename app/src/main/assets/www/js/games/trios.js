@@ -139,7 +139,7 @@
       const revOf = q => s.rev.filter(x => x.src === 'h' && x.p === q);
       const trioBadges = q => U.h('span.tr-trios', null, s.trios[q].map(t => U.h('i', { style: { '--cc': CC[t] } }, String(t))));
       // autres joueurs
-      const opps = U.h('div.tr-opps');
+      const opps = U.h('div.tr-opps.n' + (s.players.length - (me >= 0 ? 1 : 0)));
       s.players.forEach((pl, q) => {
         if (q === me) return;
         const av = available(s, q).length;
