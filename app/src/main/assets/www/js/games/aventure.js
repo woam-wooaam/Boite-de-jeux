@@ -285,7 +285,7 @@
     s.star = U.choice(ok);
   }
   function beginTurn(s, now) {
-    s.turn = cur(s); s.left = 0; s.dice = []; s.asked = s.shopped = s.used = s.two = false; s.show = -1;
+    s.turn = cur(s); s.left = 0; s.dice = []; s.asked = s.shopped = s.used = s.two = s.moved = false; s.show = -1;
     const q = s.pl[s.turn];
     if (q.skip) { q.skip = false; note(s, '⏳', '<b>' + U.esc(pname(s, s.turn)) + '</b> passe son tour !', 'bad'); fx(s, 'down'); return go(s, 'skip', now, 1900); }
     go(s, 'roll', now, 0);
@@ -321,9 +321,10 @@
     s.msg = '⭐ <b>' + w.stars + '</b> étoile' + (w.stars > 1 ? 's' : '') + ' et 🪙 <b>' + w.coins + '</b> pièces après ' + s.rounds + ' tours';
   }
   // le pion vient d'arriver sur une case (ou de régler l'étoile) : on continue, ou la case fait son effet
+  // sur la case de départ du tour (pas encore bougé) : ni piège ni étoile, il faut y arriver
   function resume(s, now) {
     const q = s.pl[s.turn], own = s.traps[q.at];
-    if (own != null && own !== s.turn) {
+    if (s.moved && own != null && own !== s.turn) {
       delete s.traps[q.at];
       if (!blocked(s, s.turn)) {
         const v = Math.min(q.coins, TRAP); q.coins -= v; s.pl[own].coins += v; s.gain = { p: s.turn, v: -v, id: ((s.gain && s.gain.id) || 0) + 1 };
@@ -331,7 +332,7 @@
       }
       return go(s, 'trap', now, 1900);
     }
-    if (q.at === s.star && !s.asked) {
+    if (s.moved && q.at === s.star && !s.asked) {
       s.asked = true;
       if (q.coins >= price(s)) return go(s, 'star', now, 0);
       note(s, '⭐', 'Il manque <b>' + (price(s) - q.coins) + '</b> pièces pour l\'étoile !', 'bad'); fx(s, 'down');
@@ -487,7 +488,7 @@
       switch (s.phase) {
         case 'show': s.show = -1; if (s.back) { s.back = false; resume(s, now); } else beginTurn(s, now); break;
         case 'dice': resume(s, now); break;
-        case 'move': { const q = s.pl[s.turn]; q.at = s.to; q.steps++; s.left--; s.asked = false; fx(s, 'move'); resume(s, now); break; }
+        case 'move': { const q = s.pl[s.turn]; q.at = s.to; q.steps++; s.left--; s.moved = true; s.asked = false; fx(s, 'move'); resume(s, now); break; }
         case 'poor': case 'trap': resume(s, now); break;
         case 'item': s.show = -1; if (s.endTurn) { s.endTurn = false; nextTurn(s, now); break; } go(s, 'roll', now, 0); break;
         case 'dodge': steal(s, false, now); break;
@@ -531,7 +532,7 @@
           if (k === 'double') { if (d > 6) return { item: k }; continue; }
           if (k === 'trap') { if (s.traps[q.at] == null && Math.random() < 0.6) return { item: k }; continue; }
           let t = targets(s, p, k); if (k === 'magnet') t = t.filter(i => s.pl[i].coins >= 6);
-          if (k === 'swap') t = need ? t.filter(i => dist(s.pl[i].at, s.star) < d - 5) : [];
+          if (k === 'swap') t = need ? t.filter(i => s.pl[i].at !== s.star && dist(s.pl[i].at, s.star) < d - 5) : [];
           if (t.length && Math.random() < 0.7) return { item: k, to: k === 'magnet' ? t.sort((a, b) => s.pl[b].coins - s.pl[a].coins)[0] : rich(t) };
         }
         return { roll: 1 };
