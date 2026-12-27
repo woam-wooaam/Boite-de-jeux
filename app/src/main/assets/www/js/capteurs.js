@@ -104,14 +104,35 @@ function parcours(def) {
    On explique d'abord pourquoi, puis Android demande l'autorisation. Le son et les images restent sur le téléphone. */
 const Sense = {
   has(k) { try { return !!(Bridge && Bridge.askPerm && (k === 'mic' ? Bridge.hasMic() : Bridge.hasCam())); } catch (e) { return false; } },
+  key: k => k === 'cam' ? 'perm_cam2' : 'perm_' + k,   // « 2 » : l'explication a changé (image sur la télé), on la remontre une fois
   // ouvre le capteur pour l'élément `el` ; il se referme seul quand `el` quitte l'écran. cb(true/false)
   open(k, el, cb) {
     if (!this.has(k)) return cb(false); let done = false;
-    const go = ok => { if (done) return; done = true; if (!el.isConnected) return; if (ok) { Store.set('perm_' + k, 1); try { k === 'mic' ? Bridge.startMic() : Bridge.startCam(); } catch (e) { ok = false; } this.el = this.el || {}; this.el[k] = el; const iv = setInterval(() => { if (this.el[k] !== el) return clearInterval(iv); if (el.isConnected) return; clearInterval(iv); this.el[k] = null; try { k === 'mic' ? Bridge.stopMic() : Bridge.stopCam(); } catch (e) { } }, 600); } cb(ok); };
+    const go = ok => { if (done) return; done = true; if (!el.isConnected) return; if (ok) { Store.set(this.key(k), 1); try { k === 'mic' ? Bridge.startMic() : Bridge.startCam(); } catch (e) { ok = false; } this.el = this.el || {}; this.el[k] = el; const iv = setInterval(() => { if (this.el[k] !== el) return clearInterval(iv); if (el.isConnected) return; clearInterval(iv); this.el[k] = null; try { k === 'mic' ? Bridge.stopMic() : Bridge.stopCam(); } catch (e) { } }, 600); } cb(ok); };
     const ask = () => { window.__perm = (q, ok) => { if (q === k) go(ok); }; try { Bridge.askPerm(k); } catch (e) { go(false); } };
-    if (Store.get('perm_' + k, 0)) return ask();
-    const box = U.h('div.pc-perm', null, U.h('span', null, k === 'mic' ? '🎤' : '📷'), U.h('b', null, k === 'mic' ? 'Ce jeu écoute ta voix' : 'Ce jeu regarde les couleurs'), U.h('p', null, k === 'mic' ? 'Le téléphone mesure seulement si tu parles fort ou doucement. Rien n\'est enregistré ni envoyé.' : 'Le téléphone lit seulement la couleur au centre de l\'image. Rien n\'est enregistré ni envoyé.'), U.h('button.btn.big', { onclick: () => { box.remove(); ask(); } }, 'Autoriser'), U.h('button.btn.ghost', { onclick: () => { box.remove(); go(false); } }, 'Jouer au doigt')); el.append(box);
+    if (Store.get(this.key(k), 0)) return ask();
+    const box = U.h('div.pc-perm', null, U.h('span', null, k === 'mic' ? '🎤' : '📷'), U.h('b', null, k === 'mic' ? 'Ce jeu écoute ta voix' : 'Ce jeu regarde les couleurs'), U.h('p', null, k === 'mic' ? 'Le téléphone mesure seulement si tu parles fort ou doucement. Rien n\'est enregistré ni envoyé.' : 'Le téléphone lit la couleur au centre de l\'image. Rien n\'est enregistré. L\'image n\'est envoyée que si une télé affiche la partie : un bouton 📺 permet de la couper.'), U.h('button.btn.big', { onclick: () => { box.remove(); ask(); } }, 'Autoriser'), U.h('button.btn.ghost', { onclick: () => { box.remove(); go(false); } }, 'Jouer au doigt')); el.append(box);
   },
+};
+
+/* Chasse aux couleurs : l'image de chaque appareil photo s'affiche en direct sur la télé du salon.
+   Une image réduite, 5 fois par seconde au plus, envoyée à l'hôte puis aux seules télés connectées ; jamais aux autres téléphones, jamais enregistrée.
+   En WiFi c'est allumé d'office ; en ligne (la télé est peut-être chez quelqu'un d'autre), chacun doit l'allumer lui-même. */
+const CamTv = {
+  RE: /^[A-Za-z0-9+/=]{100,60000}$/, frames: {}, last: 0,
+  info: null,   // partie en cours : () => ({ tv, online, send, busy })
+  now() { try { return this.info && this.info(); } catch (e) { return null; } },
+  on(i) { return !!i && !!i.tv && !!Store.get(i.online ? 'camtv_net' : 'camtv_wifi', i.online ? 0 : 1); },
+  flip(i) { Store.set(i.online ? 'camtv_net' : 'camtv_wifi', this.on(i) ? 0 : 1); },
+  // `img` : image de l'appareil photo déjà chargée, `rot` : degrés pour la remettre droite
+  push(img, rot) {
+    const i = this.now(), t = Date.now(); if (!this.on(i) || !img.naturalWidth || t - this.last < (i.online ? 330 : 200) || (i.busy && i.busy())) return; this.last = t;
+    const c = this.cv = this.cv || document.createElement('canvas'), side = rot % 180 !== 0, w = img.naturalWidth, h = img.naturalHeight, k = 300 / Math.max(w, h);
+    c.width = Math.round((side ? h : w) * k); c.height = Math.round((side ? w : h) * k); const g = c.getContext('2d');
+    g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); g.drawImage(img, -w * k / 2, -h * k / 2, w * k, h * k);
+    i.send(c.toDataURL('image/jpeg', .55).split(',')[1]);
+  },
+  got(p, d) { if (typeof d === 'string' && this.RE.test(d) && p >= 0 && p < 4) this.frames[p] = { d, t: Date.now() }; },
 };
 
 /* Pencher dans un jeu qui se joue d'abord au doigt : un bouton à cocher, le choix est gardé sur ce téléphone.

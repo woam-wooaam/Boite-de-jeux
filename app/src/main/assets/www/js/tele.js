@@ -100,6 +100,7 @@ function tvSession(makeNet, fail) {
       if (m.t === 'lobby') { C.lobby = m; if (!m.inGame || !C.view) { C.view = null; App.view = null; tvLobby(m); } else tvJoinQr(C); }
       else if (m.t === 'draw') showDraw(m.pool || [], m.result);
       else if (m.t === 'start') tvStart(C, m);
+      else if (m.t === 'cam') CamTv.got(m.p, m.d);
       else if (m.t === 'state' && C.view) { C.view.update(m.s); tvSide(C, m.s); }
     },
   });

@@ -638,7 +638,7 @@ function startHosting(room, r) {
       const el = document.querySelector('.conn-log'); if (el) fillConnLog(el, L);
     },
     onLeave: (cid) => {
-      if (L.tvs && L.tvs.delete(cid)) { toast('📺 La télé est déconnectée'); if (!L.inGame) renderHostLobby(); return; }
+      if (L.tvs && L.tvs.delete(cid)) { toast('📺 La télé est déconnectée'); hostBroadcastLobby(); if (!L.inGame) renderHostLobby(); return; }
       if (L.awayT) { clearTimeout(L.awayT[cid]); delete L.awayT[cid]; }
       const i = L.players.findIndex(p => p.cid === cid);
       if (i < 0) return;
@@ -708,6 +708,8 @@ function startHosting(room, r) {
         pl.vote = GAMES[m.gameId] ? m.gameId : undefined;
         hostBroadcastLobby();
         if (!L.inGame) renderHostLobby();
+      } else if (m.t === 'cam') {
+        if (L.inGame) hostCam(L.gamePlayers.findIndex(p => p.cid === cid), m.d);
       } else if (m.t === 'act') {
         if (!L.inGame || !App.session) return;
         const gi = L.gamePlayers.findIndex(p => p.cid === cid);
@@ -718,9 +720,17 @@ function startHosting(room, r) {
   const net = App.net = r.online ? new OnlineHostNet(h) : new HostNet(r.port, r.key, h);
 }
 
+// image d'un appareil photo (Chasse aux couleurs) : transmise aux télés, à personne d'autre
+function hostCam(p, d) {
+  const L = App.lobby; if (!L || !App.net || p < 0 || L.gameId !== 'couleurs' || !L.tvs || !L.tvs.size || typeof d !== 'string' || !CamTv.RE.test(d) || netBusy(L.online ? Online.ws : App.net.ws)) return;
+  L.tvs.forEach(cid => App.net.send(cid, { t: 'cam', p, d }));
+}
+// réseau à la traîne : on saute des images plutôt que de retarder le jeu
+function netBusy(ws) { return !!ws && ws.bufferedAmount > 60000; }
+
 function hostBroadcastLobby() {
   const L = App.lobby; if (!L || !App.net) return;
-  App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, tour: L.tour || null, tourPrep: L.tourPrep || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
+  App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, tv: !!(L.tvs && L.tvs.size), code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, tour: L.tour || null, tourPrep: L.tourPrep || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
 /* Comment rejoindre : appli, adresse, QR code pour le navigateur, conseils point d'accès */
@@ -997,6 +1007,8 @@ function hostStartGame(choice) {
     tour: tour ? { label: () => tour.done ? '🏆 Résultats du tournoi' : '🏆 Classement · manche suivante', next: backToLobby } : null,
   });
   App.view = view;
+  const mine = ps.findIndex(p => p.cid === 0);
+  CamTv.info = () => App.net && App.lobby === L && App.view === view && mine >= 0 ? { tv: !!(L.tvs && L.tvs.size), online: !!L.online, send: d => hostCam(mine, d), busy: () => netBusy(L.online ? Online.ws : App.net.ws) } : null;
   App.session = new Session(L.gameId, ps, L.opts, st => {
     if (tour && st.over && Tour.record(tour, st, tkeys, ps)) {
       if (!tour.done) { L.gameId = Tour.current(tour); L.opts = {}; }
@@ -1112,6 +1124,7 @@ function clientSession(makeNet, label, cfg) {
         if (C.view && App.view === C.view && C.gameId === m.gameId && String(C.cids) === String(m.cids)) return;
         C.gameId = m.gameId; C.cids = m.cids; noteRecent(m.gameId);
         const idx = m.cids.indexOf(C.cid);
+        CamTv.info = () => App.client === net && idx >= 0 ? { tv: !!(C.lobby && C.lobby.tv), online: !!cfg.online, send: d => net.send({ t: 'cam', d }), busy: () => netBusy(cfg.online ? Online.ws : net.ws) } : null;
         screen('play', leave);
         C.view = App.view = new GameView(App.root.firstChild, {
           gameId: m.gameId, me: idx >= 0 ? [idx] : [], mono: false, canRestart: false,
