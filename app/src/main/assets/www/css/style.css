@@ -2250,3 +2250,4 @@ body.tv .qt-top > b { font-size: 4.4vh; } body.tv .qt-msg { font-size: 3.6vh; } 
 @media (orientation: portrait) and (max-height: 640px) { body:not(.tv) .g-rami > .ra-table { min-height: 80px; } body:not(.tv) .ra-piles { flex-direction: row; align-items: center; } }
 @media (orientation: landscape) and (max-height: 500px) { body:not(.tv) .ra-tray { min-height: 28px; } body:not(.tv) .ra-hand .ra-c { --w: min(calc((50vw - 24px) / var(--n) - 4px), 6.6vh); } body:not(.tv) .ra-hand { gap: 4px; padding: 5px 0 0; } body:not(.tv) .ra-b { min-height: 28px; } body:not(.tv) .ra-p .ra-c { --w: 27px; } body:not(.tv) .ra-b.lay small { display: none; } }
 .ra-tray.multi .ra-mini { display: none; } .ra-tray.multi .ra-chip { padding: 6px 11px; } @media (orientation: landscape) and (max-height: 500px) { body:not(.tv) .ra-hand .ra-c { --w: min(calc((50vw - 24px) / var(--n) - 4px), 6vh); } }
+.up-banner.prete { background: linear-gradient(135deg, #38d9a9, #12b886); }

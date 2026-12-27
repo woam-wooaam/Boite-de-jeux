@@ -12,6 +12,12 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 
 L'appli compte les joueurs de façon anonyme (un numéro au hasard, les parties, le nombre de joueurs et les jeux lancés ; ni prénom, ni position). Le comptage se coupe en bas de l'accueil. Détails : [server/README.md](server/README.md).
 
+### Mises à jour
+
+Quand seuls les jeux ont changé, l'appli les télécharge en silence et les utilise au lancement suivant : rien à installer. Elle prend l'APK de la dernière release, vérifie qu'il est signé avec la même clé, et n'en garde que le dossier `www`. Si les nouveaux jeux ne démarrent pas, elle revient toute seule à ceux d'origine.
+
+Quand la partie Android change (code Java, manifeste, ressources, `app/build.gradle.kts`), il faut **augmenter le nombre du fichier `NATIVE`** : les applis déjà installées proposent alors une installation classique. La compilation s'arrête si on l'oublie. Essai complet sur Android émulé : pousser une branche `essai-…` ou lancer « Essai des mises à jour » dans Actions.
+
 ## 📲 Installer l'appli
 
 Scanne ce QR code avec l'appareil photo d'un téléphone Android : il télécharge directement la **dernière version** de l'appli.
