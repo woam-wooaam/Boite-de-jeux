@@ -41,6 +41,18 @@ cd Boite-de-jeux && git pull && cd server && docker compose up -d --build
 
 Journaux : `docker compose logs -f relay caddy`.
 
+## Combien de joueurs ?
+
+La page `/stats` montre le nombre de joueurs par jour, semaine, mois et année, et les jeux les plus lancés. Elle est protégée par une clé, créée au premier lancement. Pour avoir l'adresse complète :
+
+```bash
+docker compose logs relay | grep Statistiques
+```
+
+Garde cette adresse pour toi (favori du navigateur). Pour changer de clé : arrête le relais, vide le champ `key` de `/srv/data/stats.json`, relance.
+
+Ce qui est compté : par jour et par téléphone, le nombre de parties, le nombre de personnes autour du téléphone et les jeux lancés. L'appli envoie un numéro tiré au hasard, dont seule l'empreinte SHA-256 est gardée. Ni prénom, ni adresse IP, ni position ne sont enregistrés. Chacun peut couper le comptage en bas de l'accueil de l'appli. Le détail est gardé pour l'année en cours et la précédente, puis il ne reste qu'un bilan par année.
+
 ## Sans Docker
 
 ```bash

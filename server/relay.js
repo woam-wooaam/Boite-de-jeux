@@ -20,11 +20,13 @@ const MAX_BYTES = 256 * 1024;     // un état de jeu complet tient largement ded
 const RATE = 240;                 // messages par seconde et par joueur
 const GRACE = +process.env.GRACE_MS || 90000;   // une coupure n'est pas une fin : la place reste 90 s
 const PING_MS = 15000;
+const DOMAIN = /^[a-z0-9.-]+$/i.test(process.env.DOMAIN || '') ? process.env.DOMAIN : null;   // sert seulement à afficher l'adresse des statistiques
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';   // pas de I ni de O
 
 const DATA = process.env.DATA ? path.resolve(process.env.DATA) : null;   // dossier de l'annuaire des comptes (amis)
 const MAX_ACCOUNTS = +process.env.MAX_ACCOUNTS || 20000;
 
+const stats = require('./stats')(DATA, WWW);   // comptage anonyme des joueurs (page /stats)
 const players = new Map();   // id -> joueur
 const rooms = new Map();     // code -> partie
 let nextId = 1;
@@ -439,6 +441,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
     return res.end(health());
   }
+  if (stats.handle(req, res, url)) return;
   if (!WWW || req.method !== 'GET') { res.writeHead(404); return res.end(); }
   const file = path.join(WWW, path.normalize(url === '/' || /^\/tv\/?$/.test(url) ? '/index.html' : url.replace(/^\/tv\//, '/')));
   if (!file.startsWith(WWW + path.sep)) { res.writeHead(403); return res.end(); }
@@ -482,4 +485,7 @@ process.on('uncaughtException', (e) => console.error('Erreur :', e && e.stack ||
 
 loadAccounts();
 server.listen(PORT, () => console.log('Relais Boîte à Jeux sur le port ' + server.address().port + (WWW ? ' (jeu web : ' + WWW + ')' : '')));
+console.log('Statistiques : ' + (DOMAIN ? 'https://' + DOMAIN + ':32443' : '') + '/stats?cle=' + stats.key());
+// arrêt propre (docker compose up / stop) : on enregistre les derniers comptages
+['SIGTERM', 'SIGINT'].forEach(k => process.on(k, () => { stats.save(); process.exit(0); }));
 module.exports = { server, players, rooms, accounts };

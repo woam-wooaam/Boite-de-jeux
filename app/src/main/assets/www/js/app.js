@@ -276,6 +276,16 @@ function home() {
     Updater.auto();
   }
 
+  if (Compte.can()) {
+    const lab = () => Compte.on() ? 'Comptage des joueurs : oui' : 'Comptage des joueurs : non';
+    const cb = U.h('button.link', { onclick: async () => {
+      const on = Compte.on();
+      const ok = await ask(on ? 'L\'appli envoie le nombre de parties et de joueurs et les jeux lancés, avec un numéro au hasard. Ni prénom, ni position. Arrêter ?' : 'Compter à nouveau les parties, sans prénom ni position ?', on ? 'Arrêter' : 'Compter', 'Fermer');
+      if (ok) { Compte.set(!on); cb.textContent = lab(); }
+    } }, lab());
+    s.append(U.h('div.version', null, cb)); Compte.soon(3000);
+  }
+
   fillHomeFriends();
 
   // Jeu web servi par le relais en ligne (iPhone, PC…) : le mode en ligne en premier

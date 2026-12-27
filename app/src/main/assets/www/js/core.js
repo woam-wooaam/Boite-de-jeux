@@ -470,6 +470,7 @@ class GameView {
     if (this.gateBox) { this.gateBox.remove(); this.gateBox = null; this.stopDemo(); }
     let g = this.game;
     let me = this.me(s);
+    if (!this.cfg.demo && !this.cfg.tv && !s.over && s.gameNo !== this._cptNo) { this._cptNo = s.gameNo; try { Compte.note(this.cfg.gameId, me.length); } catch (e) { } }
     // Information cachée sur un seul appareil : on passe le téléphone
     if (this.cfg.mono && g.privateFor && me.length > 1 && !s.over) {
       const pf = g.privateFor(s);

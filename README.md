@@ -10,6 +10,8 @@ Application Android de mini-jeux pour petits et grands, de 1 à 4 joueurs.
 | **Salon WiFi** | Un téléphone crée un salon, les autres le rejoignent. Chacun joue sur son propre téléphone. |
 | **En ligne** | En 4G ou de loin : code de partie à 4 lettres ou invitation d'un joueur connecté, jusqu'à 4 joueurs. |
 
+L'appli compte les joueurs de façon anonyme (un numéro au hasard, les parties, le nombre de joueurs et les jeux lancés ; ni prénom, ni position). Le comptage se coupe en bas de l'accueil. Détails : [server/README.md](server/README.md).
+
 ## 📲 Installer l'appli
 
 Scanne ce QR code avec l'appareil photo d'un téléphone Android : il télécharge directement la **dernière version** de l'appli.

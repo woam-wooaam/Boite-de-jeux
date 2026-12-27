@@ -12,6 +12,7 @@ services:
     restart: unless-stopped
     environment:
       - TZ=${TZ:-Europe/Paris}
+      - DOMAIN=${DOMAIN}
     volumes:
       - relay_data:/srv/data   # comptes et listes d'amis
 
