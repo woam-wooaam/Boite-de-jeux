@@ -91,7 +91,7 @@
     morpion: { o: { size: 'big' }, cap: 100000, how: 'Aligne tes symboles avant l\'autre !', v: () => 0 },
     puissance4: { o: {}, cap: 150000, how: 'Aligne 4 jetons avant l\'autre !', v: () => 0 },
   };
-  const ruleOf = id => MINI[id] || DUELS[id];
+  const ruleOf = id => MINI[id] || DUELS[id] || OLD[id];
   const stakes = (s, a, b) => { const m = Math.min(s.pl[a].coins, s.pl[b].coins); return m < 1 ? [] : m < 5 ? [m] : [5, 10, 20].filter(x => x <= m); };
   function startDuel(s, p, a, now) {
     if (a.who === p || !s.pl[a.who] || !stakes(s, p, a.who).includes(a.stake)) return false;
@@ -119,6 +119,11 @@
      Les gagnants désignés par le jeu passent toujours devant. */
   const ALIVE = 1e15;
   /* fam : famille à l'écran de vote · turn : on tire au sort qui commence · net : chacun son écran (jeu à infos cachées) · min, max : nombre de joueurs pour qu'il y ait un gagnant dans le temps */
+  // retirés du tirage ; gardés pour finir une partie enregistrée avant
+  const OLD = {
+    simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
+    exagere: { fam: 1, o: { qs: 'facile', rounds: '3' }, cap: 120000, how: 'Annonce plus haut que le joueur d\'avant, ou crie « T\'exagères ! »', v: (s, i) => -s.ducks[i] },
+  };
   const MINI = {
     buzzer: { o: { target: '3' }, how: 'Quand le buzzer devient vert ⚡, tape le plus vite possible !', v: (s, i) => s.scores[i] },
     taupe: { o: { dur: '30' }, how: 'Tape les taupes dès qu\'elles sortent, évite les pièges !', v: (s, i) => s.scores[i] },
@@ -137,14 +142,12 @@
     jam: { fam: 1, o: { goal: '1', diff: 'facile', lvl: '1' }, cap: 100000, how: 'Sors les voitures dans le bon ordre pour faire monter tous les passagers !', v: (s, i) => s.tour ? s.pts[i] : s.cl[i] * 1e6 + s.b[i].qi },
     course: { o: { tr: 'hasard', nt: '1', lvl: '1' }, cap: 90000, how: 'Un grand tour de circuit : dérape, ramasse les objets et passe la ligne en premier !', v: (s, i) => s.c[i].fin ? 1e9 - (s.c[i].fin - s.go) : s.c[i].pr },
     quatre: { o: { tank: 'petit', bio: 'hasard', lvl: '1' }, cap: 110000, how: 'Un petit plein d\'essence : va le plus loin possible avec ton 4x4 !', v: (s, i) => s.c[i].d },
-    simon: { o: { lives: '1', from: 3, lvl: '1' }, cap: 105000, how: 'Écoute les grenouilles et répète leur mélodie sans te tromper !', v: (s, i) => s.lives[i] > 0 ? ALIVE : s.outAt[i] },
     memory: { o: { pairs: '6' }, how: 'Retrouve les paires de cartes !', v: (s, i) => s.scores[i] },
     corde: { o: {}, how: 'Tape très vite pour tirer la corde de ton côté !', v: () => 0 },
     hockey: { o: { target: '2' }, how: 'Le premier à 2 buts gagne !', v: (s, i) => s.scores[i] },
     tourinf: { o: { goal: '12' }, cap: 120000, how: 'Glisse le curseur pour empiler les pièces, méfie-toi du vent : la première tour à la ligne gagne !', v: (s, i) => s.tw[i].h },
     golf: { o: { race: '1', goal: 2, lvl: '1' }, cap: 105000, how: 'Tout le monde joue en même temps : la première balle dans le trou marque. Premier à 2 trous !', v: (s, i) => s.won[i] * 1000 - s.balls[i].far },
     quiz: { fam: 1, o: { nq: 4 }, how: '4 questions : va sur la case de la bonne réponse !', v: (s, i) => s.scores[i] },
-    exagere: { fam: 1, o: { qs: 'facile', rounds: '3' }, cap: 120000, how: 'Annonce plus haut que le joueur d\'avant, ou crie « T\'exagères ! »', v: (s, i) => -s.ducks[i] },
     pendu: { fam: 1, o: { one: 1, len: 'court' }, cap: 105000, how: 'Un seul mot : trouve les lettres, garde la main tant que tu as bon !', v: (s, i) => s.scores[i] },
     motmystere: { fam: 1, net: 1, o: { diff: 'facile', len: '5', rounds: '1', ms: 90000 }, cap: 100000, how: 'Trouve le mot de 5 lettres en moins d\'essais que les autres !', v: (s, i) => s.total[i] * 100 + (s.done[i] > 0 ? 20 - s.done[i] : 0) },
     mots: { fam: 1, net: 1, o: { dur: '60', cancel: '0' }, cap: 100000, how: 'Une minute : glisse le doigt sur les lettres pour former des mots !', v: (s, i) => s.scores[i] || s.found[i].length },
@@ -195,12 +198,12 @@
   function firstStar(s, now) { s.bag = []; note(s, '⭐', 'La première étoile est ici !', 'star'); s.show = s.star; go(s, 'show', now, 3600); }
   function startRoulette(s, now) {
     s.turn = -1;
-    if (!s.bag.length) s.bag = draw(s);
+    s.bag = s.bag.filter(id => MINI[id]); if (!s.bag.length) s.bag = draw(s);
     s.mini = { id: s.bag.shift(), s: null, ready: s.players.map(p => !!p.bot) }; s.lastMini = s.mini.id;
     go(s, 'roulette', now, SPIN);
   }
   // questions et dictionnaire : chargés dès le début, pour que les mini-jeux démarrent sans attendre
-  function loadData() { ['loadQuiz', 'loadExagere', 'loadMots'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { } }); }
+  function loadData() { ['loadQuiz', 'loadMots'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { } }); }
   function startMini(s, now) {
     const m = s.mini, g = GAMES[m.id];
     const R = ruleOf(m.id), o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, R.o, (NIV[m.id] || [])[s.niv || 2]); o.lvl = m.id === 'calcul' ? o.lvl : String(s.niv || 2); if (!s.net) o.$local = true;
