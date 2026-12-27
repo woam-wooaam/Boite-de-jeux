@@ -1,0 +1,290 @@
+/* Rami — cartes françaises, 2 à 4 joueurs, deux jeux de 52 cartes et 4 jokers, cartes cachées.
+   Une carte = un numéro de 0 à 107 : deux paquets de 54 (52 cartes puis 2 jokers). */
+'use strict';
+(function () {
+  const SUIT = ['♠', '♥', '♣', '♦'].map(x => x + '\uFE0E'), RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R', 'A'];
+  const FIG = { 1: 'as', 11: 'valet', 12: 'dame', 13: 'roi' };
+  const isJ = c => c % 54 >= 52, su = c => isJ(c) ? 4 : Math.floor(c % 54 / 13), va = c => isJ(c) ? 0 : c % 54 % 13 + 1;
+  const val = v => v === 14 || v === 1 ? 11 : Math.min(10, v);   // valeur d'une carte dans la main ou dans un groupe
+  const cost = c => isJ(c) ? 20 : val(va(c));
+  const handPts = h => h.reduce((a, c) => a + cost(c), 0);
+  const nm = c => isJ(c) ? 'un joker' : (FIG[va(c)] || va(c)) + ' de ' + ['pique', 'cœur', 'trèfle', 'carreau'][su(c)];
+
+  /* Une combinaison : groupe (même valeur, couleurs différentes) ou suite (même couleur), 1 joker au plus.
+     Renvoie { t, c: cartes dans l'ordre, pts, j: ce que remplace le joker, pure } ou null. */
+  function meldOf(cards) {
+    const js = cards.filter(isJ), cs = cards.filter(c => !isJ(c)), n = cards.length;
+    if (js.length > 1 || n < 3 || cs.length < 2) return null;
+    if (cs.every(c => va(c) === va(cs[0]))) {
+      if (n > 4 || new Set(cs.map(su)).size !== cs.length) return null;
+      return { t: 'set', c: cs.sort((a, b) => su(a) - su(b)).concat(js), pts: n * val(va(cs[0])), j: js.length ? { v: va(cs[0]), s: [0, 1, 2, 3].filter(x => !cs.some(c => su(c) === x)) } : null, pure: false };
+    }
+    if (!cs.every(c => su(c) === su(cs[0])) || n > 13) return null;
+    let best = null;
+    [false, true].forEach(high => {   // l'as vaut 1 ou 14
+      const f = c => high && va(c) === 1 ? 14 : va(c), L = cs.slice().sort((a, b) => f(a) - f(b)), vs = L.map(f);
+      if (new Set(vs).size !== vs.length) return;
+      let lo = vs[0], hi = vs[vs.length - 1], jv = 0; const holes = hi - lo + 1 - L.length;
+      if (holes === 1 && js.length) jv = vs.find((v, i) => i && v - vs[i - 1] === 2) - 1;
+      else if (holes) return;
+      else if (js.length) { if (hi < 14) jv = ++hi; else jv = --lo; }
+      const c = [], ptsOf = v => v === 1 ? 1 : val(v); let pts = 0;
+      for (let v = lo, k = 0; v <= hi; v++) { c.push(v === jv ? js[0] : L[k++]); pts += ptsOf(v); }
+      if (!best || pts > best.pts) best = { t: 'run', c, pts, j: jv ? { v: jv === 14 ? 1 : jv, s: [su(cs[0])] } : null, pure: !js.length };
+    });
+    return best;
+  }
+  const fitsJoker = (m, c) => !!(m.j && !isJ(c) && m.j.v === va(c) && m.j.s.includes(su(c)));
+
+  /* Les meilleures combinaisons d'une main : celles qui débarrassent du plus de points. */
+  const memo = new Map();
+  function best(hand) {
+    const key = hand.slice().sort((a, b) => a - b).join(); if (memo.has(key)) return memo.get(key);
+    const pool = {}, J = []; hand.forEach(c => { if (isJ(c)) J.push(c); else (pool[su(c) * 14 + va(c)] = pool[su(c) * 14 + va(c)] || []).push(c); });
+    const has = (s, v) => !!pool[s * 14 + (v === 14 ? 1 : v)], cand = [];
+    const add = (keys, j) => { if (keys.length + j < 3 || keys.length < 2) return; cand.push({ keys, j, w: keys.reduce((a, k) => a + val(k % 14), 0) + j * 20 }); };
+    for (let s = 0; s < 4; s++) for (let lo = 1; lo <= 13; lo++) {
+      if (!has(s, lo)) continue;
+      const keys = []; let gap = 0;
+      for (let v = lo; v <= Math.min(14, lo + 6); v++) {
+        if (has(s, v) && !(v === 14 && lo === 1)) keys.push(s * 14 + (v === 14 ? 1 : v)); else if (J.length && !gap) { gap = 1; if (v < 14 || lo > 1) add(keys.slice(), 1); continue; } else break;
+        add(keys.slice(), gap); if (!gap && J.length && (v < 14 || lo > 1)) add(keys.slice(), 1);
+      }
+    }
+    for (let v = 1; v <= 13; v++) {
+      const S = [0, 1, 2, 3].filter(s => has(s, v));
+      for (let m = 1; m < 16; m++) { const k = S.filter((_, i) => m >> i & 1); if (m >> S.length || k.length < 2) continue; if (k.length > 2) add(k.map(s => s * 14 + v), 0); if (J.length && k.length < 4) add(k.map(s => s * 14 + v), 1); }
+    }
+    cand.sort((a, b) => b.w - a.w);
+    const left = {}; Object.keys(pool).forEach(k => { left[k] = pool[k].length; });
+    let jl = J.length, top = 0, pick = [], nodes = 0; const cur = [], total = handPts(hand);
+    (function go(i, w) {
+      if (w > top) { top = w; pick = cur.slice(); }
+      if (w >= total) return;
+      for (let k = i; k < cand.length; k++) {
+        if (++nodes > 25000) return;
+        const x = cand[k]; if (x.j > jl || !x.keys.every(q => left[q] > 0)) continue;
+        x.keys.forEach(q => { left[q]--; }); jl -= x.j; cur.push(x);
+        go(k, w + x.w);
+        cur.pop(); jl += x.j; x.keys.forEach(q => { left[q]++; });
+      }
+    })(0, 0);
+    const js = J.slice(), P = {}; Object.keys(pool).forEach(k => { P[k] = pool[k].slice(); });
+    const melds = pick.map(x => meldOf(x.keys.map(q => P[q].shift()).concat(x.j ? [js.pop()] : []))).filter(Boolean);
+    const used = new Set([].concat(...melds.map(m => m.c))), r = { melds, rest: hand.filter(c => !used.has(c)), pts: melds.reduce((a, m) => a + m.pts, 0) };
+    if (memo.size > 400) memo.clear();
+    memo.set(key, r); return r;
+  }
+  // une sélection posée d'un coup : une ou plusieurs combinaisons qui utilisent toutes les cartes choisies
+  function split(cards) { const m = meldOf(cards); if (m) return [m]; if (cards.length < 6) return null; const b = best(cards); return b.rest.length ? null : b.melds; }
+
+  /* ---------- déroulement ---------- */
+  const newMelds = (s, p) => s.melds.filter(m => m.n && m.by === p);
+  // la première pose : assez de points et, à 51, une suite sans joker
+  function openState(s, p, extra) {
+    const L = newMelds(s, p).concat(extra || []).map(m => meldOf(m.c)), pts = L.reduce((a, m) => a + m.pts, 0);
+    return { pts, pure: s.need < 51 || L.some(m => m.pure), ok: L.length > 0 && pts >= s.need && (s.need < 51 || L.some(m => m.pure)) };
+  }
+  const canAdd = (s, p) => s.open[p] || openState(s, p).ok;
+  function deal(s) {
+    const deck = U.shuffle(U.range(108)), n = s.players.length;
+    s.hands = s.players.map(() => deck.splice(0, s.nc)); s.pile = [deck.pop()]; s.deck = deck; s.melds = []; s.open = s.players.map(() => false); s.mix = 0; s.res = null; s.fresh = null; s.took = null;
+    s.first = s.round === 1 ? s.first : (s.first + 1) % n; setTurn(s, s.first);
+  }
+  function setTurn(s, t) { s.turn = t; s.phase = 'draw'; s.fresh = null; s.took = null; s.snap = null; s.melds.forEach(m => { m.n = 0; }); if (!s.players[t].bot) s.viewer = t; }
+  function endHand(s, w, now) {
+    const pts = s.hands.map((h, i) => i === w ? 0 : Math.min(100, handPts(h)));
+    pts.forEach((v, i) => { s.tot[i] += v; }); s.res = { w, pts }; s.phase = 'end'; s.fresh = null; fx(s, 'win');
+    if (s.round >= s.rounds) {
+      const m = Math.min(...s.tot); s.winners = s.tot.map((v, i) => i).filter(i => s.tot[i] === m); if (s.rounds === 1 && w >= 0) s.winners = [w];
+      s.over = true; s.overDelay = 3500; s.msg = (w >= 0 ? U.esc(pname(s, w)) + ' a posé toutes ses cartes' : 'La pioche est épuisée') + '<br>' + s.players.map((q, i) => q.avatar + ' ' + s.tot[i] + ' pt' + (s.tot[i] > 1 ? 's' : '')).join(' · ');
+    } else { s.msg = ''; s.nextAt = now + 7000; }
+  }
+  const sortBy = { c: (a, b) => su(a) - su(b) || va(a) - va(b), v: (a, b) => (va(a) || 99) - (va(b) || 99) || su(a) - su(b) };
+
+  registerGame({
+    id: 'rami', name: 'Rami', emoji: '🃏', color: '#1b7f4b',
+    tag: 'Suites et groupes, avec jokers', seats: { min: 2, max: 4 },
+    options: [
+      { key: 'need', label: 'Première pose', choices: [['0', 'Libre'], ['30', '30 points'], ['51', '51 points']], def: '51' },
+      { key: 'nc', label: 'Cartes en main', choices: [['7', '7'], ['10', '10'], ['13', '13']], def: '13' },
+      { key: 'rounds', label: 'Partie', choices: [['1', '1 manche'], ['3', '3 manches'], ['5', '5 manches']], def: '1' },
+      { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Forts']], def: '2' },
+    ],
+    rules: '<p>Débarrasse-toi de toutes tes cartes en posant des <b>combinaisons</b> d\'au moins 3 cartes :</p><p>• une <b>suite</b> : 5♥ 6♥ 7♥ (même couleur)<br>• un <b>groupe</b> : D♠ D♥ D♣ (même valeur, couleurs différentes)</p>' +
+      '<p>À ton tour : <b>1.</b> pioche une carte, dans le paquet ou sur la défausse. <b>2.</b> Pose des combinaisons si tu veux. <b>3.</b> Jette une carte.</p>' +
+      '<p>Ta <b>première pose</b> doit atteindre le total choisi dans les réglages. À 51 points, il faut aussi une <b>suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur.</p>' +
+      '<p>Après ta première pose, tu peux <b>compléter toutes les combinaisons</b> de la table : choisis une carte, puis touche la combinaison. Le <b>joker ★</b> remplace n\'importe quelle carte (un seul par combinaison). Si tu as la carte qu\'il remplace, échange-la et récupère le joker !</p>' +
+      '<p>Quand un joueur n\'a plus de cartes, les autres comptent les points qu\'il leur reste (joker : 20). Le total le <b>plus petit</b> gagne.</p>',
+    init(players, o) {
+      const fh = players.findIndex(p => !p.bot);
+      const s = { players, need: +(o.need == null ? 51 : o.need) || 0, nc: U.clamp(+o.nc || 13, 5, 13), rounds: Math.max(1, +o.rounds || 1), round: 1, lvl: o.lvl || '2', tot: players.map(() => 0), first: U.rnd(players.length), viewer: Math.max(0, fh), over: false, msg: '' };
+      if (s.nc < 10 && s.need > 30) s.need = 30;   // avec 7 cartes, 51 points sont presque impossibles
+      deal(s); return s;
+    },
+    waiting: s => s.phase === 'draw' || s.phase === 'play' ? [s.turn] : [],
+    active: s => s.phase === 'end' ? [] : [s.turn],
+    botDelay: 900, lowWins: true,
+    privateFor: s => s.phase === 'end' ? null : s.viewer,
+    score: (s, p) => s.rounds > 1 ? s.tot[p] + ' pts' : s.phase === 'end' ? s.tot[p] + ' pts' : s.hands[p].length + '🂠',
+    rankOf: (s, p) => -(s.rounds > 1 || s.phase === 'end' ? s.tot[p] : s.hands[p].length),
+    act(s, p, a, now) {
+      if (s.over || p !== s.turn || !a) return false;
+      const h = s.hands[p], who = pname(s, p);
+      if (s.phase === 'draw') {
+        if (a.draw === 'pile' && s.pile.length) { const c = s.pile.pop(); h.push(c); s.fresh = s.took = c; s.msg = who + ' prend ' + (isJ(c) ? '' : FIG[va(c)] === 'dame' ? 'la ' : va(c) === 1 ? 'l\'' : 'le ') + nm(c); }
+        else if (a.draw === 'deck') {
+          if (!s.deck.length) { if (s.mix >= 2 || s.pile.length < 2) { endHand(s, -1, now); return true; } const t = s.pile.pop(); s.deck = U.shuffle(s.pile); s.pile = [t]; s.mix++; }
+          const c = s.deck.pop(); h.push(c); s.fresh = c; s.msg = who + ' pioche';
+        } else return false;
+        s.phase = 'play'; s.snap = JSON.stringify({ h, m: s.melds, t: s.took }); fx(s, 'flip'); return true;
+      }
+      if (s.phase !== 'play') return false;
+      const mine = l => Array.isArray(l) && l.length > 0 && l.length <= 14 && new Set(l).size === l.length && l.every(c => h.includes(c));
+      const drop = l => { l.forEach(c => h.splice(h.indexOf(c), 1)); };
+      const out = () => { if (!h.length && canAdd(s, p)) { s.open[p] = true; endHand(s, p, now); } return true; };
+      if (a.undo) {
+        const o = JSON.parse(s.snap); if (!s.melds.some(m => m.n) && o.h.length === h.length) return false;
+        s.hands[p] = o.h; s.melds = o.m; s.msg = who + ' reprend ses cartes'; fx(s, 'flip'); return true;
+      }
+      if (a.lay) {
+        if (!mine(a.lay)) return false; const L = split(a.lay.slice()); if (!L) return false;
+        // garder de quoi jeter, sauf si la pose termine la manche ; et pas de pose qui viderait la main sans atteindre le total
+        if (a.lay.length === h.length && !s.open[p] && !openState(s, p, L).ok) return false;
+        drop(a.lay); L.forEach(m => s.melds.push({ c: m.c, by: p, n: 1 })); s.msg = who + ' pose ' + L.length + ' combinaison' + (L.length > 1 ? 's' : ''); fx(s, 'good'); return out();
+      }
+      if (a.add) {
+        const m = s.melds[a.to]; if (!m || !mine(a.add) || !canAdd(s, p)) return false;
+        const M = meldOf(m.c), c = a.add[0];
+        if (a.add.length === 1 && fitsJoker(M, c)) {
+          const j = m.c.find(isJ); drop([c]); m.c = meldOf(m.c.filter(x => x !== j).concat([c])).c; h.push(j); m.n = m.n || 2; s.fresh = j; s.msg = who + ' récupère un joker !'; fx(s, 'crown'); return true;
+        }
+        const N = meldOf(m.c.concat(a.add)); if (!N) return false;
+        drop(a.add); m.c = N.c; m.n = m.n || 2; s.msg = who + ' complète une combinaison'; fx(s, 'good'); return out();
+      }
+      if (a.toss != null) {
+        const c = a.toss; if (!h.includes(c) || (c === s.took && h.length > 1)) return false;
+        if (!s.open[p] && newMelds(s, p).length) { if (!openState(s, p).ok) return false; s.open[p] = true; }
+        drop([c]); s.pile.push(c); s.msg = who + ' jette ' + (isJ(c) ? '' : FIG[va(c)] === 'dame' ? 'la ' : va(c) === 1 ? 'l\'' : 'le ') + nm(c); fx(s, 'move');
+        if (!h.length) { endHand(s, p, now); return true; }
+        setTurn(s, (p + 1) % s.players.length); return true;
+      }
+      return false;
+    },
+    tick(s, now) { if (s.phase === 'end' && !s.over && now >= s.nextAt) { s.round++; s.msg = ''; deal(s); fx(s, 'go'); return true; } return false; },
+    bot(s, p) {
+      const h = s.hands[p], L = +s.lvl;
+      if (s.phase === 'draw') {
+        const c = s.pile[s.pile.length - 1]; if (c == null || (L < 3 && Math.random() < (L === 1 ? 0.5 : 0.2))) return { draw: 'deck' };
+        const b0 = best(h), b1 = best(h.concat([c]));
+        return { draw: isJ(c) || (!b1.rest.includes(c) && handPts(b1.rest) < handPts(b0.rest) + (L === 3 ? 0 : 1)) ? 'pile' : 'deck' };
+      }
+      const b = best(h);
+      if (b.melds.length && (s.open[p] || openState(s, p, b.melds).ok)) return { lay: b.melds[0].c };
+      if (canAdd(s, p) && !(L === 1 && Math.random() < 0.3)) {
+        for (let i = 0; i < s.melds.length; i++) {
+          const M = meldOf(s.melds[i].c);
+          for (const c of b.rest) {
+            if (isJ(c) && h.length > 2) continue;                          // on garde ses jokers
+            if (fitsJoker(M, c) || meldOf(s.melds[i].c.concat([c]))) return { add: [c], to: i };
+          }
+        }
+      }
+      // on jette la carte la moins prometteuse
+      let l = (b.rest.length ? b.rest : h).filter(c => c !== s.took); if (!l.length) l = h.filter(c => c !== s.took); if (!l.length) l = h;
+      const seen = s.pile.concat(...s.melds.map(m => m.c)), gone = (su0, v) => seen.filter(c => !isJ(c) && su(c) === su0 && va(c) === v).length;
+      const worth = c => {
+        if (isJ(c)) return 1000;
+        let w = 0; const v = va(c), k = su(c);
+        h.forEach(d => { if (d === c || isJ(d)) return; const dv = Math.abs(va(d) - v), e = va(d) === 1 && v > 10 ? 14 - v : v === 1 && va(d) > 10 ? 14 - va(d) : dv;
+          if (va(d) === v && su(d) !== k) w += L === 3 ? 5 - [0, 1, 2, 3].filter(x => x !== k && x !== su(d)).reduce((a, x) => a + gone(x, v), 0) : 4;
+          else if (su(d) === k && Math.min(dv, e) === 1) w += 5; else if (su(d) === k && Math.min(dv, e) === 2) w += 3; });
+        const late = s.open.some(x => x) || s.deck.length < 40;
+        return w - (late ? cost(c) * 0.45 : cost(c) * 0.12) + (Math.random() * [0, 10, 5, 0.3][L]);
+      };
+      const W = l.map(c => [worth(c), c]).sort((x, y) => x[0] - y[0]);
+      return { toss: W[0][1] };
+    },
+    status(s, v) {
+      if (s.over) return '';
+      if (s.phase === 'end') return 'Manche ' + s.round + ' / ' + s.rounds + ' terminée';
+      return (s.msg ? U.esc(s.msg) + '<br>' : '') + turnStatus(s, v) + (s.rounds > 1 ? ' · manche ' + s.round + '/' + s.rounds : '');
+    },
+    render(root, s, v) {
+      root._s = s; root._v = v;
+      if (root._no !== s.gameNo + '.' + s.round) { root._no = s.gameNo + '.' + s.round; root._sel = new Set(); }
+      draw(root);
+    },
+  });
+
+  /* ---------- affichage ---------- */
+  function cardEl(c, o = {}) {
+    if (c == null) return U.h('span.ra-c.back' + (o.cls || ''));
+    const j = isJ(c), k = su(c), f = va(c) > 10;
+    return U.h((o.on ? 'button' : 'span') + '.ra-c' + (j ? '.jo' : k % 2 ? '.red' : '') + (o.cls || ''), Object.assign({ 'aria-label': j ? 'joker' : nm(c) }, o.on ? { onclick: o.on } : {}),
+      U.h('b', null, j ? '★' : RANK[va(c)]), U.h('i', null, j ? 'joker' : SUIT[k]), U.h('em' + (f ? '.f' : ''), null, j ? '★' : f ? RANK[va(c)] : SUIT[k]));
+  }
+  function draw(root) {
+    const s = root._s, v = root._v, me = v.me.length ? v.me[0] : -1, my = me >= 0 && s.turn === me && !s.over && s.phase !== 'end' && canPlay(s, v, me);
+    const h = me >= 0 ? s.hands[me] : [], sel = root._sel; [...sel].forEach(c => { if (!h.includes(c)) sel.delete(c); });
+    const send = a => v.send(me, a), again = () => draw(root), play = my && s.phase === 'play', get = my && s.phase === 'draw', S = h.filter(c => sel.has(c));
+    const say = (t, soft) => { if (!soft) Sfx.play('bad'); root._say = { t, end: Date.now() + 4500 }; const I = root.querySelector('.ra-info'); if (I) { I.textContent = t; I.classList.remove('warn'); void I.offsetWidth; I.classList.add('warn'); } clearTimeout(root._sayT); root._sayT = setTimeout(() => { root._say = null; if (root.isConnected && root._s === s) again(); }, 4600); }, scroll = root._felt ? root._felt.scrollTop : 0;
+    root.innerHTML = '';
+    if (s.phase === 'end') return drawEnd(root, s);
+    // adversaires
+    root.append(U.h('div.ra-opps', null, s.players.map((pl, i) => i === me ? null : U.h('div.ra-opp' + (i === s.turn ? '.cur' : ''), { style: { '--pc': pl.color } },
+      U.h('span', null, pl.avatar), U.h('span.ra-fan', null, U.range(Math.min(7, s.hands[i].length)).map(() => U.h('i'))), U.h('b', null, String(s.hands[i].length)), s.open[i] ? U.h('small', { title: 'a fait sa première pose' }, '✅') : null))));
+    // table
+    const top = s.pile[s.pile.length - 1], can = play && canAdd(s, me);
+    const addTo = i => {
+      const M = meldOf(s.melds[i].c);
+      if (!S.length) return say('Choisis d\'abord une carte de ta main, puis touche la combinaison.');
+      if (!can) return say('Fais d\'abord ta première pose' + (s.need ? ' (' + s.need + ' points)' : '') + '.');
+      if (!(S.length === 1 && fitsJoker(M, S[0])) && !meldOf(s.melds[i].c.concat(S))) return say('Cette carte ne va pas dans cette combinaison.');
+      send({ add: S, to: i });
+    };
+    const good = i => can && S.length && ((S.length === 1 && fitsJoker(meldOf(s.melds[i].c), S[0])) || meldOf(s.melds[i].c.concat(S)));
+    const toss = () => {
+      if (S.length !== 1) return say('Choisis une seule carte à jeter.');
+      if (S[0] === s.took && h.length > 1) return say('Tu viens de prendre cette carte : jettes-en une autre.');
+      const o = openState(s, me); if (!s.open[me] && newMelds(s, me).length && !o.ok) return say(o.pts < s.need ? 'Première pose : ' + o.pts + ' points sur ' + s.need + '. Pose encore, ou reprends tes cartes.' : 'Il te faut aussi une suite sans joker. Pose-la, ou reprends tes cartes.');
+      send({ toss: S[0] });
+    };
+    const felt = root._felt = U.h('div.ra-felt', null, s.melds.length ? s.melds.map((m, i) => U.h('div.ra-m' + (m.n ? '.new' : '') + (good(i) ? '.ok' : ''), { style: { '--pc': s.players[m.by].color }, onclick: play ? () => addTo(i) : null }, m.c.map(c => cardEl(c)))) : U.h('p.ra-empty', null, 'Les combinaisons posées arrivent ici'));
+    root.append(U.h('div.ra-table', null,
+      U.h('div.ra-piles', null,
+        U.h('button.ra-p' + (get ? '.go' : ''), { 'aria-label': 'Piocher', disabled: !get, onclick: () => send({ draw: 'deck' }) }, cardEl(null), U.h('small', null, get ? 'Pioche' : String(s.deck.length))),
+        U.h('button.ra-p' + (get ? '.go' : play && S.length === 1 ? '.go' : ''), { 'aria-label': 'Défausse', disabled: !get && !play, onclick: () => get ? send({ draw: 'pile' }) : toss() }, top != null ? cardEl(top) : U.h('span.ra-c.none'), U.h('small', null, get ? 'Prends' : 'Défausse'))),
+      felt));
+    felt.scrollTop = root._nm === s.melds.length ? scroll : 1e5; root._nm = s.melds.length;
+    if (me < 0) return;
+    // ma main
+    const mode = Store.get('ramiTri', 'g'), B = best(h), groups = mode === 'g' ? B.melds : [], rest = (mode === 'g' ? B.rest : h).slice().sort(sortBy[mode === 'v' ? 'v' : 'c']);
+    const tap = c => () => { if (sel.has(c)) sel.delete(c); else sel.add(c); Sfx.play('tap'); again(); };
+    const list = [].concat(...groups.map((m, g) => m.c.map(c => [c, '.g' + g % 4]))).concat(rest.map(c => [c, '']));
+    root.append(U.h('div.ra-hand', { style: { '--n': Math.max(5, list.length > 7 ? Math.ceil(list.length / 2) : list.length) } }, list.map(([c, g]) => cardEl(c, { cls: g + (sel.has(c) ? '.sel' : '') + (c === s.fresh && my ? '.fresh' : ''), on: tap(c) }))));
+    // commandes
+    const L = S.length ? split(S.slice()) : null, o = L ? openState(s, me, L) : null, pend = !s.open[me] && newMelds(s, me).length, op = openState(s, me);
+    const lay = () => {
+      if (!L) return say('Ces cartes ne forment pas une combinaison.');
+      if (S.length === h.length && !s.open[me] && !o.ok) return say('Garde une carte à jeter.');
+      if (!s.open[me] && !o.ok && !root._warn) { root._warn = 1; say(o.pts < s.need ? 'Première pose : ' + o.pts + ' points sur ' + s.need + '. Il faudra poser encore avant de jeter.' : 'Il faudra aussi une suite sans joker.', 1); }
+      send({ lay: S });
+    };
+    const inB = [].concat(...B.melds.map(m => m.c)), pick = play && !S.length && inB.length;
+    const TRI = { g: 'Combis', c: 'Couleurs', v: 'Valeurs' }, nx = { g: 'c', c: 'v', v: 'g' };
+    const word = root._say && root._say.end > Date.now() ? root._say.t : '';
+    root.append(U.h('div.ra-info' + (word ? '.warn' : ''), null, word || (get ? 'Pioche dans le paquet ou prends la défausse' : pend && op.ok && !S.length ? 'Première pose réussie : ' + op.pts + ' points ✓ Complète la table ou jette' : pend && !op.ok ? 'Première pose : ' + op.pts + ' / ' + s.need + ' points' + (op.pts >= s.need ? ' · il manque une suite sans joker' : '') : L && !s.open[me] ? o.pts + ' points' + (s.need ? ' / ' + s.need : '') + (o.ok ? ' ✓' : o.pts >= s.need ? ' · il manque une suite sans joker' : '') : !s.open[me] && s.need ? 'Dans ta main : ' + B.pts + ' points à poser sur ' + s.need : play ? 'Pose, complète la table, puis jette une carte' : 'En attendant ton tour, prépare tes cartes')));
+    root.append(U.h('div.ra-bar', null,
+      U.h('button.ra-b.tri', { onclick: () => { Store.set('ramiTri', nx[mode]); Sfx.play('tap'); again(); } }, U.h('small', null, 'Tri'), TRI[mode]),
+      play && s.melds.some(m => m.n) ? U.h('button.ra-b', { onclick: () => { sel.clear(); send({ undo: 1 }); } }, 'Reprendre') : null,
+      pick ? U.h('button.ra-b.lay', { onclick: () => { inB.forEach(c => sel.add(c)); Sfx.play('tap'); again(); } }, 'Tout choisir') : U.h('button.ra-b.lay', { disabled: !play || S.length < 3, onclick: lay }, 'Poser'),
+      U.h('button.ra-b.toss', { disabled: !play || S.length !== 1, onclick: toss }, 'Jeter')));
+  }
+  function drawEnd(root, s) {
+    root.append(U.h('div.ra-end', null, U.h('h2', null, s.res.w >= 0 ? pname(s, s.res.w) + ' a tout posé !' : 'La pioche est épuisée'),
+      s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + (s.rounds > 1 ? ' · total ' + s.tot[i] : ''))),
+        U.h('div.ra-el', null, s.hands[i].slice().sort(sortBy.c).map(c => cardEl(c)))))));
+  }
+  window.__RAMI = { meldOf, best, split, isJ, su, va, openState };
+})();

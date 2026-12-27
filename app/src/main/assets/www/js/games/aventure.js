@@ -251,6 +251,8 @@
     }
     s.res = { id: m.id, late: !!m.late, rows: r.map((k, p) => ({ p, k, v: tie ? 2 : GAIN[k] })).sort((a, b) => a.k - b.k) };
     s.res.rows.forEach(x => { s.pl[x.p].coins += x.v; if (x.k === 0 && !tie) s.pl[x.p].mini++; });
+    // au tour suivant, le gagnant commence, puis on suit le classement (ex æquo : on garde l'ordre d'avant)
+    if (!tie) { const o = s.order; s.order = o.slice().sort((a, b) => r[a] - r[b] || o.indexOf(a) - o.indexOf(b)); s.res.go = s.round < s.rounds ? s.order[0] : -1; }
     s.mini = null; fx(s, 'win'); go(s, 'result', now, 5000); return true;
   }
 
@@ -396,7 +398,7 @@
       '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
       '<p>Aux croisements, <b>touche la flèche</b> de la route que tu veux : la route de la <b>montagne</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
       '<p>Avant de partir, chacun choisit son <b>niveau</b> (un joueur « facile » a un petit coup de pouce dans la plupart des mini-jeux) et <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
-      '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 5 pièces pour le 1er, puis 3, 2 et 1. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
+      '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 5 pièces pour le 1er, puis 3, 2 et 1. Le gagnant <b>joue en premier</b> au tour suivant, puis les autres dans l\'ordre du classement. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
     botDelay: 900,
     init(players, o, now) {
       const map = o.map === 'hasard' ? U.choice(MAPS.ids) : MAPS.DEFS[o.map] ? o.map : 'ile'; use({ map });

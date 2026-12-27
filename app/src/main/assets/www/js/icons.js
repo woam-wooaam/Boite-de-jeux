@@ -47,6 +47,7 @@ const ICONS = (function () {
     mastermind: '<rect x="3" y="8" width="18" height="8" rx="2"/><circle cx="7" cy="12" r="1.6" stroke="R"/><circle cx="11" cy="12" r="1.6" fill="Y"/><circle cx="15" cy="12" r="1.6" stroke="G"/><circle cx="19" cy="12" r=".9" fill="I"/><path d="M6 5h2M10 5h2M14 5h2" stroke="G"/>',
     yams: '<rect x="3" y="7" width="10" height="10" rx="2" transform="rotate(-10 8 12)"/><rect x="12" y="9" width="9" height="9" rx="2" transform="rotate(12 16.5 13.5)" stroke="R"/><circle cx="6" cy="10" r=".9" fill="I"/><circle cx="10" cy="14" r=".9" fill="I"/><circle cx="8" cy="12" r=".9" fill="I"/><circle cx="15" cy="12" r=".9" fill="R"/><circle cx="18" cy="15.5" r=".9" fill="R"/>',
     colorama: '<rect x="4" y="6" width="8" height="13" rx="1.5" transform="rotate(-15 8 12.5)" stroke="R"/><rect x="8" y="5" width="8" height="13" rx="1.5" stroke="G"/><rect x="12" y="6" width="8" height="13" rx="1.5" transform="rotate(15 16 12.5)" stroke="B" fill="W"/><circle cx="16" cy="12.5" r="2" fill="Y"/>',
+    rami: '<rect x="4" y="6" width="9" height="13" rx="1.5" transform="rotate(-12 8.5 12.5)"/><rect x="10.5" y="5.5" width="9" height="13" rx="1.5" transform="rotate(10 15 12)" fill="W"/><path d="M15.2 14.8c-2.6-1.9-3-3-2.5-3.9.6-1 2-.8 2.6.3.7-1.1 2.1-1.2 2.6-.2.5 1 0 2.100-2.7 3.800z" stroke="R" fill="R"/>',
     trios: '<rect x="3" y="5" width="7" height="10" rx="1.5"/><rect x="8.5" y="8" width="7" height="10" rx="1.5" fill="W"/><rect x="14" y="11" width="7" height="10" rx="1.5" fill="W" stroke="R"/><path d="M17.5 14.5v3.5" stroke="R"/><path d="M16.5 15l1-.8" stroke="R"/>',
     dames: '<rect x="3" y="3" width="18" height="18"/><path d="M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z" fill="L"/><circle cx="12" cy="18" r="2.2" stroke="R" fill="W"/><circle cx="12" cy="6" r="2.2" fill="I"/>',
     chinoises: '<path d="M12 2l2.9 5h5.8l-2.9 5 2.9 5h-5.8L12 22l-2.9-5H3.3l2.9-5-2.9-5h5.8z"/><circle cx="12" cy="6" r=".9" fill="R" stroke="R"/><circle cx="12" cy="18" r=".9" fill="G" stroke="G"/><circle cx="7" cy="9" r=".9" fill="I"/><circle cx="17" cy="15" r=".9" fill="B" stroke="B"/>',
@@ -69,7 +70,7 @@ const ICONS = (function () {
   const CAT = {
     reflexion: ['laby', 'coffre', 'jam', 'simon', 'motmystere', 'petitbac', 'quiz', 'mots', 'morpion', 'puissance4', 'othello', 'pointillo', 'bataille', 'points', 'memory', 'pendu', 'mastermind', 'dames', 'chinoises', 'halma', 'quoridor'],
     rapide: ['poulet', 'couleurs', 'duel', 'statue', 'course', 'brique', 'bombes', 'tourinf', 'dobble', 'buzzer', 'taupe', 'corde', 'calcul', 'peinture', 'toupies', 'hockey', 'gravity', 'cuisine', 'snake', 'golf'],
-    fete: ['poulet', 'couleurs', 'front', 'patate', 'duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
+    fete: ['poulet', 'couleurs', 'front', 'patate', 'duel', 'statue', 'simon', 'motmystere', 'tourinf', 'petitbac', 'dessine', 'quiz', 'mots', 'exagere', 'yams', 'rami', 'colorama', 'trios', 'chevaux', 'echelles', 'pendu', 'golf'],
   };
   return { svg, el, CAT };
 })();

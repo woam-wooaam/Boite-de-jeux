@@ -490,7 +490,8 @@
     } else {
       const MED = ['🥇', '🥈', '🥉', '4e'];
       ov.append(U.h('div.av-box', null, U.h('h2', null, GAMES[s.res.id].emoji + ' Résultats'), s.res.late ? U.h('p.av-how', null, 'Temps écoulé !') : null,
-        s.res.rows.map((x, n) => U.h('div.av-row', { style: { '--pc': s.players[x.p].color, animationDelay: n * 0.18 + 's' } }, U.h('span.av-md', null, MED[x.k]), U.h('span.av-pa', null, s.players[x.p].avatar), U.h('span.av-pn', null, s.players[x.p].name), U.h('b', null, '+' + x.v + ' 🪙')))));
+        s.res.rows.map((x, n) => U.h('div.av-row', { style: { '--pc': s.players[x.p].color, animationDelay: n * 0.18 + 's' } }, U.h('span.av-md', null, MED[x.k]), U.h('span.av-pa', null, s.players[x.p].avatar), U.h('span.av-pn', null, s.players[x.p].name), U.h('b', null, '+' + x.v + ' 🪙'))),
+        s.res.go >= 0 ? U.h('p.av-how', null, U.h('b', null, s.players[s.res.go].avatar + ' ' + s.players[s.res.go].name), ' joue en premier\u00a0!') : null));
     }
   }
 
