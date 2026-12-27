@@ -142,7 +142,7 @@ const Online = {
   profile: () => ({ name: 'Joueur', av: '🙂' }),
   start() {
     this.want = true;
-    if (!this.ws) this.open();
+    if (!this.ws) { this.fails = Math.min(this.fails, 1); this.open(); }
     if (!this.hbT) this.hbT = setInterval(() => this.heartbeat(), 5000);
     this.emit('status');
   },
@@ -166,10 +166,11 @@ const Online = {
     if (!this.ok) this.fails++;
     this.ok = false; this.state = this.want ? 'retry' : 'off';
     this.emit('status');
-    if (this.want) this.rt = setTimeout(() => this.open(), this.fails > 3 ? 4000 : 2000);
+    if (this.want) this.rt = setTimeout(() => this.open(), this.fails > 3 ? (this.room ? 4000 : Math.min(60000, 4000 * Math.pow(1.5, this.fails - 3))) : 2000);   // sans partie en cours, on espace les essais
   },
   heartbeat() {
     if (!this.want) return;
+    this.emit('beat');
     if (this.ok) {
       // pas de réponse depuis 20 s : la connexion est morte même si le téléphone ne l'a pas vu
       if (Date.now() - this.last > 20000) { this.closed(this.ws); return; }
@@ -180,7 +181,7 @@ const Online = {
     const s = this.sink, R = this.room;
     switch (m.t) {
       case 'you':
-        this.id = m.id; this.ok = true; this.fails = 0; this.state = 'ok';
+        this.id = m.id; this.ok = true; this.fails = 0; this.state = 'ok'; this.busy = false;
         if (m.uid) { this.me = { uid: m.uid, pseudo: m.pseudo, hidden: m.hidden }; if (m.secret) Store.set('acct', { uid: m.uid, secret: m.secret }); }
         // retour après une coupure : on reprend sa partie
         if (R && R.role === 'host') { this.resuming = true; this.send({ t: 'rehost', code: R.code, key: R.key, peers: s && s.peers ? [...s.peers] : [] }); }
@@ -210,6 +211,11 @@ const Online = {
     }
   },
   send(o) { if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(o)); return true; } return false; },
+  // en pleine partie sur ce téléphone ou en WiFi : les autres voient « en partie »
+  setBusy(on) { if (this.ok && !!on !== !!this.busy) { this.busy = !!on; this.send({ t: 'busy', on: !!on }); } },
+  // appli en arrière-plan : on se déconnecte sans oublier qu'on veut être en ligne
+  sleep() { if (!this.want || this.room) return; const ws = this.ws; clearTimeout(this.rt); this.ws = null; this.ok = false; this.state = 'connecting'; this.pending.clear(); if (ws) { ws.onclose = null; try { ws.close(); } catch (e) { } } },
+  wake() { if (this.want && !this.ws) { clearTimeout(this.rt); this.fails = 0; this.open(); } },
   leaveRoom() { if (this.room) this.send({ t: 'leave' }); this.room = null; this.sink = null; },
   stop() {
     this.want = false; this.leaveRoom();

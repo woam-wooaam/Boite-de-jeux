@@ -41,9 +41,10 @@ function newCode() {
   }
   return null;
 }
+const busyOf = (p) => !!(p.room || p.playing);   // dans une partie en ligne, ou en train de jouer sur son téléphone / en WiFi
 const pub = (p) => {
   const a = p.uid && accounts.get(p.uid);
-  return { id: p.id, name: p.name, av: p.av, v: p.v, busy: !!p.room, uid: a && !a.hidden ? a.uid : undefined, pseudo: a && !a.hidden ? a.pseudo : undefined };
+  return { id: p.id, name: p.name, av: p.av, v: p.v, busy: busyOf(p), uid: a && !a.hidden ? a.uid : undefined, pseudo: a && !a.hidden ? a.pseudo : undefined };
 };
 
 /* ---------- comptes et amis ----------
@@ -99,7 +100,7 @@ function card(a, viewer) {
   return {
     uid: a.uid, pseudo: a.pseudo, av: a.av,
     name: friend ? a.name : undefined,                                   // le prénom : seulement pour les amis
-    on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && q.room), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
+    on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && busyOf(q)), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
     rel: !viewer ? null : friend ? 'friend' : viewer.outReq.has(a.uid) ? 'out' : viewer.inReq.has(a.uid) ? 'in' : viewer.blocked.has(a.uid) ? 'blocked' : null,
   };
 }
@@ -193,7 +194,7 @@ function onFriendMsg(p, m) {
 let listTimer = null;
 function listSoon() {
   for (const p of players.values()) {   // en partie / libre : les amis le voient
-    const busy = !!p.room;
+    const busy = busyOf(p);
     if (p.uid && p.lastBusy !== busy) { p.lastBusy = busy; friendsSoon(accounts.get(p.uid)); }
   }
   if (listTimer) return;
@@ -402,6 +403,7 @@ function onMessage(p, raw) {
       for (const [, c] of hr.clients) send(c.pid && players.get(c.pid), { t: 'back', id: 0, code });
       return listSoon();
     }
+    case 'busy': if (p.playing !== !!m.on) { p.playing = !!m.on; listSoon(); } return;
     case 'leave': leaveRoom(p, true); return;
     case 'kick': {
       if (!r || p.role !== 'host') return;
@@ -414,7 +416,7 @@ function onMessage(p, raw) {
     case 'invite': {
       const q = players.get(+m.to);
       if (!q || !q.ready || q === p) return send(p, { t: 'err', msg: 'Ce joueur n\'est plus là.', code: 'gone' });
-      if (q.room) return send(p, { t: 'err', msg: q.name + ' est déjà en partie.', code: 'busy' });
+      if (busyOf(q)) return send(p, { t: 'err', msg: q.name + ' est déjà en partie.', code: 'busy' });
       if (q.v !== p.v) return send(p, { t: 'err', msg: q.name + ' n\'a pas la même version de l\'appli.', code: 'version' });
       { const a = p.uid && accounts.get(p.uid), b = q.uid && accounts.get(q.uid); if (a && b && blockedEither(a, b)) return send(p, { t: 'err', msg: 'Ce joueur n\'est plus là.', code: 'gone' }); }
       if (p.role === 'client') return;

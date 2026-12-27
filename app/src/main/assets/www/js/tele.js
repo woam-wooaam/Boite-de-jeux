@@ -24,7 +24,7 @@ const Tele = {
 
 /* Accueil télé : cherche les salons tout seul ; sinon adresse ou code */
 function tvHub(msg) {
-  stopAll(); Tele.on(); clearTimeout(Tele.t);
+  stopAll(); Tele.on(); Online.stop(); clearTimeout(Tele.t);
   const real = Tele.isTv(), addr = Tele.hostAddr();
   if (addr && msg !== 'stop') return tvConnect(addr);
   const s = screen('tvhub', real && Bridge ? null : Tele.leave);
@@ -56,7 +56,7 @@ function tvHub(msg) {
 }
 
 function tvConnect(addr) {
-  Discovery.stop(); clearTimeout(Tele.t); stopAll(); Tele.on();
+  Discovery.stop(); clearTimeout(Tele.t); stopAll(); Tele.on(); Online.stop();
   try { if (Bridge && Bridge.useWifi) Bridge.useWifi(true); } catch (e) { }
   tvSession(h => new ClientNet(addr, h), () => {
     // salon fermé, WiFi coupé… : la télé réessaie toute seule

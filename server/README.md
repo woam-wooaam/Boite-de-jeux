@@ -2,7 +2,7 @@
 
 Petit serveur Node.js (bibliothèque `ws`) qui permet de jouer **en 4G ou de loin** :
 
-- liste des joueurs connectés et invitations ;
+- liste des joueurs connectés et invitations (l'appli est en ligne dès son ouverture, sauf si le joueur passe hors ligne depuis l'accueil) ;
 - parties avec un **code à 4 lettres** (sans I ni O), jusqu'à **4 joueurs** (l'hôte + 3 invités) ;
 - relais des messages de jeu. Le relais ne connaît pas les jeux : c'est le téléphone de l'hôte qui calcule la partie ;
 - version web du jeu servie à la racine (`https://boiteajeux.duckdns.org:32443/?code=ABCD` ouvre la partie dans le navigateur, pratique pour les iPhone).
@@ -72,6 +72,7 @@ Il faut alors un reverse proxy HTTPS devant (Caddy, nginx…) : l'appli Android 
 | `join {code, cid?, ck?}` | rejoindre par le code (`cid`/`ck` : reprendre sa place après une coupure) |
 | `rehost {code, key, peers?}` | l'hôte revient après une coupure |
 | `msg {d, to?}` | message de jeu (`d` = JSON en texte, jamais lu par le relais) |
+| `busy {on}` | je joue sur mon téléphone ou en WiFi : affiché « en partie », pas d'invitation |
 | `leave` / `kick {id}` / `hb` | quitter / retirer un invité / battement de cœur |
 
 | Relais → joueur | |
