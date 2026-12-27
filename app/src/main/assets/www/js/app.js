@@ -611,7 +611,7 @@ function startHosting(room, r) {
   };
   if (r.online) Object.assign(L, { online: true, code: r.code, awayT: {} });
   const h = {
-    onOpen: () => renderHostLobby(),
+    onOpen: () => { tellFriends(L); renderHostLobby(); },
     onClose: (was) => {
       if (App.lobby !== L) return;
       if (L.online) { toast('La partie en ligne a été perdue (connexion trop longtemps coupée)', 4000); App.net = null; stopAll(true); onlineHub(); return; }
@@ -728,8 +728,14 @@ function hostCam(p, d) {
 // réseau à la traîne : on saute des images plutôt que de retarder le jeu
 function netBusy(ws) { return !!ws && ws.bufferedAmount > 60000; }
 
+// salon en ligne : les amis de l'hôte peuvent le rejoindre depuis leur liste, sans code (réglable dans le salon)
+const salonOuvert = () => !!Store.get('salonAmis', true);
+function tellFriends(L) {
+  if (L && L.online) Online.send({ t: 'open', on: salonOuvert(), n: L.players.filter(p => !p.bot).length, g: L.inGame ? L.gameId : null });
+}
 function hostBroadcastLobby() {
   const L = App.lobby; if (!L || !App.net) return;
+  tellFriends(L);
   App.net.sendAll({ t: 'lobby', room: L.room, online: !!L.online, tv: !!(L.tvs && L.tvs.size), code: L.code || null, ip: L.ip, port: L.port, gameId: L.gameId, opts: L.opts, inGame: L.inGame, drawn: L.drawn || null, tour: L.tour || null, tourPrep: L.tourPrep || null, players: L.players.map(p => ({ cid: p.cid, name: p.name, avatar: p.avatar, bot: p.bot, vote: p.vote || null })) });
 }
 
@@ -1179,10 +1185,12 @@ function fillOnlineList(el) {
   if (!Online.ok) { el.append(U.h('div.ol-empty', null, Online.state === 'retry' ? 'Serveur injoignable pour l\'instant…' : 'Connexion…')); return; }
   if (!ps.length) { el.append(U.h('div.ol-empty', null, 'Personne d\'autre n\'est connecté pour l\'instant. Donne un code à tes amis, ou partage l\'appli !')); return; }
   const full = App.lobby && App.lobby.online && App.lobby.players.filter(p => !p.bot).length >= 4;
+  const pal = p => p.uid && Online.friends ? Online.friends.friends.find(f => f.uid === p.uid) : null;
   ps.slice().sort((a, b) => (a.busy - b.busy) || a.name.localeCompare(b.name)).forEach(p => {
     const pend = Online.pending.has(p.id);
     let act;
     if (p.v !== ONLINE_V) act = U.h('span.ol-tag', null, 'autre version');
+    else if (canJoin(pal(p))) act = joinBtn(pal(p));
     else if (p.busy) act = U.h('span.ol-tag', null, 'en partie');
     else if (pend) act = U.h('button.ol-inv.pend', { onclick: () => { Online.send({ t: 'cancel', to: p.id }); Online.pending.delete(p.id); refreshOnlineLists(); } }, '⏳ Annuler');
     else act = U.h('button.ol-inv', {
@@ -1216,7 +1224,7 @@ function onlineStatusText() {
 function fillHomeFriends() {
   const el = document.querySelector('.home-friends'); if (!el) return;
   const F = Online.friends, n = F ? F.inReq.length : 0;
-  const on = F ? F.friends.filter(f => f.on).sort((a, b) => (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo)) : [];
+  const on = F ? F.friends.filter(f => f.on).sort((a, b) => (canJoin(b) - canJoin(a)) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo)) : [];
   el.innerHTML = '';
   const here = Presence.on(), others = (Online.list || []).length;
   // interrupteur : en ligne / hors ligne
@@ -1235,8 +1243,10 @@ function fillHomeFriends() {
   else if (!on.length) row.append(U.h('span.hf-empty', null, F.friends.length ? 'Aucun ami en ligne pour l\'instant' : 'Ajoute des amis pour les voir ici'));
   on.forEach(f => {
     const pend = Online.pending.has(f.pid);
-    row.append(U.h('button.hf-chip' + (f.busy ? '.busy' : '') + (pend ? '.pend' : ''), {
+    const go = canJoin(f);
+    row.append(U.h('button.hf-chip' + (go ? '.join' : f.busy ? '.busy' : '') + (pend ? '.pend' : ''), {
       onclick: async () => {
+        if (go) return joinFriend(f);
         Sfx.play('tap');
         if (f.busy) { toast((f.name || f.pseudo) + ' est en pleine partie'); return; }
         if (f.v != null && f.v !== ONLINE_V) { toast((f.name || f.pseudo) + ' n\'a pas la même version de l\'appli'); return; }
@@ -1245,21 +1255,33 @@ function fillHomeFriends() {
         if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); }
         if (Online.send({ t: 'invite', to: f.pid })) { Online.pending.add(f.pid); toast('Invitation envoyée à ' + (f.name || f.pseudo)); fillHomeFriends(); }
       },
-    }, U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, pend ? '⏳ invité' : f.busy ? 'en partie' : 'inviter')));
+    }, U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, go ? 'rejoindre' : pend ? '⏳ invité' : f.busy ? 'en partie' : 'inviter')));
   });
   el.append(row);
 }
+
+// rejoindre le salon d'un ami, sans code ni invitation
+const canJoin = f => !!(f && f.on && f.salon && !Online.room && (f.v == null || f.v === ONLINE_V));
+const salonText = f => f.salon.g && GAMES[f.salon.g] ? 'joue à ' + GAMES[f.salon.g].name : 'salon ouvert · ' + f.salon.n + '/4';
+async function joinFriend(f) {
+  Sfx.play('tap'); const n = f.name || f.pseudo;
+  if (!(await ask(f.salon.g ? n + ' est en pleine partie. Entrer dans son salon ? Tu regardes, puis tu joues à la partie suivante.' : 'Rejoindre le salon de ' + n + ' ?', 'Rejoindre'))) return;
+  if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); Presence.hi(); }
+  if (!Online.send({ t: 'joinf', uid: f.uid })) toast('Pas encore connecté au serveur…');
+}
+const joinBtn = f => U.h('button.ol-inv.ol-go', { onclick: () => joinFriend(f) }, 'Rejoindre');
 
 // bouton « Inviter » pour un ami (le même système d'invitation que pour les joueurs connectés)
 function friendInviteBtn(f) {
   if (!f.on) return U.h('span.ol-tag', null, 'hors ligne');
   if (f.v != null && f.v !== ONLINE_V) return U.h('span.ol-tag', null, 'autre version');
+  if (canJoin(f)) return joinBtn(f);
   if (f.busy) return U.h('span.ol-tag', null, 'en partie');
   if (Online.pending.has(f.pid)) return U.h('button.ol-inv.pend', { onclick: () => { Online.send({ t: 'cancel', to: f.pid }); Online.pending.delete(f.pid); refreshOnlineLists(); } }, '⏳ Annuler');
   const full = App.lobby && App.lobby.online && App.lobby.players.filter(p => !p.bot).length >= 4;
   return U.h('button.ol-inv', { disabled: full, onclick: () => { Sfx.play('tap'); if (Online.send({ t: 'invite', to: f.pid })) { Online.pending.add(f.pid); toast('Invitation envoyée à ' + (f.name || f.pseudo)); refreshOnlineLists(); } } }, 'Inviter');
 }
-const frName = f => U.h('span.bn', null, f.name || f.pseudo, U.h('small.ps', null, ' @' + f.pseudo));
+const frName = f => U.h('span.bn', null, f.name || f.pseudo, U.h('small.ps' + (canJoin(f) ? '.sal' : ''), null, canJoin(f) ? salonText(f) : ' @' + f.pseudo));
 const frDot = f => U.h('span.fr-dot' + (f.on ? (f.busy ? '.busy' : '.on') : ''));
 // dans le salon en ligne : les amis connectés, à inviter
 function fillFriendInvites(el) {
@@ -1334,7 +1356,7 @@ function friendsScreen(back) {
     lists.append(U.h('h3', null, '👥 Mes amis (' + F.friends.length + ')'));
     const l = U.h('div.fr-list');
     if (!F.friends.length) l.append(U.h('div.ol-empty', null, 'Pas encore d\'amis : cherche le pseudo d\'un copain ci-dessus, ou touche ＋👥 à côté d\'un joueur connecté.'));
-    F.friends.slice().sort((a, b) => (b.on - a.on) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
+    F.friends.slice().sort((a, b) => (b.on - a.on) || (canJoin(b) - canJoin(a)) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
       .forEach(f => l.append(U.h('div.ol-row' + (f.on ? '' : '.off'), null, frDot(f), U.h('span.av-small', null, f.av || '🙂'), frName(f), friendInviteBtn(f), more(f))));
     lists.append(l);
     if (F.outReq.length) {
@@ -1426,6 +1448,12 @@ function startOnlineClient() {
   });
 }
 
+// salon ouvert aux amis : oui / non
+function openSwitch(L) {
+  const b = U.h('button.hf-sw', { type: 'button', onclick: () => { Sfx.play('tap'); Store.set('salonAmis', !salonOuvert()); show(); tellFriends(L); } });
+  const show = () => { const on = salonOuvert(); b.className = 'hf-sw' + (on ? ' on' : ''); b.setAttribute('aria-pressed', String(on)); b.replaceChildren(U.h('i'), on ? 'Mes amis peuvent entrer sans invitation' : 'Sur invitation ou avec le code'); };
+  show(); return b;
+}
 // code, QR et invitations, dans le salon de l'hôte
 function onlineJoinInfo(L) {
   const url = onlineJoinUrl(L.code);
@@ -1445,6 +1473,7 @@ function onlineJoinInfo(L) {
       U.h('button.btn.alt.ol-share', { onclick: share }, '✉️ Envoyer le code'))),
     tvInfo(L, relayHttp() + '/tv'),
     U.h('h4.ol-h', null, '👥 Inviter mes amis'),
+    openSwitch(L),
     U.h('div.fr-list.fr-inv'),
     U.h('h4.ol-h', null, 'Inviter des joueurs connectés ', U.h('span.ol-count')),
     list);

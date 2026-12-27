@@ -94,13 +94,19 @@ function newAccount(p) {
   accounts.set(a.uid, a); byPseudo.set(a.pseudo, a.uid); saveSoon();
   return { a, secret };
 }
+// salon d'un ami qu'on peut rejoindre sans code : il en est l'hôte, il l'a laissé ouvert à ses amis et il reste une place
+function openRoom(q) {
+  const r = q && q.ws && q.role === 'host' && q.room && rooms.get(q.room);
+  return r && r.host === q.id && r.open && r.open.n < 4 && r.clients.size < MAX_CLIENTS ? r : null;
+}
 const blockedEither = (a, b) => a.blocked.has(b.uid) || b.blocked.has(a.uid);
 function card(a, viewer) {
-  const q = online.get(a.uid), friend = viewer && viewer.friends.has(a.uid);
+  const q = online.get(a.uid), friend = viewer && viewer.friends.has(a.uid), sal = friend && openRoom(q);
   return {
     uid: a.uid, pseudo: a.pseudo, av: a.av,
     name: friend ? a.name : undefined,                                   // le prénom : seulement pour les amis
     on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && busyOf(q)), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
+    salon: sal ? { n: sal.open.n, g: sal.open.g } : undefined,           // seulement pour les amis
     rel: !viewer ? null : friend ? 'friend' : viewer.outReq.has(a.uid) ? 'out' : viewer.inReq.has(a.uid) ? 'in' : viewer.blocked.has(a.uid) ? 'blocked' : null,
   };
 }
@@ -238,7 +244,7 @@ function closeRoom(r) {
     if (cp) { cp.room = null; cp.role = null; send(cp, { t: 'gone', id: 0, code: r.code }); }
   }
   const h = hostOf(r);
-  if (h && h.room === r.code) { h.room = null; h.role = null; }
+  if (h && h.room === r.code) { h.room = null; h.role = null; if (r.open && h.uid) friendsSoon(accounts.get(h.uid)); }
   listSoon();
 }
 function dropClient(r, cid) {
@@ -376,6 +382,20 @@ function onMessage(p, raw) {
       if (jr.host === p.id) return;
       clearInvites(p);
       return joinRoom(p, jr, { cid: m.cid, ck: m.ck });
+    }
+    case 'open': {   // l'hôte : ses amis peuvent-ils rejoindre ? n = joueurs humains, g = jeu en cours
+      if (!r || p.role !== 'host') return;
+      const o = m.on ? { n: Math.max(1, Math.min(4, Math.floor(+m.n) || 1)), g: /^[a-z][a-z0-9]{1,15}$/.test(m.g) ? m.g : null } : null;
+      if (JSON.stringify(o) === JSON.stringify(r.open || null)) return;
+      r.open = o; if (p.uid) friendsSoon(accounts.get(p.uid)); return;
+    }
+    case 'joinf': {   // rejoindre le salon d'un ami, sans code
+      const a = p.uid && accounts.get(p.uid), uid = String(m.uid || '');
+      if (!a || !a.friends.has(uid)) return send(p, { t: 'err', msg: 'Ce joueur n\'est pas dans tes amis.', code: 'friend' });
+      const fr = openRoom(online.get(uid));
+      if (!fr) { sendFriends(a); return send(p, { t: 'err', msg: 'Ce salon n\'est plus ouvert, ou il est complet.', code: 'nf' }); }
+      clearInvites(p);
+      return joinRoom(p, fr);
     }
     case 'rehost': {
       const code = clean(m.code, 4).toUpperCase();
