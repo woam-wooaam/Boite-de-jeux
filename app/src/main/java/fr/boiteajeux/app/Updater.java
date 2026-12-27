@@ -48,6 +48,7 @@ public class Updater {
     private final Js js;
     private volatile String apkUrl;
     private volatile long apkSize;
+    private volatile int apkCode;
     private volatile boolean busy;
     private final WebBundle web;
 
@@ -88,6 +89,7 @@ public class Updater {
                 }
                 apkUrl = url;
                 apkSize = size;
+                apkCode = latest;
                 out.put("latest", tag.replaceFirst("^v", "").replaceFirst("\\+.*$", ""));
                 out.put("latestCode", latest);
                 out.put("notes", rel.optString("body", ""));
@@ -146,12 +148,14 @@ public class Updater {
     /** Télécharge les jeux en silence ; ils serviront au prochain lancement, ou tout de suite si la page le demande. */
     public void fetchWeb() {
         final String url = apkUrl;
+        final int code = apkCode;
         if (busy || url == null) return;
         busy = true;
         new Thread(() -> {
             File f = new File(act.getCacheDir(), "jeux.apk");
             JSONObject o = new JSONObject();
             try {
+                o.put("code", code);   // la page sait ainsi de quelle version on parle
                 download(url, f, false);
                 verify(f);
                 verifySignature(f);

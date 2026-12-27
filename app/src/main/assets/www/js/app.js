@@ -183,7 +183,9 @@ window.__onUpdate = (json) => {
 // jeux téléchargés (ready), installation classique nécessaire (full), ou échec (error : la voie classique reste proposée)
 window.__onWebUpdate = (json) => {
   let r; try { r = JSON.parse(json); } catch (e) { return; }
-  const i = Updater.info, manual = Updater.wanted; Updater.wanted = false; if (!i) return;
+  const i = Updater.info, manual = Updater.wanted; if (!i) return;
+  if (r.code && r.code !== i.latestCode) return Bridge.fetchWeb();   // une version plus récente est sortie entre-temps
+  Updater.wanted = false;
   Updater.ready = r.state === 'ready';
   if (Updater.ready) { Store.set('nouv', { v: i.latest, notes: String(i.notes || '').slice(0, 6000) }); if (manual) toast('Version ' + i.latest + ' prête ✨'); if (App.tv && App._cls === 'tvhub') Updater.apply(); }
   Updater.banner(); if (manual && !Updater.ready) Updater.open();
