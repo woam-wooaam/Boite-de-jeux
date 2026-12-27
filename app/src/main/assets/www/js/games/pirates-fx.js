@@ -132,10 +132,11 @@ const PirFx = (function () {
   // la carte `c` vole de `from` jusqu'à sa place sur la table
   function fly(root, c, p, from, ms, delay, done) {
     const el = spot(root, c); if (!el) return done && done(); const r = box(root, el), n = copy(el, r);
-    root._vol.add(c); el.classList.add('vol');
-    if (!from) { const w = seat(root, p), q = w && box(root, w.firstChild); from = q ? { x: q.x + q.w / 2 - r.w * 0.2, y: q.y, w: r.w * 0.4 } : r; }
+    root._vol.add(c); el.classList.add('vol'); let dos = null;
+    if (!from) { n.append(dos = U.h('div.pi-dos', { html: PirCartes.dos() })); const w = seat(root, p), q = w && box(root, w.firstChild); from = q ? { x: q.x + q.w / 2 - r.w * 0.2, y: q.y, w: r.w * 0.4 } : r; }
     at(root, delay, () => {
       put(root, n, ms + 40); const k = from.w / r.w, dx = from.x - r.x - r.w * (1 - k) / 2, dy = from.y - r.y - r.h * (1 - k) / 2, tilt = dx > 0 ? 14 : -14;
+      if (dos) { anim(dos, [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0, offset: 0.56 }, { opacity: 0 }], { duration: ms, easing: 'linear' }); }
       snd(root._v, 'vol'); anim(n, [{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, { transform: 'translate(' + dx * 0.42 + 'px,' + (dy * 0.42 - 22) + 'px) scale(1.22) rotate(' + tilt + 'deg)', offset: 0.6 }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.4,.1,.5,1)' });
     });
     at(root, delay + ms, () => { root._vol.delete(c); const e = spot(root, c); if (e) { e.classList.remove('vol'); e.classList.add('clac'); } snd(root._v, 'clac'); if (done) done(); });
@@ -198,6 +199,7 @@ const PirFx = (function () {
     if (ev.round || ev.trick || s.phase === 'score') { wipe(root); root._vol.clear(); root._cut.clear(); }
     else if (ev.phase && s.phase !== 'trick') wipe(root);
     if (ev.phase || ev.round) root._f = {};
+    if (ev.first && !v.demo) Ponton.load();
     if (ev.round && s.phase === 'bid' && !s.over && !v.demo) root._deal = T();
     ev.cards.forEach(q => { const e = root.querySelector('.pi-hand [data-c="' + q.c + '"]'); if (e) ev.from[q.c] = box(root, e); });
     if (ev.first && s.phase !== 'bid') ev.cards = [];   // reprise d'une partie : on ne rejoue rien
@@ -225,7 +227,7 @@ const PirFx = (function () {
     }
     if (ev.phase && s.phase === 'score') {
       if (el > 3400) { f.tot = true; return; } const good = s.row.map((r, i) => r.won === r.bid ? i : -1).filter(i => i >= 0), bad = s.row.length - good.length;
-      if (good.length) { at(root, 250 - el, () => snd(v, 'coffre')); at(root, 550 - el, () => snd(v, 'pieces')); } if (bad) { at(root, 200 - el, () => snd(v, 'planche')); at(root, 1500 - el, () => snd(v, 'plouf')); }
+      if (good.length) { at(root, 250 - el, () => snd(v, 'coffre')); at(root, 550 - el, () => snd(v, 'pieces')); } if (bad) { at(root, 200 - el, () => snd(v, 'planche')); at(root, (Ponton.can() && window.THREE ? Ponton.SPLASH * (Q ? 555 : 1000) : 1500) - el, () => snd(v, 'plouf')); }
     }
   }
   const since = (s, v) => s.at ? U.clamp(v.now() - s.at, 0, 1e6) : 1e6;

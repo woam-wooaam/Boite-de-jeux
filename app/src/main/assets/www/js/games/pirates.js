@@ -160,26 +160,13 @@
     render(root, s, v) { const k = s.gameNo + '.' + s.round + '.' + s.phase; if (root._k !== k) { root._k = k; root._sel = null; } const ev = PirFx.before(root, s, v); root._s = s; root._v = v; draw(root); PirFx.after(root, s, v, ev, () => draw(root)); },
   });
 
-  /* ---------- dessins ---------- */
-  const svg = b => '<svg viewBox="0 0 48 48" aria-hidden="true">' + b + '</svg>';
-  const SKULL = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')"><path d="M-9 -2C-9 -9 -5 -12 0 -12S9 -9 9 -2C9 2 7 4 5 5V9H-5V5C-7 4 -9 2 -9 -2Z" fill="#fff"/><circle cx="-4" cy="-2" r="2.700" fill="#15151f"/><circle cx="4" cy="-2" r="2.700" fill="#15151f"/><path d="M0 1L-1.500 4H1.500Z" fill="#15151f"/><path d="M-2 6V9M2 6V9" stroke="#15151f" stroke-width="1"/></g>';
-  const FACE = (skin, more) => '<circle cx="24" cy="25" r="13" fill="' + skin + '"/>' + more;
-  const ART = {
-    0: svg('<path d="M31 9c-9-3-17 3-17 13 0 9 4 14 9 17l5 6 1-8c6-3 9-9 8-16-.6-6-2-10.500-6-12z" fill="#39b86a"/><path d="M17 23c4 1 9 5 9 14-6-2-10-6-9-14z" fill="#1f8a4c"/><path d="M33 12c5 0 8 4 7 9l-6-2z" fill="#ffb52e"/><circle cx="29" cy="15" r="3.400" fill="#fff"/><circle cx="29.500" cy="15" r="1.700" fill="#15151f"/><path d="M24 9c-1-4 2-6 5-6-1 2 0 3 1 5z" fill="#ff5c5c"/><path d="M20 39l-3 6M24 40l-2 6" stroke="#ff5c5c" stroke-width="2.500" stroke-linecap="round"/>'),
-    1: svg('<path d="M6 11l12-4 12 4 12-4v30l-12 4-12-4-12 4z" fill="#f3dfae"/><path d="M18 7v30l-12 4V11zM42 7v30l-12 4V11z" fill="#e2c684"/><path d="M11 33c4-6 6 0 10-5s2-9 8-9" fill="none" stroke="#8a4fd0" stroke-width="2.600" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M31 14l7 7M38 14l-7 7" stroke="#e23b4e" stroke-width="3.400" stroke-linecap="round"/>'),
-    2: svg('<path d="M7 20c0-7 5-10 10-10h14c5 0 10 3 10 10v3H7z" fill="#a8652c"/><path d="M7 23h34v16H7z" fill="#c47c3a"/><path d="M7 21h34v4H7zM12 10.500h4V39h-4zM32 10.500h4V39h-4z" fill="#ffd447"/><rect x="20" y="20" width="8" height="10" rx="2" fill="#ffe88a"/><circle cx="24" cy="24" r="1.800" fill="#6b3f16"/><path d="M24 25v3" stroke="#6b3f16" stroke-width="1.800"/><circle cx="14" cy="42" r="3" fill="#ffd447"/><circle cx="35" cy="42.500" r="2.500" fill="#ffd447"/>'),
-    3: svg('<path d="M9 5v40" stroke="#c98d4c" stroke-width="3.500" stroke-linecap="round"/><path d="M10 8c10-4 18 5 32 0v24c-14 5-22-4-32 0z" fill="#3b3f55"/><path d="M16 29l19-9M16 20l19 9" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>' + SKULL(26, 19, 0.75)),
-    f: svg('<path d="M11 5v40" stroke="#c98d4c" stroke-width="3.500" stroke-linecap="round"/><path d="M12 8c9-4 17 5 29 0v22c-12 5-20-4-29 0z" fill="#fff"/><path d="M20 9c0 7 2 13 0 20M31 11c1 6-1 12 0 19" stroke="#cfd8e6" stroke-width="1.800" fill="none"/>'),
-    p: svg(FACE('#f0b98a', '<path d="M10 20c3-10 25-10 28 0-9-3-19-3-28 0z" fill="#e23b4e"/><path d="M10 19c-3 1-5 4-5 7l6-3z" fill="#b8283a"/><circle cx="17" cy="15.500" r="1.300" fill="#fff"/><circle cx="24" cy="14" r="1.300" fill="#fff"/><circle cx="31" cy="15.500" r="1.300" fill="#fff"/><path d="M11 21l26 5" stroke="#15151f" stroke-width="1.700"/><path d="M26 22.500c4-1 8 0 8 3.500s-7 4-8 0z" fill="#15151f"/><circle cx="19" cy="25" r="1.900" fill="#15151f"/><path d="M13 30c2 10 20 10 22 0-4 3-7 0-11 2-4-2-7 1-11-2z" fill="#6b3f16"/><path d="M20 35c2 1.500 6 1.500 8 0" stroke="#fff" stroke-width="1.800" fill="none"/><circle cx="37" cy="31" r="2.600" fill="none" stroke="#ffd447" stroke-width="1.700"/>')),
-    s: svg('<path d="M12 38C6 22 12 7 24 7s18 15 12 31c-3-3-5-3-7-1H19c-2-2-4-2-7 1z" fill="#ff7a59"/>' + FACE('#ffd3b0', '<path d="M12 23c2-9 10-10 13-10s10 1 11 10c-5-1-8-4-10-7-3 4-8 7-14 7z" fill="#ff7a59"/><circle cx="19" cy="26" r="1.900" fill="#15151f"/><circle cx="29" cy="26" r="1.900" fill="#15151f"/><path d="M20.500 31.500c2 2 5 2 7 0" stroke="#d6336c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 12l2.500 4 4.500.500-3 3 1 4.500-4.500-2-4 2 .8-4.500-3-3 4.500-.6z" fill="#ffd447"/>') + '<path d="M14 39c5 5 15 5 20 0l5 6-8-2-7 3-7-3-8 2z" fill="#20b8a6"/>'),
-    k: svg('<path d="M4 17c8-3 10-12 20-12s12 9 20 12c-6 6-34 6-40 0z" fill="#22243a"/><path d="M6 17c8 5 28 5 36 0" stroke="#ffd447" stroke-width="2" fill="none"/>' + SKULL(24, 29, 1.25) + '<path d="M24 8l1.500 3h3l-2.300 2 1 3-3.200-1.800L20.800 16l1-3-2.300-2h3z" fill="#ffd447"/><circle cx="19" cy="26.500" r="1.500" fill="#ff3b4e"/><circle cx="29" cy="26.500" r="1.500" fill="#ff3b4e"/>'),
-    y: svg('<path d="M9 45c0-9 6-12 15-12s15 3 15 12z" fill="#7a3fc0"/>' + FACE('#e8b088', '<path d="M8 18c6 2 26 2 32 0-3-2-5-3-7-3-1-7-5-10-9-10s-8 3-9 10c-2 0-4 1-7 3z" fill="#4c2a86"/><path d="M15 14h18" stroke="#ffd447" stroke-width="2.400"/><path d="M11 21c4 2 8 2 13 1 5 1 9 1 13-1v6c-3 3-9 3-13 0-4 3-10 3-13 0z" fill="#22243a"/><circle cx="18" cy="24.500" r="2" fill="#fff"/><circle cx="30" cy="24.500" r="2" fill="#fff"/><path d="M21 33c2 1 5 .5 7-1.500" stroke="#c2255c" stroke-width="2" fill="none" stroke-linecap="round"/>')),
-  };
+  /* ---------- affichage ---------- */
   const LAB = { f: 'Fuite', p: 'Pirate', s: 'Sirène', k: 'Capitaine', y: 'Espionne' };
+  // les dessins sont dans pirates-cartes.js
   function cardEl(c, o) {
-    o = o || {}; const k = num(c) ? su(c) : c === SPY ? 'y' : kind(c), n = num(c);
-    return U.h((o.on ? 'button' : 'div') + '.pi-c.k' + k + (n ? '' : '.sp') + (o.cls || ''), Object.assign({ 'aria-label': nm(c), 'data-c': c }, o.on ? { onclick: o.on } : {}, o.style ? { style: o.style } : {}),
-      n ? U.h('b', null, String(va(c))) : null, U.h('span', { html: ART[k] }), n ? U.h('b.r', null, String(va(c))) : U.h('small', null, o.as ? (o.as === 'f' ? '→ Fuite' : '→ Pirate') : LAB[k]));
+    o = o || {}; const k = num(c) ? su(c) : c === SPY ? 'y' : kind(c), d = o.dos ? U.h('div.pi-dos', { html: PirCartes.dos(), style: o.style }) : null;
+    return U.h((o.on ? 'button' : 'div') + '.pi-c.k' + k + (num(c) ? '' : '.sp') + (o.cls || ''), Object.assign({ 'aria-label': nm(c), 'data-c': c }, o.on ? { onclick: o.on } : {}, o.style ? { style: o.style } : {}),
+      U.h('div.pi-face', { html: PirCartes.face(c, o.as ? (o.as === 'f' ? '→ Fuite' : '→ Pirate') : LAB[k] || '') }), d);
   }
   const HELP = {
     f: 'Drapeau blanc : perd le pli, sans risque.', p: 'Pirate : bat les numéros et les sirènes. Seul le capitaine le bat.', s: 'Sirène : bat les numéros et le capitaine. Un pirate la bat… sauf si le capitaine est là.',
@@ -211,7 +198,7 @@
       if (root._sel === c && c !== SPY) return go(c);
       root._sel = c; Sfx.play('tap'); draw(root);
     }, go = (c, as) => { root._sel = null; v.send(me, { c, as }); };
-    if (h.length) root.append(U.h('div.pi-hand', { style: { '--n': h.length > 5 ? Math.ceil(h.length / 2) : Math.max(4, h.length) } }, h.map((c, i) => cardEl(c, { on: pick(c), style: D > -2500 ? { animationDelay: Math.round(D + i * 90) + 'ms' } : null, cls: (D > -2500 ? '.donne' : '') + (play && !ok.includes(c) ? '.no' : '') + (root._sel === c ? '.sel' : '') }))));
+    if (h.length) root.append(U.h('div.pi-hand', { style: { '--n': h.length > 5 ? Math.ceil(h.length / 2) : Math.max(4, h.length) } }, h.map((c, i) => cardEl(c, { on: pick(c), dos: D > -2500, style: D > -2500 ? { animationDelay: Math.round(D + i * 90) + 'ms' } : null, cls: (D > -2500 ? '.donne' : '') + (play && !ok.includes(c) ? '.no' : '') + (root._sel === c ? '.sel' : '') }))));
     const bar = U.h('div.pi-bar'); root.append(bar);
     if (bidding) { bar.classList.add('bids'); U.range(s.n + 1).forEach(b => bar.append(U.h('button.pi-n', { onclick: () => v.send(me, { bid: b }) }, String(b)))); }
     else if (play && root._sel === SPY) bar.append(U.h('button.btn.pi-go', { onclick: () => go(SPY, 'p') }, '🏴‍☠️ En pirate'), U.h('button.btn.pi-go.alt', { onclick: () => go(SPY, 'f') }, '🏳️ En fuite'));
@@ -219,24 +206,32 @@
   }
   const COFFRE = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 28h48v22H8z" fill="#6b3f16"/><path d="M12 24h40v8H12z" fill="#2a1608"/><ellipse class="tas" cx="32" cy="27" rx="19" ry="7" fill="#ffd447"/><g class="couv"><path d="M6 28c0-14 8-18 14-18h24c6 0 14 4 14 18z" fill="#b8722f"/><path d="M14 13h5v15h-5zM45 13h5v15h-5z" fill="#ffd447"/></g><path d="M7 28h50v23H7z" fill="#c47c3a"/><path d="M7 28h50v4H7zM14 28h5v23h-5zM45 28h5v23h-5z" fill="#ffd447"/><rect x="27" y="28" width="10" height="11" rx="2.500" fill="#ffe88a"/><circle cx="32" cy="33" r="2" fill="#6b3f16"/></svg>';
   const PLANCHE = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M0 22h50v5H0z" fill="#c98d4c"/><path d="M0 27h50v2H0z" fill="#8a5a2c"/><path d="M0 18h7v38H0z" fill="#6b3f16"/><path class="eau" d="M7 47c6-4 10-4 15 0s9 4 14 0 9-4 14 0 9 4 14 0v9H7z" fill="#2aa9c9"/></svg>';
+  // la scène en 3D survit aux réaffichages : on la garde tant qu'on est sur la même manche
+  function ponton(root, s, v, fast) {
+    const key = s.gameNo + '.' + s.round; if (root._pt && root._pt.key === key) return root._pt.host;
+    const host = U.h('div.pi-ponton', { role: 'img', 'aria-label': s.players.map((p, i) => p.name + (s.row[i].won === s.row[i].bid ? ' : trésor' : ' : à l\'eau')).join(', ') }), k = fast ? 1.8 : 1, late = PirFx.since(s, v) > 60000 ? PirFx.T() - 6000 : PirFx.T() - PirFx.since(s, v);
+    try { Ponton.mount(host, s.players.map((p, i) => ({ avatar: p.avatar, color: p.color, ok: s.row[i].won === s.row[i].bid, miss: Math.abs(s.row[i].won - s.row[i].bid) })), () => (PirFx.T() - late) / 1000 * k); }
+    catch (e) { console.error(e); Ponton.failed = true; }
+    root._pt = { key, host }; return host;
+  }
   function drawScore(root, s, v) {
-    const R = s.row || [], me = v.me.find(i => human(s, i)), el = s.over ? 1e6 : PirFx.since(s, v), fast = PirFx.quick(s, v), dl = ms => ({ animationDelay: Math.round((fast ? 0 : ms) - el) + 'ms' });
+    const R = s.row || [], me = v.me.find(i => human(s, i)), el = s.over ? 1e6 : PirFx.since(s, v), fast = PirFx.quick(s, v), P3 = !v.demo && Ponton.can() && !!window.THREE, dl = ms => ({ animationDelay: Math.round((fast ? 0 : ms) - el) + 'ms' });
     const old = i => s.tot[i] - R[i].pts, ids = s.players.map((p, i) => i), now_ = ids.slice().sort((a, b) => s.tot[b] - s.tot[a]), was = ids.slice().sort((a, b) => old(b) - old(a)), tot = {}, lines = now_.map(i => {
       const r = R[i], p = s.players[i], ok = r.won === r.bid;
       return U.h('div.pi-line', { style: { '--pc': p.color } }, U.h('span.pi-av', null, p.avatar), U.h('div', null, U.h('b', null, p.name), U.h('small', null, 'annoncé ' + r.bid + ' · fait ' + r.won + (r.bon ? ' · bonus +' + r.bon : ''))), U.h('b.pi-pts' + (r.pts >= 0 ? '.up' : '.dn'), null, (ok ? '✓ ' : '✗ ') + (r.pts >= 0 ? '+' : '') + r.pts), tot[i] = U.h('b.pi-tot', null, String(s.tot[i])));
     });
     // contrat tenu : le coffre s'ouvre ; raté : la planche
-    const scene = U.h('div.pi-tresor', null, s.players.map((p, i) => {
+    const scene = P3 ? ponton(root, s, v, fast) : U.h('div.pi-tresor', null, s.players.map((p, i) => {
       const ok = R[i].won === R[i].bid, b = U.h('div.pi-sc' + (ok ? '.ok' : '.ko')), d = U.h('span.dessin', { html: ok ? COFFRE : PLANCHE });
       if (ok) d.querySelector('.couv').style.animationDelay = d.querySelector('.tas').style.animationDelay = dl(300).animationDelay;
       b.append(d, U.h('span.qui', { style: ok ? null : dl(250) }, p.avatar));
       if (ok) U.range(9).forEach(k => b.append(U.h('i.po', { style: Object.assign({ '--dx': (k - 4) * 9 + 'px', '--h': -(38 + (k * 37) % 34) + 'px' }, dl(480 + k * 70)) }))); else U.range(5).forEach(k => b.append(U.h('i.go', { style: Object.assign({ '--dx': (k - 2) * 9 + 'px', '--h': -(16 + (k % 3) * 9) + 'px' }, dl(1560)) })));
       return b;
     }));
-    root.append(U.h('div.pi-score', null, U.h('h2', null, 'Manche ' + s.round + ' : ' + s.n + ' carte' + (s.n > 1 ? 's' : '')), scene, lines,
+    root.append(U.h('div.pi-score', null, P3 ? null : U.h('h2', null, 'Manche ' + s.round + ' : ' + s.n + ' carte' + (s.n > 1 ? 's' : '')), scene, lines,
       me != null && !s.over ? U.h('button.btn.big', { onclick: () => v.send(me, { next: 1 }) }, s.round < s.list.length ? 'Manche suivante' : 'Voir le résultat') : null));
     // les totaux montent, puis les joueurs changent de place
-    const t0 = fast ? 500 : 2100, D = 800; if (el > t0 + D * 2 || v.demo) return;
+    const t0 = P3 ? (fast ? 1500 : 2900) : fast ? 500 : 2100, D = 800; if (el > t0 + D * 2 || v.demo) return;
     const h = lines[1] ? lines[1].offsetTop - lines[0].offsetTop : 0, start = PirFx.T() - el;
     now_.forEach((i, k) => { const g = was.indexOf(i) - k; if (g) PirFx.anim(lines[k], [{ transform: 'translateY(' + g * h + 'px)' }, { transform: 'none' }], { duration: 600, delay: t0 + D - el, easing: 'cubic-bezier(.3,1.3,.5,1)' }); });
     const run = () => { if (!lines[0].isConnected) return; const q = U.clamp((PirFx.T() - start - t0) / D, 0, 1); ids.forEach(i => { tot[i].textContent = String(Math.round(old(i) + R[i].pts * q)); }); if (q < 1) requestAnimationFrame(run); }; run();
