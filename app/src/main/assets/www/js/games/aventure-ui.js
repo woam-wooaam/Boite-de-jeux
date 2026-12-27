@@ -429,16 +429,27 @@
     if (s.until) { root._vt = setInterval(tick, 500); tick(); }
   }
 
-  /* esquive : arrêter le curseur dans la zone verte */
+  /* esquive : arrêter le curseur dans la zone verte. La zone est étroite et se promène, le curseur change de vitesse
+     à chaque passage, et il faut se décider vite. Réglages selon le niveau du joueur : largeur, passage le plus rapide et le plus lent (ms),
+     balancement de la zone, temps (ms) */
+  const DODGE = [0, [0.19, 900, 1150, 0.05, 6000], [0.13, 620, 1000, 0.13, 4500], [0.1, 520, 850, 0.17, 3800]];
+  function dodgeRun(lv, rnd) {
+    const [w, a, b, amp, max] = DODGE[lv] || DODGE[2], c = 0.5 + (rnd() - 0.5) * (0.84 - w - 2 * amp), ph = rnd() * 6.28, per = 1500 + rnd() * 700, P = [];
+    for (let t = 0; t <= max;) { const d = a + rnd() * (b - a); P.push([t, d]); t += d; }
+    return { w, max, zone: t => c + amp * Math.sin(ph + t / per * 6.28) - w / 2, cur: t => { let n = P.length - 1; while (n && P[n][0] > t) n--; const k = Math.min(1, (t - P[n][0]) / P[n][1]); return n % 2 ? 1 - k : k; } };
+  }
   function dodgeBox(root, s, v, ov) {
-    const to = s.atk.to, pl = s.players[to], id = s.atk, w = 0.26, z = 0.15 + Math.random() * (0.7 - w), cur = U.h('i.av-cur');
-    let t0 = 0, done = false, x = 0;
+    const to = s.atk.to, pl = s.players[to], id = s.atk, D = dodgeRun(A.lvP(s, to), Math.random), cur = U.h('i.av-cur'), green = U.h('span'), left = U.h('i');
+    let t0 = 0, done = false, x = 0, z = D.zone(0);
     const btn = U.h('button.btn.big', null, 'Esquiver !');
-    const bar = U.h('div.av-bar', null, U.h('span', { style: { left: z * 100 + '%', width: w * 100 + '%' } }), cur);
-    const start = () => { t0 = performance.now(); const run = () => { if (!bar.isConnected || done) return; const k = ((performance.now() - t0) / 1050) % 2; x = k < 1 ? k : 2 - k; cur.style.left = x * 100 + '%'; requestAnimationFrame(run); }; run(); };
-    const hit = () => { if (done || !t0 || performance.now() - t0 < 150) return; done = true; const ok = x >= z && x <= z + w; bar.classList.add(ok ? 'ok' : 'ko'); if (!v.demo) Sfx.play(ok ? 'good' : 'bad'); setTimeout(() => root._v.send(to, { dodge: ok ? 1 : 0 }), 350); };
+    const bar = U.h('div.av-bar', null, green, cur), time = U.h('div.av-dt', null, left);
+    const place = t => { x = D.cur(t); z = D.zone(t); cur.style.left = x * 100 + '%'; green.style.left = z * 100 + '%'; left.style.transform = 'scaleX(' + Math.max(0, 1 - t / D.max) + ')'; };
+    green.style.width = D.w * 100 + '%'; place(0);
+    const end = ok => { done = true; bar.classList.add(ok ? 'ok' : 'ko'); if (!v.demo) Sfx.play(ok ? 'good' : 'bad'); setTimeout(() => root._v.send(to, { dodge: ok ? 1 : 0 }), 350); };
+    const start = () => { t0 = performance.now(); const run = () => { if (!bar.isConnected || done) return; const t = performance.now() - t0; place(t); if (t >= D.max) { btn.textContent = 'Trop tard !'; return end(false); } requestAnimationFrame(run); }; run(); };
+    const hit = () => { if (done || !t0 || performance.now() - t0 < 150) return; end(x >= z && x <= z + D.w); };
     const box = U.h('div.av-box', null, U.h('h2', null, (id.ic || (id.k === 'magnet' ? '🧲' : '🧤')) + ' ' + pl.avatar + ' ' + pl.name + ', on te vole !'),
-      U.h('p.av-how', null, 'Touche quand le curseur est dans le vert pour ' + (id.k === 'magnet' ? 'perdre moitié moins.' : id.k === 'star' ? 'garder ton étoile !' : 'garder tes objets.')), bar, btn);
+      U.h('p.av-how', null, 'Touche quand le curseur est dans le vert pour ' + (id.k === 'magnet' ? 'perdre moitié moins.' : id.k === 'star' ? 'garder ton étoile !' : 'garder tes objets.') + ' Un seul essai, et vite !'), bar, time, btn);
     ov.append(box);
     // sur un téléphone partagé, on laisse le temps de le passer à la victime
     if (v.local && s.players.filter(p => !p.bot).length > 1) { btn.textContent = 'C\'est moi, ' + pl.name; btn.onclick = () => { btn.onclick = null; btn.textContent = 'Esquiver !'; U.tap(btn, hit); start(); }; }

@@ -395,7 +395,7 @@
       '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ un événement : vague, tornade, kraken, perroquet, étoile en soldes… · 🎁 un objet offert.</p>' +
       '<p>Passe devant une <b>boutique 🛒</b> pour acheter des objets (3 maximum). Tu peux en utiliser <b>un avant de lancer le dé</b> : avancer plus vite, poser un piège, voler les autres… Le bouclier 🛡️, lui, marche tout seul.</p>' +
       '<p>⚔️ <b>Duel</b> : choisis un adversaire et une mise, le gagnant prend tout. 🦝 <b>Filou</b> le raton vole des pièces pour toi… et parfois une étoile, contre 30 pièces.</p>' +
-      '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b> !</p>' +
+      '<p>On te vole ? Touche « Esquiver » quand le curseur est dans le <b>vert</b>. Attention, le vert bouge et le temps est compté !</p>' +
       '<p>Aux croisements, <b>touche la flèche</b> de la route que tu veux : la route de la <b>montagne</b> est un raccourci, mais presque toutes ses cases sont rouges.</p>' +
       '<p>Avant de partir, chacun choisit son <b>niveau</b> (un joueur « facile » a un petit coup de pouce dans la plupart des mini-jeux) et <b>coche ses mini-jeux préférés</b> : plus un jeu est choisi, plus il a de chances de sortir.</p>' +
       '<p>À la fin de chaque tour, la roulette lance un <b>mini-jeu</b> : 5 pièces pour le 1er, puis 3, 2 et 1. Le gagnant <b>joue en premier</b> au tour suivant, puis les autres dans l\'ordre du classement. En fin de partie, les cases 🔵 et 🔴 <b>comptent double</b>. À la fin, des <b>étoiles bonus</b> peuvent tout changer ! À égalité d\'étoiles, les pièces départagent.</p>',
