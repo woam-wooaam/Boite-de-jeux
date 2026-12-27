@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private TiltSensor tilt;
     private final MicLevel mic = new MicLevel();
     private final ColorCamera camera = new ColorCamera();
+    private String invite = "";   // ami dont on vient de toucher l'invitation
+    private String project = "";
     private boolean tv;   // Android TV / Google TV : l'appli sert d'écran télé
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -107,6 +109,7 @@ public class MainActivity extends Activity {
         web.requestFocus();
         hideBars();
         updater.onIntent(getIntent());
+        if (savedInstanceState == null) onInvite(getIntent());
     }
 
     /** Charge les jeux : la version téléchargée si elle est plus récente, sinon ceux de l'appli. */
@@ -138,6 +141,26 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         updater.onIntent(intent);
+        onInvite(intent);
+    }
+
+    /** Ouverture par une notification d'invitation : la page rejoindra le salon de cet ami dès qu'elle est connectée. */
+    private void onInvite(Intent i) {
+        if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        String uid = i.getStringExtra(Invitations.EXTRA);
+        if (BuildConfig.TEST_BUILD && i.hasExtra("essai")) { Invitations.show(this, i.getStringExtra("essai"), "Lucie", "🐻"); return; }
+        if (!Invitations.goodUid(uid)) return;
+        i.removeExtra(Invitations.EXTRA);
+        synchronized (this) { invite = uid; }
+        Invitations.clear(this);
+        js("window.__invite && window.__invite()");
+    }
+
+    /** Réponse à pushStart, dans window.__push({ ok, token, err }). */
+    private void pushAnswer(String token, String err) {
+        JSONObject o = new JSONObject();
+        try { o.put("ok", token != null); if (token != null) o.put("token", token); if (err != null) o.put("err", err); } catch (Exception ignored) { }
+        js("window.__push && window.__push(" + JSONObject.quote(o.toString()) + ")");
     }
 
     private boolean isTelevision() {
@@ -206,6 +229,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] res) {
         super.onRequestPermissionsResult(code, names, res);
+        if (code == 73) {
+            if (Invitations.allowed(this)) Invitations.enable(getApplicationContext(), project, this::pushAnswer);
+            else pushAnswer(null, "refus");
+        }
         if (code == 71 || code == 72) answer(code == 71 ? "mic" : "cam", res.length > 0 && res[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
     }
 
@@ -475,6 +502,37 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getCam() { return camera.take(); }
+
+        /** Recevoir les invitations appli fermée. project : identité du projet Google (JSON, donnée par le relais) ; ask : demander l'autorisation si besoin. */
+        @JavascriptInterface
+        public void pushStart(String p, boolean ask) {
+            if (tv || p == null || p.length() > 2000) { pushAnswer(null, "projet"); return; }
+            project = p;
+            if (Invitations.allowed(MainActivity.this)) { Invitations.enable(getApplicationContext(), p, MainActivity.this::pushAnswer); return; }
+            if (ask && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 73));
+            else pushAnswer(null, "refus");
+        }
+
+        @JavascriptInterface
+        public void pushStop() { Invitations.disable(getApplicationContext()); }
+
+        /** Réglages Android des notifications de l'appli (autorisation déjà refusée). */
+        @JavascriptInterface
+        public void pushSettings() {
+            try {
+                Intent i = Build.VERSION.SDK_INT >= 26
+                        ? new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName())
+                        : new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()));
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) { }
+        }
+
+        /** Ami dont l'invitation vient d'être touchée, une seule fois ; vide sinon. */
+        @JavascriptInterface
+        public String takeInvite() {
+            synchronized (MainActivity.this) { String u = invite; invite = ""; return u; }
+        }
 
         @JavascriptInterface
         public void vibrate(int ms) {

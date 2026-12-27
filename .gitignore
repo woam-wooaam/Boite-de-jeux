@@ -7,3 +7,8 @@ local.properties
 .DS_Store
 captures/
 shots/
+# clés Firebase du serveur : jamais dans git
+server/firebase/*
+!server/firebase/README.md
+google-services*.json
+*firebase-adminsdk*.json

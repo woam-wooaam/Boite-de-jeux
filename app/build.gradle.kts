@@ -67,3 +67,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // notifications d'invitation (Invitations.java)
+    implementation("com.google.firebase:firebase-messaging:25.0.2")
+}

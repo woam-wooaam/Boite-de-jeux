@@ -27,6 +27,7 @@ const DATA = process.env.DATA ? path.resolve(process.env.DATA) : null;   // doss
 const MAX_ACCOUNTS = +process.env.MAX_ACCOUNTS || 20000;
 
 const stats = require('./stats')(DATA, WWW);   // comptage anonyme des joueurs (page /stats)
+const push = require('./push')(process.env.FIREBASE || path.join(__dirname, 'firebase'));   // invitations reçues appli fermée
 const players = new Map();   // id -> joueur
 const rooms = new Map();     // code -> partie
 let nextId = 1;
@@ -107,6 +108,7 @@ function card(a, viewer) {
     name: friend ? a.name : undefined,                                   // le prénom : seulement pour les amis
     on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && busyOf(q)), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
     salon: sal ? { n: sal.open.n, g: sal.open.g } : undefined,           // seulement pour les amis
+    bell: friend && !(q && q.ws) && a.push && push.ready ? true : undefined,   // hors ligne, mais accepte les notifications d'invitation
     rel: !viewer ? null : friend ? 'friend' : viewer.outReq.has(a.uid) ? 'out' : viewer.inReq.has(a.uid) ? 'in' : viewer.blocked.has(a.uid) ? 'blocked' : null,
   };
 }
@@ -194,6 +196,44 @@ function onFriendMsg(p, m) {
     }
     case 'unblock': { const b = other(); if (!b) return; a.blocked.delete(b.uid); saveSoon(); return sendFriends(a); }
   }
+}
+
+/* ---------- prévenir un ami hors ligne ----------
+   Seulement entre amis, et seulement s'il l'a activé. Limites : un même ami toutes les 2 minutes,
+   20 envois par heure et par joueur, 30 réceptions par heure. L'adresse du téléphone n'est jamais montrée aux autres. */
+const bellPair = new Map(), bellOut = new Map(), bellIn = new Map();
+const HOUR = 3600000, recent = (m, k) => { const l = (m.get(k) || []).filter(t => Date.now() - t < HOUR); m.set(k, l); return l; };
+setInterval(() => { for (const [k, t] of bellPair) if (Date.now() - t > HOUR) bellPair.delete(k); for (const m of [bellOut, bellIn]) for (const k of m.keys()) if (!recent(m, k).length) m.delete(k); }, HOUR).unref();
+function setPush(a, tok) {
+  tok = typeof tok === 'string' && /^[\w:%.-]{20,500}$/.test(tok) ? tok : null;
+  if ((a.push || null) === tok) return;
+  if (tok) for (const b of accounts.values()) if (b.push === tok) delete b.push;   // un téléphone = un seul compte
+  if (tok) a.push = tok; else delete a.push;
+  saveSoon();
+}
+async function ring(p, uid) {
+  const no = (msg, code) => send(p, { t: 'err', msg, code: code || 'bell' });
+  const a = p.uid && accounts.get(p.uid), b = accounts.get(uid);
+  if (!a || !b || !a.friends.has(uid)) return no('Ce joueur n\'est pas dans tes amis.', 'friend');
+  const q = online.get(uid);
+  if (q && q.ws) { sendFriends(a); return no(b.name + ' vient de se connecter : invite-le normalement.'); }
+  if (!b.push || !push.ready) { sendFriends(a); return no(b.name + ' ne reçoit pas les notifications.'); }
+  if (p.role === 'client') return no('Seul l\'hôte du salon peut prévenir un ami.');
+  const pair = a.uid + '>' + uid, left = 120000 - (Date.now() - (bellPair.get(pair) || 0));
+  if (left > 0) return no(b.name + ' est déjà prévenu : attends un peu avant de recommencer.');
+  if (recent(bellOut, a.uid).length >= 20 || recent(bellIn, uid).length >= 30) return no('Trop de notifications : réessaie plus tard.');
+  let r = p.room && rooms.get(p.room);
+  if (!r) {
+    r = makeRoom(p); if (!r) return no('Serveur plein, réessaie.', 'busy');
+    send(p, { t: 'room', code: r.code, role: 'host', key: r.key, peers: [] }); listSoon();
+  } else if (r.clients.size >= MAX_CLIENTS) return no('Partie complète (4 joueurs max).', 'full');
+  (r.guests = r.guests || new Set()).add(uid);   // invité : il peut entrer même si le salon n'est pas ouvert aux amis
+  bellPair.set(pair, Date.now()); recent(bellOut, a.uid).push(Date.now()); recent(bellIn, uid).push(Date.now());
+  const tok = b.push, res = await push.send(tok, { t: 'invite', uid: a.uid, name: a.name, av: a.av });
+  if (res === 'ok') return send(p, { t: 'rung', uid, name: b.name });
+  if (res === 'parti' && b.push === tok) { delete b.push; saveSoon(); sendFriends(a); }
+  else bellPair.delete(pair);
+  no(res === 'parti' ? b.name + ' ne reçoit plus les notifications.' : 'La notification n\'est pas partie : réessaie.');
 }
 
 /* ---------- présence : liste regroupée (au plus toutes les 150 ms) ---------- */
@@ -349,6 +389,7 @@ function onMessage(p, raw) {
         if (old && old !== p) old.uid = null;
         p.uid = a.uid; online.set(a.uid, p);
         a.name = p.name; a.av = p.av; a.seen = Date.now(); saveSoon();
+        if (push.app) you.push = push.app;
         you.uid = a.uid; you.pseudo = a.pseudo; you.hidden = a.hidden;
       }
     }
@@ -389,10 +430,13 @@ function onMessage(p, raw) {
       if (JSON.stringify(o) === JSON.stringify(r.open || null)) return;
       r.open = o; if (p.uid) friendsSoon(accounts.get(p.uid)); return;
     }
+    case 'push': { const a = p.uid && accounts.get(p.uid); if (a) setPush(a, m.tok); return; }
+    case 'ring': ring(p, String(m.uid || '')).catch(e => console.error('Notification :', e.message)); return;
     case 'joinf': {   // rejoindre le salon d'un ami, sans code
       const a = p.uid && accounts.get(p.uid), uid = String(m.uid || '');
       if (!a || !a.friends.has(uid)) return send(p, { t: 'err', msg: 'Ce joueur n\'est pas dans tes amis.', code: 'friend' });
-      const fr = openRoom(online.get(uid));
+      const h = online.get(uid), hr = h && h.ws && h.role === 'host' && rooms.get(h.room);
+      const fr = openRoom(h) || (hr && hr.host === h.id && hr.guests && hr.guests.has(a.uid) && !(hr.open && hr.open.n >= 4) && hr.clients.size < MAX_CLIENTS ? hr : null);
       if (!fr) { sendFriends(a); return send(p, { t: 'err', msg: 'Ce salon n\'est plus ouvert, ou il est complet.', code: 'nf' }); }
       clearInvites(p);
       return joinRoom(p, fr);

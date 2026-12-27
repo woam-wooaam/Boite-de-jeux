@@ -15,6 +15,7 @@ services:
       - DOMAIN=${DOMAIN}
     volumes:
       - relay_data:/srv/data   # comptes et listes d'amis
+      - ./firebase:/srv/firebase:ro   # clés des notifications (facultatif, voir README)
 
   caddy:
     build: ./caddy
