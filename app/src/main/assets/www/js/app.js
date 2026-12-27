@@ -373,9 +373,9 @@ const FAMILIES = [
   ['action', '🏃 Action', 'action', ['course', 'quatre', 'bombes', 'brique', 'toupies', 'hockey', 'gravity', 'snake', 'peinture', 'cuisine', 'taupe', 'corde', 'tourinf', 'golf']],
   ['plateau', '🧠 Plateau et stratégie', 'plateau', ['jam', 'morpion', 'puissance4', 'othello', 'dames', 'chinoises', 'halma', 'quoridor', 'bataille', 'pointillo', 'points']],
   ['mots', '🔤 Mots et calcul', 'mots', ['motmystere', 'mots', 'pendu', 'calcul']],
-  ['des', '🎲 Dés et cartes', 'dés & cartes', ['yams', 'chevaux', 'echelles', 'rami', 'colorama', 'trios', 'memory', 'mastermind']],
+  ['des', '🎲 Dés et cartes', 'dés & cartes', ['yams', 'chevaux', 'echelles', 'pirates', 'rami', 'colorama', 'trios', 'memory', 'mastermind']],
 ];
-const NEW_GAMES = ['quatre', 'rami', 'poulet', 'couleurs', 'front', 'patate', 'laby', 'duel', 'statue', 'coffre', 'jam', 'course', 'simon', 'brique', 'bombes', 'motmystere', 'tourinf', 'petitbac', 'dessine'];   // badge « Nouveau » tant qu'on n'y a pas joué
+const NEW_GAMES = ['pirates', 'quatre', 'rami', 'poulet', 'couleurs', 'front', 'patate', 'laby', 'duel', 'statue', 'coffre', 'jam', 'course', 'simon', 'brique', 'bombes', 'motmystere', 'tourinf', 'petitbac', 'dessine'];   // badge « Nouveau » tant qu'on n'y a pas joué
 function familyOf(id) { const f = FAMILIES.find(F => F[3].includes(id)); return f ? f[0] : 'autres'; }
 function gamesOf(fam) {
   if (fam === 'autres') return GAME_ORDER.filter(id => familyOf(id) === 'autres');
