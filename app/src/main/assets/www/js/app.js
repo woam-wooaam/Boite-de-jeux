@@ -120,6 +120,7 @@ function header(title, onBack, gameId) {
 
 /* ======================= MISES À JOUR (GitHub) ======================= */
 const Updater = {
+  ready: false,   // une version des jeux est téléchargée et attend
   info: null, manual: false, modal: null, last: 0, timer: 0, GAP: 60000,
   version() { try { return Bridge && Bridge.getVersion ? Bridge.getVersion() : null; } catch (e) { return null; } },
   check(manual) {
@@ -134,14 +135,29 @@ const Updater = {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => { if (App._cls === 'home' && !document.querySelector('.up-modal') && !document.hidden) this.check(false); }, Math.max(800, this.last + this.GAP - Date.now()));
   },
+  // bandeau de l'accueil : « prête » (jeux seuls, rien à installer) ou mise à jour classique
+  banner() {
+    const b = document.querySelector('.up-banner'); if (!b || !this.info) return;
+    b.innerHTML = ''; b.classList.remove('hidden'); b.classList.toggle('prete', this.ready);
+    if (this.ready) b.append('✨ Version ' + this.info.latest + ' prête', U.h('b', null, 'Relancer')); else b.append('🎁 Nouvelle version disponible !', U.h('b', null, 'Mettre à jour'));
+  },
+  tap() { if (this.ready) this.apply(); else this.open(); },
+  apply() { if (!Bridge || !Bridge.applyWeb) return; Sauvegarde.save(); toast('Nouvelle version…'); setTimeout(() => Bridge.applyWeb(), 150); },
+  // retour sur l'appli, au menu, sans rien en cours : on passe à la nouvelle version tout seul
+  idle() { return this.ready && App._cls === 'home' && !App.session && !Online.room && !document.querySelector('.modal'); },
+  notes(txt) { return String(txt || '').split('\n').filter(l => !/^\s*(Co-Authored-By|Claude-Session|Signed-off-by)\s*:/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim(); },
+  // nouveautés de la version en cours, gardées au moment du téléchargement
+  news() {
+    const n = Store.get('nouv', {}), m = U.h('div.modal.up-modal', null, U.h('div.up-box', null, U.h('div.up-gift', null, '✨'), U.h('h2', null, 'Version ' + n.v), U.h('div.up-notes', { text: this.notes(n.notes) }), U.h('button.btn.big', { onclick: () => m.remove() }, 'OK')));
+    document.body.append(m);
+  },
   open() {
     const r = this.info; if (!r) return;
     document.querySelectorAll('.modal').forEach(m => m.remove());
     const bar = U.h('div.up-bar', null, U.h('i'));
     const msg = U.h('p.up-msg');
     const go = U.h('button.btn.big', { onclick: () => { go.disabled = true; bar.classList.add('on'); msg.textContent = 'Téléchargement…'; Bridge.downloadUpdate(); } }, '⬇️ Mettre à jour');
-    // notes de version lisibles : sans les lignes techniques
-    const notes = String(r.notes || '').split('\n').filter(l => !/^\s*(Co-Authored-By|Claude-Session|Signed-off-by)\s*:/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    const notes = this.notes(r.notes);
     const m = this.modal = U.h('div.modal.up-modal', null, U.h('div.up-box', null,
       U.h('div.up-gift', null, '🎁'),
       U.h('h2', null, 'Version ' + r.latest + ' disponible'),
@@ -157,8 +173,20 @@ window.__onUpdate = (json) => {
   let r; try { r = JSON.parse(json); } catch (e) { return; }
   const manual = Updater.manual; Updater.manual = false;
   if (r.error) { if (manual) toast('Mise à jour : ' + r.error, 3500); return; }
-  if (r.available) { Updater.info = r; const b = document.querySelector('.up-banner'); if (b) b.classList.remove('hidden'); if (manual) Updater.open(); }
+  if (r.available && r.quick && Bridge.fetchWeb) {   // seuls les jeux ont changé : téléchargés en silence
+    Updater.info = r; Updater.wanted = manual;
+    if (r.ready) window.__onWebUpdate('{"state":"ready"}'); else { if (manual) toast('Version ' + r.latest + ' : téléchargement…', 3000); Bridge.fetchWeb(); }
+  }
+  else if (r.available) { Updater.info = r; Updater.ready = false; Updater.banner(); if (manual) Updater.open(); }
   else if (manual) toast('Tu as la dernière version (' + r.current + ') ✅');
+};
+// jeux téléchargés (ready), installation classique nécessaire (full), ou échec (error : la voie classique reste proposée)
+window.__onWebUpdate = (json) => {
+  let r; try { r = JSON.parse(json); } catch (e) { return; }
+  const i = Updater.info, manual = Updater.wanted; Updater.wanted = false; if (!i) return;
+  Updater.ready = r.state === 'ready';
+  if (Updater.ready) { Store.set('nouv', { v: i.latest, notes: String(i.notes || '').slice(0, 6000) }); if (manual) toast('Version ' + i.latest + ' prête ✨'); if (App.tv && App._cls === 'tvhub') Updater.apply(); }
+  Updater.banner(); if (manual && !Updater.ready) Updater.open();
 };
 window.__onUpdateProgress = (pct) => {
   const m = Updater.modal; if (!m) return;
@@ -175,7 +203,7 @@ window.__onUpdateState = (json) => {
 };
 
 // l'appli revient au premier plan sur le menu : on vérifie aussi
-document.addEventListener('visibilitychange', () => { if (!document.hidden && App._cls === 'home') Updater.auto(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (Updater.idle()) Updater.apply(); else if (App._cls === 'home') Updater.auto(); });
 
 /* ======================= FACE À FACE ======================= */
 function duelsScreen(filter) {
@@ -268,9 +296,9 @@ function home() {
 
   const ver = Updater.version();
   if (ver) {
-    s.insertBefore(U.h('button.up-banner' + (Updater.info ? '' : '.hidden'), { onclick: () => Updater.open() },
-      '🎁 Nouvelle version disponible !', U.h('b', null, 'Mettre à jour')), s.querySelector('.profile'));
-    s.append(U.h('div.version', null, 'Version ' + ver + ' · ',
+    s.insertBefore(U.h('button.up-banner.hidden', { onclick: () => Updater.tap() }), s.querySelector('.profile'));
+    Updater.banner();
+    s.append(U.h('div.version', null, 'Version ' + ver + ' · ', Store.get('nouv', {}).v === ver ? U.h('button.link', { onclick: () => Updater.news() }, 'Nouveautés') : null, Store.get('nouv', {}).v === ver ? ' · ' : null,
       U.h('button.link', { onclick: () => Updater.check(true) }, 'Vérifier les mises à jour')));
     Updater.auto();
   }
@@ -1450,5 +1478,12 @@ document.addEventListener('contextmenu', e => e.preventDefault());
   if (code && /^[A-Za-z]{4}$/.test(code)) { if (!App.profile.name) { App.profile.name = 'Joueur ' + (1 + U.rnd(99)); saveProfile(); } onlineHub({ code }); }
   else home();
 })();
+// démarré sans erreur : les jeux téléchargés sont bons
+setTimeout(() => {
+  window.__booted = true; if (window.__bootErr || !document.querySelector('#app').children.length) return;
+  if (Bridge && Bridge.bootOk) Bridge.bootOk();
+  const v = Updater.version(); if (v && Store.get('verVue', v) !== v) toast('✨ Version ' + v + ' installée', 3500); if (v) Store.set('verVue', v);
+  setTimeout(() => Sauvegarde.save(), 4000);
+}, 600);
 // dans l'appli (souvent hôte d'un salon) : on prépare le dictionnaire de « Chasse aux mots » en arrière-plan
 if (Bridge) setTimeout(() => { if (window.loadMots) window.loadMots(); }, 3000);

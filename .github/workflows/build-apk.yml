@@ -58,6 +58,21 @@ jobs:
           fi
           echo "SEMVER=$V" >> "$GITHUB_ENV"
 
+      # Les applis installées ne téléchargent que les jeux, sauf si NATIVE augmente : un changement Android oublié ici les casserait.
+      - name: Vérifier le niveau Android (NATIVE)
+        if: env.PUBLISH == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
+          [ -n "$TAG" ] || exit 0
+          git fetch -q --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          OLD=$(git show "$TAG:NATIVE" 2>/dev/null | tr -d '[:space:]' || true); NEW=$(tr -d '[:space:]' < NATIVE)
+          if ! git diff --quiet "$TAG" HEAD -- app/src/main/java app/src/main/res app/src/main/AndroidManifest.xml app/build.gradle.kts && [ "$NEW" -le "${OLD:-0}" ]; then
+            echo "::error file=NATIVE::La partie Android a changé depuis $TAG : augmente le nombre dans NATIVE (actuellement $NEW)."; exit 1
+          fi
+          echo "Niveau Android : ${OLD:-aucun} -> $NEW"
+
       - name: Compiler
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

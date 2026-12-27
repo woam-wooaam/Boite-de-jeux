@@ -43,6 +43,8 @@ public class MainActivity extends Activity {
     private GameServer server;
     private NsdHelper nsd;
     private Updater updater;
+    private WebBundle bundle;
+    private volatile boolean booted, visible;
     private TiltSensor tilt;
     private final MicLevel mic = new MicLevel();
     private final ColorCamera camera = new ColorCamera();
@@ -61,7 +63,13 @@ public class MainActivity extends Activity {
         if (tv) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
 
         nsd = new NsdHelper(this);
-        updater = new Updater(this, this::js);
+        android.content.SharedPreferences sp = getSharedPreferences("jeux", MODE_PRIVATE);
+        bundle = new WebBundle(getFilesDir(), new WebBundle.Prefs() {
+            @Override public int get(String k) { return sp.getInt(k, 0); }
+            @SuppressLint("ApplySharedPref") @Override public void set(String k, int v) { sp.edit().putInt(k, v).commit(); }
+        }, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME, BuildConfig.NATIVE_LEVEL);
+        updater = new Updater(this, bundle, this::js);
+        if (BuildConfig.TEST_BUILD) WebView.setWebContentsDebuggingEnabled(true);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#2b1d5c"));
@@ -93,12 +101,37 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         tilt = new TiltSensor(this);
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
-        web.loadUrl("file:///android_asset/www/index.html");
+        loadGames();
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
         hideBars();
         updater.onIntent(getIntent());
+    }
+
+    /** Charge les jeux : la version téléchargée si elle est plus récente, sinon ceux de l'appli. */
+    private void loadGames() {
+        bundle.select(BuildConfig.VERSION_NAME);
+        booted = false;
+        web.loadUrl(bundle.downloaded() ? android.net.Uri.fromFile(bundle.file("index.html")).toString() : "file:///android_asset/www/index.html");
+        if (bundle.downloaded()) watchBoot(bundle.code(), 0);
+    }
+
+    /** Les jeux téléchargés doivent afficher le menu en moins de 25 s (appli à l'écran), sinon retour à ceux d'origine. */
+    private void watchBoot(int code, int seconds) {
+        root.postDelayed(() -> {
+            if (booted || isFinishing() || isDestroyed() || !bundle.downloaded() || bundle.code() != code) return;
+            int s = seconds + (visible ? 1 : 0);
+            if (s < 25) { watchBoot(code, s); return; }
+            bundle.fail();
+            loadGames();
+        }, 1000);
+    }
+
+    /** Un fichier des jeux : téléchargé s'il y en a, sinon celui de l'appli. */
+    private java.io.InputStream openGame(String path) throws java.io.IOException {
+        java.io.File f = bundle.file(path);
+        return f != null ? new java.io.FileInputStream(f) : getAssets().open("www/" + path);
     }
 
     @Override
@@ -147,6 +180,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        visible = false;
         tilt.pause();
         mic.pause();
         camera.pause();
@@ -155,6 +189,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         tilt.resume();
         mic.resume();
         camera.resume();
@@ -236,7 +271,7 @@ public class MainActivity extends Activity {
                 synchronized (MainActivity.this) {
                     stopHosting();
                     String key = UUID.randomUUID().toString();
-                    server = new GameServer(path -> getAssets().open("www/" + path), key);
+                    server = new GameServer(MainActivity.this::openGame, key);
                     int port = server.start(PORT);
                     nsd.register(roomName == null || roomName.isEmpty() ? "Salon" : roomName, port);
                     r.put("ok", true);
@@ -265,7 +300,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readAsset(String name) {
             if (name == null || !name.matches("questions/[A-Za-z0-9_-]+\\.csv")) return "";
-            try (java.io.InputStream in = getAssets().open("www/" + name)) {
+            try (java.io.InputStream in = openGame(name)) {
                 java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
                 int n;
@@ -278,7 +313,51 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getVersion() {
-            return BuildConfig.VERSION_NAME;
+            return bundle.version();
+        }
+
+        /** La page a démarré : les jeux téléchargés sont bons. */
+        @JavascriptInterface
+        public void bootOk() {
+            booted = true;
+            bundle.ok();
+        }
+
+        /** Télécharge les jeux seuls, sans installation ; réponse dans window.__onWebUpdate. */
+        @JavascriptInterface
+        public void fetchWeb() {
+            updater.fetchWeb();
+        }
+
+        /** Passe tout de suite aux jeux téléchargés (la page est rechargée). */
+        @JavascriptInterface
+        public void applyWeb() {
+            if (bundle.ready() == 0) return;
+            stopHosting();
+            runOnUiThread(MainActivity.this::loadGames);
+        }
+
+        /** Copie de secours des réglages (prénom, records, amis) dans le stockage privé de l'appli. */
+        @JavascriptInterface
+        public void saveStore(String json) {
+            if (json == null || json.length() > 4000000) return;
+            synchronized (bundle) {
+                java.io.File t = new java.io.File(getFilesDir(), "reglages.tmp");
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(t)) {
+                    o.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    o.getFD().sync();
+                } catch (Exception e) { return; }
+                t.renameTo(new java.io.File(getFilesDir(), "reglages.json"));
+            }
+        }
+
+        @JavascriptInterface
+        public String loadStore() {
+            try (java.io.InputStream in = new java.io.FileInputStream(new java.io.File(getFilesDir(), "reglages.json"))) {
+                return WebBundle.text(in);
+            } catch (Exception e) {
+                return "";
+            }
         }
 
         @JavascriptInterface

@@ -5,6 +5,8 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -22,12 +24,17 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Mises à jour depuis les releases GitHub du dépôt (BuildConfig.UPDATE_REPO).
  * Chaque release s'appelle vX.Y.Z+N : X.Y.Z = version SemVer, N = versionCode (métadonnée de build SemVer).
  * Le +N doit rester à la fin : toutes les applis déjà installées s'en servent pour détecter une mise à jour. L'APK est téléchargé puis installé
  * avec PackageInstaller (Android demande confirmation à l'utilisateur).
+ * Quand seuls les jeux ont changé, fetchWeb() les prend dans l'APK sans rien installer (voir WebBundle).
  */
 public class Updater {
 
@@ -42,9 +49,11 @@ public class Updater {
     private volatile String apkUrl;
     private volatile long apkSize;
     private volatile boolean busy;
+    private final WebBundle web;
 
-    public Updater(Activity act, Js js) {
+    public Updater(Activity act, WebBundle web, Js js) {
         this.act = act;
+        this.web = web;
         this.js = js;
     }
 
@@ -54,9 +63,9 @@ public class Updater {
         new Thread(() -> {
             JSONObject out = new JSONObject();
             try {
-                out.put("current", BuildConfig.VERSION_NAME);
-                out.put("currentCode", BuildConfig.VERSION_CODE);
-                HttpURLConnection c = open("https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest");
+                out.put("current", web.version());
+                out.put("currentCode", web.code());
+                HttpURLConnection c = open(BuildConfig.UPDATE_API);
                 c.setRequestProperty("Accept", "application/vnd.github+json");
                 int code = c.getResponseCode();
                 if (code == 404) throw new IOException("aucune version publiée (ou dépôt privé)");
@@ -83,7 +92,9 @@ public class Updater {
                 out.put("latestCode", latest);
                 out.put("notes", rel.optString("body", ""));
                 out.put("size", size);
-                out.put("available", url != null && latest > BuildConfig.VERSION_CODE);
+                out.put("available", url != null && latest > web.code());
+                out.put("quick", url != null && latest > web.code() && !web.needsApk(latest));   // les jeux seuls suffisent (à confirmer en ouvrant l'APK)
+                out.put("ready", web.ready() >= latest && latest > web.code());
             } catch (Exception e) {
                 try { out.put("error", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
             }
@@ -132,7 +143,32 @@ public class Updater {
         }, "bj-update-dl").start();
     }
 
-    private void download(String url, File dest) throws IOException {
+    /** Télécharge les jeux en silence ; ils serviront au prochain lancement, ou tout de suite si la page le demande. */
+    public void fetchWeb() {
+        final String url = apkUrl;
+        if (busy || url == null) return;
+        busy = true;
+        new Thread(() -> {
+            File f = new File(act.getCacheDir(), "jeux.apk");
+            JSONObject o = new JSONObject();
+            try {
+                download(url, f, false);
+                verify(f);
+                verifySignature(f);
+                o.put("state", web.install(f) ? "ready" : "full");
+            } catch (Exception e) {
+                try { o.put("state", "error"); o.put("msg", String.valueOf(e.getMessage())); } catch (Exception ignored) { }
+            } finally {
+                f.delete();
+                busy = false;
+            }
+            js.run("window.__onWebUpdate && window.__onWebUpdate(" + JSONObject.quote(o.toString()) + ")");
+        }, "bj-web-dl").start();
+    }
+
+    private void download(String url, File dest) throws IOException { download(url, dest, true); }
+
+    private void download(String url, File dest, boolean show) throws IOException {
         HttpURLConnection c = open(url);
         int code = c.getResponseCode();
         if (code != 200) throw new IOException("téléchargement impossible (" + code + ")");
@@ -146,7 +182,7 @@ public class Updater {
                 out.write(buf, 0, n);
                 done += n;
                 int pct = total > 0 ? (int) (done * 100 / total) : -1;
-                if (pct != lastPct && (pct - lastPct >= 2 || pct == 100)) {
+                if (show && pct != lastPct && (pct - lastPct >= 2 || pct == 100)) {
                     lastPct = pct;
                     js.run("window.__onUpdateProgress && window.__onUpdateProgress(" + pct + ")");
                 }
@@ -161,6 +197,25 @@ public class Updater {
         if (!act.getPackageName().equals(pi.packageName)) throw new IOException("ce n'est pas la Boîte à Jeux");
         long vc = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
         if (vc <= BuildConfig.VERSION_CODE) throw new IOException("version pas plus récente");
+    }
+
+    /**
+     * L'APK doit être signé avec la même clé que l'appli installée. Pour une installation, Android le vérifie ; ici c'est à nous.
+     * getPackageArchiveInfo contrôle le contenu du fichier avant de donner ses certificats, et renvoie null s'il a été modifié.
+     */
+    @SuppressWarnings("deprecation")
+    private void verifySignature(File f) throws Exception {
+        PackageManager pm = act.getPackageManager();
+        // Android 9 ne lit les certificats d'un fichier que si GET_SIGNATURES est aussi demandé
+        int flags = PackageManager.GET_SIGNATURES | (Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : 0);
+        Set<Signature> a = signers(pm.getPackageArchiveInfo(f.getAbsolutePath(), flags)), b = signers(pm.getPackageInfo(act.getPackageName(), flags));
+        if (a.isEmpty() || !a.equals(b)) throw new IOException("signature différente");
+    }
+
+    @SuppressWarnings("deprecation")
+    private static Set<Signature> signers(PackageInfo p) {
+        Signature[] l = p == null ? null : Build.VERSION.SDK_INT >= 28 && p.signingInfo != null ? p.signingInfo.getApkContentsSigners() : p.signatures;
+        return l == null ? Collections.<Signature>emptySet() : new HashSet<>(Arrays.asList(l));
     }
 
     private void install(File f) throws IOException {

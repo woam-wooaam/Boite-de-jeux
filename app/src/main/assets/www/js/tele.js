@@ -53,6 +53,8 @@ function tvHub(msg) {
   box.append(field('Partie en ligne : code', '', 'Rejoindre', c => { c = c.toUpperCase(); if (!/^[A-Z]{4}$/.test(c)) return toast('Le code fait 4 lettres'); tvOnline(c); }, { maxlength: 4 }));
   if (!real || !Bridge) box.append(U.h('button.btn.ghost', { onclick: Tele.leave }, 'Retour à l\'accueil'));
   if (Updater.version()) box.append(U.h('button.link', { onclick: () => Updater.check(true) }, 'Version ' + Updater.version() + ' · vérifier les mises à jour'));
+  // une télé n'a pas de bandeau : les nouveaux jeux se téléchargent et se lancent tout seuls depuis cet écran
+  if (real && Bridge && Bridge.fetchWeb && Date.now() - Updater.last > Updater.GAP) setTimeout(() => { if (App._cls === 'tvhub') Updater.check(false); }, 1500);
 }
 
 function tvConnect(addr) {
