@@ -201,7 +201,7 @@ class Session {
       const want = this.game.waiting(s) || [];
       for (const p of want) {
         if (!s.players[p] || !s.players[p].bot) { delete this.botAt[p]; continue; }
-        if (!this.botAt[p]) this.botAt[p] = now + (this.game.botDelay || 700) + U.rnd(400);
+        if (!this.botAt[p]) this.botAt[p] = now + ((typeof this.game.botDelay === 'function' ? this.game.botDelay(s, p) : this.game.botDelay) || 700) + U.rnd(400);
         else if (now >= this.botAt[p]) {
           delete this.botAt[p];
           let a = null; try { a = this.game.bot(s, p, now); } catch (e) { console.error(e); }

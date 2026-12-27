@@ -75,6 +75,12 @@
   }
 
   /* ---------- déroulement ---------- */
+  // scène jouée quand un personnage gagne le pli (pirates-fx.js) ; elle allonge un peu la pause
+  function sceneOf(P, w) {
+    const k = kind(w.c, w.as), o = P.filter(q => q !== w), f = o.filter(q => kind(q.c, q.as) === 'f').length;
+    return !o.length ? '' : k === 'p' && o.length > f ? 'sabre' : k === 'k' ? 'crane' : k === 's' ? 'vague' : '';
+  }
+  const pause = (s, P) => s.quick ? 1400 : s.scene ? 3700 : P.some(q => kind(q.c, q.as) === 'f') ? 2900 : 2300;
   const ROUNDS = { court: [1, 2, 3, 4, 5], moyen: [1, 2, 3, 4, 5, 6, 7], long: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
   const human = (s, i) => s.players[i] && !s.players[i].bot;
   function deal(s) {
@@ -98,6 +104,7 @@
     tag: 'Annonce tes plis, et tiens parole', seats: { min: 2, max: 4 },
     options: [
       { key: 'len', label: 'Partie', choices: [['court', '5 manches'], ['moyen', '7 manches'], ['long', '10 manches']], def: 'moyen' },
+      { key: 'anim', label: 'Animations', choices: [['1', 'Complètes'], ['0', 'Rapides']], def: '1' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Forts']], def: '2' },
     ],
     rules: '<p>À chaque manche, on reçoit une carte de plus : 1, puis 2, puis 3… Chacun <b>annonce en secret</b> combien de plis il va gagner. Il faut en faire <b>exactement</b> ce nombre !</p>' +
@@ -106,27 +113,29 @@
       '<p><b>Annonce tenue</b> : 20 points par pli. <b>Ratée</b> : 10 points en moins par pli d\'écart. <b>Annoncer 0</b> : 10 points par carte de la manche, gagnés ou perdus.</p>' +
       '<p><b>Bonus</b>, si l\'annonce est tenue : 14 ramassé +10 (noir +20), sirène prise par un pirate +20, pirate pris par le capitaine +30, capitaine pris par une sirène +40.</p>',
     init(players, o) {
-      const s = { players, list: ROUNDS[o.len] || ROUNDS.moyen, lvl: o.lvl || '2', round: 1, start: U.rnd(players.length), tot: players.map(() => 0), viewer: 0, over: false, until: 0, msg: '' };
+      const s = { players, list: ROUNDS[o.len] || ROUNDS.moyen, lvl: o.lvl || '2', quick: o.anim === '0', at: 0, scene: '', round: 1, start: U.rnd(players.length), tot: players.map(() => 0), viewer: 0, over: false, until: 0, msg: '' };
       deal(s); return s;
     },
     active: s => s.phase === 'bid' ? s.players.map((_, i) => i).filter(i => s.bid[i] == null) : s.phase === 'play' ? [s.turn] : [],
     waiting: s => s.phase === 'bid' ? s.players.map((_, i) => i).filter(i => s.bid[i] == null) : s.phase === 'play' ? [s.turn] : [],
-    botDelay: 900, privateFor: s => s.phase === 'bid' || s.phase === 'play' ? s.viewer : null,
+    botDelay: s => { const q = s.plays[s.plays.length - 1]; return s.phase === 'bid' ? 900 : s.quick ? 750 : s.phase === 'play' && q && !num(q.c) ? 1700 : 1000; }, privateFor: s => s.phase === 'bid' || s.phase === 'play' ? s.viewer : null,
     score: (s, p) => s.tot[p], rankOf: (s, p) => s.tot[p],
     act(s, p, a, now) {
       if (s.over || !a) return false;
+      if ('mus' in a) { s.mus = !!a.mus; return true; }
+      // toucher l'écran passe la scène, si on est le seul humain
+      if (a.skip) { if (!human(s, p) || !['show', 'trick'].includes(s.phase) || s.players.filter(q => !q.bot).length > 1 || s.until - now < 200) return false; s.until = now + 100; return true; }
       if (s.phase === 'bid') {
         if (!Number.isInteger(a.bid) || a.bid < 0 || a.bid > s.n || s.bid[p] != null) return false;
         s.bid[p] = a.bid; fx(s, 'flip');
         const h = s.players.findIndex((_, i) => human(s, i) && s.bid[i] == null); if (h >= 0) s.viewer = h;
-        if (s.bid.every(b => b != null)) { s.phase = 'show'; s.until = now + 2600; }
+        if (s.bid.every(b => b != null)) { s.phase = 'show'; s.at = now; s.until = now + (s.quick ? 2400 : 4800); }
         return true;
       }
       if (s.phase === 'score' && a.next) { s.until = now; return true; }
       if (s.phase !== 'play' || p !== s.turn || !legal(s.hands[p], s.plays).includes(a.c)) return false;
       put(s, p, a.c, a.as === 'f' ? 'f' : 'p'); s.msg = pname(s, p) + ' joue ' + nm(a.c) + (a.c === SPY ? (a.as === 'f' ? ' en drapeau blanc' : ' en pirate') : '');
-      const k = kind(a.c, a.as === 'f' ? 'f' : 'p'); fx(s, k === 'k' ? 'crown' : k === 'p' || k === 's' ? 'good' : 'move');
-      if (s.plays.length === s.players.length) { s.win = best(s.plays).p; s.gain = bonus(s.plays, best(s.plays)); s.phase = 'trick'; s.until = now + 2300; s.msg = pname(s, s.win) + ' ramasse le pli'; } else look(s);
+      if (s.plays.length === s.players.length) { const w = best(s.plays); s.win = w.p; s.gain = bonus(s.plays, w); s.scene = sceneOf(s.plays, w); s.phase = 'trick'; s.at = now; s.until = now + pause(s, s.plays); s.msg = pname(s, s.win) + ' ramasse le pli'; } else look(s);
       return true;
     },
     tick(s, now) {
@@ -134,11 +143,11 @@
       if (s.phase === 'show') { s.phase = 'play'; s.msg = ''; look(s); return true; }
       if (s.phase === 'trick') {
         s.gone.push(...s.plays.map(q => q.c)); take(s); s.lead = s.turn; s.win = -1;
-        if (s.hands[0].length) { s.phase = 'play'; look(s); } else { score(s); s.msg = ''; s.until = now + 12000; fx(s, 'go'); }
+        if (s.hands[0].length) { s.phase = 'play'; look(s); } else { score(s); s.msg = ''; s.at = now; s.until = now + 15000; }
         return true;
       }
       if (s.round >= s.list.length) { end(s); return true; }
-      s.round++; deal(s); fx(s, 'flip'); return true;
+      s.round++; deal(s); return true;
     },
     bot(s, p) { return s.phase === 'bid' ? { bid: thinkBid(s, p) } : thinkPlay(s, p); },
     status(s, v) {
@@ -148,7 +157,7 @@
       if (s.phase === 'show') return '<b>Les annonces !</b>'; if (s.phase === 'score') return r + ' terminée';
       return (s.msg ? U.esc(s.msg) + '<br>' : '') + (s.phase === 'trick' ? r : turnStatus(s, v));
     },
-    render(root, s, v) { const k = s.gameNo + '.' + s.round + '.' + s.phase; if (root._k !== k) { root._k = k; root._sel = null; } root._s = s; root._v = v; draw(root); },
+    render(root, s, v) { const k = s.gameNo + '.' + s.round + '.' + s.phase; if (root._k !== k) { root._k = k; root._sel = null; } const ev = PirFx.before(root, s, v); root._s = s; root._v = v; draw(root); PirFx.after(root, s, v, ev, () => draw(root)); },
   });
 
   /* ---------- dessins ---------- */
@@ -169,29 +178,31 @@
   const LAB = { f: 'Fuite', p: 'Pirate', s: 'Sirène', k: 'Capitaine', y: 'Espionne' };
   function cardEl(c, o) {
     o = o || {}; const k = num(c) ? su(c) : c === SPY ? 'y' : kind(c), n = num(c);
-    return U.h((o.on ? 'button' : 'div') + '.pi-c.k' + k + (n ? '' : '.sp') + (o.cls || ''), Object.assign({ 'aria-label': nm(c) }, o.on ? { onclick: o.on } : {}),
+    return U.h((o.on ? 'button' : 'div') + '.pi-c.k' + k + (n ? '' : '.sp') + (o.cls || ''), Object.assign({ 'aria-label': nm(c), 'data-c': c }, o.on ? { onclick: o.on } : {}, o.style ? { style: o.style } : {}),
       n ? U.h('b', null, String(va(c))) : null, U.h('span', { html: ART[k] }), n ? U.h('b.r', null, String(va(c))) : U.h('small', null, o.as ? (o.as === 'f' ? '→ Fuite' : '→ Pirate') : LAB[k]));
   }
   const HELP = {
     f: 'Drapeau blanc : perd le pli, sans risque.', p: 'Pirate : bat les numéros et les sirènes. Seul le capitaine le bat.', s: 'Sirène : bat les numéros et le capitaine. Un pirate la bat… sauf si le capitaine est là.',
-    k: 'Capitaine Squelette : bat tout, sauf la sirène.', y: 'Espionne : joue-la en pirate pour gagner, ou en fuite pour perdre.', 3: 'Noir : l\'atout, il bat les trois autres couleurs.',
+    k: 'Capitaine Squelette : bat tout, sauf la sirène.', y: 'Espionne : pirate pour gagner, fuite pour perdre.', 3: 'Noir : l\'atout, il bat les trois autres couleurs.',
   };
   function draw(root) {
     const s = root._s, v = root._v, m = s.players.length, me = v.me.length === 1 || s.phase === 'bid' || s.phase === 'play' ? (v.me.length ? v.me[0] : -1) : -1;
     const h = me >= 0 ? s.hands[me] : [], my = me >= 0 && human(s, me), bidding = my && s.phase === 'bid' && s.bid[me] == null, play = my && s.phase === 'play' && s.turn === me && canPlay(s, v, me);
-    root.innerHTML = '';
+    PirFx.stage(root, s, v); [...root.children].forEach(e => { if (!e.classList.contains('pi-keep')) e.remove(); });
+    const F = root._f, D = root._deal ? root._deal - PirFx.T() : -1e5, hid = c => root._vol.has(c) || root._cut.has(c), fin = s.phase === 'trick' && F.land, rev = s.phase !== 'show' || F.rev;
     if (s.phase === 'score' || s.over) return drawScore(root, s, v);
     if (!h.includes(root._sel)) root._sel = null;
     const ok = play ? legal(h, s.plays) : h, l = led(s.plays), hide = s.phase === 'bid';
     // la table : un joueur par colonne, sa carte dessous
     root.append(U.h('div.pi-table.n' + m + (hide ? '.ann' : ''), null, s.players.map((p, i) => {
       const q = s.plays.find(x => x.p === i), b = s.bid[i], w = s.won[i], st = hide || b == null ? '' : w === b ? '.good' : w > b ? '.bad' : '';
-      return U.h('div.pi-seat' + (s.phase === 'play' && s.turn === i ? '.cur' : '') + (s.win === i ? '.win' : ''), { style: { '--pc': p.color } },
+      return U.h('div.pi-seat' + (s.phase === 'play' && s.turn === i ? '.cur' : '') + (fin && s.win === i ? '.win' : ''), { style: { '--pc': p.color } },
         U.h('div.pi-who', null, U.h('span', null, p.avatar), U.h('b', null, p.name)),
-        U.h('div.pi-bid' + st, null, hide ? (b == null ? '…' : (i === me ? 'annonce ' + b : '✓ prêt')) : s.phase === 'show' ? U.h('em', null, 'annonce ', U.h('b', null, String(b))) : [U.h('b', null, w + ' / ' + b), ' pli' + (b > 1 ? 's' : '')]),
-        hide ? null : q ? cardEl(q.c, { as: q.c === SPY ? q.as : null, cls: '.in' + (s.win === i ? '.top' : s.win >= 0 ? '.low' : '') }) : U.h('div.pi-c.vide', null, i === s.lead && !hide ? U.h('small', null, 'commence') : null));
+        U.h('div.pi-bid' + st + (rev ? s.phase === 'show' ? '.parch' : '' : '.poing'), null, !rev ? U.h('span', null, '✊') : hide ? (b == null ? '…' : (i === me ? 'annonce ' + b : '✓ prêt')) : s.phase === 'show' ? U.h('em', null, 'annonce ', U.h('b', null, String(b))) : [U.h('b', null, w + ' / ' + b), ' pli' + (b > 1 ? 's' : '')]),
+        hide ? null : q ? cardEl(q.c, { as: q.c === SPY ? q.as : null, cls: (hid(q.c) ? '.vol' : '') + (!fin ? '' : s.win === i ? '.top' : '.low') }) : U.h('div.pi-c.vide', null, i === s.lead && !hide ? U.h('small', null, 'commence') : null),
+        hide || s.phase === 'show' ? null : U.h('div.pi-coins', { 'aria-hidden': 'true' }, U.range(w).map(() => U.h('i'))));
     })));
-    const info = root._say ? root._say : s.phase === 'trick' ? (s.gain ? '✨ Bonus en jeu : +' + s.gain : '') : s.phase === 'show' ? 'Fais exactement ton nombre de plis !' : bidding ? 'Combien de plis vas-tu gagner ?' : play && root._sel != null ? (num(root._sel) ? HELP[su(root._sel)] || 'Couleur simple : le plus grand gagne, sauf atout.' : HELP[root._sel === SPY ? 'y' : kind(root._sel)]) : play ? (l >= 0 ? 'Couleur demandée : ' + SU[l] : s.plays.length ? 'Pas de couleur demandée : joue ce que tu veux' : 'Tu commences : joue ce que tu veux') : hide && my ? 'Annonce faite, on attend les autres' : '';
+    const info = root._say ? root._say : s.phase === 'trick' ? (fin && s.gain ? '✨ Bonus en jeu : +' + s.gain : '') : s.phase === 'show' ? (rev ? 'Fais exactement ton nombre de plis !' : 'Tous ensemble…') : bidding ? 'Combien de plis vas-tu gagner ?' : play && root._sel != null ? (num(root._sel) ? HELP[su(root._sel)] || 'Couleur simple : le plus grand gagne, sauf atout.' : HELP[root._sel === SPY ? 'y' : kind(root._sel)]) : play ? (l >= 0 ? 'Couleur demandée : ' + SU[l] : s.plays.length ? 'Pas de couleur demandée : joue ce que tu veux' : 'Tu commences : joue ce que tu veux') : hide && my ? 'Annonce faite, on attend les autres' : '';
     root.append(U.h('div.pi-info' + (l >= 0 && play && root._sel == null && !root._say ? '.k' + l : '') + (root._say ? '.warn' : ''), null, info));
     if (me < 0) return;
     const pick = c => () => {
@@ -200,17 +211,35 @@
       if (root._sel === c && c !== SPY) return go(c);
       root._sel = c; Sfx.play('tap'); draw(root);
     }, go = (c, as) => { root._sel = null; v.send(me, { c, as }); };
-    if (h.length) root.append(U.h('div.pi-hand', { style: { '--n': h.length > 5 ? Math.ceil(h.length / 2) : Math.max(4, h.length) } }, h.map(c => cardEl(c, { on: pick(c), cls: (play && !ok.includes(c) ? '.no' : '') + (root._sel === c ? '.sel' : '') }))));
+    if (h.length) root.append(U.h('div.pi-hand', { style: { '--n': h.length > 5 ? Math.ceil(h.length / 2) : Math.max(4, h.length) } }, h.map((c, i) => cardEl(c, { on: pick(c), style: D > -2500 ? { animationDelay: Math.round(D + i * 90) + 'ms' } : null, cls: (D > -2500 ? '.donne' : '') + (play && !ok.includes(c) ? '.no' : '') + (root._sel === c ? '.sel' : '') }))));
     const bar = U.h('div.pi-bar'); root.append(bar);
     if (bidding) { bar.classList.add('bids'); U.range(s.n + 1).forEach(b => bar.append(U.h('button.pi-n', { onclick: () => v.send(me, { bid: b }) }, String(b)))); }
     else if (play && root._sel === SPY) bar.append(U.h('button.btn.pi-go', { onclick: () => go(SPY, 'p') }, '🏴‍☠️ En pirate'), U.h('button.btn.pi-go.alt', { onclick: () => go(SPY, 'f') }, '🏳️ En fuite'));
     else if (play) bar.append(U.h('button.btn.pi-go', { disabled: root._sel == null, onclick: () => go(root._sel) }, root._sel == null ? 'Choisis une carte' : 'Jouer'));
   }
+  const COFFRE = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 28h48v22H8z" fill="#6b3f16"/><path d="M12 24h40v8H12z" fill="#2a1608"/><ellipse class="tas" cx="32" cy="27" rx="19" ry="7" fill="#ffd447"/><g class="couv"><path d="M6 28c0-14 8-18 14-18h24c6 0 14 4 14 18z" fill="#b8722f"/><path d="M14 13h5v15h-5zM45 13h5v15h-5z" fill="#ffd447"/></g><path d="M7 28h50v23H7z" fill="#c47c3a"/><path d="M7 28h50v4H7zM14 28h5v23h-5zM45 28h5v23h-5z" fill="#ffd447"/><rect x="27" y="28" width="10" height="11" rx="2.500" fill="#ffe88a"/><circle cx="32" cy="33" r="2" fill="#6b3f16"/></svg>';
+  const PLANCHE = '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M0 22h50v5H0z" fill="#c98d4c"/><path d="M0 27h50v2H0z" fill="#8a5a2c"/><path d="M0 18h7v38H0z" fill="#6b3f16"/><path class="eau" d="M7 47c6-4 10-4 15 0s9 4 14 0 9-4 14 0 9 4 14 0v9H7z" fill="#2aa9c9"/></svg>';
   function drawScore(root, s, v) {
-    const R = s.row || [], me = v.me.find(i => human(s, i));
-    root.append(U.h('div.pi-score', null, U.h('h2', null, 'Manche ' + s.round + ' : ' + s.n + ' carte' + (s.n > 1 ? 's' : '')),
-      s.players.map((p, i) => i).sort((a, b) => s.tot[b] - s.tot[a]).map(i => { const r = R[i], p = s.players[i], ok = r.won === r.bid; return U.h('div.pi-line', { style: { '--pc': p.color } }, U.h('span.pi-av', null, p.avatar), U.h('div', null, U.h('b', null, p.name), U.h('small', null, 'annoncé ' + r.bid + ' · fait ' + r.won + (r.bon ? ' · bonus +' + r.bon : ''))), U.h('b.pi-pts' + (r.pts >= 0 ? '.up' : '.dn'), null, (ok ? '✓ ' : '✗ ') + (r.pts >= 0 ? '+' : '') + r.pts), U.h('b.pi-tot', null, String(s.tot[i]))); }),
+    const R = s.row || [], me = v.me.find(i => human(s, i)), el = s.over ? 1e6 : PirFx.since(s, v), fast = PirFx.quick(s, v), dl = ms => ({ animationDelay: Math.round((fast ? 0 : ms) - el) + 'ms' });
+    const old = i => s.tot[i] - R[i].pts, ids = s.players.map((p, i) => i), now_ = ids.slice().sort((a, b) => s.tot[b] - s.tot[a]), was = ids.slice().sort((a, b) => old(b) - old(a)), tot = {}, lines = now_.map(i => {
+      const r = R[i], p = s.players[i], ok = r.won === r.bid;
+      return U.h('div.pi-line', { style: { '--pc': p.color } }, U.h('span.pi-av', null, p.avatar), U.h('div', null, U.h('b', null, p.name), U.h('small', null, 'annoncé ' + r.bid + ' · fait ' + r.won + (r.bon ? ' · bonus +' + r.bon : ''))), U.h('b.pi-pts' + (r.pts >= 0 ? '.up' : '.dn'), null, (ok ? '✓ ' : '✗ ') + (r.pts >= 0 ? '+' : '') + r.pts), tot[i] = U.h('b.pi-tot', null, String(s.tot[i])));
+    });
+    // contrat tenu : le coffre s'ouvre ; raté : la planche
+    const scene = U.h('div.pi-tresor', null, s.players.map((p, i) => {
+      const ok = R[i].won === R[i].bid, b = U.h('div.pi-sc' + (ok ? '.ok' : '.ko')), d = U.h('span.dessin', { html: ok ? COFFRE : PLANCHE });
+      if (ok) d.querySelector('.couv').style.animationDelay = d.querySelector('.tas').style.animationDelay = dl(300).animationDelay;
+      b.append(d, U.h('span.qui', { style: ok ? null : dl(250) }, p.avatar));
+      if (ok) U.range(9).forEach(k => b.append(U.h('i.po', { style: Object.assign({ '--dx': (k - 4) * 9 + 'px', '--h': -(38 + (k * 37) % 34) + 'px' }, dl(480 + k * 70)) }))); else U.range(5).forEach(k => b.append(U.h('i.go', { style: Object.assign({ '--dx': (k - 2) * 9 + 'px', '--h': -(16 + (k % 3) * 9) + 'px' }, dl(1560)) })));
+      return b;
+    }));
+    root.append(U.h('div.pi-score', null, U.h('h2', null, 'Manche ' + s.round + ' : ' + s.n + ' carte' + (s.n > 1 ? 's' : '')), scene, lines,
       me != null && !s.over ? U.h('button.btn.big', { onclick: () => v.send(me, { next: 1 }) }, s.round < s.list.length ? 'Manche suivante' : 'Voir le résultat') : null));
+    // les totaux montent, puis les joueurs changent de place
+    const t0 = fast ? 500 : 2100, D = 800; if (el > t0 + D * 2 || v.demo) return;
+    const h = lines[1] ? lines[1].offsetTop - lines[0].offsetTop : 0, start = PirFx.T() - el;
+    now_.forEach((i, k) => { const g = was.indexOf(i) - k; if (g) PirFx.anim(lines[k], [{ transform: 'translateY(' + g * h + 'px)' }, { transform: 'none' }], { duration: 600, delay: t0 + D - el, easing: 'cubic-bezier(.3,1.3,.5,1)' }); });
+    const run = () => { if (!lines[0].isConnected) return; const q = U.clamp((PirFx.T() - start - t0) / D, 0, 1); ids.forEach(i => { tot[i].textContent = String(Math.round(old(i) + R[i].pts * q)); }); if (q < 1) requestAnimationFrame(run); }; run();
   }
   window.__PIRATES = { best, legal, led, bonus, points, kind };
 })();

@@ -142,7 +142,7 @@ function tvFit(C) {
   const b = C.view && C.view.body; if (!b || b.classList.contains('g-aventure')) return;
   b._z = b._z || 1; b._n = b._n || 0; if (b._n > 10) return;
   const B = b.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  [...b.children].forEach(e => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
+  [...b.children].forEach(e => { if (e.matches('.pi-sea,.pi-fx')) return; const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
   if (x1 < x0) return;
   const z = U.clamp(b._z * Math.min(B.width / (x1 - x0), B.height / Math.max(y1 - y0, b.scrollHeight * b._z > B.height + 4 ? b.scrollHeight * b._z : 0)) * 0.95, 0.6, 2);
   if (Math.abs(z - b._z) / b._z > 0.04) { b._z = z; b._n++; b.style.zoom = z.toFixed(2); }

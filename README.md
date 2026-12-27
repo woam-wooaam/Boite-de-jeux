@@ -75,7 +75,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 🔤 Pendu | 1–4 | oui | Le personnage flotte sous 7 ballons, un ballon éclate à chaque erreur ; 150 mots en 6 catégories, ou mot secret choisi par les joueurs |
 | 🔮 Mastermind | 1–4 | oui | Même code pour tous, chacun son tour : le premier qui trouve gagne |
 | 🎲 Yams | 1–4 | oui | 13 tours, feuille de score sur deux colonnes, tout tient sur un écran |
-| 🏴‍☠️ Plis de pirates | 2–4 | oui | Jeu de plis avec annonces, dans l'esprit du Skull King : atout noir, pirates, sirènes, capitaine Squelette, espionne, bonus ; 5, 7 ou 10 manches |
+| 🏴‍☠️ Plis de pirates | 2–4 | oui | Jeu de plis avec annonces, dans l'esprit du Skull King : atout noir, pirates, sirènes, capitaine Squelette, espionne, bonus ; 5, 7 ou 10 manches. Décor de bateau, cartes animées, scènes des personnages et musique originale (`pirates-fx.js`) ; réglage Animations : complètes ou rapides |
 | 🃏 Rami | 2–4 | oui | Deux jeux de cartes et 4 jokers : suites et groupes, première pose libre, à 30 ou à 51 points (avec une suite sans joker), jokers à récupérer ; 7, 10 ou 13 cartes, 1 à 5 manches. Les combinaisons de la main sont repérées en couleur |
 | 🃏 Trios | 2–4 | oui | Façon Trio : demander la plus petite / plus grande carte, retrouver 3 cartes identiques, le trio de 7 gagne direct |
 | 🃏 Colorama | 2–4 | oui | Jeu de cartes de couleurs façon Uno, cartes cachées |
