@@ -99,12 +99,13 @@
     const full = c.f > 0, gas = full && c.g, brk = full && c.b, v = ch.getLinearVelocity(), pos = ch.getPosition(), ang = ch.getAngle(), use = lvMix(s, p, 0.82, 1, 1.15) * s.use;
     const on = wheels.map(touches), air = !on[0] && !on[1], zone = T.ob.find(o => 'me'.includes(o.k) && pos.x > o.x - 0.4 && pos.x < o.x + o.w + 0.4), low = pos.y < T.at(pos.x) + 1.5;
     const fwd = v.x * Math.cos(ang) + v.y * Math.sin(ang);
+    // sur la Lune, moins de poids : moins de couple, sinon il se cabre
     joints.forEach((j, i) => {
-      if (gas) { j.enableMotor(true); j.setMotorSpeed(-TOP); j.setMaxMotorTorque(i ? 7.2 : 9.2); }
+      if (gas) { j.enableMotor(true); j.setMotorSpeed(-TOP); j.setMaxMotorTorque((i ? 7.2 : 9.2) * T.B.g / 10 * (T.B.g < 10 ? 1.1 : 1)); }
       else if (brk) { j.enableMotor(true); j.setMotorSpeed(fwd > 1.2 ? 0 : TOP * 0.42); j.setMaxMotorTorque(fwd > 1.2 ? 9 : 7); }
       else { j.enableMotor(true); j.setMotorSpeed(0); j.setMaxMotorTorque(full ? 0.35 : 0.8); }
     });
-    if (air) { if (gas) ch.applyTorque(5.2, true); if (brk) ch.applyTorque(-5.2, true); }
+    if (air) { const q = T.B.g < 10 ? 3.2 : 5.2; if (gas) ch.applyTorque(q, true); if (brk) ch.applyTorque(-q, true); }
     // boue et eau : ça freine et ça patine
     c.z = zone && low ? zone.k : ''; if (c.z) { const m = ch.getMass() + 2 * wheels[0].getMass(), k = c.z === 'm' ? 0.95 : 0.7; ch.applyForceToCenter(V(-v.x * m * k, 0), true); }
     if (full) c.f = Math.max(0, c.f - DT * use * (IDLE + (gas ? GAS : brk && fwd < 1.2 ? REV : 0)));
