@@ -4,7 +4,7 @@
 'use strict';
 (function () {
   const W = 13, H = 11, R = 0.36;          // grille et demi-largeur d'un joueur (en cases)
-  const FUSE = 2600, FLAME = 520, SHRINK_AT = 50000, SHRINK_EVERY = 260, PAUSE = 3200;
+  const FUSE = 2600, FLAME = 520, SHRINK_AT = 50000, SHRINK_EVERY = 260, PAUSE = 3200, WARN = 5000;
   const ITEMS = { B: '💣', F: '🔥', S: '👟', P: '🛡️' };
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const CORNERS = [[0, 0], [W - 1, H - 1], [W - 1, 0], [0, H - 1]];
@@ -409,7 +409,8 @@
       // bombes
       s.bombs.slice().sort((a, b) => a.t - b.t).forEach(b => { if (s.bombs.includes(b) && now >= b.t) explode(s, b, now); });
       burn(s, now);
-      // arène qui rétrécit
+      // arène qui rétrécit : on prévient 5 secondes avant, puis au début
+      if (!s.endAt) { const e = now - s.roundStart - SHRINK_AT, st = e > 0 ? 2 : e > -WARN ? 1 : 0; if (st && s.warned !== s.round * 10 + st) { s.warned = s.round * 10 + st; fx(s, st > 1 ? 'go' : 'turn'); } }
       if (now - s.roundStart > SHRINK_AT && now >= s.nextShrink && !s.endAt) { s.nextShrink = now + SHRINK_EVERY; shrink(s, now); }
       // fin de manche
       const alive = s.pl.map((q, i) => q.alive ? i : -1).filter(i => i >= 0);
@@ -443,7 +444,7 @@
       if (s.t < s.roundStart) return (s.mode === 'patate' ? '🥔 ' : 'Manche ' + s.round + ' · ') + 'Prêts ? <b>' + Math.ceil((s.roundStart - s.t) / 1000) + '</b>';
       if (s.mode === 'patate') return '🥔 La bombe est chez ' + s.players[s.hot].avatar + ' !';
       const left = Math.ceil((SHRINK_AT - (s.t - s.roundStart)) / 1000);
-      return left > 0 ? 'Manche ' + s.round + ' · ⏱️ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '⚠️ L\'arène rétrécit !';
+      return left > 0 ? 'Manche ' + s.round + ' · ⏱️ ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : '⚠️ La carte rétrécit !';
     },
     render(root, s, v) { renderBombes(root, s, v); },
   });
@@ -741,7 +742,7 @@
       if (use3d) view = U.h('div.bo-3d');
       else view = cv = U.h('canvas.py-cv.bo-cv', { width: W * CS, height: H * CS });
       root._banner = U.h('div.su-banner.hidden');
-      const mid = U.h('div.pa-mid.bo-mid' + (use3d ? '.td' : ''), null, view, root._banner);
+      const mid = U.h('div.pa-mid.bo-mid' + (use3d ? '.td' : ''), null, view, root._banner, root._warn = U.h('div.bo-warn.hidden'));
       root._btns = {};
       const pad = (p, flip) => {
         const pl = s.players[p], pat = s.mode === 'patate';
@@ -781,6 +782,8 @@
     const bn = s.banner && s.t < s.banner.until ? s.banner.t : s.t < s.roundStart ? String(Math.ceil((s.roundStart - s.t) / 1000)) : '';
     root._banner.textContent = bn; root._banner.classList.toggle('hidden', !bn);
     root._banner.classList.toggle('big', /^\d$/.test(bn));
+    const e = s.t - s.roundStart - SHRINK_AT, wt = s.mode === 'patate' || s.endAt || s.over || bn || e <= -WARN || e > 3500 ? '' : e <= 0 ? '⚠️ La carte rétrécit dans ' + Math.ceil(-e / 1000) + '…' : '⚠️ La carte rétrécit ! Va au centre !';
+    if (root._warn.textContent !== wt) { root._warn.textContent = wt; root._warn.classList.toggle('hidden', !wt); root._warn.classList.toggle('now', e > 0); }
     Object.keys(root._btns).forEach(p => {
       const q = s.pl[p], b = root._btns[p];
       const empty = !q.alive || (s.mode === 'patate' ? s.t < q.sprintCd : s.bombs.filter(x => x.owner === +p).length >= q.bombs);
