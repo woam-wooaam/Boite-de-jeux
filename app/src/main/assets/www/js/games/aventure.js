@@ -264,7 +264,7 @@
   const cur = s => s.order[s.oi];
   const lastRounds = s => s.rounds <= 5 ? 1 : 3;
   const isFinal = s => s.round > s.rounds - lastRounds(s);
-  function go(s, phase, now, ms) { s.phase = phase; s.until = ms ? now + ms : 0; s.limit = !ms && s.net ? now + LIMIT : 0; }
+  function go(s, phase, now, ms) { s.phase = phase; s.until = ms ? now + ms : 0; s.limit = phase === 'dodge' && s.net ? now + LIMIT : 0; }   // aucun temps limite pour jouer son tour ; seule l'esquive, épreuve de réflexe, en garde un
   function note(s, ic, t, k) { s.note = { ic, t: t.replace(/ ([!?:…])/g, '\u00a0$1'), k: k || '', id: ((s.note && s.note.id) || 0) + 1 }; }
   function give(s, p, n) {
     const q = s.pl[p], v = Math.max(-q.coins, n);
@@ -555,7 +555,7 @@
     },
     // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
     saveKey(s) { return s.phase === 'roll' && !s.used && !s.over ? s.round + '.' + s.oi : null; },
-    restored(s, now) { loadData(); s.until = 0; s.limit = s.net ? now + LIMIT + 5000 : 0; },
+    restored(s, now) { loadData(); s.until = 0; s.limit = s.phase === 'dodge' && s.net ? now + LIMIT + 5000 : 0; },
     // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { use(s); window.__AV_RENDER(root, s, v); },
