@@ -491,7 +491,7 @@ class GameView {
     if (subKey !== (this.subKey || '')) {
       this.subKey = subKey;
       const nb = U.h('div.game-body.g-' + (sub ? sub.id : this.cfg.gameId)); this.body.replaceWith(nb); this.body = nb;
-      this.el.classList.remove('pa-screen'); this.title.textContent = sub ? GAMES[sub.id].emoji + ' ' + GAMES[sub.id].name : g.emoji + ' ' + g.name;
+      this.el.classList.remove('pa-screen', 'bo-screen'); this.title.textContent = sub ? GAMES[sub.id].emoji + ' ' + GAMES[sub.id].name : g.emoji + ' ' + g.name;
       this.turnKey = null;
     }
     this.cur = g;

@@ -1651,10 +1651,9 @@ body.paper.tour-on::after { content: '🏆 TOURNOI'; position: fixed; top: 18px;
 .party .bo-mid { width: min(96vw, 40vh * 13 / 11); }
 .bo-cv { width: 100%; height: 100%; display: block; border-radius: 14px; box-shadow: 0 8px 22px #0006; }
 .su-banner.big { font-size: 64px; top: 30%; padding: 4px 28px; }
-.bo-btn span { font-size: 34px; }
 .bo-mid.td { aspect-ratio: 6 / 5; width: min(98vw, 54vh * 1.2); }
 .party .bo-mid.td { width: min(98vw, 40vh * 1.2); }
-.bo-3d { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #ffffff22, #0000 70%); }
+.bo-3d { width: 100%; height: 100%; border-radius: 18px; overflow: hidden; background: #4f9e3c; box-shadow: 0 6px 18px #0006; }
 .bo-3d canvas { display: block; }
 /* Bouton tournoi en haut de la liste des jeux */
 .pick-tour { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 10px; padding: 10px 12px; border-radius: 14px; text-align: left; background: #fff5d6; border: 2px solid #e0a100; box-shadow: 3px 3px 0 #e0a10055; color: #3b2300; }
@@ -2365,3 +2364,13 @@ body.tv .pi-ponton { height: 42vh; } body.tv .g-pirates > .pi-score { max-width:
 .av-bar.ex { height: 26px; margin: 8px 0 2px; } .av-bar.ex span { left: 58%; width: 20%; } .av-bar.ex .av-cur { animation: dodEx 2.6s ease-in-out infinite; } @keyframes dodEx { 0% { left: 4%; } 45%, 70% { left: 68%; } 100% { left: 96%; } }
 @media (max-height: 500px) and (orientation: landscape) { body:not(.tv) .av-n { font-size: 90px; } body:not(.tv) .av-n.go { font-size: 40px; } body:not(.tv) .dod .av-n { font-size: 40px; min-height: 44px; } }
 .dod > .btn { margin-top: 20px; }
+/* Bombes : croix directionnelle, gros bouton, terrain au plus grand */
+.game-body.g-bombes { overflow: hidden; padding: 4px 6px 8px; } .game-body.g-bombes::before, .game-body.g-bombes::after { margin: 0; }
+.bo-solo { flex: 1 1 auto !important; min-height: 0; width: 100%; display: grid; grid-template: minmax(0, 1fr) clamp(126px, 23vh, 190px) / 1.25fr 1fr; gap: 8px; } .bo-solo > .bo-mid { grid-column: 1 / 3; width: 100% !important; height: 100%; aspect-ratio: auto !important; max-width: 760px; margin: 0 auto; }
+.bo-zone, .bo-bz { display: grid; place-items: center; min-width: 0; min-height: 0; border-radius: 22px; background: #ffffff10; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.bo-dp { width: calc(100% - 10px); height: calc(100% - 10px); min-height: 0; } .bo-dp svg { display: block; width: 100%; height: 100%; } .bo-dp .bg { fill: #1b1240; stroke: var(--pc); stroke-width: 2.500; } .bo-dp .ar { fill: #fff; } .bo-dp .ar.on { fill: #ffd23f; } .bo-dp circle { fill: #ffffff26; }
+.bo-btn { position: relative; width: min(130px, 88%, 21vh); aspect-ratio: 1; border-radius: 50%; background: var(--pc); display: grid; place-items: center; box-shadow: inset 0 -7px 0 #0004, inset 0 4px 0 #ffffff40, 0 5px 12px #0006; pointer-events: none; } .bo-btn span { font-size: 58px; line-height: 1; } .bo-btn small { position: absolute; right: 2px; bottom: 4px; padding: 2px 9px; border-radius: 99px; background: #1b1240; color: #fff; font-size: 17px; font-weight: 900; } .bo-btn small:empty { display: none; } .bo-btn.on { transform: scale(.92); } .bo-btn.empty { filter: grayscale(.7) brightness(.7); }
+.bo-pad { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px; height: 124px; } .bo-pad .bo-btn { width: min(96px, 92%); } .bo-pad .bo-btn span { font-size: 38px; } .bo-pad .bo-btn small { font-size: 13px; }
+.bo-screen .chips { padding: 2px 8px 0; gap: 10px; } .bo-screen .chip { flex-direction: row; width: auto; flex: 0 1 auto; gap: 5px; } .bo-screen .chip .fr { width: 36px; height: 36px; border-width: 3px; border-radius: 11px; } .bo-screen .chip .av { font-size: 21px; } .bo-screen .chip .nm, .bo-screen .chip .tg { display: none; } .bo-screen .chip .sc { margin: 0; } .bo-screen .chip.active { transform: none; } .bo-screen .status { min-height: 0; padding: 4px 12px; }
+@media (orientation: landscape) and (max-height: 520px) { .bo-solo { grid-template: minmax(0, 1fr) / 22% minmax(0, 1fr) 22%; } .bo-solo > .bo-mid { grid-area: 1 / 2; } .bo-solo > .bo-zone { grid-area: 1 / 1; } .bo-solo > .bo-bz { grid-area: 1 / 3; } }
+.bo-screen .chip .sc.txt { max-width: none; overflow: visible; font-size: 11px; letter-spacing: -1px; } .bo-screen .chips { gap: 8px; }

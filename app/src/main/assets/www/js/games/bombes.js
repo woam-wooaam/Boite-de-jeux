@@ -38,7 +38,7 @@
     s.pl = s.players.map((_, p) => {
       const [cx, cy] = CORNERS[p];
       const keepHearts = s.pl && s.pl[p] ? s.pl[p].hearts : s.lives;
-      return { x: cx + 0.5, y: cy + 0.5, alive: s.mode !== 'patate' || keepHearts > 0, mv: [0, 0], boxes: 0, kills: 0, bombs: 1, fire: lvMix(s, p, 3, 2, 2), speed: 3.4, shield: lvMix(s, p, 1, 0, 0), inv: 0, pass: [], hearts: keepHearts, sprintTo: 0, sprintCd: 0 };
+      return { x: cx + 0.5, y: cy + 0.5, alive: s.mode !== 'patate' || keepHearts > 0, mv: s.pl && s.pl[p] && !s.players[p].bot ? s.pl[p].mv : [0, 0], boxes: 0, kills: 0, bombs: 1, fire: lvMix(s, p, 3, 2, 2), speed: 3.4, shield: lvMix(s, p, 1, 0, 0), inv: 0, pass: [], hearts: keepHearts, sprintTo: 0, sprintCd: 0 };
     });
     if (s.mode === 'patate') {
       const alive = s.pl.map((q, i) => q.alive ? i : -1).filter(i => i >= 0);
@@ -61,10 +61,16 @@
   function moveAxis(s, q, ax, d) {
     if (!d) return false;
     const nx = q.x + (ax === 0 ? d : 0), ny = q.y + (ax === 1 ? d : 0);
-    if (!hits(s, q, nx, ny)) { q.x = nx; q.y = ny; return true; }
+    if (!hits(s, q, nx, ny)) { q.x = nx; q.y = ny; q.side = [ax, Math.sign(d)]; return true; }
     const [cx, cy] = cellOf(q), sg = Math.sign(d);
     const fx = ax === 0 ? cx + sg : cx, fy = ax === 1 ? cy + sg : cy;
     if (solidCell(s, fx, fy, q)) {
+      // face à une colonne : on glisse vers le couloir voisin, du côté où l'on est déjà ou d'où l'on vient
+      if (inGrid(fx, fy) && s.g[idx(fx, fy)] === '#') {
+        const o = ax === 0 ? q.y - cy - 0.5 : q.x - cx - 0.5, pref = Math.abs(o) > 0.08 ? Math.sign(o) : q.side && q.side[0] !== ax ? q.side[1] : 0;
+        const open = k => k && !solidCell(s, ax === 0 ? cx : cx + k, ax === 0 ? cy + k : cy, q) && !solidCell(s, ax === 0 ? fx : fx + k, ax === 0 ? fy + k : fy, q), k = open(pref) ? pref : pref ? 0 : open(1) ? 1 : open(-1) ? -1 : 0;
+        if (k) { const st = Math.abs(d) * k; if (ax === 0) { if (!hits(s, q, q.x, q.y + st)) { q.y += st; return true; } } else if (!hits(s, q, q.x + st, q.y)) { q.x += st; return true; } }
+      }
       // on colle au mur sans le traverser
       if (ax === 0) q.x = sg > 0 ? Math.min(q.x + d, cx + 1 - R - 0.001) : Math.max(q.x + d, cx + R + 0.001);
       else q.y = sg > 0 ? Math.min(q.y + d, cy + 1 - R - 0.001) : Math.max(q.y + d, cy + R + 0.001);
@@ -318,7 +324,7 @@
       { key: 'vue', label: 'Vue', choices: [['3d', '3D'], ['2d', 'À plat (anciens téléphones)']], def: '3d' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Maladroits'], ['2', 'Malins'], ['3', 'Démineurs']], def: '2' },
     ],
-    rules: '<p>Déplace-toi avec le <b>joystick</b> et pose une bombe avec le bouton <b>💣</b> (au clavier : flèches et espace). Elle explose au bout de 2 secondes et demie, en croix.</p>' +
+    rules: '<p>Déplace-toi avec la <b>croix</b> : garde le doigt appuyé, et glisse d\'une flèche à l\'autre. Face à une colonne, ton personnage la contourne tout seul. Pose une bombe avec le bouton <b>💣</b> (au clavier : flèches et espace). Les cases qui vont brûler deviennent <b>rouges</b>. Elle explose au bout de 2 secondes et demie, en croix.</p>' +
       '<p>Les flammes cassent les caisses 📦 et éliminent les joueurs touchés… toi compris ! Sous certaines caisses : 💣 une bombe de plus, 🔥 des flammes plus longues, 👟 plus de vitesse, 🛡️ un bouclier qui protège une fois.</p>' +
       '<p><b>Chacun pour soi</b> : le dernier debout gagne la manche. Après 50 secondes, l\'arène rétrécit !<br>' +
       '<b>Équipes</b> (4 joueurs) : les deux joueurs du haut contre les deux du bas ; les flammes d\'un coéquipier ne te blessent pas.<br>' +
@@ -481,247 +487,21 @@
     return (EMOJI_TEX[e] = canvasTex(128, 128, (g) => { g.font = '100px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 72); }));
   }
   window.BJ3D = { loadThree, canWebGL, canvasTex, emojiTex };   // outils 3D partagés avec La Course aux étoiles
-  const gx = x => x - W / 2 + 0.5, gz = y => y - H / 2 + 0.5;
-  // rotation du plateau pour que le coin de départ du joueur soit en bas à droite de son écran
-  const YAW = [Math.PI, 0, -Math.PI / 2, Math.PI / 2];
-  const toGrid = (v, a) => { const c = Math.cos(a), sn = Math.sin(a); return [Math.round((v[0] * c - v[1] * sn) * 100) / 100, Math.round((v[0] * sn + v[1] * c) * 100) / 100]; };
-
-  function make3D(host, s0, yaw) {
-    const T3 = THREE, deco = s0.deco;
-    const renderer = new T3.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T3.PCFSoftShadowMap;
-    host.append(renderer.domElement);
-    const scene = new T3.Scene(), world = new T3.Group();
-    world.rotation.y = yaw || 0; scene.add(world);
-    const cam = new T3.PerspectiveCamera(30, 1, 0.1, 100);
-    const look = new T3.Vector3(0, 0, 0.15), EL = 1.26, camPos = new T3.Vector3();
-    // place la caméra au plus près, en gardant tout le plateau (bordure comprise) dans l'image
-    function fit() {
-      const pts = [];
-      [-W / 2 - 0.7, W / 2 + 0.7].forEach(x => [-H / 2 - 0.7, H / 2 + 0.7].forEach(z => [0, 1.3].forEach(y => pts.push(new T3.Vector3(x, y, z).applyAxisAngle(new T3.Vector3(0, 1, 0), yaw || 0)))));
-      let lo = 6, hi = 40;
-      for (let k = 0; k < 22; k++) {
-        const d = (lo + hi) / 2;
-        cam.position.set(0, Math.sin(EL) * d, Math.cos(EL) * d).add(look); cam.lookAt(look); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-        const ok = pts.every(p => { const v = p.clone().project(cam); return Math.abs(v.x) <= 0.97 && Math.abs(v.y) <= 0.97; });
-        if (ok) hi = d; else lo = d;
-      }
-      cam.position.set(0, Math.sin(EL) * hi, Math.cos(EL) * hi).add(look); cam.lookAt(look); camPos.copy(cam.position);
-    }
-    scene.add(new T3.HemisphereLight(deco === 'fete' ? 0xfff0f6 : 0xeaf6ff, deco === 'fete' ? 0x7b2cbf : 0x2d6a4f, 1.1));
-    const sun = new T3.DirectionalLight(0xfff4e0, 2.1);
-    sun.position.set(-5, 12, 6); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 1, far: 30 });
-    sun.shadow.bias = -0.0008;
-    scene.add(sun); scene.add(sun.target);
-    const disposables = [];
-    const keep = o => (disposables.push(o), o);
-    const std = (c, extra) => keep(new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75, metalness: 0 }, extra || {})));
-
-    // sol en damier, bordure autour
-    const floorTex = keep(canvasTex(W * 32, H * 32, (g) => {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        g.fillStyle = deco === 'fete' ? ((x + y) % 2 ? '#ffe8d6' : '#ffd6e0') : ((x + y) % 2 ? '#7ec850' : '#6fba43');
-        g.fillRect(x * 32, y * 32, 32, 32);
-        if (deco !== 'fete') for (let k = 0; k < 6; k++) { g.fillStyle = '#ffffff18'; g.fillRect(x * 32 + Math.random() * 30, y * 32 + Math.random() * 28, 2, 4); }
-        else if ((x + y) % 2) { g.fillStyle = '#ffffff70'; g.fillRect(x * 32 + 13, y * 32, 6, 32); }
-      }
-    }));
-    const floor = new T3.Mesh(keep(new T3.PlaneGeometry(W, H)), std(0xffffff, { map: floorTex, roughness: 0.95 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; world.add(floor);
-    const rimMat = std(deco === 'fete' ? 0x7b2cbf : 0x8b5a2b);
-    const rimG = keep(new T3.BoxGeometry(1, 0.55, 1));
-    for (let x = -1; x <= W; x++) for (const y of [-1, H]) addRim(x, y);
-    for (let y = 0; y < H; y++) for (const x of [-1, W]) addRim(x, y);
-    function addRim(x, y) { const m = new T3.Mesh(rimG, rimMat); m.position.set(gx(x), 0.27, gz(y)); m.castShadow = m.receiveShadow = true; world.add(m); }
-    const under = new T3.Mesh(keep(new T3.BoxGeometry(W + 2, 0.4, H + 2)), std(deco === 'fete' ? 0x5a189a : 0x5c3a1e)); under.position.y = -0.22; world.add(under);
-
-    // géométries et matériaux partagés
-    const G = {
-      bush: keep(new T3.SphereGeometry(0.33, 14, 10)), bushBase: keep(new T3.CylinderGeometry(0.42, 0.46, 0.5, 14)),
-      tent: keep(new T3.ConeGeometry(0.44, 1.05, 16)), tentBase: keep(new T3.CylinderGeometry(0.44, 0.44, 0.22, 16)), knob: keep(new T3.SphereGeometry(0.09, 8, 6)),
-      box: keep(new T3.BoxGeometry(0.86, 0.86, 0.86)), stone: keep(new T3.BoxGeometry(0.98, 0.95, 0.98)),
-      bomb: keep(new T3.SphereGeometry(0.31, 20, 14)), fuse: keep(new T3.CylinderGeometry(0.035, 0.035, 0.22, 6)), cap: keep(new T3.CylinderGeometry(0.1, 0.1, 0.08, 10)),
-      flame: keep(new T3.SphereGeometry(0.5, 14, 10)), disc: keep(new T3.CircleGeometry(0.38, 24)), ring: keep(new T3.TorusGeometry(0.36, 0.04, 8, 28)),
-      body: keep(new T3.CylinderGeometry(0.2, 0.27, 0.46, 16)), head: keep(new T3.SphereGeometry(0.27, 18, 14)), foot: keep(new T3.SphereGeometry(0.1, 8, 6)),
-      shield: keep(new T3.SphereGeometry(0.52, 20, 14)), shadow: keep(new T3.CircleGeometry(0.3, 18)),
-    };
-    const woodTex = keep(canvasTex(64, 64, (g) => {
-      if (deco === 'fete') { g.fillStyle = '#4361ee'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#ffd60a'; g.fillRect(26, 0, 12, 64); g.fillRect(0, 26, 64, 12); g.fillStyle = '#ffffff30'; g.fillRect(0, 0, 64, 4); return; }
-      g.fillStyle = '#c68642'; g.fillRect(0, 0, 64, 64);
-      for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#b97a3a' : '#cf9050'; g.fillRect(6, 6 + k * 13, 52, 12); }
-      g.strokeStyle = '#7a4a22'; g.lineWidth = 6; g.strokeRect(3, 3, 58, 58);
-      g.beginPath(); g.moveTo(6, 6); g.lineTo(58, 58); g.stroke();
-    }));
-    const tentTex = keep(canvasTex(128, 16, (g) => { for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#e63946'; g.fillRect(k * 16, 0, 16, 16); } }));
-    const M = {
-      bush: std(0x40916c), bushDk: std(0x2d6a4f), tent: std(0xffffff, { map: tentTex }), tentBase: std(0xf1faee), gold: std(0xffd60a, { metalness: 0.3, roughness: 0.4 }),
-      box: std(0xffffff, { map: woodTex }), stone: std(0x8d99ae, { roughness: 0.9 }),
-      fuse: std(0x8d6e63), cap: std(0x555555, { metalness: 0.5, roughness: 0.4 }),
-      flameO: keep(new T3.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: 0.72, depthWrite: false })), flameY: keep(new T3.MeshBasicMaterial({ color: 0xffd60a, transparent: true, opacity: 0.95 })),
-      disc: keep(new T3.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 })), ringGold: keep(new T3.MeshBasicMaterial({ color: 0xffd60a })),
-      shield: keep(new T3.MeshStandardMaterial({ color: 0x4cc9f0, transparent: true, opacity: 0.28, roughness: 0.1, emissive: 0x1a6b8a })),
-      shadow: keep(new T3.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 })), foot: std(0x2b2d42),
-    };
-    const spark = () => { const sp = new T3.Sprite(keep(new T3.SpriteMaterial({ map: emojiTex('✨'), transparent: true, depthWrite: false }))); sp.scale.set(0.32, 0.32, 1); return sp; };
-
-    // cases : murs, caisses, bonus, pierres
-    const cells = new Array(W * H).fill(null), cellCh = new Array(W * H).fill('');
-    function buildCell(i, c, now) {
-      const x = gx(i % W), z = gz((i / W) | 0);
-      let o = null;
-      if (c === '#') {
-        o = new T3.Group();
-        if (deco === 'fete') {
-          const b = new T3.Mesh(G.tentBase, M.tentBase); b.position.y = 0.11; const t = new T3.Mesh(G.tent, M.tent); t.position.y = 0.74; const k = new T3.Mesh(G.knob, M.gold); k.position.y = 1.3;
-          o.add(b, t, k);
-        } else {
-          const b = new T3.Mesh(G.bushBase, M.bushDk); b.position.y = 0.25; o.add(b);
-          [[-0.15, 0.55, -0.1, 1], [0.16, 0.6, 0.05, 0.95], [0, 0.78, 0.12, 0.85], [-0.05, 0.62, 0.2, 0.9]].forEach(([dx, dy, dz, sc]) => { const m = new T3.Mesh(G.bush, M.bush); m.position.set(dx, dy, dz); m.scale.setScalar(sc); o.add(m); });
-        }
-      } else if (c === 'b') {
-        o = new T3.Mesh(G.box, M.box); o.position.y = 0.43; o.rotation.y = (i % 3 - 1) * 0.06;
-      } else if (c === 'X') {
-        o = new T3.Mesh(G.stone, M.stone); o.position.y = 0.475; o.userData.drop = now;
-      } else if (ITEMS[c]) {
-        o = new T3.Group();
-        const d = new T3.Mesh(G.disc, M.disc); d.rotation.x = -Math.PI / 2; d.position.y = 0.02;
-        const r = new T3.Mesh(G.ring, M.ringGold); r.rotation.x = -Math.PI / 2; r.position.y = 0.03;
-        const sp = new T3.Sprite(keep(new T3.SpriteMaterial({ map: emojiTex(ITEMS[c]), transparent: true }))); sp.scale.set(0.62, 0.62, 1); sp.position.y = 0.5;
-        o.add(d, r, sp); o.userData.item = sp;
-      }
-      if (!o) return null;
-      o.traverse(m => { if (m.isMesh && m.material !== M.disc && m.material !== M.ringGold) { m.castShadow = true; m.receiveShadow = true; } });
-      o.position.x = x; o.position.z = z; world.add(o);
-      return o;
-    }
-    // bombes
-    const bombs = new Map();
-    function bombMesh() {
-      const g = new T3.Group(), mat = std(0x222222, { roughness: 0.35, metalness: 0.2, emissive: 0x000000 });
-      const b = new T3.Mesh(G.bomb, mat); b.castShadow = true; b.position.y = 0.33;
-      const cap = new T3.Mesh(G.cap, M.cap); cap.position.set(0.12, 0.6, 0); cap.rotation.z = -0.5;
-      const f = new T3.Mesh(G.fuse, M.fuse); f.position.set(0.18, 0.7, 0); f.rotation.z = -0.6;
-      const sp = spark(); sp.position.set(0.25, 0.83, 0);
-      g.add(b, cap, f, sp); g.userData = { body: b, mat, sp };
-      return g;
-    }
-    // flammes
-    const flames = new Map();
-    const glowTex = keep(canvasTex(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, '#fff3b0'); r.addColorStop(0.35, '#ffb347cc'); r.addColorStop(1, '#ff6b3500'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }));
-    const glowMat = keep(new T3.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T3.AdditiveBlending }));
-    function flameMesh() {
-      const g = new T3.Group(); const o = new T3.Mesh(G.flame, M.flameO); const y = new T3.Mesh(G.flame, M.flameY);
-      const glow = new T3.Sprite(glowMat); glow.scale.set(1.7, 1.7, 1); glow.position.y = 0.2;
-      g.add(o, y, glow); g.userData = { o, y, glow }; return g;
-    }
-    // joueurs
-    const players = s0.players.map((pl, p) => {
-      const g = new T3.Group(), col = new T3.Color(pl.color);
-      const bodyMat = std(col, { roughness: 0.55 }), headMat = std(col.clone().lerp(new T3.Color(0xffffff), 0.35), { roughness: 0.5 });
-      const body = new T3.Mesh(G.body, bodyMat); body.position.y = 0.33;
-      const head = new T3.Mesh(G.head, headMat); head.position.y = 0.78;
-      const f1 = new T3.Mesh(G.foot, M.foot), f2 = new T3.Mesh(G.foot, M.foot); f1.position.set(-0.12, 0.08, 0.04); f2.position.set(0.12, 0.08, 0.04);
-      [body, head, f1, f2].forEach(m => { m.castShadow = true; });
-      const face = new T3.Sprite(keep(new T3.SpriteMaterial({ map: emojiTex(pl.avatar), transparent: true, depthTest: true }))); face.scale.set(0.58, 0.58, 1); face.position.set(0, 0.9, 0.24); face.renderOrder = 2;
-      const shield = new T3.Mesh(G.shield, M.shield); shield.position.y = 0.5; shield.visible = false;
-      const tag = s0.teams ? new T3.Mesh(G.ring, keep(new T3.MeshBasicMaterial({ color: p % 2 ? 0xffffff : 0x111111 }))) : null;
-      if (tag) { tag.rotation.x = -Math.PI / 2; tag.position.y = 0.04; tag.scale.setScalar(1.15); }
-      const hot = bombMesh(); hot.scale.setScalar(0.55); hot.position.y = 1.05; hot.visible = false;
-      const inner = new T3.Group(); inner.add(body, head, f1, f2);
-      g.add(inner, face, shield, hot); if (tag) g.add(tag);
-      g.scale.setScalar(1.18);
-      world.add(g);
-      keep(bodyMat); keep(headMat);
-      return { g, inner, face, shield, hot, f1, f2, last: null, walk: 0, yaw: 0 };
-    });
-
-    let shake = 0, lastBombs = 0;
-    function resize() {
-      const w = host.clientWidth || 300, h = host.clientHeight || 260;
-      renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fit();
-      renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
-    }
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null; if (ro) ro.observe(host); resize();
-
-    function frame(root) {
-      const s = root._s, now = performance.now(), T = s.t + (now - root._at), f = U.clamp((now - root._at) / 55, 0, 1);
-      // terrain
-      for (let i = 0; i < W * H; i++) {
-        const c = s.g[i];
-        if (c !== cellCh[i]) {
-          if (cells[i]) world.remove(cells[i]);
-          cells[i] = buildCell(i, c, now); cellCh[i] = c;
-        }
-        const o = cells[i]; if (!o) continue;
-        if (o.userData.item) { o.userData.item.position.y = 0.5 + Math.sin(now / 260 + i) * 0.08; }
-        if (o.userData.drop != null) { const k = U.clamp((now - o.userData.drop) / 260, 0, 1); o.position.y = 0.475 + (1 - k * k) * 5; if (k >= 1) { o.userData.drop = null; shake = Math.max(shake, 0.06); } }
-      }
-      // bombes
-      const seen = new Set();
-      s.bombs.forEach(b => {
-        const k = b.x + ',' + b.y + ',' + b.at; seen.add(k);
-        let m = bombs.get(k); if (!m) { m = bombMesh(); m.position.set(gx(b.x), 0, gz(b.y)); world.add(m); bombs.set(k, m); m.userData.born = now; }
-        const left = (b.t - T) / FUSE, pop = U.clamp((now - m.userData.born) / 150, 0, 1);
-        const pulse = 1 + Math.sin(now / (left < 0.3 ? 40 : 110)) * (left < 0.3 ? 0.12 : 0.06);
-        m.userData.body.scale.setScalar(pulse * (0.6 + 0.4 * pop));
-        m.userData.mat.emissive.setRGB(left < 0.35 ? 0.6 * (0.5 + 0.5 * Math.sin(now / 40)) : 0, 0, 0);
-        m.userData.sp.scale.setScalar(0.22 + Math.random() * 0.18);
-      });
-      bombs.forEach((m, k) => { if (!seen.has(k)) { world.remove(m); bombs.delete(k); shake = Math.max(shake, 0.18); } });
-      // flammes
-      const fseen = new Set();
-      s.fl.forEach(([i, until]) => {
-        fseen.add(i);
-        let m = flames.get(i); if (!m) { m = flameMesh(); m.position.set(gx(i % W), 0.45, gz((i / W) | 0)); world.add(m); flames.set(i, m); }
-        const k = U.clamp((until - T) / FLAME, 0, 1), sc = 0.7 + 0.45 * Math.sin(k * Math.PI) + Math.random() * 0.08;
-        m.userData.o.scale.set(sc, sc * 1.25, sc); m.userData.y.scale.set(sc * 0.62, sc * 0.95, sc * 0.62); m.position.y = 0.3 + sc * 0.35;
-        m.userData.glow.scale.setScalar(1.2 + sc * 0.8); m.userData.glow.material.opacity = 0.9;
-      });
-      flames.forEach((m, i) => { if (!fseen.has(i)) { world.remove(m); flames.delete(i); } });
-      // joueurs
-      s.pl.forEach((q, p) => {
-        const P = players[p]; if (!P) return;
-        let x = q.x, y = q.y;
-        const a = root._prev && root._prev[p];
-        if (a && Math.hypot(a[0] - x, a[1] - y) < 1) { x = a[0] + (x - a[0]) * f; y = a[1] + (y - a[1]) * f; }
-        const wx = gx(x - 0.5), wz = gz(y - 0.5);
-        const dead = !q.alive, since = dead ? now - (P.deadSeen || (P.deadSeen = now)) : 0;
-        if (!dead) P.deadSeen = 0;
-        P.g.visible = !dead || since < 1400;
-        if (!P.g.visible) return;
-        const moved = P.last ? Math.hypot(wx - P.last[0], wz - P.last[1]) : 0;
-        if (moved > 0.0015) { P.yaw = Math.atan2(wx - P.last[0], wz - P.last[1]); P.walk += moved * 9; }
-        P.last = [wx, wz];
-        P.g.position.set(wx, 0, wz);
-        P.inner.rotation.y += ((P.yaw - P.inner.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * 0.3;
-        const bob = moved > 0.0015 ? Math.abs(Math.sin(P.walk)) * 0.08 : 0;
-        P.inner.position.y = bob; P.face.position.y = 0.9 + bob;
-        P.f1.position.z = 0.04 + Math.sin(P.walk) * 0.08; P.f2.position.z = 0.04 - Math.sin(P.walk) * 0.08;
-        P.shield.visible = !!q.shield && !dead;
-        const blink = q.inv > s.t && Math.floor(now / 90) % 2;
-        P.inner.visible = !blink;
-        if (dead) { const k = Math.min(1, since / 500); P.inner.rotation.x = -k * 1.4; P.inner.position.y = 0; P.face.material.opacity = 1 - since / 1400; }
-        else { P.inner.rotation.x = 0; P.face.material.opacity = 1; }
-        const hot = s.mode === 'patate' && s.hot === p && !dead && T < s.hotT;
-        P.hot.visible = hot;
-        if (hot) { const fast = s.hotT - T < 3000; P.hot.userData.body.scale.setScalar(1 + Math.sin(now / (fast ? 45 : 140)) * 0.12); P.hot.userData.mat.emissive.setRGB(fast ? 0.5 + 0.5 * Math.sin(now / 45) : 0, 0, 0); P.hot.userData.sp.scale.setScalar(0.2 + Math.random() * (fast ? 0.3 : 0.15)); }
-      });
-      // caméra : petite secousse aux explosions
-      shake *= 0.86;
-      cam.position.set(camPos.x + (Math.random() - 0.5) * shake, camPos.y + (Math.random() - 0.5) * shake, camPos.z);
-      cam.lookAt(look);
-      renderer.render(scene, cam);
-    }
-    function dispose() {
-      if (ro) ro.disconnect();
-      disposables.forEach(d => { try { d.dispose(); } catch (e) { } });
-      renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { }
-      renderer.domElement.remove();
-    }
-    return { frame, dispose };
+  window.__BO = { W, H, FUSE, FLAME, SHRINK_AT, ITEMS, idx, blastCells };
+  /* Rotation du plateau pour que le coin de départ du joueur soit en bas à droite de son écran.
+     Téléphone tenu droit : le grand côté du terrain est vertical, on voit tout en plus gros (deux joueurs sur quatre ont le terrain en miroir). */
+  const YAW = [Math.PI, 0, -Math.PI / 2, Math.PI / 2], TALL = [[-Math.PI / 2, 1], [Math.PI / 2, 1], [-Math.PI / 2, 0], [Math.PI / 2, 0]];
+  const toGrid = (v, a, mir) => { const c = Math.cos(a), sn = Math.sin(a), x = Math.round((v[0] * c - v[1] * sn) * 100) / 100; return [mir ? -x : x, Math.round((v[0] * sn + v[1] * c) * 100) / 100]; };
+  /* Croix directionnelle : quatre directions, tout le côté gauche répond, on glisse d'une flèche à l'autre sans lever le doigt */
+  function makeCross(onDir, flip) {
+    const ar = [[1, 0, 90], [-1, 0, -90], [0, 1, 180], [0, -1, 0]], svg = '<svg viewBox="-50 -50 100 100" aria-hidden="true"><path class="bg" d="M-17-48h34q4 0 4 4v23h23q4 0 4 4v34q0 4-4 4H21v23q0 4-4 4h-34q-4 0-4-4V21h-23q-4 0-4-4v-34q0-4 4-4h23v-23q0-4 4-4z"/>' + ar.map(([, , a]) => '<path class="ar" transform="rotate(' + a + ')" d="M0-42l11 14h-22z"/>').join('') + '<circle r="7"/></svg>';
+    const pad = U.h('div.bo-dp', { html: svg }), zone = U.h('div.bo-zone', null, pad), A = [...pad.querySelectorAll('.ar')]; let id = null, cur = -1;
+    const set = k => { if (k === cur) return; cur = k; A.forEach((a, i) => a.classList.toggle('on', i === k)); onDir(k < 0 ? [0, 0] : [ar[k][0], ar[k][1]]); };
+    const at = e => { const r = pad.getBoundingClientRect(); let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; if (flip) { x = -x; y = -y; } if (Math.hypot(x, y) < Math.min(r.width, r.height) * 0.09) return; const ax = Math.abs(x) * (cur === 0 || cur === 1 ? 1.2 : 1), ay = Math.abs(y) * (cur > 1 ? 1.2 : 1); set(ax > ay ? (x > 0 ? 0 : 1) : y > 0 ? 2 : 3); };
+    zone.addEventListener('pointerdown', e => { e.preventDefault(); if (id != null) return; id = e.pointerId; try { zone.setPointerCapture(id); } catch (er) { } at(e); });
+    zone.addEventListener('pointermove', e => { if (e.pointerId === id) at(e); });
+    ['pointerup', 'pointercancel'].forEach(n => zone.addEventListener(n, e => { if (e.pointerId === id) { id = null; set(-1); } }));
+    return zone;
   }
 
   function renderBombes(root, s, v) {
@@ -729,11 +509,12 @@
     if (s.seq !== root._seq) { root._seq = s.seq; root._prev = root._cur; root._cur = s.pl.map(q => [q.x, q.y]); root._at = performance.now(); }
     const humans = v.me.filter(i => !s.players[i].bot);
     // vue 3D si l'appareil sait faire (sinon, ou en attendant le moteur 3D, la vue à plat)
-    const want3d = s.vue !== '2d' && canWebGL() && !loadThree.failed;
+    const want3d = s.vue !== '2d' && canWebGL() && !loadThree.failed && !!window.Perso3D;
     if (want3d && !window.THREE) loadThree(() => { if (root.isConnected && root._s) { root._key = null; renderBombes(root, root._s, root._v); } });
     const use3d = want3d && !!window.THREE;
-    const yaw = use3d && humans.length ? YAW[humans[0] % 4] : 0;
-    const key = s.gameNo + '|' + humans.join(',') + '|' + s.mode + '|' + (use3d ? '3d' : '2d');
+    const tall = use3d && humans.length === 1 && !v.tv && innerHeight > innerWidth, yaw = tall ? TALL[humans[0] % 4][0] : use3d && humans.length ? YAW[humans[0] % 4] : 0, mir = tall && !!TALL[humans[0] % 4][1];
+    if (humans.length && !v.demo) { const sc = root.closest('.game-screen'); if (sc) sc.classList.add('bo-screen'); }
+    const key = s.gameNo + '|' + humans.join(',') + '|' + s.mode + '|' + (use3d ? '3d' : '2d') + (tall ? 'v' : '');
     if (root._key !== key) {
       if (root._three) { root._three.dispose(); root._three = null; }
       root._key = key; root.innerHTML = '';
@@ -744,16 +525,15 @@
       root._banner = U.h('div.su-banner.hidden');
       const mid = U.h('div.pa-mid.bo-mid' + (use3d ? '.td' : ''), null, view, root._banner, root._warn = U.h('div.bo-warn.hidden'));
       root._btns = {};
-      const pad = (p, flip) => {
-        const pl = s.players[p], pat = s.mode === 'patate';
-        const b = U.h('button.pa-shoot.bo-btn', { style: { '--pc': pl.color } }, U.h('span', null, pat ? '💨' : '💣'), U.h('small', null, pat ? 'Sprint' : 'Bombe'));
-        b.addEventListener('pointerdown', e => { e.preventDefault(); root._v.send(p, { bomb: 1 }); b.classList.add('on'); });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => b.classList.remove('on')));
-        root._btns[p] = b;
-        return U.h('div.pa-pad', { style: { '--pc': pl.color } }, makeJoystick(pl.color, vec => root._v.send(p, { mv: toGrid(vec, yaw) }), flip), U.h('div.pa-side', null, U.h('div.pa-av', null, pl.avatar), b));
+      const solo = humans.length === 1, bomb = p => {
+        const pat = s.mode === 'patate', b = U.h('button.bo-btn', { style: { '--pc': s.players[p].color }, 'aria-label': pat ? 'Sprint' : 'Poser une bombe' }, U.h('span', null, pat ? '💨' : '💣'), U.h('small', null, pat ? 'Sprint' : ''));
+        const z = U.h('div.bo-bz', null, b); z.addEventListener('pointerdown', e => { e.preventDefault(); root._v.send(p, { bomb: 1 }); b.classList.add('on'); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => z.addEventListener(ev, () => b.classList.remove('on')));
+        root._btns[p] = b; return z;
       };
-      if (humans.length >= 2) root.append(partyLayout(humans, mid, p => pad(p, humans.indexOf(p) % 2 === 1)));
-      else { root.append(mid); if (humans.length) root.append(pad(humans[0], false)); }
+      const cross = (p, flip) => { const c = makeCross(d => root._v.send(p, { mv: toGrid(d, yaw, mir) }), flip); c.style.setProperty('--pc', s.players[p].color); return c; };
+      if (humans.length >= 2) root.append(partyLayout(humans, mid, p => U.h('div.bo-pad', { style: { '--pc': s.players[p].color } }, cross(p, humans.indexOf(p) % 2 === 1), bomb(p))));
+      else if (solo) { mid.classList.add('solo'); root.append(U.h('div.bo-solo', null, mid, cross(humans[0]), bomb(humans[0]))); }
+      else root.append(mid);
       // clavier
       if (window.__boKey) { document.removeEventListener('keydown', window.__boKey); document.removeEventListener('keyup', window.__boKey); }
       if (humans.length) {
@@ -765,12 +545,12 @@
           e.preventDefault(); if (e.repeat) return;
           if (e.type === 'keydown') keys[e.key] = 1; else delete keys[e.key];
           const x = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.q || keys.a ? 1 : 0), y = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.z || keys.w ? 1 : 0);
-          root._v.send(p, { mv: toGrid([x, y], yaw) });
+          root._v.send(p, { mv: toGrid([x, y], yaw, mir) });
         };
         document.addEventListener('keydown', window.__boKey); document.addEventListener('keyup', window.__boKey);
       }
       let three = null;
-      if (use3d) { try { three = root._three = make3D(view, s, yaw); } catch (e) { console.error(e); loadThree.failed = true; root._key = null; return renderBombes(root, s, v); } }
+      if (use3d) { try { three = root._three = window.__BO3D(view, s, { yaw, mir, me: humans }); } catch (e) { console.error(e); loadThree.failed = true; root._key = null; return renderBombes(root, s, v); } }
       const ctx = cv && cv.getContext('2d');
       const loop = () => {
         if (!mid.isConnected || root._key !== key) { if (three && root._three === three) { three.dispose(); root._three = null; } return; }
@@ -786,6 +566,7 @@
     if (root._warn.textContent !== wt) { root._warn.textContent = wt; root._warn.classList.toggle('hidden', !wt); root._warn.classList.toggle('now', e > 0); }
     Object.keys(root._btns).forEach(p => {
       const q = s.pl[p], b = root._btns[p];
+      const mine = s.mode === 'patate' ? 0 : q.bombs - s.bombs.filter(x => x.owner === +p).length; if (s.mode !== 'patate') { const n = mine > 1 ? '×' + mine : ''; if (b.lastChild.textContent !== n) b.lastChild.textContent = n; }
       const empty = !q.alive || (s.mode === 'patate' ? s.t < q.sprintCd : s.bombs.filter(x => x.owner === +p).length >= q.bombs);
       b.classList.toggle('empty', empty);
     });
@@ -830,6 +611,8 @@
         ctx.fillText(ITEMS[c], X + CS / 2, Y + CS / 2 + bob + 2);
       }
     }
+    // cases menacées
+    if (s.mode !== 'patate') { const D = new Set(); s.bombs.forEach(b => blastCells(s, b).forEach(i => { if (s.g[i] !== 'b') D.add(i); })); ctx.fillStyle = 'rgba(255,59,48,' + (0.4 + 0.12 * Math.sin(now / 180)).toFixed(2) + ')'; D.forEach(i => ctx.fillRect((i % W) * CS + 3, ((i / W) | 0) * CS + 3, CS - 6, CS - 6)); }
     // bombes
     s.bombs.forEach(b => {
       const left = (b.t - T) / FUSE, pulse = 1 + Math.sin(now / (left < 0.3 ? 45 : 110)) * 0.07, X = (b.x + 0.5) * CS, Y = (b.y + 0.55) * CS;
@@ -859,7 +642,9 @@
       ctx.fillStyle = pl.color; ctx.beginPath(); ctx.arc(X, Y, CS * 0.38, 0, 7); ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = s.teams ? (p % 2 ? '#fff' : '#111') : '#0005'; ctx.stroke();
       ctx.font = Math.round(CS * 0.48) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(q.alive ? pl.avatar : '💫', X, Y + 2);
+      const mv = q.mv && Math.hypot(q.mv[0], q.mv[1]) > 0.2 ? q.mv : null, D2 = root._dir || (root._dir = {}); if (mv) D2[p] = Math.atan2(mv[1], mv[0]); const an = D2[p] == null ? Math.PI / 2 : D2[p];
+      ctx.fillText(q.alive ? pl.avatar : '💫', X + Math.cos(an) * CS * 0.07, Y + 2 + Math.sin(an) * CS * 0.05);
+      if (q.alive) { ctx.save(); ctx.translate(X, Y); ctx.rotate(an); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b1240'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(CS * 0.56, 0); ctx.lineTo(CS * 0.4, -CS * 0.13); ctx.lineTo(CS * 0.4, CS * 0.13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
       if (q.shield) { ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X, Y, CS * 0.47, 0, 7); ctx.stroke(); }
       if (q.sprintTo > s.t) { ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 2; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(X - q.mv[0] * CS * (0.4 + k * 0.15) - 6, Y - q.mv[1] * CS * (0.4 + k * 0.15) - 6 + k * 5); ctx.lineTo(X - q.mv[0] * CS * (0.6 + k * 0.15) - 6, Y - q.mv[1] * CS * (0.6 + k * 0.15) - 6 + k * 5); ctx.stroke(); } }
       // patate chaude : la bombe sur la tête du porteur

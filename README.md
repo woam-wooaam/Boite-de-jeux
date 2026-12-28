@@ -55,7 +55,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | 👩‍🍳 Chefs en folie | 1–4 | oui (commis) | Façon Overcooked en 3D, en équipe ou en versus (1 contre 1, 2 contre 2) : joystick, 3 cuisines, soupes, vaisselle, feux, étoiles |
 | ⛳ Mini-golf | 1–4 | oui | 3 parcours (Jardin, Plage, Château) ou 18 trous : sable, eau, glace, pentes, bumpers, obstacles mobiles ; 4 forces de robots ; mode course : tout le monde tire en même temps, la première balle dans le trou marque |
 | 🐍 Snake | 1–4 | oui | Dans un jardin, au joystick ou en glissant le doigt. Sur un téléphone à plusieurs : boutons ⟲ ⟳ par joueur |
-| 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : joystick + bouton bombe, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
+| 💣 Bombes | 2–4 | oui | Façon Bomberman, en 3D : croix directionnelle + bouton bombe, cases menacées en rouge, personnages 3D, caisses à casser, bonus (bombe, flamme, vitesse, bouclier), arène qui rétrécit. Chacun pour soi, équipes 2 contre 2, ou Patate chaude (une bombe qui passe de main en main) ; jardin ou fête foraine |
 | 🎱 Labyrinthe | 1–4 | oui | On penche le téléphone pour mener la bille au trou doré ; plateau en bois 3D, niveaux sans fin en solo |
 | 🤠 Duel au soleil | 1–4 | oui | Téléphone baissé, on le relève à la cloche ; temps mesuré sur chaque téléphone |
 | 🗿 La Statue | 1–4 | oui | On danse téléphone en main, puis plus un geste quand la musique s'arrête |
