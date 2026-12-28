@@ -179,17 +179,17 @@
     const F = root._f, D = root._deal ? root._deal - PirFx.T() : -1e5, hid = c => root._vol.has(c) || root._cut.has(c), fin = s.phase === 'trick' && F.land, rev = s.phase !== 'show' || F.rev;
     if (s.phase === 'score' || s.over) return drawScore(root, s, v);
     if (!h.includes(root._sel)) root._sel = null;
-    const ok = play ? legal(h, s.plays) : h, l = led(s.plays), hide = s.phase === 'bid';
+    const ok = play ? legal(h, s.plays) : h, l = led(s.plays), hide = s.phase === 'bid', ouv = hide || s.phase === 'show';   // ouv : on annonce, il faut savoir qui jouera en premier
     // la table : un joueur par colonne, sa carte dessous
     root.append(U.h('div.pi-table.n' + m + (hide ? '.ann' : ''), null, s.players.map((p, i) => {
       const q = s.plays.find(x => x.p === i), b = s.bid[i], w = s.won[i], st = hide || b == null ? '' : w === b ? '.good' : w > b ? '.bad' : '';
-      return U.h('div.pi-seat' + (s.phase === 'play' && s.turn === i ? '.cur' : '') + (fin && s.win === i ? '.win' : ''), { style: { '--pc': p.color } },
+      return U.h('div.pi-seat' + (s.phase === 'play' && s.turn === i ? '.cur' : '') + (fin && s.win === i ? '.win' : '') + (ouv && s.lead === i ? '.deb' : ''), { style: { '--pc': p.color } },
         U.h('div.pi-who', null, U.h('span', null, p.avatar), U.h('b', null, p.name)),
         U.h('div.pi-bid' + st + (rev ? s.phase === 'show' ? '.parch' : '' : '.poing'), null, !rev ? U.h('span', null, '✊') : hide ? (b == null ? '…' : (i === me ? 'annonce ' + b : '✓ prêt')) : s.phase === 'show' ? U.h('em', null, 'annonce ', U.h('b', null, String(b))) : [U.h('b', null, w + ' / ' + b), ' pli' + (b > 1 ? 's' : '')]),
-        hide ? null : q ? cardEl(q.c, { as: q.c === SPY ? q.as : null, cls: (hid(q.c) ? '.vol' : '') + (!fin ? '' : s.win === i ? '.top' : '.low') }) : U.h('div.pi-c.vide', null, i === s.lead && !hide ? U.h('small', null, 'commence') : null),
+        hide ? (i === s.lead ? U.h('small.pi-deb', null, 'commence') : null) : q ? cardEl(q.c, { as: q.c === SPY ? q.as : null, cls: (hid(q.c) ? '.vol' : '') + (!fin ? '' : s.win === i ? '.top' : '.low') }) : U.h('div.pi-c.vide', null, i === s.lead && !hide ? U.h('small', null, 'commence') : null),
         hide || s.phase === 'show' ? null : U.h('div.pi-coins', { 'aria-hidden': 'true' }, U.range(w).map(() => U.h('i'))));
     })));
-    const info = root._say ? root._say : s.phase === 'trick' ? (fin && s.gain ? '✨ Bonus en jeu : +' + s.gain : '') : s.phase === 'show' ? (rev ? 'Fais exactement ton nombre de plis !' : 'Tous ensemble…') : bidding ? 'Combien de plis vas-tu gagner ?' : play && root._sel != null ? (num(root._sel) ? HELP[su(root._sel)] || 'Couleur simple : le plus grand gagne, sauf atout.' : HELP[root._sel === SPY ? 'y' : kind(root._sel)]) : play ? (l >= 0 ? 'Couleur demandée : ' + SU[l] : s.plays.length ? 'Pas de couleur demandée : joue ce que tu veux' : 'Tu commences : joue ce que tu veux') : hide && my ? 'Annonce faite, on attend les autres' : '';
+    const info = root._say ? root._say : s.phase === 'trick' ? (fin && s.gain ? '✨ Bonus en jeu : +' + s.gain : '') : s.phase === 'show' ? (rev ? 'Fais exactement ton nombre de plis !' : 'Tous ensemble…') : hide ? [bidding ? 'Combien de plis vas-tu gagner ?' : null, U.h('span.pi-ordre', null, s.lead === me ? '👉 C\'est toi qui commences' : [s.players[s.lead].avatar + ' ', U.h('b', null, s.players[s.lead].name), ' commence' + (me >= 0 ? ' · tu joues ' + ((me - s.lead + m) % m + 1) + 'e' : '')])] : play && root._sel != null ? (num(root._sel) ? HELP[su(root._sel)] || 'Couleur simple : le plus grand gagne, sauf atout.' : HELP[root._sel === SPY ? 'y' : kind(root._sel)]) : play ? (l >= 0 ? 'Couleur demandée : ' + SU[l] : s.plays.length ? 'Pas de couleur demandée : joue ce que tu veux' : 'Tu commences : joue ce que tu veux') : hide && my ? 'Annonce faite, on attend les autres' : '';
     root.append(U.h('div.pi-info' + (l >= 0 && play && root._sel == null && !root._say ? '.k' + l : '') + (root._say ? '.warn' : ''), null, info));
     if (me < 0) return;
     const pick = c => () => {
