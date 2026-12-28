@@ -1,6 +1,9 @@
 /* La Boîte à Jeux — noyau : utilitaires, sons, moteur de partie, vue de jeu */
 'use strict';
 
+// composants WebView anciens (avant la version 86) : méthode absente, plusieurs écrans restaient vides
+if (typeof Element !== 'undefined' && !Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { while (this.lastChild) this.removeChild(this.lastChild); this.append(...n); };
+
 const GAMES = {};          // registre des jeux : GAMES[id] = module
 const GAME_ORDER = [];
 function registerGame(g) { GAMES[g.id] = g; if (!g.special) GAME_ORDER.push(g.id); }   // special : grand mode à part, hors de la liste des mini-jeux

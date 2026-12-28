@@ -9,19 +9,22 @@ const Notifs = {
   // à chaque connexion : l'adresse du téléphone a pu changer
   hello(m) {
     this.cfg = m.push || null; if (!m.uid || !Bridge || !Bridge.pushStart) return;
-    if (this.cfg && this.on()) Bridge.pushStart(JSON.stringify(this.cfg), false);
+    if (this.cfg && this.on()) Bridge.pushStart(JSON.stringify(this.cfg), false); else this.wish();
     this.follow();
   },
+  // accepté sur la page des autorisations : on termine dès que le serveur a donné l'identité du projet
+  wish() { if (Store.get('notifsVoulu', false) && !this.on() && this.can() && !this.busy) { this.busy = true; Bridge.pushStart(JSON.stringify(this.cfg), false); } },
   async enable() {
     if (!this.can() || this.busy) return;
     if (!(await ask('Recevoir une notification quand un ami t\'invite, même appli fermée ? Seuls tes amis peuvent t\'en envoyer. Elle passe par Google, qui reçoit un identifiant de ton téléphone et le prénom de ton ami.', 'Activer', 'Plus tard'))) return;
     this.busy = true; this.asked = true; this.paint(); Bridge.pushStart(JSON.stringify(this.cfg), true);
   },
-  disable() { Store.set('notifs', false); Online.send({ t: 'push', tok: null }); if (Bridge && Bridge.pushStop) Bridge.pushStop(); toast('🔕 Tu ne recevras plus d\'invitation appli fermée'); this.paint(); },
+  disable() { Store.set('notifs', false); Store.set('notifsVoulu', false); Store.set('permOk', Store.get('permOk', []).filter(k => k !== 'notif')); Online.send({ t: 'push', tok: null }); if (Bridge && Bridge.pushStop) Bridge.pushStop(); toast('🔕 Tu ne recevras plus d\'invitation appli fermée'); this.paint(); },
   async answer(o) {
     const asked = this.asked; this.asked = this.busy = false;
-    if (o.ok) { Store.set('notifs', true); Online.send({ t: 'push', tok: o.token }); if (asked) { Sfx.play('good'); toast('🔔 C\'est activé : tes amis peuvent te prévenir', 3000); } }
+    if (o.ok) { Store.set('notifs', true); Store.set('notifsVoulu', false); Online.send({ t: 'push', tok: o.token }); if (asked) { Sfx.play('good'); toast('🔔 C\'est activé : tes amis peuvent te prévenir', 3000); } }
     else if (o.err === 'refus') {
+      Store.set('notifsVoulu', false);
       if (!asked) { Store.set('notifs', false); Online.send({ t: 'push', tok: null }); }   // coupé depuis les réglages du téléphone
       else if (await ask('Les notifications sont bloquées pour cette appli. Tu peux les autoriser dans les réglages du téléphone, puis revenir ici.', 'Ouvrir les réglages', 'Plus tard')) Bridge.pushSettings();
     } else if (asked) toast('Google ne répond pas : vérifie ta connexion et que les services Google Play sont présents sur ce téléphone.', 4500);
