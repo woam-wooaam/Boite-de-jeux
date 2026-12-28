@@ -25,7 +25,7 @@ const Decor = {
 /* Podium de fin de partie. places(g, s) : rang de chaque joueur (1 = meilleur, ex æquo possibles) */
 Decor.places = function (g, s) {
   const w = s.winners || [];
-  const val = i => { const v = g.rankOf ? g.rankOf(s, i) : g.score ? parseFloat(g.score(s, i)) : 0; return isFinite(v) ? (g.lowWins ? -v : v) : -1e9; };
+  const val = i => { const v = g.rankOf ? g.rankOf(s, i) : g.score ? parseFloat(g.score(s, i)) : 0; return isFinite(v) ? (g.lowWins && !g.rankOf ? -v : v) : -1e9; };
   const key = i => [w.includes(i) ? 1 : 0, s.players[i].resigned ? 0 : 1, w.includes(i) ? 0 : val(i)];
   const cmp = (a, b) => { const x = key(a), y = key(b); for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return y[k] - x[k]; return 0; };
   return s.players.map((_, i) => 1 + s.players.filter((_, j) => cmp(j, i) < 0).length);

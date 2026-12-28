@@ -506,7 +506,7 @@ class GameView {
     const active = g.active ? g.active(s) : (s.turn != null ? [s.turn] : []);
     this.chips.innerHTML = '';
     const scores = s.players.map((p, i) => g.score ? g.score(s, i) : null);
-    const ranks = chipRanks(g.rankOf ? s.players.map((p, i) => g.rankOf(s, i)) : scores, g.lowWins);
+    const ranks = chipRanks(g.rankOf ? s.players.map((p, i) => g.rankOf(s, i)) : scores, g.lowWins && !g.rankOf);   // rankOf : toujours « plus grand = mieux »
     s.players.forEach((p, i) => {
       const chip = playerChip(p, {
         cls: (active.includes(i) && !s.over ? '.active' : '') + (p.out || p.resigned ? '.out' : ''),

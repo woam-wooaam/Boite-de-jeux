@@ -95,9 +95,10 @@
   function endHand(s, w, now) {
     const pts = s.hands.map((h, i) => i === w ? 0 : Math.min(100, handPts(h)));
     pts.forEach((v, i) => { s.tot[i] += v; }); s.res = { w, pts }; s.phase = 'end'; s.fresh = null; fx(s, 'win');
-    if (s.round >= s.rounds) {
-      const m = Math.min(...s.tot); s.winners = s.tot.map((v, i) => i).filter(i => s.tot[i] === m); if (s.rounds === 1 && w >= 0) s.winners = [w];
-      s.over = true; s.overDelay = 3500; s.msg = (w >= 0 ? U.esc(pname(s, w)) + ' a posé toutes ses cartes' : 'La pioche est épuisée') + '<br>' + s.players.map((q, i) => q.avatar + ' ' + s.tot[i] + ' pt' + (s.tot[i] > 1 ? 's' : '')).join(' · ');
+    // on joue jusqu'à la limite de points (s.rounds : parties enregistrées avant ce changement)
+    if (s.limit ? Math.max(...s.tot) >= s.limit : s.round >= s.rounds) {
+      const m = Math.min(...s.tot); s.winners = s.tot.map((v, i) => i).filter(i => s.tot[i] === m);
+      s.over = true; s.overDelay = 3500; s.msg = (s.limit ? s.tot.map((v, i) => i).filter(i => s.tot[i] >= s.limit).map(i => U.esc(pname(s, i))).join(' et ') + ' : limite de ' + s.limit + ' points atteinte' : 'Partie terminée') + '<br>' + s.players.map((q, i) => q.avatar + ' ' + s.tot[i] + ' pt' + (s.tot[i] > 1 ? 's' : '')).join(' · ');
     } else { s.msg = ''; s.nextAt = now + 7000; }
   }
   const sortBy = { c: (a, b) => su(a) - su(b) || va(a) - va(b), v: (a, b) => (va(a) || 99) - (va(b) || 99) || su(a) - su(b) };
@@ -108,17 +109,17 @@
     options: [
       { key: 'need', label: 'Première pose', choices: [['0', 'Libre'], ['30', '30 points'], ['51', '51 points']], def: '51' },
       { key: 'nc', label: 'Cartes en main', choices: [['7', '7'], ['10', '10'], ['13', '13']], def: '13' },
-      { key: 'rounds', label: 'Partie', choices: [['1', '1 manche'], ['3', '3 manches'], ['5', '5 manches']], def: '1' },
+      { key: 'limit', label: 'Limite de points', choices: [['100', '100'], ['200', '200'], ['300', '300'], ['500', '500']], def: '200' },
       { key: 'lvl', label: 'Robots', choices: [['1', 'Débutants'], ['2', 'Bons'], ['3', 'Forts']], def: '2' },
     ],
     rules: '<p>Débarrasse-toi de toutes tes cartes en posant des <b>combinaisons</b> d\'au moins 3 cartes :</p><p>• une <b>suite</b> : 5♥ 6♥ 7♥ (même couleur)<br>• un <b>groupe</b> : D♠ D♥ D♣ (même valeur, couleurs différentes)</p>' +
       '<p>À ton tour : <b>1.</b> pioche une carte, dans le paquet ou sur la défausse. <b>2.</b> Pose des combinaisons si tu veux. <b>3.</b> Jette une carte.</p>' +
       '<p>Ta <b>première pose</b> doit atteindre le total choisi dans les réglages. À 51 points, il faut aussi une <b>suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur.</p>' +
       '<p>Après ta première pose, tu peux <b>compléter toutes les combinaisons</b> de la table : choisis une carte, puis touche la combinaison. Le <b>joker ★</b> remplace n\'importe quelle carte (un seul par combinaison). Si tu as la carte qu\'il remplace, échange-la et récupère le joker !</p>' +
-      '<p>Quand un joueur n\'a plus de cartes, les autres comptent les points qu\'il leur reste (joker : 20). Le total le <b>plus petit</b> gagne.</p>',
+      '<p>Quand un joueur n\'a plus de cartes, les autres comptent les points qu\'il leur reste (joker : 20) et on redistribue. Dès qu\'un joueur atteint la <b>limite de points</b>, la partie s\'arrête : le total le <b>plus petit</b> gagne.</p>',
     init(players, o) {
       const fh = players.findIndex(p => !p.bot);
-      const s = { players, need: +(o.need == null ? 51 : o.need) || 0, nc: U.clamp(+o.nc || 13, 5, 13), rounds: Math.max(1, +o.rounds || 1), round: 1, lvl: o.lvl || '2', tot: players.map(() => 0), first: U.rnd(players.length), viewer: Math.max(0, fh), over: false, msg: '' };
+      const s = { players, need: +(o.need == null ? 51 : o.need) || 0, nc: U.clamp(+o.nc || 13, 5, 13), limit: U.clamp(+o.limit || 200, 50, 1000), round: 1, lvl: o.lvl || '2', tot: players.map(() => 0), first: U.rnd(players.length), viewer: Math.max(0, fh), over: false, msg: '' };
       if (s.nc < 10 && s.need > 30) s.need = 30;   // avec 7 cartes, 51 points sont presque impossibles
       deal(s); return s;
     },
@@ -126,8 +127,8 @@
     active: s => s.phase === 'end' ? [] : [s.turn],
     botDelay: 900, lowWins: true,
     privateFor: s => s.phase === 'end' ? null : s.viewer,
-    score: (s, p) => s.phase === 'end' ? s.tot[p] + ' pts' : (s.open[p] ? '✅ ' : '') + s.hands[p].length + '🂠' + (s.rounds > 1 ? ' · ' + s.tot[p] : ''),   // ✅ : a fait sa première pose
-    rankOf: (s, p) => -(s.rounds > 1 || s.phase === 'end' ? s.tot[p] : s.hands[p].length),
+    score: (s, p) => s.phase === 'end' ? s.tot[p] + ' pts' : (s.open[p] ? '✅ ' : '') + s.hands[p].length + '🂠' + ' · ' + s.tot[p] + ' pts',   // ✅ : a fait sa première pose
+    rankOf: (s, p) => -(s.tot[p] + (s.phase === 'end' ? 0 : s.hands[p].length / 100)),
     act(s, p, a, now) {
       if (s.over || p !== s.turn || !a) return false;
       const h = s.hands[p], who = pname(s, p);
@@ -207,8 +208,8 @@
     },
     status(s, v) {
       if (s.over) return '';
-      if (s.phase === 'end') return 'Manche ' + s.round + ' / ' + s.rounds + ' terminée';
-      return (s.msg ? U.esc(s.msg) + '<br>' : '') + turnStatus(s, v) + (s.rounds > 1 ? ' · manche ' + s.round + '/' + s.rounds : '');
+      if (s.phase === 'end') return s.limit ? 'On joue jusqu\'à <b>' + s.limit + ' points</b> · nouvelle donne…' : 'Nouvelle donne…';
+      return (s.msg ? U.esc(s.msg) + '<br>' : '') + turnStatus(s, v) + (s.limit ? ' · limite <b>' + s.limit + '</b>' : '');
     },
     render(root, s, v) {
       root._s = s; root._v = v;
@@ -312,7 +313,7 @@
   }
   function drawEnd(root, s) {
     root.append(U.h('div.ra-end', null, U.h('h2', null, s.res.w >= 0 ? pname(s, s.res.w) + ' a tout posé !' : 'La pioche est épuisée'),
-      s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + (s.rounds > 1 ? ' · total ' + s.tot[i] : ''))),
+      s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + ' · total ' + s.tot[i] + (s.limit ? ' / ' + s.limit : ''))),
         U.h('div.ra-el', null, s.hands[i].slice().sort(sortBy.c).map(c => cardEl(c)))))));
   }
   window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState };
