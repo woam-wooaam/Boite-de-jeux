@@ -191,6 +191,7 @@ Dans **Jouer en ligne ▸ 👥 Mes amis** :
 - **Chercher un joueur** en tapant le début de son pseudo, puis **＋ Ajouter**. On peut aussi toucher **＋👥** à côté d'un joueur connecté.
 - La demande doit être **acceptée** (badge rouge sur « Mes amis »). Sinon : Refuser ou 🚫 Bloquer.
 - Liste des amis avec 🟢 en ligne, 🟡 en partie, gris hors ligne, et **Inviter**. S'il a ouvert un salon en ligne, le bouton devient **Rejoindre** : on entre sans code ni invitation (si une partie est en cours, on regarde puis on joue à la suivante). L'hôte peut le couper dans son salon (« Mes amis peuvent entrer sans invitation »). Dans un salon en ligne, la section *Inviter mes amis* montre ceux qui sont connectés.
+- **Autorisations** : au premier lancement, une page explique à quoi sert chaque autorisation Android (notifications, micro, appareil photo, installation des mises à jour). Aucune n'est obligatoire. L'appli vérifie à chaque lancement et ne remontre la page que s'il y a du nouveau ; elle reste accessible en bas de l'accueil.
 - **🔔 Prévenir** : un ami hors ligne qui l'a accepté reçoit une notification, même appli fermée ; en la touchant, il arrive dans ton salon. Chacun l'active ou la coupe dans *Mes amis*. Demande une petite installation sur le serveur (voir `server/README.md`).
 - **⋯** : retirer de mes amis, ou bloquer. Un joueur bloqué ne te trouve plus et ne peut plus t'inviter.
 - **👁️ Visible / 🙈 Invisible** : invisible, on n'apparaît plus dans la recherche ni dans la liste des joueurs connectés (sauf pour ses amis).

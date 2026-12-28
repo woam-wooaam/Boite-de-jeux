@@ -80,5 +80,11 @@ js("Notifs.want=null;Store.set('invEnCours',null)"); adb('shell', 'am', 'start',
 js("Notifs.want=null;Store.set('invEnCours',null)"); adb('shell', 'am', 'start', '-n', ACT, '--es', 'invite', "x');alert(1)//"); time.sleep(2); check('13 invitation bizarre ignorée', js("String(Notifs.want)"), 'null')
 js("window.__r='';window.__push=s=>{window.__r=s};Bridge.pushStart(JSON.stringify({apiKey:'AIzaSyA0000000000000000000000000000000000',appId:'1:123456789012:android:0123456789abcdef',projectId:'essai-faux',sender:'123456789012'}),false)"); check('14 faux projet : refus propre', until("window.__r", 60), lambda v: '"ok":false' in str(v))
 js("Bridge.pushStop()"); time.sleep(2); stop(); start(); check('14 appli toujours en forme', until("window.__booted&&typeof Notifs"), 'object')
+# autorisations : état réel, page au lancement, retrait
+SDK = int(adb('shell', 'getprop', 'ro.build.version.sdk')); PS = "Bridge.permState()"; print('autorisations', js(PS))
+check('15 micro à demander', js("JSON.parse(Bridge.permState()).mic"), 'ask'); adb('shell', 'pm', 'grant', PKG, 'android.permission.RECORD_AUDIO'); check('15 micro accordé', js("JSON.parse(Bridge.permState()).mic"), 'ok')
+js("Store.set('permVues',[]);Store.set('permOk',[]);home()"); stop(); start(); until("window.__booted"); check('16 page au premier lancement', until("App._cls==='perms'?document.querySelectorAll('.pm-row').length+' lignes':''", 15), lambda v: 'lignes' in str(v)); print(js("document.querySelector('.pm-list').textContent"))
+js("home()"); time.sleep(3); stop(); start(); until("window.__booted"); time.sleep(2); check('16 pas remontrée ensuite', js("App._cls"), 'home')
+stop(); adb('shell', 'pm', 'revoke', PKG, 'android.permission.RECORD_AUDIO'); start(); until("window.__booted"); check('17 autorisation retirée : signalée', until("(document.querySelector('.pm-row em')||{}).textContent||''", 15), lambda v: 'retiré' in str(v))
 adb('root', ok=False); time.sleep(3); print('dossiers restants :', adb('shell', 'ls', f'/data/data/{PKG}/files', ok=False).split())
 print('\nRÉSULTAT :', 'TOUT EST BON' if not bad else 'ÉCHECS ' + str(bad)); sys.exit(bool(bad))

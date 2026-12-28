@@ -302,6 +302,7 @@ function home() {
     Updater.banner();
     s.append(U.h('div.version', null, 'Version ' + ver + ' · ', Store.get('nouv', {}).v === ver ? U.h('button.link', { onclick: () => Updater.news() }, 'Nouveautés') : null, Store.get('nouv', {}).v === ver ? ' · ' : null,
       U.h('button.link', { onclick: () => Updater.check(true) }, 'Vérifier les mises à jour')));
+    if (Perms.can()) s.append(U.h('div.version', null, U.h('button.link', { onclick: () => { Sfx.play('tap'); Perms.screen(); } }, 'Autorisations de l\'appli')));
     Updater.auto();
   }
 
@@ -1536,6 +1537,7 @@ setTimeout(() => {
   if (Bridge && Bridge.bootOk) Bridge.bootOk();
   const v = Updater.version(); if (v && Store.get('verVue', v) !== v) toast('✨ Version ' + v + ' installée', 3500); if (v) Store.set('verVue', v);
   setTimeout(() => Sauvegarde.save(), 4000);
+  Perms.launch();
 }, 600);
 // dans l'appli (souvent hôte d'un salon) : on prépare le dictionnaire de « Chasse aux mots » en arrière-plan
 if (Bridge) setTimeout(() => { if (window.loadMots) window.loadMots(); }, 3000);

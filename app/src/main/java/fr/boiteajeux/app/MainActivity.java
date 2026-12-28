@@ -219,7 +219,18 @@ public class MainActivity extends Activity {
     }
 
     private static String permission(String kind) {
-        return "mic".equals(kind) ? android.Manifest.permission.RECORD_AUDIO : "cam".equals(kind) ? android.Manifest.permission.CAMERA : null;
+        return "mic".equals(kind) ? android.Manifest.permission.RECORD_AUDIO : "cam".equals(kind) ? android.Manifest.permission.CAMERA
+                : "notif".equals(kind) && Build.VERSION.SDK_INT >= 33 ? "android.permission.POST_NOTIFICATIONS" : null;
+    }
+
+    /** ok : accordée ; ask : à demander ; blocked : à changer dans les réglages ; none : absent de cet appareil. */
+    private String permState(String kind) {
+        if ("notif".equals(kind) && Invitations.allowed(this)) return "ok";
+        final String p = permission(kind);
+        if (p == null) return "blocked";   // notifications coupées dans les réglages, avant Android 13
+        if (checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) return "notif".equals(kind) ? "blocked" : "ok";
+        boolean refused = getSharedPreferences("autorisations", MODE_PRIVATE).getBoolean(p, false);
+        return refused && !shouldShowRequestPermissionRationale(p) ? "blocked" : "ask";
     }
 
     private void answer(String kind, boolean ok) {
@@ -229,6 +240,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] res) {
         super.onRequestPermissionsResult(code, names, res);
+        // refusée : si Android ne la proposera plus, la page des autorisations enverra vers les réglages
+        for (int i = 0; i < names.length && i < res.length; i++)
+            if (res[i] != android.content.pm.PackageManager.PERMISSION_GRANTED) getSharedPreferences("autorisations", MODE_PRIVATE).edit().putBoolean(names[i], true).apply();
+        if (code == 74) answer("notif", Invitations.allowed(this));
         if (code == 73) {
             if (Invitations.allowed(this)) Invitations.enable(getApplicationContext(), project, this::pushAnswer);
             else pushAnswer(null, "refus");
@@ -480,9 +495,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void askPerm(String kind) {
             final String p = permission(kind);
+            if ("notif".equals(kind) && (p == null || Invitations.allowed(MainActivity.this))) { answer(kind, Invitations.allowed(MainActivity.this)); return; }
             if (p == null) return;
             if (checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED) { answer(kind, true); return; }
-            runOnUiThread(() -> requestPermissions(new String[]{p}, "mic".equals(kind) ? 71 : 72));
+            runOnUiThread(() -> requestPermissions(new String[]{p}, "mic".equals(kind) ? 71 : "cam".equals(kind) ? 72 : 74));
+        }
+
+        /** Où en est chaque autorisation, sans rien demander : { notif, mic, cam, install }. */
+        @JavascriptInterface
+        public String permState() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("notif", tv ? "none" : MainActivity.this.permState("notif"));
+                o.put("mic", hasMic() ? MainActivity.this.permState("mic") : "none");
+                o.put("cam", hasCam() ? MainActivity.this.permState("cam") : "none");
+                o.put("install", Build.VERSION.SDK_INT < 26 ? "none" : getPackageManager().canRequestPackageInstalls() ? "ok" : "ask");
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        /** Ouvre la page des réglages Android qui correspond. */
+        @JavascriptInterface
+        public void permSettings(String kind) {
+            if ("notif".equals(kind)) { pushSettings(); return; }
+            android.net.Uri me = android.net.Uri.parse("package:" + getPackageName());
+            try {
+                startActivity(new Intent("install".equals(kind) && Build.VERSION.SDK_INT >= 26 ? android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES : android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                try { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+            }
         }
 
         @JavascriptInterface
