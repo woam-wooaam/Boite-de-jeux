@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private final ColorCamera camera = new ColorCamera();
     private String invite = "";   // ami dont on vient de toucher l'invitation
     private String project = "";
+    private String go = "";       // page à ouvrir après avoir touché une annonce
     private boolean tv;   // Android TV / Google TV : l'appli sert d'écran télé
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -149,6 +150,15 @@ public class MainActivity extends Activity {
         if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         String uid = i.getStringExtra(Invitations.EXTRA);
         if (BuildConfig.TEST_BUILD && i.hasExtra("essai")) { Invitations.show(this, i.getStringExtra("essai"), "Lucie", "🐻"); return; }
+        String g = i.getStringExtra(Invitations.GO);
+        if (BuildConfig.TEST_BUILD && i.hasExtra("essaiNote")) { Invitations.note(this, "msg", i.getStringExtra("essaiNote"), "💬 Lucie t'a écrit", "Touche pour lire."); return; }
+        if (Invitations.goodGo(g)) {
+            i.removeExtra(Invitations.GO);
+            synchronized (this) { go = g; }
+            Invitations.clear(this, g);
+            js("window.__go && window.__go()");
+            return;
+        }
         if (!Invitations.goodUid(uid)) return;
         i.removeExtra(Invitations.EXTRA);
         synchronized (this) { invite = uid; }
@@ -574,6 +584,15 @@ public class MainActivity extends Activity {
         public String takeInvite() {
             synchronized (MainActivity.this) { String u = invite; invite = ""; return u; }
         }
+
+        /** Page demandée par une annonce touchée (« msg:identifiant »), une seule fois ; vide sinon. */
+        @JavascriptInterface
+        public String takeGo() {
+            synchronized (MainActivity.this) { String g = go; go = ""; return g; }
+        }
+
+        @JavascriptInterface
+        public void clearNote(String tag) { if (Invitations.goodGo(tag)) Invitations.clear(MainActivity.this, tag); }
 
         @JavascriptInterface
         public void vibrate(int ms) {

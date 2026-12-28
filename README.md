@@ -196,7 +196,8 @@ Dans **Jouer en ligne ▸ 👥 Mes amis** :
 - **⋯** : retirer de mes amis, ou bloquer. Un joueur bloqué ne te trouve plus et ne peut plus t'inviter.
 - **👁️ Visible / 🙈 Invisible** : invisible, on n'apparaît plus dans la recherche ni dans la liste des joueurs connectés (sauf pour ses amis).
 - **Sur l'accueil** : le bloc *👥 Amis en ligne* montre les amis connectés ; touche l'un d'eux pour l'inviter (s'il accepte, vous arrivez dans ton salon en ligne). L'appli reste connectée au serveur tant qu'on est sur l'accueil, dès qu'on a utilisé une fois le mode en ligne.
-- Pas de messagerie : seulement des invitations à jouer.
+- **💬 Messagerie** : petits messages texte entre amis acceptés (300 caractères, emojis, phrases toutes prêtes). Pas d'image, et les liens ne sont pas cliquables. Un ami hors ligne qui a activé les notifications voit « Lucie t'a écrit », sans le texte. **⋯** permet d'effacer la conversation, de retirer ou de bloquer l'ami. Chacun peut couper la messagerie dans *Mes amis* (réglage sans code parental : un enfant peut le changer).
+- Les messages sont gardés 30 jours sur le serveur (100 par conversation), dans un fichier **non chiffré** : celui qui gère le Raspberry Pi peut techniquement les lire. Dis-le aux joueurs.
 
 Pas de compte à créer : l'appli garde un identifiant et une clé secrète sur le téléphone. Si on efface les données de l'appli, on repart avec un nouveau pseudo et une liste d'amis vide.
 

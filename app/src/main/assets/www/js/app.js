@@ -1209,9 +1209,9 @@ function fillOnlineList(el) {
 function refreshOnlineLists() {
   document.querySelectorAll('.ol-list').forEach(fillOnlineList);
   document.querySelectorAll('.fr-inv').forEach(fillFriendInvites);
-  const n = Online.friends ? Online.friends.inReq.length : 0, on = Online.friends ? Online.friends.friends.filter(f => f.on).length : 0;
+  const un = Chat.unread(), n = (Online.friends ? Online.friends.inReq.length : 0) + un, on = Online.friends ? Online.friends.friends.filter(f => f.on).length : 0;
   document.querySelectorAll('.fr-badge').forEach(el => { el.textContent = n ? String(n) : ''; el.classList.toggle('on', !!n); });
-  document.querySelectorAll('.fr-sub').forEach(el => { el.textContent = n ? n + ' demande' + (n > 1 ? 's' : '') + ' d\'ami à voir' : on ? on + ' ami' + (on > 1 ? 's' : '') + ' en ligne' : 'chercher un joueur, inviter tes amis'; });
+  document.querySelectorAll('.fr-sub').forEach(el => { el.textContent = un ? un + ' message' + (un > 1 ? 's' : '') + ' à lire' : n ? n + ' demande' + (n > 1 ? 's' : '') + ' d\'ami à voir' : on ? on + ' ami' + (on > 1 ? 's' : '') + ' en ligne' : 'chercher un joueur, inviter tes amis'; });
   document.querySelectorAll('.ol-count').forEach(el => { el.textContent = Online.ok ? '(' + (Online.list || []).length + ')' : ''; });
 }
 function onlineStatusText() {
@@ -1224,7 +1224,7 @@ function onlineStatusText() {
 // accueil : les amis en ligne, à inviter d'un geste
 function fillHomeFriends() {
   const el = document.querySelector('.home-friends'); if (!el) return;
-  const F = Online.friends, n = F ? F.inReq.length : 0;
+  const F = Online.friends, n = F ? F.inReq.length + Chat.unread() : 0;
   const on = F ? F.friends.filter(f => f.on).sort((a, b) => (canJoin(b) - canJoin(a)) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo)) : [];
   el.innerHTML = '';
   const here = Presence.on(), others = (Online.list || []).length;
@@ -1261,7 +1261,7 @@ function fillHomeFriends() {
   // hors ligne, mais joignables par notification
   if (Online.ok && F) F.friends.filter(f => !f.on && f.bell).sort((a, b) => (a.name || a.pseudo).localeCompare(b.name || b.pseudo)).forEach(f => row.append(U.h('button.hf-chip.bell' + (Notifs.told(f) ? '.pend' : ''), { onclick: () => Notifs.ring(f) },
     U.h('span.hf-av', null, f.av || '🙂', frDot(f)), U.h('span.hf-nm', null, f.name || f.pseudo), U.h('small', null, Notifs.told(f) ? '🔔 prévenu' : '🔔 prévenir'))));
-  el.append(row, Notifs.box('.home'));
+  el.append(row, Chat.home() || '', Notifs.box('.home'));
 }
 
 // rejoindre le salon d'un ami, sans code ni invitation
@@ -1312,7 +1312,8 @@ function friendsScreen(back) {
   } }, 'OK');
   psIn.addEventListener('keydown', e => { if (e.key === 'Enter') psSave.click(); });
   const vis = U.h('button.fr-vis', { onclick: () => { Sfx.play('tap'); Online.send({ t: 'hidden', on: !(Online.me && Online.me.hidden) }); } });
-  me.append(U.h('div.fr-me-row', null, U.h('span.av-small', null, App.profile.avatar), U.h('label.fr-at', null, '@'), psIn, psSave), vis, Notifs.box());
+  const swBox = U.h('div');
+  me.append(U.h('div.fr-me-row', null, U.h('span.av-small', null, App.profile.avatar), U.h('label.fr-at', null, '@'), psIn, psSave), vis, swBox, Notifs.box());
   // recherche
   const q = U.h('input.fr-search', { placeholder: '🔍 Chercher un joueur (début du pseudo)', autocapitalize: 'none', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Chercher un joueur' });
   const found = U.h('div.fr-list.fr-found');
@@ -1347,6 +1348,7 @@ function friendsScreen(back) {
     if (M && document.activeElement !== psIn) psIn.value = M.pseudo || '';
     vis.textContent = M && M.hidden ? '🙈 Invisible : on ne peut pas te trouver (sauf tes amis)' : '👁️ Visible : on peut te trouver dans la recherche';
     vis.classList.toggle('off', !!(M && M.hidden));
+    swBox.replaceChildren(Chat.ready() ? Chat.sw() : '');
     lists.innerHTML = '';
     if (!F) { lists.append(U.h('div.ol-empty', null, Online.ok ? 'Chargement…' : 'Connexion au serveur…')); return; }
     if (F.inReq.length) {
@@ -1362,7 +1364,7 @@ function friendsScreen(back) {
     const l = U.h('div.fr-list');
     if (!F.friends.length) l.append(U.h('div.ol-empty', null, 'Pas encore d\'amis : cherche le pseudo d\'un copain ci-dessus, ou touche ＋👥 à côté d\'un joueur connecté.'));
     F.friends.slice().sort((a, b) => (b.on - a.on) || (canJoin(b) - canJoin(a)) || (a.busy - b.busy) || (a.name || a.pseudo).localeCompare(b.name || b.pseudo))
-      .forEach(f => l.append(U.h('div.ol-row' + (f.on ? '' : '.off'), null, frDot(f), U.h('span.av-small', null, f.av || '🙂'), frName(f), friendInviteBtn(f), more(f))));
+      .forEach(f => l.append(U.h('div.ol-row' + (f.on ? '' : '.off'), null, frDot(f), U.h('span.av-small', null, f.av || '🙂'), frName(f), friendInviteBtn(f), Chat.on() ? Chat.btn(f, () => friendsScreen(back)) : more(f))));
     lists.append(l);
     if (F.outReq.length) {
       lists.append(U.h('h3', null, '⏳ Demandes envoyées'));
@@ -1377,7 +1379,7 @@ function friendsScreen(back) {
     }
   };
   s.append(st, me, q, found, lists,
-    U.h('p.note', null, '🔒 Pas de messages : seulement des invitations à jouer. Une demande d\'ami doit être acceptée. Bloquer quelqu\'un l\'empêche de te trouver et de t\'inviter.'));
+    U.h('p.note', null, '🔒 Seuls tes amis acceptés peuvent t\'écrire et t\'inviter. Pour retirer ou bloquer un ami : touche 💬 ou ⋯. Bloquer quelqu\'un l\'empêche de te trouver, de t\'écrire et de t\'inviter.'));
   Online.ui.friendsView = { draw: () => { draw(); if (lastQ.length >= 2) { clearTimeout(qt); qt = setTimeout(doSearch, 300); } }, found: (m) => { if (m.q === lastQ) drawFound(m.list || []); } };
   if (Online.ok) Online.send({ t: 'friends' });
   draw();
@@ -1503,8 +1505,10 @@ function showInvite(m) {
 Online.ui = {
   hello: (m) => { Notifs.hello(m); Notifs.tapped(); fillHomeFriends(); Notifs.paint(); },
   rung: (m) => Notifs.rung(m),
+  msgs: (m) => { Chat.msgs(m); refreshOnlineLists(); },
+  said: (m) => Chat.said(m),
   beat: () => Presence.sync(),
-  status: () => { if (Online.ok) Presence.sync(); if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); if (Online.ui.friendsView && App._cls === 'friends') Online.ui.friendsView.draw(); refreshOnlineLists(); fillHomeFriends(); netBanner(); },
+  status: () => { Chat.paint(); if (Online.ok && Chat.live()) Online.send({ t: 'msgs', uid: Chat.uid }); if (Online.ok) Presence.sync(); if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); if (Online.ui.friendsView && App._cls === 'friends') Online.ui.friendsView.draw(); refreshOnlineLists(); fillHomeFriends(); netBanner(); },
   list: () => { if (Online.ui.hub && App._cls === 'online') Online.ui.hub(); Online.pending.forEach(id => { if (!Online.list.some(p => p.id === id)) Online.pending.delete(id); }); refreshOnlineLists(); fillHomeFriends(); },
   invite: showInvite,
   cancelled: (m) => { document.querySelectorAll('.inv-modal').forEach(x => { if (+x.dataset.from === m.from) { x.remove(); toast('Invitation annulée'); } }); },
@@ -1512,7 +1516,7 @@ Online.ui = {
   accepted: (m) => { Online.pending.delete(m.from); refreshOnlineLists(); },
   room: (m) => { document.querySelectorAll('.inv-modal').forEach(x => x.remove()); Online.pending.clear(); if (m.role === 'host') startOnlineHost(); else startOnlineClient(); },
   err: (m) => { toast(m.msg || 'Erreur', 3500); if (m.code === 'bell') Notifs.failed(); },
-  friends: () => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.draw(); refreshOnlineLists(); fillHomeFriends(); },
+  friends: () => { Chat.paint(); Chat.tapped(); Chat.follow(); const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.draw(); refreshOnlineLists(); fillHomeFriends(); },
   found: (m) => { const v = Online.ui.friendsView; if (v && App._cls === 'friends') v.found(m); },
   freqIn: (m) => { Sfx.play('turn'); toast('🤝 @' + m.from.pseudo + ' veut être ton ami', 3500); },
   freqOk: (m) => { Sfx.play('good'); toast('🤝 ' + (m.from.name || m.from.pseudo) + ' a accepté : vous êtes amis !', 3500); },
@@ -1530,7 +1534,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
   else home();
 })();
 // ouverte en touchant une notification d'invitation
-setTimeout(() => Notifs.tapped(), 300);
+setTimeout(() => { Notifs.tapped(); Chat.tapped(); }, 300);
 // démarré sans erreur : les jeux téléchargés sont bons
 setTimeout(() => {
   window.__booted = true; if (window.__bootErr || !document.querySelector('#app').children.length) return;

@@ -4,7 +4,7 @@ FROM node:20-alpine
 WORKDIR /srv
 COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
-COPY server/relay.js server/stats.js server/push.js ./
+COPY server/relay.js server/stats.js server/push.js server/messages.js ./
 COPY app/src/main/assets/www ./www
 # annuaire des comptes (liste d'amis) et statistiques, gardés dans un volume Docker
 RUN mkdir -p /srv/data && chown node:node /srv/data

@@ -42,12 +42,12 @@ module.exports = function (dir) {
   }
 
   // renvoie 'ok', 'parti' (ce téléphone ne reçoit plus rien : adresse à oublier) ou 'raté'
-  async function send(token, data) {
+  async function send(token, data, ttl) {
     if (!ready) return 'raté';
     try {
       const r = await fetch((process.env.FCM_URL || 'https://fcm.googleapis.com') + '/v1/projects/' + encodeURIComponent(key.project_id) + '/messages:send', {
         method: 'POST', headers: { authorization: 'Bearer ' + await auth(), 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000),
-        body: JSON.stringify({ message: { token, data, android: { priority: 'HIGH', ttl: '1800s' } } }),
+        body: JSON.stringify({ message: { token, data, android: { priority: 'HIGH', ttl: (ttl || 1800) + 's' } } }),
       });
       if (r.ok) return 'ok';
       const j = await r.json().catch(() => ({})), code = ((((j.error || {}).details || []).find(d => d.errorCode) || {}).errorCode) || (j.error || {}).status || r.status;

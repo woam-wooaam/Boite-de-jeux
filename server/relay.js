@@ -28,6 +28,7 @@ const MAX_ACCOUNTS = +process.env.MAX_ACCOUNTS || 20000;
 
 const stats = require('./stats')(DATA, WWW);   // comptage anonyme des joueurs (page /stats)
 const push = require('./push')(process.env.FIREBASE || path.join(__dirname, 'firebase'));   // invitations reçues appli fermée
+const chat = require('./messages')(DATA);   // messagerie entre amis
 const players = new Map();   // id -> joueur
 const rooms = new Map();     // code -> partie
 let nextId = 1;
@@ -51,7 +52,8 @@ const pub = (p) => {
 /* ---------- comptes et amis ----------
    Un compte = un téléphone : identifiant + clé secrète gardée sur le téléphone (pas d'e-mail, pas de mot de passe).
    Pseudo unique, cherchable par son début (sauf si le joueur se rend invisible). Une demande d'ami doit être acceptée.
-   On peut bloquer quelqu'un : il ne nous trouve plus et ne peut plus nous inviter. Pas de messagerie.               */
+   On peut bloquer quelqu'un : il ne nous trouve plus et ne peut plus nous inviter ni nous écrire.
+   Les messages ne passent qu'entre amis acceptés (messages.js), et chacun peut couper la messagerie. */
 const accounts = new Map();   // uid -> compte
 const byPseudo = new Map();   // pseudo -> uid
 const online = new Map();     // uid -> joueur connecté
@@ -109,13 +111,15 @@ function card(a, viewer) {
     on: !!(q && q.ws && q.ready && (friend || !a.hidden)), busy: !!(q && busyOf(q)), pid: friend && q ? q.id : undefined, v: q ? q.v : undefined,
     salon: sal ? { n: sal.open.n, g: sal.open.g } : undefined,           // seulement pour les amis
     bell: friend && !(q && q.ws) && a.push && push.ready ? true : undefined,   // hors ligne, mais accepte les notifications d'invitation
+    un: friend && !viewer.nomsg && chat.unread(viewer.uid, a.uid) || undefined,   // messages non lus
+    nm: friend && a.nomsg ? true : undefined,                              // n'utilise pas la messagerie
     rel: !viewer ? null : friend ? 'friend' : viewer.outReq.has(a.uid) ? 'out' : viewer.inReq.has(a.uid) ? 'in' : viewer.blocked.has(a.uid) ? 'blocked' : null,
   };
 }
 function sendFriends(a) {
   const p = a && online.get(a.uid); if (!p) return;
   const L = (set) => [...set].map(u => accounts.get(u)).filter(Boolean).map(x => card(x, a));
-  send(p, { t: 'friends', me: { uid: a.uid, pseudo: a.pseudo, hidden: a.hidden }, friends: L(a.friends), inReq: L(a.inReq), outReq: L(a.outReq), blocked: L(a.blocked) });
+  send(p, { t: 'friends', me: { uid: a.uid, pseudo: a.pseudo, hidden: a.hidden, msg: !a.nomsg }, friends: L(a.friends), inReq: L(a.inReq), outReq: L(a.outReq), blocked: L(a.blocked) });
 }
 // le statut (en ligne, en partie) d'un joueur a changé : ses amis mettent à jour leur liste
 const statusTimers = new Map();
@@ -131,6 +135,7 @@ function befriend(a, b) {
   a.friends.add(b.uid); b.friends.add(a.uid);
 }
 function unlink(a, b) {
+  chat.drop(a.uid, b.uid);   // plus amis : la conversation disparaît des deux côtés
   a.friends.delete(b.uid); b.friends.delete(a.uid);
   a.inReq.delete(b.uid); a.outReq.delete(b.uid); b.inReq.delete(a.uid); b.outReq.delete(a.uid);
 }
@@ -146,6 +151,14 @@ function onFriendMsg(p, m) {
       byPseudo.delete(a.pseudo); a.pseudo = ps; byPseudo.set(ps, a.uid); saveSoon();
       sendFriends(a); return friendsSoon(a);
     }
+    case 'nomsg': a.nomsg = !!m.on; saveSoon(); sendFriends(a); return friendsSoon(a);
+    case 'msgs': case 'seen': case 'wipe': {   // ouvrir une conversation, la marquer lue, l'effacer de mon côté
+      const b = other(); if (!b || !a.friends.has(b.uid)) return;
+      if (m.t === 'wipe') chat.clear(a.uid, b.uid); else if (!a.nomsg) chat.seen(a.uid, b.uid);
+      if (m.t !== 'seen') send(p, { t: 'msgs', uid: b.uid, list: a.nomsg ? [] : chat.list(a.uid, b.uid) });
+      return;
+    }
+    case 'say': return say(p, a, other(), m);
     case 'hidden': a.hidden = !!m.on; saveSoon(); return sendFriends(a);
     case 'search': {
       const q = norm(m.q).slice(0, 16);
@@ -210,6 +223,27 @@ function setPush(a, tok) {
   if (tok) for (const b of accounts.values()) if (b.push === tok) delete b.push;   // un téléphone = un seul compte
   if (tok) a.push = tok; else delete a.push;
   saveSoon();
+}
+// écrire à un ami ; s'il est hors ligne, une seule notification tant qu'il n'a pas lu (puis toutes les 10 minutes au plus)
+const saidPush = new Map();
+setInterval(() => { for (const [k, t] of saidPush) if (Date.now() - t > HOUR) saidPush.delete(k); }, HOUR).unref();
+function say(p, a, b, m) {
+  const no = (msg) => send(p, { t: 'err', msg, code: 'msg' });
+  if (!b || !a.friends.has(b.uid)) return no('Tu ne peux écrire qu\'à tes amis.');
+  if (a.nomsg) return no('La messagerie est coupée sur ton téléphone.');
+  if (b.nomsg) return no(b.name + ' n\'utilise pas la messagerie.');
+  const x = chat.clean(m.x); if (!x) return;
+  const now = Date.now(); p.said = (p.said || []).filter(t => now - t < 60000);
+  if (p.said.length >= 20) return no('Doucement ! Attends un peu avant d\'écrire encore.');
+  p.said.push(now);
+  const first = !chat.unread(b.uid, a.uid), msg = chat.add(a.uid, b.uid, x), q = online.get(b.uid);
+  send(p, { t: 'said', uid: b.uid, m: msg });
+  if (q && q.ws) return send(q, { t: 'said', uid: a.uid, m: msg });
+  const k = a.uid + '>' + b.uid, tok = b.push;
+  if (!tok || !push.ready || (!first && now - (saidPush.get(k) || 0) < 600000) || now - (saidPush.get(k) || 0) < 60000) return;
+  saidPush.set(k, now);
+  // le texte du message ne passe pas par Google : seulement « Lucie t'a écrit »
+  push.send(tok, { t: 'note', go: 'msg', uid: a.uid, title: '💬 ' + a.name + ' t\'a écrit', text: 'Touche pour lire.' }, 86400).then(r => { if (r === 'parti' && b.push === tok) { delete b.push; saveSoon(); } }).catch(() => { });
 }
 async function ring(p, uid) {
   const no = (msg, code) => send(p, { t: 'err', msg, code: code || 'bell' });
@@ -398,7 +432,7 @@ function onMessage(p, raw) {
     return listSoon();
   }
   if (!p.ready) return;
-  if (['friends', 'pseudo', 'hidden', 'search', 'freq', 'fans', 'unfriend', 'block', 'unblock'].includes(m.t)) return onFriendMsg(p, m);
+  if (['friends', 'pseudo', 'hidden', 'search', 'freq', 'fans', 'unfriend', 'block', 'unblock', 'nomsg', 'msgs', 'seen', 'wipe', 'say'].includes(m.t)) return onFriendMsg(p, m);
   const r = p.room && rooms.get(p.room);
   switch (m.t) {
     case 'msg': {
