@@ -114,7 +114,11 @@ Chaque fois qu'au moins deux joueurs (pas des robots) finissent une partie ensem
 
 ## La Course aux étoiles (grand jeu de plateau)
 
-De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. Quatre plateaux en 3D, chacun avec son tracé, son décor et ses événements : l'Île au trésor, le Mont Givré, le Royaume des bonbons, la Base lunaire (ou au hasard). Lancer de dé, trois croisements (montagne, sentier, pontons), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. En WiFi et en ligne, un joueur qui ne répond pas pendant 20 secondes est joué automatiquement.
+De 2 à 4 joueurs, sur un téléphone, en WiFi ou en ligne, avec des robots si on veut. Quatre plateaux en 3D, chacun avec son tracé, son décor et ses événements : l'Île au trésor, le Mont Givré, le Royaume des bonbons, la Base lunaire (ou au hasard). Lancer de dé, trois croisements (montagne, sentier, pontons), cases bonus, malus et surprise, et une étoile à 20 pièces qui change de place à chaque achat. Parties de 5, 10, 15 ou 20 tours. Pas de limite de temps pour jouer son tour.
+
+Un guide différent sur chaque plateau montre au départ les cases, les prix, la boutique, l'usage des objets et le moment des mini-jeux. On peut le passer, et le rappeler avec le bouton 💬. À la fin, il présente le classement, explique chaque étoile bonus, puis dit qui gagne et pourquoi. Les textes du guide et l'aide des mini-jeux (`JEUX`) sont dans `aventure-aide.js`.
+
+Chaque plateau a sa musique, jouée note à note par `musique.js` (aucun fichier son). Un seul appareil la joue : la télé si elle est là, sinon le téléphone de l'hôte ; en ligne, chacun l'entend chez soi. Le bouton note de musique la coupe.
 
 Avant de partir, chaque joueur coche les mini-jeux qui lui plaisent. Le tirage se fait parmi les jeux choisis : un jeu choisi par deux joueurs a deux fois plus de poids. S'il y en a moins que de tours, ils passent tous une fois avant d'être tirés à nouveau. Sans aucun choix, tous les jeux sont en lice ; en salon, la partie démarre au bout de 90 secondes.
 

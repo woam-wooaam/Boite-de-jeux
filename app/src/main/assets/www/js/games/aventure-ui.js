@@ -1,7 +1,7 @@
 /* La Course aux étoiles : affichage (île en 3D avec three.js, ou carte à plat si l'appareil ne sait pas faire). */
 'use strict';
 (function () {
-  const A = window.__AV, MAPS = window.__AV_MAPS;
+  const A = window.__AV, MAPS = window.__AV_MAPS, AI = window.__AV_AIDE;
   const CELL = { b: ['#2f7df6', '🪙'], r: ['#e5383b', '💥'], q: ['#8a4fd8', '❓'], i: ['#1f9d55', '🎁'], s: ['#ff9f1c', '🛒'], d: ['#d6336c', '⚔️'], v: ['#495057', '🦝'] };
   const hex = c => '#' + c.toString(16).padStart(6, '0');
   // place de chaque pion quand plusieurs sont sur la même case
@@ -354,7 +354,8 @@
       if (s.gain && s.gain.id !== gainId) { gainId = s.gain.id; const P = pawns[s.gain.p]; for (let i = 0; i < Math.min(8, Math.abs(s.gain.v)); i++) spit(P.x, P.y + 1.3, P.z, s.gain.v > 0 ? '🪙' : '💸', 3); }
       for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.v.y -= 9 * dt; c.sp.position.addScaledVector(c.v, dt); c.life -= dt; c.sp.material.opacity = Math.min(1, c.life * 2); if (c.life <= 0) { scene.remove(c.sp); c.sp.material.dispose(); coins.splice(i, 1); } }
       // caméra
-      const seeAll = root._map || (s.phase === 'show' && !s.back && s.until && root._v.now() < s.until - 2200);
+      const gd = root._gd, gn = gd && gd.at !== 'tout' ? N[gd.at] : null; guide(gn, gd, t, dt);
+      const seeAll = root._map || (gd && !gn) || (s.phase === 'show' && !s.back && s.until && root._v.now() < s.until - 2200);
       if (seeAll) {
         const tan = Math.tan(cam.fov * Math.PI / 360), B = M.view, W2 = portrait ? B.h : B.w, H2 = portrait ? B.w : B.h, d = Math.max(W2 / (tan * asp), H2 / tan) * 1.04;
         wAt.set(B.x, 0, B.z); if (portrait) wPos.set(B.x - d * 0.32, d * 0.95, B.z); else wPos.set(B.x, d * 0.9, B.z + d * 0.42);
@@ -365,6 +366,10 @@
         // pendant un événement, l'animation choisit ce qu'on regarde
         const c = E.cam; if (c && (E.on || s.show < 0)) { const d = c.d * (portrait ? 1.18 : 0.95); wAt.set(c.x, c.y, c.z); wPos.set(c.x * 0.94, c.y + 8.4 * d * (c.h || 1), c.z + 9.6 * d); }
       }
+      if (gd) {   // la bulle occupe le bas : on remonte le sujet
+        if (gn) { const z = portrait ? 1.05 : 0.9; wAt.set(gn.x - 0.5, top(gn) + 0.7, gn.z); wPos.set(wAt.x * 0.97, wAt.y + 6.4 * z, wAt.z + 8.2 * z); }
+        const low = host.clientHeight < 330 && !portrait, dn = low ? 0 : gn ? (portrait ? 2.6 : 1.1) : portrait ? 0 : 3, dx = low ? (gn ? 3.4 : 13) : !gn && portrait ? -7 : 0; wAt.z += dn; wPos.z += dn; wAt.x += dx; wPos.x += dx;
+      }
       const f = 1 - Math.exp(-dt * 3.2); at.lerp(wAt, f); pos.lerp(wPos, f); shake *= Math.exp(-dt * 2.5);
       cam.position.set(pos.x + (Math.random() - 0.5) * shake, pos.y + (Math.random() - 0.5) * shake, pos.z); cam.lookAt(at);
       sun.target.position.copy(at); sun.position.set(at.x - 9, at.y + 20, at.z + 8);
@@ -374,11 +379,28 @@
       const sp = new T.Sprite(new T.SpriteMaterial({ map: e === '🪙' ? coinTex : emojiTex(e), transparent: true, depthWrite: false })); sp.scale.setScalar(0.6); sp.position.set(x, y, z); scene.add(sp);
       coins.push({ sp, life: 1.3, v: new T.Vector3((Math.random() - 0.5) * 3.4, up + Math.random() * 2.5, (Math.random() - 0.5) * 3.4) });
     }
+    // le guide : il attend à côté de la case qu'il explique
+    let GP = null;
+    function guide(n, gd, t, dt) {
+      if (!gd) { if (GP) GP.g.visible = false; return; }
+      if (!GP) { const a = AI.guideOf(root._s); GP = Perso3D.make(T, a[0], '#ffcc26'); scene.add(GP.g); GP.k = -9; }
+      if (GP.k !== gd.i) { GP.k = gd.i; GP.t = t; } const e = t - GP.t; GP.g.visible = !!n; if (!n) return;
+      const x = n.x - 1.25, z = n.z + 0.55, j = Math.max(0, 1 - e / 0.45); GP.g.position.set(x, top(n) - 0.08 + j * j * 5, z); GP.g.scale.setScalar(1.15); GP.g.rotation.set(0, Math.atan2(cam.position.x - x, cam.position.z - z) + 0.12, 0); GP.pose(e < 0.45 ? 'fly' : e < 1.5 ? 'joy' : 'idle', t, dt);
+    }
+    // portrait du guide pour la cérémonie : dessiné une fois avec le même moteur
+    function portraitOf() {
+      try {
+        const sc = new T.Scene(), c2 = new T.PerspectiveCamera(30, 1, 0.1, 20), H = Perso3D.make(T, AI.guideOf(root._s)[0], '#ffcc26'); sc.background = new T.Color(0x3b2a80); sc.add(new T.HemisphereLight(0xffffff, 0x9a86c8, 2.2)); const l = new T.DirectionalLight(0xffffff, 2); l.position.set(2, 4, 5); sc.add(l, H.g); H.pose('idle', 0.4, 0.016);
+        c2.position.set(0.5, 1.75, 3.1); c2.lookAt(0, 1.3, 0); renderer.setPixelRatio(1); renderer.setSize(192, 192, false); renderer.render(sc, c2);
+        const cv = document.createElement('canvas'); cv.width = cv.height = 192; cv.getContext('2d').drawImage(renderer.domElement, 0, 0); root._pic = cv.toDataURL('image/png'); H.dispose();
+      } catch (e) { console.warn(e); }
+      renderer.setPixelRatio(ratio); resize(); renderer.render(scene, cam);
+    }
     function dispose() {
-      EV.clear(); pawns.forEach(P => P.H.dispose()); if (ro) ro.disconnect(); coins.forEach(c => c.sp.material.dispose()); trash.forEach(d => { try { d.dispose(); } catch (e) { } });
+      if (GP) GP.dispose(); EV.clear(); pawns.forEach(P => P.H.dispose()); if (ro) ro.disconnect(); coins.forEach(c => c.sp.material.dispose()); trash.forEach(d => { try { d.dispose(); } catch (e) { } });
       sun.shadow.map && sun.shadow.map.dispose(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { } renderer.domElement.remove();
     }
-    return { frame, dispose, wayAt };
+    return { frame, dispose, wayAt, portraitOf };
   }
 
   /* --- secours sans 3D : la carte vue de dessus --- */
@@ -459,23 +481,22 @@
   /* roulette des mini-jeux, écran « prêts ? » et résultats */
   function miniOverlay(root, s, v) {
     const shop = s.phase === 'shop' && canPlay(s, v, s.turn), dodge = s.phase === 'dodge' && canPlay(s, v, s.atk.to);
-    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok, s.lv]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'bilan', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok, s.lv]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
     if (ok === root._ok) return; const again = s.phase === 'vote' && String(root._ok).startsWith('vote'); root._ok = ok; clearTimeout(root._spin); clearInterval(root._vt);
     const ov = root._ov, top = again ? ov.scrollTop : 0; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
     if (s.phase === 'vote') { voteBox(root, s, v, ov, again); ov.scrollTop = top; }
     else if (shop) {
       const q = s.pl[s.turn];
-      ov.append(U.h('div.av-box', null, U.h('h2', null, '🛒 Boutique'), U.h('p.av-how', null, 'Tu as ' + q.coins + ' 🪙 · sac ' + q.items.length + '/' + A.BAG),
+      ov.append(U.h('div.av-box', null, U.h('h2', null, '🛒 Boutique'), U.h('p.av-how', null, 'Tu as ' + q.coins + ' 🪙 · sac ' + q.items.length + '/' + A.BAG), U.h('p.av-tip', null, 'Touche un objet pour l\'acheter. Tu pourras l\'utiliser au début d\'un prochain tour, avant de lancer le dé. L\'étoile coûte ' + A.price(s) + ' 🪙.'),
         s.offer.map(k => { const I = A.ITEMS[k]; return U.h('button.av-buy', { disabled: q.coins < I.c, onclick: () => root._v.send(s.turn, { shop: k }) }, U.h('span.av-be', null, I.e), U.h('span.av-bt', null, U.h('b', null, I.n), U.h('small', null, A.desc(s, k))), U.h('b.av-bc', null, I.c + ' 🪙')); }),
         U.h('button.btn.big', { onclick: () => root._v.send(s.turn, { shop: 0 }) }, 'Continuer ma route')));
     } else if (dodge) dodgeBox(root, s, v, ov);
-    else if (s.phase === 'award') {
-      const w = s.award;
-      ov.append(U.h('div.av-box.av-aw', null, U.h('h2', null, '🌟 Étoile bonus'), U.h('div.av-ae', null, w.e), U.h('p.av-how', null, w.n),
-        U.h('div.av-aws', null, U.h('div.av-rd', null, w.who.map(i => U.h('span.ok', { style: { '--pc': s.players[i].color } }, s.players[i].avatar))), U.h('b', null, w.who.map(i => s.players[i].name).join(' et ')), U.h('small', null, w.t + ' · +1 ⭐'))));
+    else if (s.phase === 'bilan' || s.phase === 'award') {
+      if (!root._pic && root._three && !v.demo) root._three.portraitOf();
+      ov.append(AI[s.phase](root, s, v)); if (s.phase === 'award' && !v.demo) root._spin = setTimeout(() => { Sfx.play('crown'); if (ov.isConnected) confetti(root, true); }, Math.max(0, 3300 - (v.now() - s.award.at)));
     } else if (s.phase === 'podium' || s.phase === 'end') {
       const order = s.podium, H = [150, 108, 76, 50], place = order.length > 2 ? [1, 0, 2, 3] : [1, 0], seen = s.phase === 'end';
-      ov.append(U.h('div.av-pod' + (seen ? '.seen' : ''), null, U.h('h2', null, '🏆 Le podium'), (v.demo ? x => x : Podium3D.upgrade.bind(Podium3D))(U.h('div.av-steps', null, place.filter(n => order[n]).map(n => {
+      ov.append(U.h('div.av-pod' + (seen ? '.seen' : ''), null, U.h('h2', null, '🏆 Le podium'), s.why ? U.h('div.ce-why' + (seen ? '.seen' : ''), { style: { animationDelay: (order.length - 1) * 1.4 + 1 + 's' } }, AI.say(root, s, s.why)) : null, (v.demo ? x => x : Podium3D.upgrade.bind(Podium3D))(U.h('div.av-steps', null, place.filter(n => order[n]).map(n => {
         const x = order[n], q = s.pl[x.p], p = s.players[x.p], del = (order.length - 1 - n) * 1.4 + 0.3;
         return U.h('div.av-st', { style: { '--pc': p.color, '--d': del + 's' } }, U.h('div.av-sw', null, U.h('span.av-sa', null, p.avatar), x.k === 0 ? U.h('span.av-cr', null, '👑') : null, U.h('b', null, p.name), U.h('small', null, '⭐' + q.stars + ' 🪙' + q.coins)), U.h('div.av-bl', { style: { height: H[x.k] + 'px' } }, String(x.k + 1)));
       })), place.filter(n => order[n]).map(n => { const x = order[n], q = s.pl[x.p], p = s.players[x.p]; return { avatar: p.avatar, color: p.color, name: p.name, rank: x.k + 1, label: '⭐' + q.stars + ' 🪙' + q.coins, mood: x.k === 0 ? 'win' : x.k === order.length - 1 && order.length > 2 ? 'sad' : 'ok' }; }), { step: 1.4, seen })));
@@ -494,14 +515,14 @@
     } else if (s.phase === 'ready') {
       const id = s.mini.id, g = GAMES[id], mine = v.me.filter(i => !s.players[i].bot), wait = mine.filter(i => !s.mini.ready[i]);
       const others = s.players.filter((p, i) => !p.bot && !s.mini.ready[i]);
-      ov.append(U.h('div.av-box', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), s.mini.map ? U.h('p.av-duel', null, '⚔️ Duel pour ' + s.mini.stake + ' 🪙') : null, U.h('p.av-how', null, A.ruleOf(id).how),
+      ov.append(U.h('div.av-box.rdy', null, U.h('div.av-sc', null, SCENES.has(id) ? SCENES.el(id) : ICONS.el(id, 80)), U.h('h2', null, g.emoji + ' ' + g.name), s.mini.map ? U.h('p.av-duel', null, '⚔️ Duel pour ' + s.mini.stake + ' 🪙') : null, AI.how(id), s.mini.map ? null : U.h('p.av-tip', null, '🥇 5 🪙 · 🥈 3 · 🥉 2 · 4e 1   (étoile : ' + A.price(s) + ' 🪙)'),
         U.h('div.av-rd', null, s.players.map((p, i) => s.mini.map && !s.mini.map.includes(i) ? null : U.h('span' + (s.mini.ready[i] || p.bot ? '.ok' : ''), { style: { '--pc': p.color } }, p.avatar, U.h('small', null, A.LEVELS[A.lvP(s, i)].split(' ')[0])))),
         mine.map(i => (!s.mini.map || s.mini.map.includes(i)) && A.aidOf(s, id, i) ? U.h('p.av-aid', null, A.LEVELS[A.lvP(s, i)].split(' ')[0] + ' ' + (mine.length > 1 ? s.players[i].name + ' : ' : '') + A.aidOf(s, id, i)) : null),
         wait.length ? U.h('button.btn.big', { onclick: () => wait.forEach(i => root._v.send(i, { ready: 1 })) }, wait.length > 1 ? 'Tout le monde est prêt !' : 'Je suis prêt !') : U.h('div.av-w8', null, others.length ? '⏳ On attend ' + others.map(p => p.name).join(', ') + '…' : 'C\'est parti !')));
     } else {
       const MED = ['🥇', '🥈', '🥉', '4e'];
       ov.append(U.h('div.av-box', null, U.h('h2', null, GAMES[s.res.id].emoji + ' Résultats'), s.res.late ? U.h('p.av-how', null, 'Temps écoulé !') : null,
-        s.res.rows.map((x, n) => U.h('div.av-row', { style: { '--pc': s.players[x.p].color, animationDelay: n * 0.18 + 's' } }, U.h('span.av-md', null, MED[x.k]), U.h('span.av-pa', null, s.players[x.p].avatar), U.h('span.av-pn', null, s.players[x.p].name), U.h('b', null, '+' + x.v + ' 🪙'))),
+        s.res.rows.map((x, n) => U.h('div.av-row', { style: { '--pc': s.players[x.p].color, animationDelay: n * 0.18 + 's' } }, U.h('span.av-md', null, MED[x.k]), U.h('span.av-pa', null, s.players[x.p].avatar), U.h('span.av-pn', null, s.players[x.p].name, U.h('small', null, 'total ' + s.pl[x.p].coins + ' 🪙')), U.h('b', null, '+' + x.v + ' 🪙'))), s.round < s.rounds ? U.h('p.av-tip.sep', null, 'L\'étoile coûte ' + A.price(s) + ' 🪙') : null,
         s.res.go >= 0 ? U.h('p.av-how', null, U.h('b', null, s.players[s.res.go].avatar + ' ' + s.players[s.res.go].name), ' joue en premier\u00a0!') : null));
     }
   }
@@ -516,9 +537,9 @@
       if (root._three) { root._three.dispose(); root._three = null; }
       root._key = key; root.innerHTML = ''; root._map = false; root._pk = root._nk = root._dk = null;
       const view = use3d ? U.h('div.av-view') : U.h('canvas.av-view');
-      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.dt-lay'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null; root._bags = U.h('div.av-bags'); root._bk = null; root._sel = null;
+      root._note = U.h('div.av-note.hidden'); root._die = U.h('div.av-die.dt-lay'); root._left = U.h('div.av-left.hidden'); root._pan = U.h('div.av-pan'); root._ov = U.h('div.av-ov.hidden'); root._ok = null; root._bags = U.h('div.av-bags'); root._gb = U.h('div.av-gd.hidden'); root._gd = null; root._mb = U.h('button.av-map.av-mus', { type: 'button', 'aria-label': 'Musique', onclick: () => AI.toggle(root) }); root._mb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#fff" stroke-width="2.200"/><circle cx="6.500" cy="18" r="2.800" fill="#fff"/><circle cx="16.500" cy="16" r="2.800" fill="#fff"/></svg>'; const ask = U.h('button.av-map.av-ask', { type: 'button', 'aria-label': 'Le guide explique', onclick: () => { Sfx.play('tap'); if (root._gd && root._gd.local) AI.close(root); else if (!root._gd) AI.open(root, true); } }, '💬'); root._bk = null; root._sel = null;
       const map = U.h('button.av-map', { 'aria-label': 'Voir toute l\'île', onclick: () => { root._map = !root._map; map.classList.toggle('on', root._map); Sfx.play('tap'); } }, '🗺️');
-      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d && !v.tv ? map : null, root._bags, root._pan, root._ov); root.append(stage);
+      const stage = U.h('div.av-stage', null, view, root._note, root._die, root._left, use3d && !v.tv ? map : null, v.tv || v.demo ? null : ask, root._mb, root._bags, root._pan, root._ov, root._gb); root.append(stage);
       let three = null;
       if (use3d) { try { three = root._three = make3D(view, s, root); } catch (e) { console.error(e); B.loadThree.failed = true; root._key = null; return window.__AV_RENDER(root, s, v); } }
       // au croisement : on touche directement la flèche, ou la case où elle mène
@@ -544,7 +565,7 @@
     if (dk !== root._dk) { root._dk = dk; if (dk !== '') Dice.toss(root._die, s.dice, s.players[s.turn], s.fl, .34); else Dice.clear(root._die); }
     const mv = (s.phase === 'move' || s.phase === 'fork') && s.left > 0; root._left.classList.toggle('hidden', !mv); root._left.textContent = mv ? s.left : '';
     const bk = s.pl.map(q => q.items.join()).join('|'); if (bk !== root._bk) { root._bk = bk; root._bags.innerHTML = ''; s.pl.forEach((q, i) => { if (q.items.length) root._bags.append(U.h('div.av-bag', { style: { '--pc': s.players[i].color } }, U.h('b', null, s.players[i].avatar), q.items.map(k => A.ITEMS[k].e).join(' '))); }); }
-    miniOverlay(root, s, v);
+    miniOverlay(root, s, v); AI.sync(root, s, v); AI.music(root, s, v);
     // boutons
     const me = s.turn >= 0 && canPlay(s, v, s.turn), pk = [s.phase, s.turn, s.rolls, me, s.asked, s.turn >= 0 ? s.pl[s.turn].at + s.pl[s.turn].items.join() : '', s.used, root._sel && s.phase === 'roll' ? root._sel : (root._sel = null)].join('|');
     if (pk === root._pk) return; root._pk = pk; root._pan.innerHTML = '';
@@ -576,7 +597,7 @@
           x.coins ? U.h('button', { onclick: send({ who: i }) }, Math.min(x.coins, A.pull(s)) + ' 🪙 max') : null, st ? U.h('button.star', { onclick: send({ who: i, star: 1 }) }, '1 ⭐ (' + A.STARFEE + ' 🪙)') : null); })));
     }
     if (s.phase === 'roll' && q.items.length && !s.used) root._pan.append(U.h('div.av-items', null, q.items.map(k => U.h('button.av-item', { onclick: () => again(k) }, U.h('span', null, A.ITEMS[k].e), U.h('small', null, A.ITEMS[k].n)))));
-    if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.price(s) ? ' · tu peux l\'acheter !' : ' · il te manque ' + (A.price(s) - q.coins) + ' 🪙')), Dice.grab(Motion.shake(U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, makeDie(1, false, pl), s.two ? makeDie(1, false, pl) : null, U.h('span', null, (s.two ? 'Lance les dés' : 'Lance le dé') + (q.slow ? ' 🐌' : ' !'))), s, v), a => send(a)()));
+    if (s.phase === 'roll') root._pan.append(U.h('div.av-info', null, '⭐ à ' + d + ' case' + (d > 1 ? 's' : '') + (q.coins >= A.price(s) ? ' · tu peux l\'acheter !' : ' · ' + q.coins + ' / ' + A.price(s) + ' 🪙')), Dice.grab(Motion.shake(U.h('button.btn.big.av-roll', { onclick: send({ roll: 1 }) }, makeDie(1, false, pl), s.two ? makeDie(1, false, pl) : null, U.h('span', null, (s.two ? 'Lance les dés' : 'Lance le dé') + (q.slow ? ' 🐌' : ' !'))), s, v), a => send(a)()));
     else if (s.phase === 'fork') root._pan.append(U.h('div.av-info', null, '👆 Touche la flèche de ton choix'), U.h('div.av-ways', null, N[q.at].next.map((n, i) => { const z = M.zones[N[n].zone], k = A.dist(q.at, s.star, n); return U.h('button.av-way.w' + i, { onclick: send({ way: n }) }, U.h('b', null, z.join(' ')), U.h('small', null, '⭐ à ' + k + ' case' + (k > 1 ? 's' : ''))); })));
     else if (s.phase === 'star') root._pan.append(U.h('div.av-info', null, 'Tu as ' + q.coins + ' 🪙. Acheter l\'étoile ?'), U.h('div.av-ways', null, U.h('button.av-way.w0', { onclick: send({ buy: 1 }) }, U.h('b', null, '⭐ Oui !'), U.h('small', null, A.price(s) + ' pièces' + (s.sale ? ' (soldes !)' : ''))), U.h('button.av-way.no', { onclick: send({ buy: 0 }) }, U.h('b', null, 'Non'), U.h('small', null, 'je garde mes pièces'))));
   };

@@ -3,7 +3,7 @@
    Tout l'état est dans « s » (sérialisable) : ça marche donc tel quel en WiFi, en ligne et sur un seul téléphone. */
 'use strict';
 (function () {
-  const STAR = 20, SALE = 10, START_COINS = 10, LIMIT = 20000, READY = 25000, SPIN = 4200, CAP = 90000;
+  const STAR = 20, SALE = 10, START_COINS = 10, LIMIT = 20000, READY = 60000, SPIN = 4200, CAP = 90000;
   const STEP = 400, DICE = 1500;
 
   /* ---------- le plateau ----------
@@ -195,6 +195,9 @@
     return out;
   }
   const voted = s => s.players.every((p, i) => p.bot || s.vok[i]);
+  // le guide du plateau : chacun lit à son rythme, ou passe ; on commence quand tout le monde a fini
+  const guided = s => s.players.every((p, i) => p.bot || s.gok[i]);
+  function startGuide(s, now) { s.gok = s.players.map(p => !!p.bot); s.show = -1; if (guided(s)) return firstStar(s, now); go(s, 'guide', now, s.net ? 240000 : 0); }
   function firstStar(s, now) { s.bag = []; note(s, '⭐', 'La première étoile est ici !', 'star'); s.show = s.star; go(s, 'show', now, 3600); }
   function startRoulette(s, now) {
     s.turn = -1;
@@ -298,19 +301,19 @@
   const value = (s, i) => s.pl[i].stars * 1000 + s.pl[i].coins;
   /* étoiles bonus de fin de partie */
   const AWARDS = {
-    mini: ['🎮', 'Roi des mini-jeux', 'mini-jeux gagnés', 'mini-jeu gagné'], steps: ['👟', 'Grand voyageur', 'cases parcourues', 'case parcourue'], bad: ['🌧️', 'Le plus malchanceux', 'cases rouges', 'case rouge'],
-    used: ['🎒', 'Roi de la débrouille', 'objets utilisés', 'objet utilisé'], duel: ['⚔️', 'Roi des duels', 'duels gagnés', 'duel gagné'],
+    mini: ['🎮', 'Roi des mini-jeux', 'mini-jeux gagnés', 'mini-jeu gagné', 'Cette étoile est pour celui qui a <b>gagné le plus de mini-jeux</b>.'], steps: ['👟', 'Grand voyageur', 'cases parcourues', 'case parcourue', 'Cette étoile est pour celui qui a <b>parcouru le plus de cases</b>.'], bad: ['🌧️', 'Le plus malchanceux', 'cases rouges', 'case rouge', 'Pour consoler celui qui est tombé <b>le plus souvent sur les cases rouges</b>.'],
+    used: ['🎒', 'Roi de la débrouille', 'objets utilisés', 'objet utilisé', 'Cette étoile est pour celui qui a <b>utilisé le plus d\'objets</b>.'], duel: ['⚔️', 'Roi des duels', 'duels gagnés', 'duel gagné', 'Cette étoile est pour celui qui a <b>gagné le plus de duels</b>.'],
   };
   function ending(s, now) {
     s.turn = -1; s.show = -1; s.res = null;
     s.awards = s.bonus ? U.shuffle(Object.keys(AWARDS)).filter(k => Math.max(...s.pl.map(q => q[k])) > 0 && new Set(s.pl.map(q => q[k])).size > 1).slice(0, s.rounds <= 5 ? 2 : 3) : [];
-    nextAward(s, now);
+    s.bon = s.pl.map(() => 0); s.robots = s.players.every(p => p.bot); fx(s, 'go'); go(s, 'bilan', now, s.robots ? 3000 : 8000);
   }
   function nextAward(s, now) {
     const k = s.awards.shift();
-    if (!k) { s.award = null; s.podium = s.pl.map((_, i) => i).sort((a, b) => value(s, b) - value(s, a)).map(i => ({ p: i, k: s.pl.filter((_, j) => value(s, j) > value(s, i)).length })); fx(s, 'go'); return go(s, 'podium', now, 7500); }
+    if (!k) { s.award = null; s.podium = s.pl.map((_, i) => i).sort((a, b) => value(s, b) - value(s, a)).map(i => ({ p: i, k: s.pl.filter((_, j) => value(s, j) > value(s, i)).length })); s.why = window.__AV_AIDE ? window.__AV_AIDE.why(s) : ''; fx(s, 'go'); return go(s, 'podium', now, s.robots ? 7500 : 11000); }
     const v = Math.max(...s.pl.map(q => q[k])), who = s.pl.map((_, i) => i).filter(i => s.pl[i][k] === v), A = AWARDS[k];
-    who.forEach(i => { s.pl[i].stars++; }); s.award = { e: A[0], n: A[1], t: v + ' ' + A[v > 1 ? 2 : 3], who, id: ((s.award && s.award.id) || 0) + 1 }; fx(s, 'crown'); go(s, 'award', now, 4200);
+    s.award = { e: A[0], n: A[1], d: A[4], vals: s.pl.map(q => q[k]), at: now, t: v + ' ' + A[v > 1 ? 2 : 3], who, id: ((s.award && s.award.id) || 0) + 1 }; fx(s, 'turn'); go(s, 'award', now, s.robots ? 4200 : 8000);
   }
   function finish(s) {
     const best = Math.max(...s.pl.map((_, i) => value(s, i)));
@@ -318,7 +321,7 @@
     s.draw = s.winners.length === s.pl.length && s.pl.length > 1;
     s.over = true; s.phase = 'end'; s.turn = -1;
     const w = s.pl[s.winners[0]];
-    s.msg = '⭐ <b>' + w.stars + '</b> étoile' + (w.stars > 1 ? 's' : '') + ' et 🪙 <b>' + w.coins + '</b> pièces après ' + s.rounds + ' tours';
+    s.msg = '⭐ <b>' + w.stars + '</b> étoile' + (w.stars > 1 ? 's' : '') + ' et 🪙 <b>' + w.coins + '</b> pièces après ' + s.rounds + ' tours'; if (s.why) s.msg = s.why;
   }
   // le pion vient d'arriver sur une case (ou de régler l'étoile) : on continue, ou la case fait son effet
   // sur la case de départ du tour (pas encore bougé) : ni piège ni étoile, il faut y arriver
@@ -403,7 +406,7 @@
       { key: 'niv', label: 'Niveau des mini-jeux', choices: [['1', '🙂 Facile'], ['2', '😎 Normal'], ['3', '🔥 Difficile']], def: '2' },
       { key: 'mean', label: 'Ambiance', choices: [['gentil', 'Gentil'], ['normal', 'Normal'], ['pitie', 'Sans pitié']], def: 'normal' },
       { key: 'bonus', label: 'Étoiles bonus à la fin', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' }],
-    rules: '<p>Choisis ton <b>plateau</b> (île au trésor, neige, bonbons ou espace), fais-en le tour et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
+    rules: '<p>Au départ, un <b>guide</b> t\'explique les cases, les objets et les mini-jeux. Le bouton 💬 le rappelle quand tu veux.</p><p>Choisis ton <b>plateau</b> (île au trésor, neige, bonbons ou espace), fais-en le tour et ramasse le plus d\'<b>étoiles ⭐</b> !</p>' +
       '<p>À ton tour, lance le dé 🎲. L\'étoile coûte <b>20 pièces 🪙</b> : il suffit de <b>passer</b> dessus pour l\'acheter, puis elle part ailleurs.</p>' +
       '<p>🔵 +3 pièces · 🔴 −3 pièces · ❓ un événement : vague, tornade, kraken, perroquet, étoile en soldes… · 🎁 un objet offert.</p>' +
       '<p>Passe devant une <b>boutique 🛒</b> pour acheter des objets (3 maximum). Tu peux en utiliser <b>un avant de lancer le dé</b> : avancer plus vite, poser un piège, voler les autres… Le bouclier 🛡️, lui, marche tout seul.</p>' +
@@ -440,9 +443,13 @@
           if (s.vok[p]) return false; const ids = POOL().filter(id => fits(s, id) && (MINI[id].fam || 0) === a.fam), all = ids.every(id => l.includes(id));
           s.votes[p] = all ? l.filter(id => !ids.includes(id)) : l.concat(ids.filter(id => !l.includes(id))); fx(s, 'tap'); return true;
         }
-        if (a.vok != null) { if (s.vok[p] === !!a.vok) return false; s.vok[p] = !!a.vok; fx(s, 'tap'); if (voted(s)) firstStar(s, now); return true; }
+        if (a.vok != null) { if (s.vok[p] === !!a.vok) return false; s.vok[p] = !!a.vok; fx(s, 'tap'); if (voted(s)) startGuide(s, now); return true; }
         return false;
       }
+      if ('mus' in a) { s.mus = !!a.mus; return true; }
+      if (s.phase === 'guide') { if (!a.gok || s.gok[p]) return false; s.gok[p] = true; fx(s, 'tap'); if (guided(s)) firstStar(s, now); return true; }
+      // cérémonie de fin : on peut passer si on est le seul humain
+      if (a.next) { if (!['bilan', 'award', 'podium'].includes(s.phase) || s.players[p].bot || s.players.filter(q => !q.bot).length > 1 || s.until - now < 200) return false; s.until = now + 80; return true; }
       if (s.phase === 'ready' && a.ready) {
         if (s.mini.ready[p]) return false;
         s.mini.ready[p] = true; fx(s, 'tap'); if (s.mini.ready.every((r, i) => r || s.players[i].bot)) go(s, 'ready', now, 500); return true;
@@ -480,7 +487,8 @@
     tick(s, now) {
       use(s);
       if (s.phase === 'mini') return tickMini(s, now);
-      if (s.phase === 'vote' && (voted(s) || (s.until && now >= s.until))) { firstStar(s, now); return true; }   // tout le monde a choisi, est parti, ou le temps est écoulé
+      if (s.phase === 'vote' && (voted(s) || (s.until && now >= s.until))) { startGuide(s, now); return true; }   // tout le monde a choisi, est parti, ou le temps est écoulé
+      if (s.phase === 'guide' && guided(s)) { firstStar(s, now); return true; }
       if (s.phase === 'ready' && s.until > now + 500 && s.players.every((q, i) => q.bot || s.mini.ready[i])) { s.until = now + 500; return true; }
       if (s.limit && now >= s.limit && s.turn >= 0) { const a = this.bot(s, s.turn); s.limit = 0; return a ? this.act(s, s.turn, a, now) : false; }
       if (!s.until || now < s.until) return false;
@@ -503,7 +511,9 @@
           if (s.round > s.rounds) { ending(s, now); break; }
           if (isFinal(s) && !s.told) { s.told = true; note(s, '🔥', lastRounds(s) > 1 ? 'Plus que <b>3 tours</b> : les cases comptent <b>double</b> !' : '<b>Dernier tour</b> : les cases comptent <b>double</b> !', 'star'); fx(s, 'go'); go(s, 'last', now, 2600); break; }
           beginTurn(s, now); break;
-        case 'award': nextAward(s, now); break;
+        case 'guide': firstStar(s, now); break;
+        case 'bilan': nextAward(s, now); break;
+        case 'award': s.award.who.forEach(i => { s.pl[i].stars++; if (s.bon) s.bon[i]++; }); nextAward(s, now); break;
         case 'podium': finish(s); break;
         case 'last': beginTurn(s, now); break;
       }
@@ -552,7 +562,7 @@
     status(s) {
       if (s.over) return '';
       if (s.phase === 'vote') return '🎮 Choix des mini-jeux';
-      return 'Tour <b>' + Math.min(s.round, s.rounds) + '</b> / ' + s.rounds + (isFinal(s) ? ' · 🔥 cases doublées' : '');
+      return 'Tour <b>' + Math.min(s.round, s.rounds) + '</b> / ' + s.rounds + (isFinal(s) ? ' · 🔥 cases doublées' : '') + (s.turn >= 0 && s.oi === s.order.length - 1 ? ' · 🎮 mini-jeu juste après' : '');
     },
     // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
     saveKey(s) { return s.phase === 'roll' && !s.used && !s.over ? s.round + '.' + s.oi : null; },

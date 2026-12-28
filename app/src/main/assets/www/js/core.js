@@ -304,7 +304,7 @@ class GameView {
   constructor(root, cfg) {
     this.cfg = cfg; this.game = GAMES[cfg.gameId]; this.shownFor = -1; this.clockOff = 0;
     root.innerHTML = '';
-    this.el = U.h('div.game-screen.s-' + cfg.gameId);
+    this.el = U.h('div.game-screen.s-' + cfg.gameId); this.el._gv = this;
     this.head = U.h('div.game-head');
     this.chips = U.h('div.chips');
     this.status = U.h('div.status');
