@@ -3,7 +3,7 @@
    Tout l'état est dans « s » (sérialisable) : ça marche donc tel quel en WiFi, en ligne et sur un seul téléphone. */
 'use strict';
 (function () {
-  const STAR = 20, SALE = 10, START_COINS = 10, LIMIT = 20000, READY = 60000, SPIN = 4200, CAP = 90000;
+  const STAR = 20, SALE = 10, START_COINS = 10, READY = 60000, SPIN = 4200, CAP = 90000;
   const STEP = 400, DICE = 1500;
 
   /* ---------- le plateau ----------
@@ -73,7 +73,7 @@
     if (k === 'swap') { const x = q.at; q.at = T.at; T.at = x; fx(s, 'turn'); return done(me + ' échange sa place avec <b>' + him + '</b> !', '', 2200); }
     // vols : la victime peut esquiver
     s.atk = { k, from: p, to }; s.show = T.at; fx(s, 'pew');
-    go(s, 'dodge', now, s.net || s.players[to].bot ? 9000 : 0); return true;
+    go(s, 'dodge', now, dodgeMs(s, to)); return true;
   }
   /* Filou le raton voleur : gratuit pour des pièces, 30 pièces pour une étoile (selon l'ambiance) */
   const STARFEE = 30;
@@ -83,7 +83,7 @@
     s.endTurn = true; s.show = T.at;
     if (blocked(s, a.who)) { go(s, 'item', now, 2000); return true; }
     s.atk = { k: a.star ? 'star' : 'magnet', from: p, to: a.who, ic: '🦝' }; fx(s, 'pew');
-    go(s, 'dodge', now, s.net || s.players[a.who].bot ? 9000 : 0); return true;
+    go(s, 'dodge', now, dodgeMs(s, a.who)); return true;
   }
   /* duel : un adversaire, une mise, un mini-jeu à deux */
   const DUELS = {
@@ -207,6 +207,11 @@
   }
   // questions et dictionnaire : chargés dès le début, pour que les mini-jeux démarrent sans attendre
   function loadData() { ['loadQuiz', 'loadMots'].forEach(f => { try { if (window[f]) window[f](); } catch (e) { } }); }
+  // esquive : 25 s au plus pour lire l'explication, le compte à rebours, puis l'essai (voir dodgeBox)
+  const dodgeMs = (s, p) => s.players[p].bot ? 9000 : s.net ? 40000 : 0;
+  /* Compte à rebours avant le mini-jeu. Ceux-ci ont déjà le leur, une fois le terrain affiché. */
+  const COUNTS = ['taupe', 'dobble', 'peinture', 'toupies', 'snake', 'gravity', 'bombes', 'brique', 'course', 'quatre', 'corde', 'hockey', 'tourinf', 'quiz'];
+  function countMini(s, now) { if (COUNTS.includes(s.mini.id)) return startMini(s, now); s.cd = 3; fx(s, 'count'); go(s, 'compte', now, 1000); }
   function startMini(s, now) {
     const m = s.mini, g = GAMES[m.id];
     const R = ruleOf(m.id), o = {}; (g.options || []).forEach(x => { o[x.key] = x.def; }); Object.assign(o, R.o, (NIV[m.id] || [])[s.niv || 2]); o.lvl = m.id === 'calcul' ? o.lvl : String(s.niv || 2); if (!s.net) o.$local = true;
@@ -267,7 +272,7 @@
   const cur = s => s.order[s.oi];
   const lastRounds = s => s.rounds <= 5 ? 1 : 3;
   const isFinal = s => s.round > s.rounds - lastRounds(s);
-  function go(s, phase, now, ms) { s.phase = phase; s.until = ms ? now + ms : 0; s.limit = phase === 'dodge' && s.net ? now + LIMIT : 0; }   // aucun temps limite pour jouer son tour ; seule l'esquive, épreuve de réflexe, en garde un
+  function go(s, phase, now, ms) { s.phase = phase; s.until = ms ? now + ms : 0; s.limit = 0; }   // aucun temps limite pour jouer son tour
   function note(s, ic, t, k) { s.note = { ic, t: t.replace(/ ([!?:…])/g, '\u00a0$1'), k: k || '', id: ((s.note && s.note.id) || 0) + 1 }; }
   function give(s, p, n) {
     const q = s.pl[p], v = Math.max(-q.coins, n);
@@ -464,7 +469,7 @@
         const q = s.pl[p], k = a.shop;
         if (!k) { resume(s, now); return true; }
         if (!s.offer.includes(k) || q.coins < ITEMS[k].c || q.items.length >= BAG) return false;
-        q.coins -= ITEMS[k].c; q.items.push(k); s.offer.splice(s.offer.indexOf(k), 1); fx(s, 'eat'); if (s.limit) s.limit = now + LIMIT;
+        q.coins -= ITEMS[k].c; q.items.push(k); s.offer.splice(s.offer.indexOf(k), 1); fx(s, 'eat');
         if (q.items.length >= BAG || !s.offer.some(x => ITEMS[x].c <= q.coins)) resume(s, now);
         return true;
       }
@@ -490,7 +495,6 @@
       if (s.phase === 'vote' && (voted(s) || (s.until && now >= s.until))) { startGuide(s, now); return true; }   // tout le monde a choisi, est parti, ou le temps est écoulé
       if (s.phase === 'guide' && guided(s)) { firstStar(s, now); return true; }
       if (s.phase === 'ready' && s.until > now + 500 && s.players.every((q, i) => q.bot || s.mini.ready[i])) { s.until = now + 500; return true; }
-      if (s.limit && now >= s.limit && s.turn >= 0) { const a = this.bot(s, s.turn); s.limit = 0; return a ? this.act(s, s.turn, a, now) : false; }
       if (!s.until || now < s.until) return false;
       s.until = 0;
       switch (s.phase) {
@@ -505,7 +509,8 @@
         case 'event': EVENTS[s.ev.k].do(s, s.ev, s.turn); go(s, 'tile', now, 2800); break;
         case 'tile': s.show = -1; s.ev = s.ev ? { id: s.ev.id } : null; nextTurn(s, now); break;
         case 'roulette': fx(s, 'crown'); go(s, 'ready', now, s.players.every(q => q.bot) ? 2500 : s.net ? READY : 0); break;
-        case 'ready': startMini(s, now); break;
+        case 'ready': countMini(s, now); break;
+        case 'compte': s.cd--; if (s.cd < 0) { startMini(s, now); break; } fx(s, s.cd ? 'count' : 'go'); go(s, 'compte', now, s.cd ? 1000 : 600); break;
         case 'result':
           s.res = null; s.round++;
           if (s.round > s.rounds) { ending(s, now); break; }
@@ -566,7 +571,7 @@
     },
     // moment sûr pour sauvegarder : le début du tour d'un joueur (rien n'est en cours)
     saveKey(s) { return s.phase === 'roll' && !s.used && !s.over ? s.round + '.' + s.oi : null; },
-    restored(s, now) { loadData(); s.until = 0; s.limit = s.phase === 'dodge' && s.net ? now + LIMIT + 5000 : 0; },
+    restored(s, now) { loadData(); s.until = s.phase === 'dodge' && s.net ? now + 40000 : 0; s.limit = 0; },
     // pendant un mini-jeu, c'est lui qui occupe l'écran (voir GameView.update)
     sub(s) { return s.phase === 'mini' && s.mini && s.mini.s ? { id: s.mini.id, s: s.mini.s, left: s.mini.cap, map: s.mini.map } : null; },
     render(root, s, v) { use(s); window.__AV_RENDER(root, s, v); },

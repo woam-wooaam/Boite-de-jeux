@@ -211,7 +211,7 @@
     scr.innerHTML = '';
     const inner = U.h('div.qz-in');
     if (s.phase === 'intro') {
-      inner.append(U.h('div.qz-title', null, '🎤 Le Grand Quiz'), U.h('div.qz-sub', null, s.mode === 'pts' ? '10 questions · 1 point par bonne réponse' : 'Mort subite · une erreur et la trappe s\'ouvre !'),
+      inner.append(U.h('div.qz-title', null, '🎤 Le Grand Quiz'), U.h('div.qz-sub', null, s.mode === 'pts' ? s.nq + ' questions · 1 point par bonne réponse' : 'Mort subite · une erreur et la trappe s\'ouvre !'),
         U.h('div.qz-sub', null, humans.length === 1 ? 'Touche une case du plateau pour y envoyer ton personnage' : 'Chacun touche A, B, C ou D'));
       scr.append(U.h('div.qz-frame', null, inner)); return;
     }

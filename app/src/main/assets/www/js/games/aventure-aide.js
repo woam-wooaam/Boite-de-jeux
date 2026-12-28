@@ -63,7 +63,7 @@
     L.push({ at: find('s'), ic: '🛒', t: 'Boutique : acheter', h: 'Elle s\'ouvre dès que tu <b>passes devant</b>. Touche un objet pour l\'acheter avec tes pièces, puis <b>Continuer ma route</b>. Garde de quoi payer l\'étoile !' });
     L.push({ at: find('s'), ic: '🎒', t: 'Objets : les utiliser', h: '<b>Au début de ton tour</b>, tes objets sont affichés au-dessus du dé. Touche celui que tu veux, puis <b>Utiliser</b>. Un seul par tour, <b>avant</b> de lancer.', x: () => rows(Object.keys(A.ITEMS).filter(k => (A.ITEMS[k].min || 0) <= s.mean).map(k => [A.ITEMS[k].e + ' ' + A.ITEMS[k].n, A.desc(s, k), A.ITEMS[k].c + ' 🪙'])) });
     L.push({ at: find('d'), ic: '⚔️', t: 'Case duel', h: 'Choisis <b>un adversaire</b> et <b>une mise</b> : 5, 10 ou 20 pièces. Vous jouez un mini-jeu à deux, et le gagnant prend la mise.' });
-    L.push({ at: find('v'), ic: '🦝', t: 'Filou le raton voleur', h: 'Il vole jusqu\'à <b>' + A.pull(s) + ' pièces</b> à qui tu veux' + (s.mean ? '. Parfois, contre 30 pièces, il vole même <b>une étoile</b>' : '') + '. Si on te vole, touche <b>Esquiver</b> quand le curseur est dans le vert.' });
+    L.push({ at: find('v'), ic: '🦝', t: 'Filou le raton voleur', h: 'Il vole jusqu\'à <b>' + A.pull(s) + ' pièces</b> à qui tu veux' + (s.mean ? '. Parfois, contre 30 pièces, il vole même <b>une étoile</b>' : '') + '. Si on te vole, tu peux <b>esquiver</b> : touche le bouton quand le trait blanc passe dans le vert.' });
     L.push({ at: N.findIndex(n => n.zone === 'volcan'), ic: Z.volcan[0], t: 'Les croisements', h: 'Touche <b>la flèche</b> de la route que tu veux. La route <b>' + Z.volcan.join(' ') + '</b> est plus courte, mais pleine de cases rouges. Il y a aussi ' + Z.jungle.join(' ') + ' et ' + Z.bateau.join(' ') + '.' });
     L.push({ at: 'tout', ic: '🎮', t: 'Les mini-jeux', h: 'Un mini-jeu arrive <b>à la fin de chaque tour</b>, quand tout le monde a lancé le dé. Il rapporte <b>5 pièces</b> au premier, puis <b>3, 2 et 1</b>. Le gagnant commence le tour suivant.' });
     L.push({ at: 'tout', ic: '🏁', t: 'La fin de partie', h: (last > 1 ? 'Les <b>' + last + ' derniers tours</b>' : 'Au <b>dernier tour</b>') + ', les cases 🔵 et 🔴 comptent <b>double</b>.' + (s.bonus ? ' Puis je remets des <b>étoiles bonus</b> : mini-jeux gagnés, cases parcourues, objets utilisés… Rien n\'est joué avant la fin !' : '') + ' À égalité d\'étoiles, les pièces départagent. Bonne chance !' });
@@ -88,7 +88,7 @@
   function sync(root, s, v) {
     if (v.demo) return; const G = root._gd;
     if (s.phase === 'guide') { const k = s.gok.map(Number).join(''); if (!G || G.local) open(root); else if (root._gk !== k) paint(root); root._gk = k; if (v.tv && !root._gt) root._gt = setInterval(() => { if (!root.isConnected || !root._gd) { clearInterval(root._gt); root._gt = 0; return; } root._gd.i = (root._gd.i + 1) % root._gd.L.length; paint(root); }, 7500); }
-    else if (G && (!G.local || ['vote', 'roulette', 'ready', 'mini', 'result', 'bilan', 'award', 'podium', 'end', 'dodge'].includes(s.phase))) close(root);
+    else if (G && (!G.local || ['vote', 'roulette', 'ready', 'compte', 'mini', 'result', 'bilan', 'award', 'podium', 'end', 'dodge'].includes(s.phase))) close(root);
   }
 
   /* ---------- écran « prêts ? » ---------- */
@@ -129,6 +129,7 @@
     Musique.start(el, () => {
       const s = el._gv.state; if (!s || !s.pl || s.over || !heard(s, v) || !owner(v)) return null; const p = s.phase, vite = A.isFinal(s) ? 1.14 : 1;
       if (p === 'mini') return ['poulet', 'duel', 'coffre'].includes(s.mini && s.mini.id) ? null : { air: 'mini', vol: 0.42 };   // jeux où il faut écouter
+      if (p === 'compte') return null;   // on entend le compte à rebours
       return p === 'bilan' || p === 'award' ? { air: 'suspense', vol: 0.7 } : p === 'podium' ? { air: 'fete', vol: 0.75 } : { air: s.map, vite, vol: p === 'guide' || p === 'vote' ? 0.4 : 0.62 };
     });
   }

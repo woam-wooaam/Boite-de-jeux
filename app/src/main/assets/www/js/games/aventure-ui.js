@@ -470,18 +470,22 @@
     const end = ok => { done = true; bar.classList.add(ok ? 'ok' : 'ko'); if (!v.demo) Sfx.play(ok ? 'good' : 'bad'); setTimeout(() => root._v.send(to, { dodge: ok ? 1 : 0 }), 350); };
     const start = () => { t0 = performance.now(); const run = () => { if (!bar.isConnected || done) return; const t = performance.now() - t0; place(t); if (t >= D.max) { btn.textContent = 'Trop tard !'; return end(false); } requestAnimationFrame(run); }; run(); };
     const hit = () => { if (done || !t0 || performance.now() - t0 < 150) return; end(x >= z && x <= z + D.w); };
-    const box = U.h('div.av-box', null, U.h('h2', null, (id.ic || (id.k === 'magnet' ? '🧲' : '🧤')) + ' ' + pl.avatar + ' ' + pl.name + ', on te vole !'),
-      U.h('p.av-how', null, 'Touche quand le curseur est dans le vert pour ' + (id.k === 'magnet' ? 'perdre moitié moins.' : id.k === 'star' ? 'garder ton étoile !' : 'garder tes objets.') + ' Un seul essai, et vite !'), bar, time, btn);
-    ov.append(box);
-    // sur un téléphone partagé, on laisse le temps de le passer à la victime
-    if (v.local && s.players.filter(p => !p.bot).length > 1) { btn.textContent = 'C\'est moi, ' + pl.name; btn.onclick = () => { btn.onclick = null; btn.textContent = 'Esquiver !'; U.tap(btn, hit); start(); }; }
-    else { U.tap(btn, hit); setTimeout(start, 700); }
+    const gain = id.k === 'magnet' ? 'tu perds <b>deux fois moins</b> de pièces' : id.k === 'star' ? 'tu <b>gardes ton étoile</b>' : 'tu <b>gardes tes objets</b>', shared = v.local && s.players.filter(p => !p.bot).length > 1;
+    const title = U.h('h2', null, (id.ic || (id.k === 'magnet' ? '🧲' : '🧤')) + ' ' + pl.avatar + ' ' + pl.name + ', on te vole\u00a0!'), num = U.h('div.av-n');
+    // 1. l'explication, avec un exemple animé · 2. trois, deux, un · 3. la barre part
+    const go = U.h('button.btn.big', null, shared ? 'C\'est moi, ' + pl.name + ' !' : 'Je suis prêt !'), box = U.h('div.av-box.rdy.dod', null, title,
+      U.h('div.av-aide', null, U.h('p', null, U.h('b', null, '👆 Comment esquiver'), U.h('span.li', { html: 'Un trait <b>blanc</b> va et vient sur la barre.' }), U.h('span.li', { html: 'Touche <b>Esquiver</b> quand il passe dans la zone <b>verte</b>.' }), U.h('div.av-bar.ex', { 'aria-hidden': 'true' }, U.h('span'), U.h('i.av-cur'))),
+        U.h('p', null, U.h('b', null, '✅ Réussi'), U.h('span', { html: gain + '.' })), U.h('p.tip', null, U.h('b', null, '⚠️ Attention'), U.h('span', null, 'Un seul essai, en ' + Math.round(D.max / 1000) + ' secondes. La zone verte bouge aussi.'))), go);
+    let began = false; ov.append(box);
+    const count = n => { if (!box.isConnected) return; if (!n) { box.replaceChild(btn, num); U.tap(btn, hit); if (!v.demo) Sfx.play('go'); return start(); } num.textContent = n; num.style.animation = 'none'; void num.offsetWidth; num.style.animation = ''; if (!v.demo) Sfx.play('count'); setTimeout(() => count(n - 1), 900); };
+    const begin = () => { if (began || !box.isConnected) return; began = true; box.innerHTML = ''; box.append(title, U.h('p.av-how', null, 'Touche quand le trait blanc est dans le vert.'), bar, time, num); count(3); };
+    go.onclick = begin; if (s.net) setTimeout(begin, 25000);   // en salon, on ne fait pas attendre les autres trop longtemps
   }
 
   /* roulette des mini-jeux, écran « prêts ? » et résultats */
   function miniOverlay(root, s, v) {
     const shop = s.phase === 'shop' && canPlay(s, v, s.turn), dodge = s.phase === 'dodge' && canPlay(s, v, s.atk.to);
-    const on = shop || dodge || ['vote', 'roulette', 'ready', 'result', 'bilan', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok, s.lv]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : '') : '';
+    const on = shop || dodge || ['vote', 'roulette', 'ready', 'compte', 'result', 'bilan', 'award', 'podium', 'end'].includes(s.phase), ok = s.phase === 'vote' ? 'vote' + JSON.stringify([s.votes, s.vok, s.lv]) : on ? s.phase.replace('end', 'podium') + s.round + (shop ? s.offer.join() + s.turn : s.phase === 'award' ? s.award.id : '') + (s.phase === 'ready' ? s.mini.ready.map(Number).join('') : s.phase === 'compte' ? s.cd : '') : '';
     if (ok === root._ok) return; const again = s.phase === 'vote' && String(root._ok).startsWith('vote'); root._ok = ok; clearTimeout(root._spin); clearInterval(root._vt);
     const ov = root._ov, top = again ? ov.scrollTop : 0; ov.innerHTML = ''; ov.classList.toggle('hidden', !on); if (!on) return;
     if (s.phase === 'vote') { voteBox(root, s, v, ov, again); ov.scrollTop = top; }
@@ -512,6 +516,8 @@
         if (k >= hops) { tiles[goal].classList.add('won'); name.classList.add('won'); return; }
         k++; const a = (k - 1) / hops, b = k / hops, e = x => 1 - Math.sqrt(1 - x * x * 0.98); root._spin = setTimeout(hop, Math.max(24, (e(b) - e(a)) / e(1) * left));
       }; hop();
+    } else if (s.phase === 'compte') {
+      const g = GAMES[s.mini.id]; ov.append(U.h('div.av-cd', null, U.h('h2', null, g.emoji + ' ' + g.name), U.h('div.av-n' + (s.cd ? '' : '.go'), null, s.cd ? String(s.cd) : 'C\'est parti !')));
     } else if (s.phase === 'ready') {
       const id = s.mini.id, g = GAMES[id], mine = v.me.filter(i => !s.players[i].bot), wait = mine.filter(i => !s.mini.ready[i]);
       const others = s.players.filter((p, i) => !p.bot && !s.mini.ready[i]);
