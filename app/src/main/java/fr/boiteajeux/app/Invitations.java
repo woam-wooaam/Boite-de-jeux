@@ -24,6 +24,8 @@ import org.json.JSONObject;
 final class Invitations {
     static final String CHANNEL = "invitations";
     static final String EXTRA = "invite";
+    static final String MESSAGES = "messages";
+    static final String GO = "go";   // « msg:identifiant » : page à ouvrir
     static final long LIFE = 30 * 60 * 1000L;   // une invitation reste affichée une demi-heure
 
     interface Result { void done(String token, String error); }
@@ -50,12 +52,14 @@ final class Invitations {
         }
     }
 
-    static boolean allowed(Context c) {
+    static boolean allowed(Context c) { return allowed(c, CHANNEL); }
+
+    private static boolean allowed(Context c, String channel) {
         if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return false;
         NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (m == null || !m.areNotificationsEnabled()) return false;
         if (Build.VERSION.SDK_INT < 26) return true;
-        NotificationChannel ch = m.getNotificationChannel(CHANNEL);
+        NotificationChannel ch = m.getNotificationChannel(channel);
         return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
@@ -101,29 +105,54 @@ final class Invitations {
     }
 
     /** Affiche « Lucie t'invite à jouer ! ». */
-    @SuppressWarnings("deprecation")
     static void show(Context c, String uid, String name, String avatar) {
-        if (!goodUid(uid) || !allowed(c)) return;
-        NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (!goodUid(uid)) return;
         name = clean(name, 16);
+        post(c, CHANNEL, uid, new Intent(c, MainActivity.class).putExtra(EXTRA, uid), LIFE,
+                (clean(avatar, 8) + " " + (name.isEmpty() ? "Un ami" : name) + " t'invite à jouer !").trim(), "Touche pour rejoindre son salon.");
+    }
+
+    static boolean goodGo(String g) {
+        return g != null && g.matches("[a-z]{2,8}:[0-9a-f]{12}");
+    }
+
+    /** Annonce du relais, par exemple « Lucie t'a écrit ». */
+    static void note(Context c, String go, String uid, String title, String text) {
+        String g = go + ":" + uid;
+        title = clean(title, 60);
+        if (!goodGo(g) || title.isEmpty()) return;
+        post(c, MESSAGES, g, new Intent(c, MainActivity.class).putExtra(GO, g), 24 * 60 * 60 * 1000L, title, clean(text, 120));
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void post(Context c, String channel, String tag, Intent i, long life, String title, String text) {
+        if (!allowed(c, channel)) return;
+        NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Invitations à jouer", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("Quand un ami t'invite et que l'appli est fermée");
+            boolean inv = CHANNEL.equals(channel);
+            NotificationChannel ch = new NotificationChannel(channel, inv ? "Invitations à jouer" : "Messages", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(inv ? "Quand un ami t'invite et que l'appli est fermée" : "Quand un ami t'écrit et que l'appli est fermée");
             ch.enableVibration(true);
             m.createNotificationChannel(ch);
-            b = new Notification.Builder(c, CHANNEL).setTimeoutAfter(LIFE);
+            b = new Notification.Builder(c, channel).setTimeoutAfter(life);
         } else {
             b = new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         }
-        Intent i = new Intent(c, MainActivity.class).putExtra(EXTRA, uid).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent p = PendingIntent.getActivity(c, uid.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent p = PendingIntent.getActivity(c, tag.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         b.setSmallIcon(R.drawable.ic_notif).setColor(0xFF4B2C91)
-                .setContentTitle((clean(avatar, 8) + " " + (name.isEmpty() ? "Un ami" : name) + " t'invite à jouer !").trim())
-                .setContentText("Touche pour rejoindre son salon.")
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(p).setAutoCancel(true).setCategory(Notification.CATEGORY_SOCIAL)
                 .setVisibility(Notification.VISIBILITY_PRIVATE);
-        m.notify(uid, 1, b.build());
+        m.notify(tag, 1, b.build());
+    }
+
+    /** Conversation ouverte : sa notification ne sert plus. */
+    static void clear(Context c, String tag) {
+        NotificationManager m = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (m != null) m.cancel(tag, 1);
     }
 
     /** L'appli est ouverte depuis une invitation : les autres notifications ne servent plus. */

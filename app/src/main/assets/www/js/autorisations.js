@@ -4,7 +4,7 @@
 'use strict';
 const Perms = {
   LIST: [
-    { id: 'notif', ic: '🔔', t: 'Notifications', p: 'Te prévenir quand un ami t\'invite, même appli fermée.', d: 'Passe par Google, qui reçoit un identifiant de ton téléphone et le prénom de ton ami.' },
+    { id: 'notif', ic: '🔔', t: 'Notifications', p: 'Te prévenir quand un ami t\'invite ou t\'écrit, même appli fermée.', d: 'Passe par Google, qui reçoit un identifiant de ton téléphone et le prénom de ton ami, jamais le texte des messages.' },
     { id: 'mic', ic: '🎤', t: 'Micro', p: 'Pour le jeu « Crie, poulet ! » : le poulet avance quand tu cries.', d: 'Mesure seulement la force du son. Rien n\'est enregistré ni envoyé.' },
     { id: 'cam', ic: '📷', t: 'Appareil photo', p: 'Pour le jeu « Chasse aux couleurs » : trouver un objet de la bonne couleur.', d: 'Rien n\'est enregistré. L\'image n\'est envoyée que si une télé affiche la partie ; un bouton 📺 la coupe.' },
     { id: 'install', ic: '📦', t: 'Installer les mises à jour', p: 'L\'appli n\'est pas sur le Play Store : elle installe elle-même ses nouvelles versions.', d: 'Android te demande toujours de confirmer. L\'appli vérifie que la version vient bien de nous.' },
@@ -25,7 +25,7 @@ const Perms = {
   },
   remember(s) { Store.set('permOk', this.rows(s).filter(x => s[x.id] === 'ok').map(x => x.id)); },
   launch() {
-    if (App._cls !== 'home' || Notifs.want || Online.room || document.querySelector('.modal')) return;   // une invitation ou une question passe avant
+    if (App._cls !== 'home' || Notifs.want || Chat.want || Online.room || document.querySelector('.modal')) return;   // une invitation ou une question passe avant
     if (this.check()) this.screen(true);
   },
   screen(first) {

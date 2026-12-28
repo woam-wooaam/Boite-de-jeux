@@ -86,5 +86,10 @@ check('15 micro à demander', js("JSON.parse(Bridge.permState()).mic"), 'ask'); 
 js("Store.set('permVues',[]);Store.set('permOk',[]);home()"); time.sleep(4); stop(); start(); until("window.__booted"); check('16 page au premier lancement', until("App._cls==='perms'?document.querySelectorAll('.pm-row').length+' lignes':''", 15), lambda v: 'lignes' in str(v)); print(js("document.querySelector('.pm-list').textContent"))
 js("home()"); time.sleep(4); stop(); start(); until("window.__booted"); time.sleep(2); check('16 pas remontrée ensuite', js("App._cls"), 'home')
 stop(); adb('shell', 'pm', 'revoke', PKG, 'android.permission.RECORD_AUDIO'); start(); until("window.__booted"); check('17 autorisation retirée : signalée', until("(document.querySelector('.pm-row em')||{}).textContent||''", 15), lambda v: 'retiré' in str(v))
+# messagerie : annonce affichée, puis touchée
+adb('shell', 'am', 'start', '-n', ACT, '--es', 'essaiNote', UID); time.sleep(3); check('18 annonce de message affichée', "t'a écrit" in adb('shell', 'dumpsys', 'notification', '--noredact'), True)
+adb('shell', 'am', 'force-stop', PKG); time.sleep(1); adb('shell', 'am', 'start', '-W', '-n', ACT, '--es', 'go', 'msg:' + UID); until("window.__booted"); check('18 annonce touchée, appli fermée', until("Chat.want||''", 20), UID)
+js("Chat.want=null"); adb('shell', 'am', 'start', '-n', ACT, '--es', 'go', 'msg:ba9876543210'); check('18 annonce touchée, appli ouverte', until("Chat.want||''", 20), 'ba9876543210')
+js("Chat.want=null"); adb('shell', 'am', 'start', '-n', ACT, '--es', 'go', "msg:');alert(1)//"); time.sleep(2); check('18 page bizarre ignorée', js("String(Chat.want)"), 'null')
 adb('root', ok=False); time.sleep(3); print('dossiers restants :', adb('shell', 'ls', f'/data/data/{PKG}/files', ok=False).split())
 print('\nRÉSULTAT :', 'TOUT EST BON' if not bad else 'ÉCHECS ' + str(bad)); sys.exit(bool(bad))

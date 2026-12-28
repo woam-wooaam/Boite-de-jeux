@@ -73,6 +73,10 @@ Facultatif. Sans ces fichiers, tout le reste marche et le bouton « 🔔 Préven
 
 Règles : seulement entre amis acceptés, et seulement si l'ami l'a activé. Un même ami au plus toutes les 2 minutes, 20 envois par heure et par joueur. L'adresse du téléphone chez Google est gardée dans `comptes.json` et n'est jamais montrée aux autres joueurs. Google voit passer l'identifiant du téléphone, le prénom et l'avatar de celui qui invite.
 
+## Messagerie
+
+Les messages entre amis sont dans `/srv/data/messages.json` (volume Docker) : 100 au plus par conversation, 30 jours. Le fichier n'est pas chiffré, donc lisible par l'administrateur du serveur. Une conversation est supprimée quand les deux l'effacent, ou quand l'un retire ou bloque l'autre. Limite : 20 messages par minute et par joueur.
+
 ## Sans Docker
 
 ```bash
@@ -93,6 +97,9 @@ Il faut alors un reverse proxy HTTPS devant (Caddy, nginx…) : l'appli Android 
 | `rehost {code, key, peers?}` | l'hôte revient après une coupure |
 | `msg {d, to?}` | message de jeu (`d` = JSON en texte, jamais lu par le relais) |
 | `busy {on}` | je joue sur mon téléphone ou en WiFi : affiché « en partie », pas d'invitation |
+| `say {uid, x}` | écrire à un ami (réponse `said`, envoyée aux deux) |
+| `msgs {uid}` / `seen {uid}` / `wipe {uid}` | ouvrir une conversation, la marquer lue, l'effacer de son côté |
+| `nomsg {on}` | couper la messagerie |
 | `push {tok}` | adresse de ce téléphone pour les notifications (`null` : ne plus en recevoir) |
 | `ring {uid}` | prévenir un ami hors ligne ; crée le salon si besoin (réponse `rung`) |
 | `leave` / `kick {id}` / `hb` | quitter / retirer un invité / battement de cœur |

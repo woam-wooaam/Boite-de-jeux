@@ -10,6 +10,8 @@ public class PushService extends FirebaseMessagingService {
     @Override
     public void onMessageReceived(RemoteMessage msg) {
         Map<String, String> d = msg.getData();
+        // annonce générale : le relais donne le titre, le texte et la page à ouvrir (« Lucie t'a écrit »)
+        if ("note".equals(d.get("t"))) { Invitations.note(this, d.get("go"), d.get("uid"), d.get("title"), d.get("text")); return; }
         if (!"invite".equals(d.get("t"))) return;
         try {
             // téléphone resté éteint : l'invitation n'a plus d'intérêt

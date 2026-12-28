@@ -16,10 +16,10 @@ const Notifs = {
   wish() { if (Store.get('notifsVoulu', false) && !this.on() && this.can() && !this.busy) { this.busy = true; Bridge.pushStart(JSON.stringify(this.cfg), false); } },
   async enable() {
     if (!this.can() || this.busy) return;
-    if (!(await ask('Recevoir une notification quand un ami t\'invite, même appli fermée ? Seuls tes amis peuvent t\'en envoyer. Elle passe par Google, qui reçoit un identifiant de ton téléphone et le prénom de ton ami.', 'Activer', 'Plus tard'))) return;
+    if (!(await ask('Recevoir une notification quand un ami t\'invite ou t\'écrit, même appli fermée ? Seuls tes amis peuvent t\'en envoyer. Elle passe par Google, qui reçoit un identifiant de ton téléphone et le prénom de ton ami, jamais le texte des messages.', 'Activer', 'Plus tard'))) return;
     this.busy = true; this.asked = true; this.paint(); Bridge.pushStart(JSON.stringify(this.cfg), true);
   },
-  disable() { Store.set('notifs', false); Store.set('notifsVoulu', false); Store.set('permOk', Store.get('permOk', []).filter(k => k !== 'notif')); Online.send({ t: 'push', tok: null }); if (Bridge && Bridge.pushStop) Bridge.pushStop(); toast('🔕 Tu ne recevras plus d\'invitation appli fermée'); this.paint(); },
+  disable() { Store.set('notifs', false); Store.set('notifsVoulu', false); Store.set('permOk', Store.get('permOk', []).filter(k => k !== 'notif')); Online.send({ t: 'push', tok: null }); if (Bridge && Bridge.pushStop) Bridge.pushStop(); toast('🔕 Tu ne seras plus prévenu appli fermée'); this.paint(); },
   async answer(o) {
     const asked = this.asked; this.asked = this.busy = false;
     if (o.ok) { Store.set('notifs', true); Store.set('notifsVoulu', false); Online.send({ t: 'push', tok: o.token }); if (asked) { Sfx.play('good'); toast('🔔 C\'est activé : tes amis peuvent te prévenir', 3000); } }
@@ -37,7 +37,7 @@ const Notifs = {
     b.innerHTML = ''; if (!this.can()) return; const on = this.on();
     if (b.classList.contains('home') && (on || !Online.friends || !Online.friends.friends.length || Store.get('notifsNon', false))) return;
     if (b.classList.contains('home')) return b.append(U.h('button.nt-go', { type: 'button', disabled: this.busy, onclick: () => { Sfx.play('tap'); this.enable(); } }, this.busy ? '⏳ Activation…' : '🔔 Être prévenu quand un ami m\'invite'), U.h('button.nt-x', { type: 'button', 'aria-label': 'Ne plus proposer', onclick: () => { Store.set('notifsNon', true); this.paint(); } }, '✕'));
-    b.append(U.h('button.hf-sw' + (on ? '.on' : ''), { type: 'button', disabled: this.busy, 'aria-pressed': String(on), onclick: () => { Sfx.play('tap'); on ? this.disable() : this.enable(); } }, U.h('i'), this.busy ? 'Activation…' : on ? '🔔 Invitations reçues même appli fermée' : '🔕 Pas d\'invitation quand l\'appli est fermée'));
+    b.append(U.h('button.hf-sw' + (on ? '.on' : ''), { type: 'button', disabled: this.busy, 'aria-pressed': String(on), onclick: () => { Sfx.play('tap'); on ? this.disable() : this.enable(); } }, U.h('i'), this.busy ? 'Activation…' : on ? '🔔 Prévenu même appli fermée' : '🔕 Pas prévenu quand l\'appli est fermée'));
   },
   // prévenir un ami hors ligne
   told(f) { return Date.now() - (this.sent[f.uid] || 0) < 120000; },
