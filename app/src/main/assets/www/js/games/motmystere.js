@@ -25,6 +25,8 @@
     return r;
   }
 
+  /* Équipe (mode « tour ») : une seule grille, des points communs. Pas de chronomètre : si un joueur ne répond pas au bout de 40 s, un coéquipier peut jouer à sa place. */
+  const goal = s => Math.floor(s.rounds / 2) + 1, passTurn = (s, now) => { s.turn = (s.turn + 1) % s.players.length; s.freeAt = now + TURN_MS; s.free = false; s.typ = ''; };
   const humansOf = s => s.players.map((p, i) => p.bot ? -1 : i).filter(i => i >= 0);
 
   function newRound(s, now) {
@@ -34,7 +36,7 @@
     s.word = U.choice(pool.length ? pool : all); s.used.push(s.word);
     s.len = n; s.phase = 'play'; s.err = {}; s.solvedAt = {};
     if (s.mode === 'tour') {
-      s.lines = []; s.turn = (s.round - 1) % s.players.length; s.turnEnd = now + TURN_MS; s.finder = -1;
+      s.lines = []; s.turn = (s.round - 1) % s.players.length; s.freeAt = now + TURN_MS; s.free = false; s.typ = ''; s.finder = -1;
     } else {
       s.grids = s.players.map(() => []); s.done = s.players.map(() => 0);   // 0 = en cours, n = trouvé en n essais, -1 = raté
       s.cur = 0;
@@ -74,7 +76,7 @@
     s.phase = 'reveal'; s.revealEnd = now + REVEAL_MS;
     s.gain = s.players.map(() => 0);
     if (s.mode === 'tour') {
-      if (s.finder >= 0) s.gain[s.finder] = TRIES + 1 - s.lines.length;
+      if (s.finder >= 0) { s.gain.fill(TRIES + 1 - s.lines.length); s.found++; }
     } else {
       let firstAt = Infinity, first = -1;
       s.done.forEach((d, p) => { if (d > 0) { s.gain[p] = TRIES + 1 - d + lvMix(s, p, 2, 0, 0); if (!s.relay && s.solvedAt[p] < firstAt) { firstAt = s.solvedAt[p]; first = p; } } });
@@ -94,7 +96,7 @@
       if (win) { s.finder = p; finishRound(s, now); return; }
       if (s.lines.length >= TRIES) { finishRound(s, now); return; }
       fx(s, 'flip');
-      s.turn = (s.turn + 1) % s.players.length; s.turnEnd = now + TURN_MS;
+      passTurn(s, now);
       return;
     }
     if (win) { s.done[p] = lines.length; s.solvedAt[p] = now; fx(s, 'good'); }
@@ -123,7 +125,7 @@
     id: 'motmystere', name: 'Mot mystère', emoji: '🟥', color: '#1d4ed8',
     tag: 'Trouve le mot en 6 essais (façon Motus)', seats: { min: 1, max: 4 },
     options: [
-      { key: 'mode', label: 'Mode', choices: [['course', 'Course (chacun sa grille)'], ['tour', 'Chacun son tour (même grille)']], def: 'course' },
+      { key: 'mode', label: 'Mode', choices: [['course', 'Course (chacun sa grille)'], ['tour', '🤝 En équipe (même grille)']], def: 'course' },
       { key: 'diff', label: 'Mots', choices: [['dur', 'Compliqués'], ['facile', 'Simples'], ['tous', 'Les deux']], def: 'dur' },
       { key: 'len', label: 'Longueur', choices: [['5', '5 lettres'], ['6', '6 lettres'], ['7', '7 lettres'], ['8', '8 lettres'], ['mix', 'Mélange']], def: '6' },
       { key: 'first', label: 'Première lettre donnée', choices: [['1', 'Oui'], ['0', 'Non']], def: '1' },
@@ -132,7 +134,7 @@
     ],
     rules: '<p>Trouve le mot mystère en <b>6 essais</b>. Chaque proposition doit être un vrai mot de la bonne longueur.</p>' +
       '<p>Après chaque essai : <b style="color:#ff6b6b">carré rouge</b> = lettre bien placée, <b style="color:#ffbe0b">rond jaune</b> = lettre présente mais mal placée, bleu = lettre absente.</p>' +
-      '<p><b>Course</b> : tout le monde cherche le même mot, chacun sur sa grille. Trouvé en 1 essai = 6 points… en 6 essais = 1 point, +1 au plus rapide.<br><b>Chacun son tour</b> : une seule grille, on propose un mot chacun son tour ; celui qui trouve marque (plus il reste de lignes, plus il gagne).</p>' +
+      '<p><b>Course</b> : tout le monde cherche le même mot, chacun sur sa grille. Trouvé en 1 essai = 6 points… en 6 essais = 1 point, +1 au plus rapide.<br><b>🤝 En équipe</b> : une seule grille pour tous. Chacun propose un mot à son tour, les autres voient ce qu\'il écrit, et vous marquez les points ensemble. Pas de limite de temps ; tu peux passer la main. Trouvez plus de la moitié des mots pour gagner.</p>' +
       '<p>Sur un seul téléphone en mode Course, chacun cherche à son tour.</p>',
     init(players, o, now) {
       now = now || Date.now();
@@ -141,13 +143,14 @@
       const s = {
         players, mode: o.mode === 'tour' ? 'tour' : 'course', lenOpt: o.len || '6', first: o.first !== '0', rounds: +o.rounds || 5, lvl: o.lvl || '2',
         diff: ['dur', 'facile', 'tous'].includes(o.diff) ? o.diff : 'dur',
-        relay: o.mode !== 'tour' && !!o.$local && humans > 1, ms: +o.ms || 0, round: 0, used: [], total: players.map(() => 0), over: false,
+        relay: o.mode !== 'tour' && !!o.$local && humans > 1, ms: +o.ms || 0, round: 0, found: 0, local: !!o.$local, used: [], total: players.map(() => 0), over: false,
       };
       newRound(s, now);
       return s;
     },
+    coop: s => s.mode === 'tour' && s.players.length > 1,
     privateFor: s => s.relay && s.phase === 'play' ? humansOf(s)[s.cur] : null,
-    active: s => s.phase !== 'play' ? [] : s.mode === 'tour' ? [s.turn] : s.relay ? [humansOf(s)[s.cur]] : s.players.map((_, i) => i).filter(i => s.done[i] === 0),
+    active: s => s.phase !== 'play' ? [] : s.mode === 'tour' ? (s.free ? s.players.map((_, i) => i) : [s.turn]) : s.relay ? [humansOf(s)[s.cur]] : s.players.map((_, i) => i).filter(i => s.done[i] === 0),
     noTurnCue: s => s.mode !== 'tour',
     score: (s, p) => s.total[p],
     waiting: s => s.mode === 'tour' && s.phase === 'play' ? [s.turn] : [],
@@ -156,8 +159,13 @@
     act(s, p, a, now) {
       if (s.over || s.phase !== 'play' || !a) return false;
       if (a.begin) { if (!s.relay || p !== humansOf(s)[s.cur] || s.startAt != null) return false; s.startAt = now + 800; s.endAt = s.startAt + ROUND_MS; return true; }
+      if (s.mode === 'tour') {
+        if (p !== s.turn && !(s.free && !s.players[p].bot)) return false;
+        if (a.pass) { if (s.players.length < 2) return false; passTurn(s, now); fx(s, 'tap'); return true; }
+        if (a.typ != null) { const w = clean(a.typ).slice(0, s.len); if (p !== s.turn || w === s.typ) return false; s.typ = w; return true; }
+      }
       if (a.guess == null) return false;
-      if (s.mode === 'tour') { if (p !== s.turn) return false; }
+      if (s.mode === 'tour') s.typ = '';
       else {
         if (s.done[p] !== 0) return false;
         if (s.relay && p !== humansOf(s)[s.cur]) return false;
@@ -175,6 +183,11 @@
         if (now < s.revealEnd) return false;
         if (s.round >= s.rounds) {
           s.over = true; const max = Math.max(...s.total);
+          if (s.mode === 'tour' && s.players.length > 1) {   // toute l'équipe gagne, ou personne
+            const ok = s.found >= goal(s); s.winners = ok ? s.players.map((_, i) => i) : [];
+            s.msg = '🤝 <b>' + s.found + ' mot' + (s.found > 1 ? 's' : '') + '</b> trouvé' + (s.found > 1 ? 's' : '') + ' sur ' + s.rounds + ', <b>' + max + '</b> points pour l\'équipe' + (ok ? s.found === s.rounds ? '<br>Sans faute, bravo !' : '' : '<br>Il en fallait ' + goal(s) + '. On retente ?');
+            return true;
+          }
           s.winners = s.players.map((_, i) => i).filter(i => s.total[i] === max);
           if (s.players.length > 1 && s.winners.length === s.players.length) { s.draw = true; s.winners = []; }
           s.msg = s.players.map((pl, i) => pl.avatar + ' ' + U.esc(pl.name) + ' : <b>' + s.total[i] + '</b> pts').join('<br>');
@@ -184,12 +197,7 @@
       }
       let ch = false;
       if (s.mode === 'tour') {
-        if (now >= s.turnEnd) {   // temps écoulé : on passe la main (la ligne est perdue)
-          s.lines.push({ w: '', r: [], p: s.turn, skip: 1 });
-          if (s.lines.length >= TRIES) finishRound(s, now); else { s.turn = (s.turn + 1) % s.players.length; s.turnEnd = now + TURN_MS; fx(s, 'bad'); }
-          return true;
-        }
-        const tag = 'T' + Math.ceil((s.turnEnd - now) / 1000); if (tag !== s.tag) { s.tag = tag; ch = true; }
+        if (!s.free && !s.local && s.players.length > 1 && now >= s.freeAt) { s.free = true; ch = true; }
         return ch;
       }
       if (s.startAt == null) return false;
@@ -210,7 +218,7 @@
       if (s.over) return '';
       const head = 'Mot ' + s.round + '/' + s.rounds + ' · ' + s.len + ' lettres';
       if (s.phase === 'reveal') return head + ' · c\'était <b>' + s.word + '</b>';
-      if (s.mode === 'tour') return head + ' · ' + turnStatus(s, v) + ' · ⏱️ ' + Math.max(0, Math.ceil((s.turnEnd - s.now) / 1000)) + ' s';
+      if (s.mode === 'tour') return head + ' · ' + turnStatus(s, v) + (s.players.length > 1 ? '<br>🤝 Équipe : <b>' + s.found + '</b> trouvé' + (s.found > 1 ? 's' : '') + ', objectif ' + goal(s) + ' · <b>' + s.total[0] + '</b> pts' : '');
       if (s.startAt == null) return head;
       return head + (s.relay ? ' · ' + pname(s, humansOf(s)[s.cur]) : '') + ' · ⏱️ ' + U.fmtTime(Math.max(0, s.endAt - s.now));
     },
@@ -248,15 +256,15 @@
   function renderPlay(root, s, v) {
     const mine = v.me.filter(i => !s.players[i].bot);
     let me;
-    if (s.mode === 'tour') me = mine.includes(s.turn) ? s.turn : null;
+    if (s.mode === 'tour') me = mine.includes(s.turn) ? s.turn : s.free && mine.length ? mine[0] : null;
     else me = s.relay ? humansOf(s)[s.cur] : mine[0];
     const lines = s.mode === 'tour' ? s.lines : (me != null ? s.grids[me] : []);
     const canType = me != null && (s.mode === 'tour' || (s.done[me] === 0 && s.startAt != null && s.now >= s.startAt));
     const key = s.gameNo + '|' + s.round + '|' + (s.mode === 'tour' ? 'T' : me);
     if (root._key !== key) {
       root._key = key; root.innerHTML = ''; root._typed = '';
-      root._grid = U.h('div.mm-gw'); root._msg = U.h('div.mm-msg'); root._kb = U.h('div.mm-kb'); root._oth = U.h('div.mm-oth');
-      root.append(root._oth, root._grid, root._msg, root._kb);
+      root._grid = U.h('div.mm-gw'); root._msg = U.h('div.mm-msg'); root._kb = U.h('div.mm-kb'); root._pass = U.h('button.mm-pass.hidden', { onclick: () => { root._typed = ''; Sfx.play('tap'); root._v.send(root._me, { pass: 1 }); } }, 'Passer la main ›'); root._oth = U.h('div.mm-oth');
+      root.append(root._oth, root._grid, root._msg, root._pass, root._kb);
       // clavier de l'ordinateur
       if (window.__mmKey) document.removeEventListener('keydown', window.__mmKey);
       window.__mmKey = e => { if (!root.isConnected || e.ctrlKey || e.metaKey) return; const k = e.key; if (k === 'Enter') root._press('>'); else if (k === 'Backspace') root._press('<'); else if (/^[a-zA-Zàâäéèêëîïôöùûüç]$/.test(k)) root._press(clean(k)); };
@@ -278,16 +286,19 @@
         if (st.first && !root._typed && k !== st.word[0]) root._typed = st.word[0];   // la première lettre est déjà donnée
         if (root._typed.length < st.len) root._typed += k;
       }
-      if (root._msg.className === 'mm-msg err') { root._msg.textContent = '\u00a0'; root._msg.className = 'mm-msg'; }
+      if (root._msg.classList.contains('err')) { root._msg.textContent = '\u00a0'; root._msg.className = 'mm-msg'; }
       Sfx.play('tap'); root._paint();
+      if (st.mode === 'tour' && !st.local && cur === st.turn) vv.send(cur, { typ: root._typed });   // les coéquipiers voient le mot s'écrire
     };
+    if (s.mode === 'tour' && root._who !== s.turn) { root._who = s.turn; root._typed = ''; }   // la main a changé
     root._s = s; root._v = v; root._me = me; root._can = canType;
+    root._pass.classList.toggle('hidden', !(s.mode === 'tour' && s.players.length > 1 && me === s.turn));
     root._paint = () => {
       const st = root._s, ls = st.mode === 'tour' ? st.lines : (root._me != null ? st.grids[root._me] : []);
       root._grid.innerHTML = '';
       // seule la ligne qui vient d'être jouée se retourne, une seule fois
       const anim = ls.length !== root._seenLen ? ls.length - 1 : -1; root._seenLen = ls.length;
-      root._grid.append(gridEl(st, ls, root._can ? root._typed : null, st.first, anim));
+      root._grid.append(gridEl(st, ls, root._can ? root._typed : st.mode === 'tour' && st.typ ? st.typ : null, st.first, anim));
       // clavier
       const ks = letterStates(ls);
       root._kb.innerHTML = '';
@@ -302,14 +313,15 @@
     // erreur sur la dernière proposition, sinon où on en est
     const E = me != null && s.err[me];
     if (E && E.n !== root._errN) { root._errN = E.n; root._msg.textContent = '❌ ' + E.m; root._msg.className = 'mm-msg err'; root._typed = ''; }
-    else if (root._msg.className !== 'mm-msg err') {
+    else if (!root._msg.classList.contains('err')) {
       let m = '\u00a0', c = 'mm-msg';
-      if (me == null) m = s.mode === 'tour' ? '🤔 ' + s.players[s.turn].name + ' réfléchit…' : '';
+      if (me == null) m = s.mode === 'tour' ? '🤔 ' + s.players[s.turn].name + (s.typ ? ' écrit…' : ' réfléchit…') : '';
       else if (s.mode !== 'tour' && s.done[me] > 0) { m = '🎉 Trouvé en ' + s.done[me] + ' essai' + (s.done[me] > 1 ? 's' : '') + ' ! On attend les autres…'; c = 'mm-msg ok'; }
       else if (s.mode !== 'tour' && s.done[me] < 0) m = '😢 Plus d\'essais… On attend les autres.';
-      else if (s.mode === 'tour') m = '👉 À toi : propose un mot';
+      else if (s.mode === 'tour') m = me === s.turn ? '👉 À toi : propose un mot' : '🤝 ' + s.players[s.turn].name + ' ne répond pas : tu peux jouer à sa place';
       root._msg.textContent = m; root._msg.className = c;
     }
+    root._msg.classList.toggle('duo', !root._pass.classList.contains('hidden'));
     root._paint();
     // les autres joueurs (mode course) : leurs couleurs, sans les lettres
     root._oth.innerHTML = '';
@@ -327,7 +339,7 @@
   function renderReveal(root, s) {
     root.innerHTML = '';
     root.append(U.h('div.mm-rev', null, U.h('div.mm-rw', null, s.word.split('').map((c, i) => U.h('span', { style: { animationDelay: i * 80 + 'ms' } }, c))),
-      U.h('div.mm-rg', null, s.players.map((pl, i) => U.h('div.mm-rr', { style: { '--pc': pl.color } },
+      U.h('div.mm-rg', null, s.mode === 'tour' && s.players.length > 1 ? U.h('div.mm-rr', { style: { '--pc': '#2f9e44' } }, U.h('span', null, '🤝 ' + (s.finder >= 0 ? 'Trouvé par ' + s.players[s.finder].name + ' en ' + s.lines.length + ' essai' + (s.lines.length > 1 ? 's' : '') : 'Pas trouvé cette fois')), U.h('b', null, '+' + s.gain[0])) : s.players.map((pl, i) => U.h('div.mm-rr', { style: { '--pc': pl.color } },
         U.h('span', null, pl.avatar + ' ' + pl.name),
         U.h('span', null, s.mode === 'tour' ? (s.finder === i ? '🎉 trouvé' : '') : s.done[i] > 0 ? '✓ en ' + s.done[i] + (s.firstP === i ? ' ⚡' : '') : '✗'),
         U.h('b', null, '+' + s.gain[i]))))));

@@ -37,7 +37,7 @@ Dans l'appli, le bouton **« Partager l'appli »** de l'accueil affiche ce même
 | ⚪ Othello | 2 | oui | Robot en 3 niveaux |
 | 🟥 Pointillo | 2–4 | oui | Façon Punto : cartes 1 à 9, recouvrir plus fort, aligner 4 (5 à deux) |
 | 🦆 T'exagères ! | 2–4 | oui | Façon Là t'abuses : enchères sur une réponse chiffrée ; 1 000 questions (années, distances, records, départements, calcul…), faciles ou difficiles |
-| 🟥 Mot mystère | 1–4 | oui | Façon Motus : 5, 6 ou 7 lettres en 6 essais (rouge = bien placée, jaune = mal placée) ; mode Course (chacun sa grille) ou Chacun son tour (même grille). Mots dans `js/data/motmystere-fr.js` |
+| 🟥 Mot mystère | 1–4 | oui | Façon Motus : 5, 6 ou 7 lettres en 6 essais (rouge = bien placée, jaune = mal placée) ; mode Course (chacun sa grille) ou En équipe (une grille commune, chacun propose à son tour, points partagés, sans limite de temps). Mots dans `js/data/motmystere-fr.js` |
 | 🏗️ Tour infernale | 1–4 | oui | Façon Tricky Towers : chacun construit sa tour en même temps avec des pièces de Tetris déplacées par demi-case, en vraie physique (les pièces glissent, la tour penche et peut s'écrouler). Course jusqu'à la ligne d'arrivée ou Survie avec des cœurs |
 | 📝 Petit bac | 1–4 | oui | Une lettre, 6 ou 8 catégories, bouton STOP, vérification à plusieurs (on peut refuser une réponse) ; tour par tour sur un seul téléphone. Mots connus dans `js/data/petitbac-fr.js` |
 | 🎨 Dessine et devine | 2–4 | oui | L'un dessine, les autres devinent ; dès que quelqu'un trouve (10 points, 5 pour le dessinateur), on passe à la manche suivante ; lettres dévoilées au fil du temps ; les robots dessinent d'après un emoji. Mots dans `js/data/dessin-fr.js` |

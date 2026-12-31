@@ -2407,3 +2407,6 @@ body.tv .ra-p small { font-size: 1.8vh; } body.tv .ra-tag i { width: 2.4vh; heig
 .cat-tabs button.t-fav { color: #7a4a00; font-weight: 700; background: #ffe9a3; border-radius: 10px; } .cat-tabs button.t-fav.on { background: #f5a300; color: #2b1a00; }
 .fav-none { margin: 26px auto; max-width: 300px; text-align: center; font-size: 20px; } .fav-none b { font-size: 26px; color: #b36b00; } .fav-h { margin: 14px 0 6px; }
 .pick-body .game-grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); } .sh-fav .shelf-t { padding-top: 0; margin-top: 0; }
+.mm-pass { flex: none; align-self: center; min-height: 38px; margin: 0 0 6px; padding: 6px 16px; border-radius: 12px; background: #ffffff24; color: #fff; font-weight: 800; font-size: 15px; } .mm-pass.hidden { display: none; }
+body.tv .mm-msg { font-size: 2.8vh; }
+@media (max-height: 660px) { body:not(.tv) .mm-pass { align-self: flex-end; min-height: 32px; margin: -33px 4px 5px; padding: 4px 12px; font-size: 14px; } body:not(.tv) .mm-pass:not(.hidden) { position: relative; z-index: 1; } body:not(.tv) .mm-msg { min-height: 30px; font-size: 14px; } body:not(.tv) .mm-msg.duo { align-self: stretch; text-align: left; padding-left: 8px; } body:not(.tv) .mm-oth:empty, body:not(.tv) .mm-oth .mm-who { display: none; } }
