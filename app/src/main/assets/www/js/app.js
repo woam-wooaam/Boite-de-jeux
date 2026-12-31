@@ -434,7 +434,7 @@ function pickGame() {
   const s = screen('pick', home);
   const body = U.h('div.pick-body');
   const tabs = U.h('div.cat-tabs'), nrow = U.h('div.pick-n');
-  const TABS = [['tous', 'tous'], ...FAMILIES.map(F => [F[0], F[2]])];
+  const TABS = [['tous', 'tous'], ['favs', '★ favoris'], ...FAMILIES.map(F => [F[0], F[2]])];
   if (GAME_ORDER.some(id => familyOf(id) === 'autres')) TABS.push(['autres', 'autres']);
   let cat = Store.get('pickCat2', 'tous'); if (!TABS.some(t => t[0] === cat)) cat = 'tous';
   let n = Store.get('pickN', 0);
@@ -447,31 +447,35 @@ function pickGame() {
     if (NEW_GAMES.includes(id) && !played.includes(id)) c.append(U.h('span.gnew', null, 'Nouveau'));
     const fav = isFav(id);
     const star = U.h('button.gfav' + (fav ? '.on' : ''), { 'aria-label': fav ? 'Retirer des favoris' : 'Ajouter aux favoris', onclick: e => { e.stopPropagation(); toggleFav(id); Sfx.play('tap'); draw(); } }, fav ? '★' : '☆');
-    return U.h('div.gwrap', null, c, star);
+    return U.h('div.gwrap' + (fav ? '.fav' : ''), null, c, star);
   };
-  const shelf = (title, ids, note) => {
+  const favs = () => Store.get('favs', []).filter(id => GAMES[id]), favHelp = () => U.h('p.fav-none', null, 'Touche l\'étoile ', U.h('b', null, '☆'), ' d\'un jeu pour le retrouver ici.');
+  const shelf = (title, ids, note, cls) => {
     ids = ids.filter(id => GAMES[id] && fits(id));
     if (!ids.length) return null;
     const row = U.h('div.shelf-row', null, ids.map((id, k) => card(id, k)));
-    return U.h('section.shelf', null, U.h('h3.shelf-t', null, title, U.h('small', null, ' ' + (note || ids.length))), row);
+    return U.h('section.shelf' + (cls || ''), { 'data-t': title }, U.h('h3.shelf-t', null, title, U.h('small', null, ' ' + (note || ids.length))), row);
   };
   const draw = () => {
     Store.set('pickCat2', cat); Store.set('pickN', n);
     tabs.innerHTML = '';
-    TABS.forEach(([c, l]) => tabs.append(U.h('button' + (c === cat ? '.on' : ''), { onclick: () => { cat = c; Sfx.play('tap'); draw(); } }, l)));
+    TABS.forEach(([c, l]) => tabs.append(U.h('button' + (c === cat ? '.on' : '') + (c === 'favs' ? '.t-fav' : ''), { onclick: () => { cat = c; Sfx.play('tap'); draw(); } }, c === 'favs' && favs().length ? l + ' ' + favs().length : l)));
     nrow.innerHTML = '';
     nrow.append(U.h('span.pick-nl', null, 'Joueurs :'),
       ...[0, 1, 2, 3, 4].map(k => U.h('button' + (n === k ? '.on' : ''), { onclick: () => { n = k; Sfx.play('tap'); draw(); } }, k ? String(k) : 'tous')));
-    const keepX = {}; body.querySelectorAll('.shelf-row').forEach((r, i) => { keepX[i] = r.scrollLeft; });
+    const keepX = {}; body.querySelectorAll('.shelf').forEach(x => { keepX[x.dataset.t] = x.querySelector('.shelf-row').scrollLeft; });
     body.innerHTML = '';
     if (cat === 'tous') {
       const played = Store.get('played', []);
-      [shelf('🕘 Récents', Store.get('recent', []), ' '),
-       shelf('⭐ Favoris', Store.get('favs', []), ' '),
+      [shelf('⭐ Mes favoris', favs(), '', '.sh-fav'),
+       shelf('🕘 Récents', Store.get('recent', []), ' '),
        shelf('🆕 Nouveaux', NEW_GAMES.filter(id => !played.includes(id)), ' '),
        ...FAMILIES.map(F => shelf(F[1], F[3])),
        shelf('Autres', gamesOf('autres'))].forEach(x => { if (x) body.append(x); });
-      body.querySelectorAll('.shelf-row').forEach((r, i) => { if (keepX[i]) r.scrollLeft = keepX[i]; });
+      body.querySelectorAll('.shelf').forEach(x => { if (keepX[x.dataset.t]) x.querySelector('.shelf-row').scrollLeft = keepX[x.dataset.t]; });
+    } else if (cat === 'favs') {
+      const all = favs(), ids = all.filter(fits);
+      body.append(ids.length ? U.h('div.game-grid', null, ids.map((id, k) => card(id, k))) : all.length ? U.h('p.note', null, 'Aucun de tes favoris ne se joue à ' + n + '.') : favHelp());
     } else {
       const ids = gamesOf(cat).filter(fits);
       body.append(ids.length ? U.h('div.game-grid', null, ids.map((id, k) => card(id, k))) : U.h('p.note', null, 'Aucun jeu de cette famille ne se joue à ' + n + '.'));
@@ -826,10 +830,13 @@ function lobbyView(s, L, isHost, myCid, onVote) {
   s.append(U.h('p.vote-help', null, myVote ? 'Tu as voté pour ' + GAMES[myVote].emoji + ' ' + GAMES[myVote].name + '. Touche un autre jeu pour changer.' : '👉 Touche le jeu auquel tu veux jouer'));
   if (L.drawn && GAMES[L.drawn]) s.append(U.h('div.draw-banner', null, '🎉 Le sort a choisi : ', U.h('b', null, GAMES[L.drawn].emoji + ' ' + GAMES[L.drawn].name)));
   s.append(aventureBtn(() => { Sfx.play('tap'); onVote(myVote === 'aventure' ? null : 'aventure'); }, { sel: myVote === 'aventure', voters: votes.aventure, chosen: L.gameId === 'aventure' && (isHost || !!L.drawn) }));
-  s.append(U.h('div.game-grid.compact', null, GAME_ORDER.map(id => {
-    const ok = humans <= GAMES[id].seats.max;
-    return gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
-  })));
+  const voteCard = id => {
+    const ok = humans <= GAMES[id].seats.max, c = gameCard(id, ok ? () => { Sfx.play('tap'); onVote(id === myVote ? null : id); } : null, id === myVote, { voters: votes[id], chosen: id === L.gameId && (isHost || !!L.drawn), disabled: !ok });
+    if (isFav(id)) { c.classList.add('fav'); c.append(U.h('span.gfav-m', { 'aria-label': 'favori' }, '★')); } return c;
+  };
+  const mine = GAME_ORDER.filter(isFav);
+  if (mine.length) s.append(U.h('h3.fav-h', null, '⭐ Mes favoris'), U.h('div.game-grid.compact.g-fav', null, mine.map(voteCard)), U.h('h3.fav-h', null, 'Tous les jeux'));
+  s.append(U.h('div.game-grid.compact', null, GAME_ORDER.filter(id => !mine.includes(id)).map(voteCard)));
   // Bandeau collé en bas de l'écran : le jeu choisi, ses réglages, et de quoi lancer — sans avoir à descendre
   const total = L.players.length;
   let warn = '';
