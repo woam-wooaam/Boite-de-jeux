@@ -2397,3 +2397,4 @@ body.tv .ra-tag { font-size: 1.9vh; max-width: 26vh; } body.tv .ra-tag b { font-
 @media (orientation: landscape) and (max-height: 500px) { body:not(.tv) .ra-hand .ra-c { --w: min(calc((50vw - 24px) / var(--n) - 4px), 8.4vh); } body:not(.tv) .ra-hand { justify-content: center; } }
 .ra-table:not(.d3) .ra-tag { max-width: 32%; padding: 2px 5px 3px; font-size: 11.5px; } body.tv .ra-table .ra-tag { max-width: none; }
 body.tv .ra-p small { font-size: 1.8vh; } body.tv .ra-tag i { width: 2.4vh; height: 2.4vh; line-height: 2.4vh; font-size: 1.7vh; }
+.ra-b.no { opacity: .45; }

@@ -85,6 +85,21 @@
     const L = newMelds(s, p).concat(extra || []).map(m => meldOf(m.c)), pts = L.reduce((a, m) => a + m.pts, 0);
     return { pts, pure: !s.need || L.some(m => m.pure), ok: L.length > 0 && pts >= s.need && (!s.need || L.some(m => m.pure)) };
   }
+  /* Les combinaisons d'une pose. Pour une première pose, on cherche un découpage qui contient une suite sans joker :
+     les mêmes cartes peuvent parfois former trois groupes, ou trois suites. */
+  function layOf(s, p, cards) {
+    const L = split(cards.slice()); if (!L || s.open[p] || openState(s, p, L).ok) return L;
+    for (let k = 0; k < 4; k++) for (let lo = 1; lo <= 12; lo++) {
+      const run = [];
+      for (let v = lo; v <= 14; v++) {
+        const c = cards.find(x => !isJ(x) && su(x) === k && va(x) === (v === 14 ? 1 : v) && !run.includes(x)); if (c == null || (v === 14 && lo === 1)) break;
+        run.push(c); if (run.length < 3) continue;
+        const rest = cards.filter(x => !run.includes(x)), R = rest.length ? split(rest) : [], M = R && [meldOf(run.slice())].concat(R); if (M && openState(s, p, M).ok) return M;
+      }
+    }
+    return L;
+  }
+  const mayLay = (s, p, L) => s.open[p] || openState(s, p, L).ok;
   // joker repris sur la table : il doit être reposé dans le même tour
   const owed = (s, p) => (s.jk || []).filter(c => s.hands[p].includes(c));
   const canAdd = (s, p) => s.open[p] || openState(s, p).ok;
@@ -116,7 +131,7 @@
     ],
     rules: '<p>Débarrasse-toi de toutes tes cartes en posant des <b>combinaisons</b> d\'au moins 3 cartes :</p><p>• une <b>suite</b> : 5♥ 6♥ 7♥ (même couleur)<br>• un <b>groupe</b> : D♠ D♥ D♣ (même valeur, couleurs différentes)</p>' +
       '<p>À ton tour : <b>1.</b> pioche une carte, dans le paquet ou sur la défausse. <b>2.</b> Pose des combinaisons si tu veux. <b>3.</b> Jette une carte.</p>' +
-      '<p>Pour ta <b>première pose</b>, il faut dans le même tour <b>51 points</b> (ou le total choisi dans les réglages) <b>et une suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur. Le joker vaut la carte qu\'il remplace.</p>' +
+      '<p>Pour ta <b>première pose</b>, choisis plusieurs combinaisons et pose-les d\'un coup : il faut <b>51 points</b> (ou le total choisi dans les réglages) <b>et une suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur. Le joker vaut la carte qu\'il remplace.</p>' +
       '<p><b>Une fois que tu as posé</b>, tu peux aussi :<br>• <b>compléter</b> toutes les combinaisons de la table : choisis une carte, puis touche la combinaison ;<br>• <b>reprendre un joker ★</b> de la table en mettant à sa place la carte qu\'il remplace. Tu dois alors le reposer dans le même tour.</p><p>Un seul joker par combinaison. On ne peut pas jeter la carte qu\'on vient de prendre sur la défausse.</p>' +
       '<p>Quand un joueur n\'a plus de cartes, les autres comptent les points qu\'il leur reste (joker : 20) et on redistribue. Dès qu\'un joueur atteint la <b>limite de points</b>, la partie s\'arrête : le total le <b>plus petit</b> gagne.</p>',
     init(players, o) {
@@ -140,7 +155,7 @@
           if (!s.deck.length) { if (s.mix >= 2 || s.pile.length < 2) { endHand(s, -1, now); return true; } const t = s.pile.pop(); s.deck = U.shuffle(s.pile); s.pile = [t]; s.mix++; }
           const c = s.deck.pop(); h.push(c); s.fresh = c; s.msg = who + ' pioche';
         } else return false;
-        s.phase = 'play'; s.snap = JSON.stringify({ h, m: s.melds, t: s.took }); fx(s, 'flip'); return true;
+        s.phase = 'play'; s.snap = JSON.stringify({ h, m: s.melds, t: s.took, o: s.open[p] }); fx(s, 'flip'); return true;
       }
       if (s.phase !== 'play') return false;
       const mine = l => Array.isArray(l) && l.length > 0 && l.length <= 14 && new Set(l).size === l.length && l.every(c => h.includes(c));
@@ -148,13 +163,13 @@
       const out = () => { if (!h.length && canAdd(s, p)) { s.open[p] = true; endHand(s, p, now); } return true; };
       if (a.undo) {
         const o = JSON.parse(s.snap); if (!s.melds.some(m => m.n) && o.h.length === h.length) return false;
-        s.hands[p] = o.h; s.melds = o.m; s.jk = []; if (s.players[p].bot) s.nojk = 1; s.msg = who + ' reprend ses cartes'; fx(s, 'flip'); return true;
+        s.hands[p] = o.h; s.melds = o.m; if (o.o != null) s.open[p] = o.o; s.jk = []; if (s.players[p].bot) s.nojk = 1; s.msg = who + ' reprend ses cartes'; fx(s, 'flip'); return true;
       }
       if (a.lay) {
-        if (!mine(a.lay)) return false; const L = split(a.lay.slice()); if (!L) return false;
-        // garder de quoi jeter, sauf si la pose termine la manche ; et pas de pose qui viderait la main sans atteindre le total
-        if (a.lay.length === h.length && !s.open[p] && !openState(s, p, L).ok) return false;
-        drop(a.lay); L.forEach(m => s.melds.push({ c: m.c, by: p, n: 1 })); s.msg = who + ' pose ' + L.length + ' combinaison' + (L.length > 1 ? 's' : ''); fx(s, 'good'); return out();
+        if (!mine(a.lay)) return false; const L = layOf(s, p, a.lay); if (!L) return false;
+        // première pose : rien ne descend sur la table tant que le total et la suite sans joker n'y sont pas, en une seule fois
+        if (!mayLay(s, p, L)) return false;
+        drop(a.lay); L.forEach(m => s.melds.push({ c: m.c, by: p, n: 1 })); s.open[p] = true; s.msg = who + ' pose ' + L.length + ' combinaison' + (L.length > 1 ? 's' : ''); fx(s, 'good'); return out();
       }
       if (a.add) {
         const m = s.melds[a.to]; if (!m || !mine(a.add) || !canAdd(s, p)) return false;
@@ -183,7 +198,8 @@
         return { draw: isJ(c) || (!b1.rest.includes(c) && handPts(b1.rest) < handPts(b0.rest) + (L === 3 ? 0 : 1)) ? 'pile' : 'deck' };
       }
       const b = best(h);
-      if (b.melds.length && (s.open[p] || openState(s, p, b.melds).ok)) return { lay: b.melds[0].c };
+      if (b.melds.length && s.open[p]) return { lay: b.melds[0].c };
+      if (b.melds.length) { const all = [].concat(...b.melds.map(m => m.c)), M = layOf(s, p, all); if (M && mayLay(s, p, M)) return { lay: all }; }
       if (canAdd(s, p) && !(L === 1 && !owed(s, p).length && Math.random() < 0.3)) {
         for (let i = 0; i < s.melds.length; i++) {
           const M = meldOf(s.melds[i].c);
@@ -291,14 +307,15 @@
     const list = [].concat(...groups.map((m, g) => m.c.map(c => [c, '.g' + g % 4]))).concat(rest.map(c => [c, '']));
     root.append(U.h('div.ra-hand', { style: { '--n': Math.max(5, list.length > 7 ? Math.ceil(list.length / 2) : list.length) } }, list.map(([c, g]) => cardEl(c, { cls: g + (sel.has(c) ? '.sel' : '') + (c === s.fresh && my ? '.fresh' : ''), on: tap(c) }))));
     // bandeau : ce que vaut la sélection, en toutes lettres ; sans sélection, les combinaisons trouvées dans la main
-    const L = S.length ? split(S.slice()) : null, o = L ? openState(s, me, L) : null, op = openState(s, me), first = !s.open[me];
+    const L = S.length ? layOf(s, me, S) : null, o = L ? openState(s, me, L) : null, op = openState(s, me), first = !s.open[me];
+    const all0 = first ? [].concat(...B.melds.map(m => m.c)) : [], ready = all0.length && mayLay(s, me, layOf(s, me, all0)) ? all0 : null, short = o && !mayLay(s, me, L);
     const chip = (m, g, on, tapIt) => U.h((tapIt ? 'button' : 'div') + '.ra-chip.g' + g % 4 + (on ? '.on' : ''), tapIt ? { onclick: tapIt } : null, U.h('span.ra-mini', null, m.c.map(c => cardEl(c))), U.h('span.ra-ct', null, U.h('b', null, nameOf(m)), U.h('small', null, m.pts + ' points')));
     const tray = U.h('div.ra-tray' + ((L || (S.length ? [] : B.melds)).length > 1 ? '.multi' : '')), word = root._say && root._say.end > Date.now() ? root._say.t : '', p2 = (a, b) => U.h('p', null, U.h('b', null, a), b ? U.h('span', null, b) : null);
     if (word) tray.append(U.h('p.ra-say', null, word));
     else if (get && !S.length) tray.append(p2('1. Pioche une carte', 'dans le paquet, ou prends la défausse'));
-    else if (L) tray.append(...L.map((m, g) => chip(m, g, true)));
+    else if (L) tray.append(...L.map((m, g) => chip(m, g, true)), ...(first && s.need && !o.ok ? best(h.filter(c => !sel.has(c))).melds.map((m, g) => chip(m, g + L.length, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })) : []));
     else if (S.length) tray.append(p2(S.length === 1 ? cap(nm(S[0])) : 'Pas encore une combinaison', S.length === 1 ? (play ? (can && s.melds.some((m, i) => good(i)) ? 'touche une combinaison entourée pour l\'ajouter, ou jette-la' : 'touche « Jeter », ou choisis d\'autres cartes pour une combinaison') : 'attends ton tour pour jouer') : why(S)));
-    else if (B.melds.length || back.length) tray.append(...back.map(b => U.h('button.ra-chip.jk', { onclick: () => send({ add: [b.c], to: b.i }) }, U.h('span.ra-mini', null, cardEl(b.c)), U.h('span.ra-ct', null, U.h('b', null, 'Reprendre le joker ★'), U.h('small', null, 'contre ton ' + RANK[va(b.c)] + ' de ' + COLN[su(b.c)])))), ...B.melds.map((m, g) => chip(m, g, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })));
+    else if (B.melds.length || back.length) tray.append(...(first && s.need && play && ready ? [U.h('button.ra-chip.jk', { onclick: () => { ready.forEach(c => sel.add(c)); Sfx.play('tap'); again(); } }, U.h('span.ra-ct', null, U.h('b', null, 'Première pose prête !'), U.h('small', null, 'touche ici, puis « Poser »')))] : []), ...back.map(b => U.h('button.ra-chip.jk', { onclick: () => send({ add: [b.c], to: b.i }) }, U.h('span.ra-mini', null, cardEl(b.c)), U.h('span.ra-ct', null, U.h('b', null, 'Reprendre le joker ★'), U.h('small', null, 'contre ton ' + RANK[va(b.c)] + ' de ' + COLN[su(b.c)])))), ...B.melds.map((m, g) => chip(m, g, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })));
     else tray.append(p2(play ? '2. Choisis une carte à jeter' : 'Pas de combinaison dans ta main', play ? 'pas de combinaison dans ta main pour l\'instant' : 'il faut 3 cartes qui se suivent, ou 3 pareilles'));
     root.append(tray);
     if (owed(s, me).length) { tb.mine.innerHTML = ''; tb.mine.append(U.h('b', null, '★ Joker à reposer avant de jeter')); }
@@ -310,14 +327,14 @@
     // commandes
     const lay = () => {
       if (!L) return say(why(S));
-      if (S.length === h.length && first && !o.ok) return say('Garde une carte à jeter.');
+      if (short) return say(o.pts < s.need ? 'Première pose : ' + o.pts + ' points sur ' + s.need + '. Choisis plusieurs combinaisons à la fois pour y arriver.' : 'Il te faut aussi une suite sans joker dans ta première pose.');
       send({ lay: S });
     };
     const TRI = { g: 'Combis', c: 'Couleurs', v: 'Valeurs' }, nx = { g: 'c', c: 'v', v: 'g' };
     root.append(U.h('div.ra-bar', null,
       U.h('button.ra-b.tri', { onclick: () => { Store.set('ramiTri', nx[mode]); Sfx.play('tap'); again(); } }, U.h('small', null, 'Tri'), TRI[mode]),
       play && s.melds.some(m => m.n) ? U.h('button.ra-b', { onclick: () => { sel.clear(); send({ undo: 1 }); } }, 'Reprendre') : null,
-      U.h('button.ra-b.lay', { disabled: !play || !L, onclick: lay }, 'Poser', L && L.length > 1 ? U.h('small', null, L.length + ' combinaisons') : null),
+      U.h('button.ra-b.lay' + (short ? '.no' : ''), { disabled: !play || !L, onclick: lay }, 'Poser', L && L.length > 1 ? U.h('small', null, L.length + ' combinaisons') : null),
       U.h('button.ra-b.toss', { disabled: !play || S.length !== 1, onclick: toss }, 'Jeter')));
   }
   /* La table : personnages en 3D, étiquettes, pioche, défausse et combinaisons. Elle reste en place d'un affichage à l'autre. */
@@ -368,5 +385,5 @@
       s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + ' · total ' + s.tot[i] + (s.limit ? ' / ' + s.limit : ''))),
         U.h('div.ra-el', null, s.hands[i].slice().sort(sortBy.c).map(c => cardEl(c)))))));
   }
-  window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState, fitsJoker, owed };
+  window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState, fitsJoker, owed, layOf };
 })();
