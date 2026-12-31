@@ -80,18 +80,20 @@
 
   /* ---------- déroulement ---------- */
   const newMelds = (s, p) => s.melds.filter(m => m.n && m.by === p);
-  // la première pose : assez de points et, à 51, une suite sans joker
+  // la première pose, en un seul tour : assez de points et une suite sans joker (« tierce franche »), sauf en pose libre
   function openState(s, p, extra) {
     const L = newMelds(s, p).concat(extra || []).map(m => meldOf(m.c)), pts = L.reduce((a, m) => a + m.pts, 0);
-    return { pts, pure: s.need < 51 || L.some(m => m.pure), ok: L.length > 0 && pts >= s.need && (s.need < 51 || L.some(m => m.pure)) };
+    return { pts, pure: !s.need || L.some(m => m.pure), ok: L.length > 0 && pts >= s.need && (!s.need || L.some(m => m.pure)) };
   }
+  // joker repris sur la table : il doit être reposé dans le même tour
+  const owed = (s, p) => (s.jk || []).filter(c => s.hands[p].includes(c));
   const canAdd = (s, p) => s.open[p] || openState(s, p).ok;
   function deal(s) {
     const deck = U.shuffle(U.range(108)), n = s.players.length;
     s.hands = s.players.map(() => deck.splice(0, s.nc)); s.pile = [deck.pop()]; s.deck = deck; s.melds = []; s.open = s.players.map(() => false); s.mix = 0; s.res = null; s.fresh = null; s.took = null;
     s.first = s.round === 1 ? s.first : (s.first + 1) % n; setTurn(s, s.first);
   }
-  function setTurn(s, t) { s.turn = t; s.phase = 'draw'; s.fresh = null; s.took = null; s.snap = null; s.melds.forEach(m => { m.n = 0; }); if (!s.players[t].bot) s.viewer = t; }
+  function setTurn(s, t) { s.turn = t; s.phase = 'draw'; s.fresh = null; s.took = null; s.snap = null; s.jk = []; s.nojk = 0; s.melds.forEach(m => { m.n = 0; }); if (!s.players[t].bot) s.viewer = t; }
   function endHand(s, w, now) {
     const pts = s.hands.map((h, i) => i === w ? 0 : Math.min(100, handPts(h)));
     pts.forEach((v, i) => { s.tot[i] += v; }); s.res = { w, pts }; s.phase = 'end'; s.fresh = null; fx(s, 'win');
@@ -114,8 +116,8 @@
     ],
     rules: '<p>Débarrasse-toi de toutes tes cartes en posant des <b>combinaisons</b> d\'au moins 3 cartes :</p><p>• une <b>suite</b> : 5♥ 6♥ 7♥ (même couleur)<br>• un <b>groupe</b> : D♠ D♥ D♣ (même valeur, couleurs différentes)</p>' +
       '<p>À ton tour : <b>1.</b> pioche une carte, dans le paquet ou sur la défausse. <b>2.</b> Pose des combinaisons si tu veux. <b>3.</b> Jette une carte.</p>' +
-      '<p>Ta <b>première pose</b> doit atteindre le total choisi dans les réglages. À 51 points, il faut aussi une <b>suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur.</p>' +
-      '<p>Après ta première pose, tu peux <b>compléter toutes les combinaisons</b> de la table : choisis une carte, puis touche la combinaison. Le <b>joker ★</b> remplace n\'importe quelle carte (un seul par combinaison). Si tu as la carte qu\'il remplace, échange-la et récupère le joker !</p>' +
+      '<p>Pour ta <b>première pose</b>, il faut dans le même tour <b>51 points</b> (ou le total choisi dans les réglages) <b>et une suite sans joker</b>. Les figures valent 10, l\'as 11 (1 dans A-2-3), les autres leur valeur. Le joker vaut la carte qu\'il remplace.</p>' +
+      '<p><b>Une fois que tu as posé</b>, tu peux aussi :<br>• <b>compléter</b> toutes les combinaisons de la table : choisis une carte, puis touche la combinaison ;<br>• <b>reprendre un joker ★</b> de la table en mettant à sa place la carte qu\'il remplace. Tu dois alors le reposer dans le même tour.</p><p>Un seul joker par combinaison. On ne peut pas jeter la carte qu\'on vient de prendre sur la défausse.</p>' +
       '<p>Quand un joueur n\'a plus de cartes, les autres comptent les points qu\'il leur reste (joker : 20) et on redistribue. Dès qu\'un joueur atteint la <b>limite de points</b>, la partie s\'arrête : le total le <b>plus petit</b> gagne.</p>',
     init(players, o) {
       const fh = players.findIndex(p => !p.bot);
@@ -146,7 +148,7 @@
       const out = () => { if (!h.length && canAdd(s, p)) { s.open[p] = true; endHand(s, p, now); } return true; };
       if (a.undo) {
         const o = JSON.parse(s.snap); if (!s.melds.some(m => m.n) && o.h.length === h.length) return false;
-        s.hands[p] = o.h; s.melds = o.m; s.msg = who + ' reprend ses cartes'; fx(s, 'flip'); return true;
+        s.hands[p] = o.h; s.melds = o.m; s.jk = []; if (s.players[p].bot) s.nojk = 1; s.msg = who + ' reprend ses cartes'; fx(s, 'flip'); return true;
       }
       if (a.lay) {
         if (!mine(a.lay)) return false; const L = split(a.lay.slice()); if (!L) return false;
@@ -158,13 +160,13 @@
         const m = s.melds[a.to]; if (!m || !mine(a.add) || !canAdd(s, p)) return false;
         const M = meldOf(m.c), c = a.add[0];
         if (a.add.length === 1 && fitsJoker(M, c)) {
-          const j = m.c.find(isJ); drop([c]); m.c = meldOf(m.c.filter(x => x !== j).concat([c])).c; h.push(j); m.n = m.n || 2; s.fresh = j; s.msg = who + ' récupère un joker !'; fx(s, 'crown'); return true;
+          const j = m.c.find(isJ); drop([c]); m.c = meldOf(m.c.filter(x => x !== j).concat([c])).c; h.push(j); m.n = m.n || 2; s.fresh = j; (s.jk = s.jk || []).push(j); s.msg = who + ' récupère un joker !'; fx(s, 'crown'); return true;
         }
         const N = meldOf(m.c.concat(a.add)); if (!N) return false;
         drop(a.add); m.c = N.c; m.n = m.n || 2; s.msg = who + ' complète une combinaison'; fx(s, 'good'); return out();
       }
       if (a.toss != null) {
-        const c = a.toss; if (!h.includes(c) || (c === s.took && h.length > 1)) return false;
+        const c = a.toss; if (!h.includes(c) || (c === s.took && h.length > 1) || owed(s, p).length) return false;
         if (!s.open[p] && newMelds(s, p).length) { if (!openState(s, p).ok) return false; s.open[p] = true; }
         drop([c]); s.pile.push(c); s.msg = who + ' jette ' + (isJ(c) ? '' : FIG[va(c)] === 'dame' ? 'la ' : va(c) === 1 ? 'l\'' : 'le ') + nm(c); fx(s, 'move');
         if (!h.length) { endHand(s, p, now); return true; }
@@ -182,15 +184,17 @@
       }
       const b = best(h);
       if (b.melds.length && (s.open[p] || openState(s, p, b.melds).ok)) return { lay: b.melds[0].c };
-      if (canAdd(s, p) && !(L === 1 && Math.random() < 0.3)) {
+      if (canAdd(s, p) && !(L === 1 && !owed(s, p).length && Math.random() < 0.3)) {
         for (let i = 0; i < s.melds.length; i++) {
           const M = meldOf(s.melds[i].c);
           for (const c of b.rest) {
-            if (isJ(c) && h.length > 2) continue;                          // on garde ses jokers
-            if (fitsJoker(M, c) || meldOf(s.melds[i].c.concat([c]))) return { add: [c], to: i };
+            if (isJ(c) && h.length > 2 && !owed(s, p).includes(c)) continue;   // on garde ses jokers
+            // reprendre un joker : seulement si on peut le reposer tout de suite
+            if (fitsJoker(M, c) ? !s.nojk && best(h.filter(x => x !== c).concat(M.c.find(isJ))).melds.some(m => m.c.includes(M.c.find(isJ))) : meldOf(s.melds[i].c.concat([c]))) return { add: [c], to: i };
           }
         }
       }
+      if (owed(s, p).length) return { undo: 1 };
       // on jette la carte la moins prometteuse
       let l = (b.rest.length ? b.rest : h).filter(c => c !== s.took); if (!l.length) l = h.filter(c => c !== s.took); if (!l.length) l = h;
       const seen = s.pile.concat(...s.melds.map(m => m.c)), gone = (su0, v) => seen.filter(c => !isJ(c) && su(c) === su0 && va(c) === v).length;
@@ -242,17 +246,17 @@
   }
   function cardEl(c, o = {}) {
     if (c == null) return U.h('span.ra-c.back' + (o.cls || ''));
-    const j = isJ(c), k = su(c), f = va(c) > 10;
-    return U.h((o.on ? 'button' : 'span') + '.ra-c' + (j ? '.jo' : k % 2 ? '.red' : '') + (o.cls || ''), Object.assign({ 'aria-label': j ? 'joker' : nm(c) }, o.on ? { onclick: o.on } : {}),
-      U.h('b', null, j ? '★' : RANK[va(c)]), U.h('i', null, j ? 'joker' : SUIT[k]), U.h('em' + (f ? '.f' : ''), null, j ? '★' : f ? RANK[va(c)] : SUIT[k]));
+    const j = isJ(c), k = su(c), f = va(c) > 10, as = j && o.as;
+    return U.h((o.on ? 'button' : 'span') + '.ra-c' + (j ? '.jo' + (as ? '.as' : '') : k % 2 ? '.red' : '') + (o.cls || ''), Object.assign({ 'aria-label': j ? 'joker' : nm(c) }, o.on ? { onclick: o.on } : {}),
+      U.h('b', null, j ? '★' : RANK[va(c)]), U.h('i', null, as ? as : j ? 'joker' : SUIT[k]), U.h('em' + (f ? '.f' : ''), null, j ? '★' : f ? RANK[va(c)] : SUIT[k]));
   }
   function draw(root) {
     const s = root._s, v = root._v, me = v.me.length ? v.me[0] : -1, my = me >= 0 && s.turn === me && !s.over && s.phase !== 'end' && canPlay(s, v, me);
     const h = me >= 0 ? s.hands[me] : [], sel = root._sel; [...sel].forEach(c => { if (!h.includes(c)) sel.delete(c); });
     const send = a => v.send(me, a), again = () => draw(root), play = my && s.phase === 'play', get = my && s.phase === 'draw', S = h.filter(c => sel.has(c));
     const say = (t, soft) => { if (!soft) Sfx.play('bad'); root._say = { t, end: Date.now() + 4500 }; const I = root.querySelector('.ra-tray'); if (I) { I.innerHTML = ''; I.append(U.h('p.ra-say', null, t)); } clearTimeout(root._sayT); root._sayT = setTimeout(() => { root._say = null; if (root.isConnected && root._s === s) again(); }, 4600); }, scroll = root._felt ? root._felt.scrollTop : 0;
-    root.innerHTML = '';
-    if (s.phase === 'end') return drawEnd(root, s);
+    const tb = table(root, s, v, me); root.innerHTML = ''; root.className = root.className.replace(/ ?ra-fin/, '') + (s.phase === 'end' ? ' ra-fin' : ''); root.append(tb.el);
+    if (s.phase === 'end') { tb.piles.innerHTML = tb.felt.innerHTML = ''; tb.sync(); return drawEnd(root, s); }
     // table
     const top = s.pile[s.pile.length - 1], can = play && canAdd(s, me);
     const addTo = i => {
@@ -265,17 +269,21 @@
     const good = i => can && S.length && ((S.length === 1 && fitsJoker(meldOf(s.melds[i].c), S[0])) || meldOf(s.melds[i].c.concat(S)));
     const toss = () => {
       if (S.length !== 1) return say('Choisis une seule carte à jeter.');
+      if (owed(s, me).length) return say('Repose d\'abord le joker repris sur la table, ou touche « Reprendre ».');
       if (S[0] === s.took && h.length > 1) return say('Tu viens de prendre cette carte : jettes-en une autre.');
       const o = openState(s, me); if (!s.open[me] && newMelds(s, me).length && !o.ok) return say(o.pts < s.need ? 'Première pose : ' + o.pts + ' points sur ' + s.need + '. Pose encore, ou reprends tes cartes.' : 'Il te faut aussi une suite sans joker. Pose-la, ou reprends tes cartes.');
       send({ toss: S[0] });
     };
-    const felt = root._felt = U.h('div.ra-felt', null, s.melds.length ? s.melds.map((m, i) => U.h('div.ra-m' + (m.n ? '.new' : '') + (good(i) ? '.ok' : ''), { style: { '--pc': s.players[m.by].color }, onclick: play ? () => addTo(i) : null }, m.c.map(c => cardEl(c)))) : U.h('p.ra-empty', null, 'Les combinaisons posées arrivent ici'));
-    root.append(U.h('div.ra-table', null,
-      U.h('div.ra-piles', null,
-        U.h('button.ra-p' + (get ? '.go' : ''), { 'aria-label': 'Piocher', disabled: !get, onclick: () => send({ draw: 'deck' }) }, cardEl(null), U.h('small', null, get ? 'Pioche' : String(s.deck.length))),
-        U.h('button.ra-p' + (get ? '.go' : play && S.length === 1 ? '.go' : ''), { 'aria-label': 'Défausse', disabled: !get && !play, onclick: () => get ? send({ draw: 'pile' }) : toss() }, top != null ? cardEl(top) : U.h('span.ra-c.none'), U.h('small', null, get ? 'Prends' : 'Défausse'))),
-      felt));
-    felt.scrollTop = root._nm === s.melds.length ? scroll : 1e5; root._nm = s.melds.length;
+    // les jokers de la table que je peux reprendre avec une carte de ma main
+    const back = play && can ? s.melds.map((m, i) => { const M = meldOf(m.c), c = M.j ? h.find(x => fitsJoker(M, x)) : null; return c == null ? null : { i, c }; }).filter(Boolean) : [];
+    const felt = root._felt = tb.felt; felt.innerHTML = '';
+    if (s.melds.length) s.melds.forEach((m, i) => { const M = meldOf(m.c), as = M.j ? (M.t === 'run' ? RANK[M.j.v] + SUIT[M.j.s[0]] : M.j.s.map(x => SUIT[x]).join('')) : ''; felt.append(U.h('div.ra-m' + (m.n ? '.new' : '') + (good(i) ? '.ok' : '') + (back.some(b => b.i === i) ? '.jk' : ''), { style: { '--pc': s.players[m.by].color }, onclick: play ? () => addTo(i) : null }, m.c.map(c => cardEl(c, { as })), U.h('span.ra-by', null, s.players[m.by].avatar))); });
+    else felt.append(U.h('p.ra-empty', null, 'Les combinaisons posées arrivent ici'));
+    tb.piles.innerHTML = '';
+    tb.piles.append(
+      U.h('button.ra-p.deck' + (get ? '.go' : ''), { 'aria-label': 'Piocher', disabled: !get, onclick: () => send({ draw: 'deck' }) }, cardEl(null), U.h('small', null, get ? 'Pioche' : String(s.deck.length))),
+      U.h('button.ra-p.pile' + (get ? '.go' : play && S.length === 1 ? '.go' : ''), { 'aria-label': 'Défausse', disabled: !get && !play, onclick: () => get ? send({ draw: 'pile' }) : toss() }, top != null ? cardEl(top) : U.h('span.ra-c.none'), U.h('small', null, get ? 'Prends' : 'Défausse')));
+    tb.sync(); felt.scrollTop = root._nm === s.melds.length ? scroll : 1e5; root._nm = s.melds.length; setTimeout(() => flights(root, s, me), 0);
     if (me < 0) return;
     // ma main
     const mode = Store.get('ramiTri', 'g'), B = best(h), groups = mode === 'g' ? B.melds : [], rest = (mode === 'g' ? B.rest : h).slice().sort(sortBy[mode === 'v' ? 'v' : 'c']);
@@ -290,9 +298,10 @@
     else if (get && !S.length) tray.append(p2('1. Pioche une carte', 'dans le paquet, ou prends la défausse'));
     else if (L) tray.append(...L.map((m, g) => chip(m, g, true)));
     else if (S.length) tray.append(p2(S.length === 1 ? cap(nm(S[0])) : 'Pas encore une combinaison', S.length === 1 ? (play ? (can && s.melds.some((m, i) => good(i)) ? 'touche une combinaison entourée pour l\'ajouter, ou jette-la' : 'touche « Jeter », ou choisis d\'autres cartes pour une combinaison') : 'attends ton tour pour jouer') : why(S)));
-    else if (B.melds.length) tray.append(...B.melds.map((m, g) => chip(m, g, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })));
+    else if (B.melds.length || back.length) tray.append(...back.map(b => U.h('button.ra-chip.jk', { onclick: () => send({ add: [b.c], to: b.i }) }, U.h('span.ra-mini', null, cardEl(b.c)), U.h('span.ra-ct', null, U.h('b', null, 'Reprendre le joker ★'), U.h('small', null, 'contre ton ' + RANK[va(b.c)] + ' de ' + COLN[su(b.c)])))), ...B.melds.map((m, g) => chip(m, g, false, () => { m.c.forEach(c => sel.add(c)); Sfx.play('tap'); again(); })));
     else tray.append(p2(play ? '2. Choisis une carte à jeter' : 'Pas de combinaison dans ta main', play ? 'pas de combinaison dans ta main pour l\'instant' : 'il faut 3 cartes qui se suivent, ou 3 pareilles'));
     root.append(tray);
+    if (owed(s, me).length) { tb.mine.innerHTML = ''; tb.mine.append(U.h('b', null, '★ Joker à reposer avant de jeter')); }
     // première pose : où on en est
     if (first && s.need) {
       const lay0 = op.pts, plus = L && play ? o.pts : lay0, okAll = L && play ? o.ok : op.ok, pc = v => Math.min(100, v / s.need * 100) + '%';
@@ -311,10 +320,53 @@
       U.h('button.ra-b.lay', { disabled: !play || !L, onclick: lay }, 'Poser', L && L.length > 1 ? U.h('small', null, L.length + ' combinaisons') : null),
       U.h('button.ra-b.toss', { disabled: !play || S.length !== 1, onclick: toss }, 'Jeter')));
   }
+  /* La table : personnages en 3D, étiquettes, pioche, défausse et combinaisons. Elle reste en place d'un affichage à l'autre. */
+  function table(root, s, v, me) {
+    let tb = root._tb; const key = s.gameNo + '.' + s.players.map(p => p.avatar + p.color).join();
+    if (!tb || tb.key !== key) {
+      const stage = U.h('div.ra-stage'), tags = U.h('div.ra-tags'), piles = U.h('div.ra-piles'), felt = U.h('div.ra-felt'), mine = U.h('div.ra-mine'), over = U.h('div.ra-over', null, piles, felt);
+      tb = root._tb = { key, stage, tags, piles, felt, mine, over, el: U.h('div.ra-table', null, stage, tags, over, mine), joy: {} };
+    }
+    const n = s.players.length, order = me >= 0 && s.phase !== 'end' ? U.range(n - 1).map(k => (me + 1 + k) % n) : U.range(n), end = s.phase === 'end';
+    s.melds.forEach(m => { if (m.n === 1 && !(tb.seen || []).includes(m.c[0] + '.' + s.round)) tb.joy[m.by] = Date.now() + 1500; }); tb.seen = s.melds.map(m => m.c[0] + '.' + s.round);
+    tb.info = { turn: end ? -1 : s.turn, n: s.hands.map(h => h.length), end, w: s.res ? s.res.w : -1 };
+    const tag = i => { const q = s.players[i], k = s.hands[i].length; return [U.h('b', null, q.name), U.h('span', null, end ? (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' · ' + s.tot[i] + ' pts' : k + ' carte' + (k > 1 ? 's' : '') + ' · ' + s.tot[i] + ' pts'), s.open[i] && !end ? U.h('i', { title: 'a posé' }, '✓') : null]; };
+    tb.tags.innerHTML = ''; tb.T = order.map(i => { const e = U.h('div.ra-tag' + (tb.info.turn === i ? '.cur' : ''), { 'data-p': i, style: { '--pc': s.players[i].color } }, U.h('em', null, s.players[i].avatar), tag(i)); tb.tags.append(e); return e; });
+    tb.mine.innerHTML = ''; tb.mine.className = 'ra-mine' + (me >= 0 && !end ? tb.info.turn === me ? ' cur' : '' : ' hidden'); if (me >= 0 && !end) { tb.mine.style.setProperty('--pc', s.players[me].color); tb.mine.append(U.h('em', null, s.players[me].avatar), ...tag(me).filter(Boolean)); }
+    if (!v.demo && RamiTable.can()) {
+      if (!window.THREE) window.BJ3D.loadThree(() => { if (root.isConnected && root._s) draw(root); });
+      else if (!tb.three || !tb.three.alive) {
+        try { tb.stage.innerHTML = ''; tb.three = RamiTable.mount(tb.stage, s.players.map(p => ({ avatar: p.avatar, color: p.color })), () => { const q = tb.info; return { turn: q.turn, n: q.n, mood: q.n.map((_, i) => q.end ? (i === q.w ? 'joy' : 'sad') : tb.joy[i] > Date.now() ? 'joy' : q.turn === i ? 'ready' : '') }; }); tb.three.onsize = () => tb.lay && tb.lay(); }
+        catch (e) { console.error(e); RamiTable.failed = true; tb.three = null; tb.stage.innerHTML = ''; }
+      }
+    }
+    tb.el.classList.toggle('d3', !!tb.three);
+    // beaucoup de combinaisons : cartes un peu plus petites, puis on fait défiler
+    const tight = () => { tb.el.classList.remove('tight'); if (tb.felt.scrollHeight > tb.felt.clientHeight + 2) tb.el.classList.add('tight'); };
+    tb.lay = () => {
+      const P = tb.three ? tb.three.tags : null; let low = 0; if (!P || !tb.el.clientWidth) { tb.over.style.top = ''; tight(); return; }
+      tb.el.classList.toggle('mini', tb.el.clientHeight < 262);
+      tb.T.forEach((e, k) => { if (!P[k]) return; const w = e.offsetWidth / 2 + 4, x = U.clamp(P[k][0], w, tb.el.clientWidth - w); e.style.left = x + 'px'; e.style.top = P[k][1] + 'px'; low = Math.max(low, P[k][1] + e.offsetHeight / 2); });
+      // la pioche se glisse entre les étiquettes du milieu et le bord quand il reste peu de hauteur
+      tb.over.style.top = low + 3 + 'px'; tb.el.classList.toggle('low', tb.el.clientHeight - low < 178); tight();
+    };
+    tb.sync = () => { if (tb.three) tb.three.place(order); tb.lay(); };
+    return tb;
+  }
+  /* Cartes qui volent : de la pioche à la main, de la main à la défausse */
+  function flights(root, s, me) {
+    const n = { r: s.round, d: s.deck.length, p: s.pile.length, h: s.hands.map(h => h.length), t: s.turn }, o = root._fl; root._fl = n; if (!o || o.r !== n.r || !root.isConnected || !root._tb) return;
+    const tb = root._tb, box = tb.el.getBoundingClientRect(), seat = i => i === me ? root.querySelector('.ra-hand') || tb.mine : tb.tags.querySelector('[data-p="' + i + '"]'), at = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const fly = (a, b, card) => { if (!a || !b || !Element.prototype.animate) return; const A = at(a), B = at(b), c = U.h('div.ra-fly', null, card); document.body.append(c); const k = c.animate([{ transform: 'translate(' + A[0] + 'px,' + A[1] + 'px) translate(-50%,-50%) scale(.8)' }, { transform: 'translate(' + (A[0] + B[0]) / 2 + 'px,' + ((A[1] + B[1]) / 2 - 24) + 'px) translate(-50%,-50%) scale(1.15) rotate(8deg)' }, { transform: 'translate(' + B[0] + 'px,' + B[1] + 'px) translate(-50%,-50%) scale(1)' }], { duration: 380, easing: 'ease-in-out' }); const end = () => c.remove(); k.onfinish = end; setTimeout(end, 700); };
+    const D = tb.piles.querySelector('.deck .ra-c'), P = tb.piles.querySelector('.pile .ra-c'); if (!box.width) return;
+    if (n.d === o.d - 1 && n.h[n.t] === o.h[n.t] + 1) fly(D, seat(n.t), cardEl(null));
+    else if (n.p === o.p - 1 && n.h[n.t] === o.h[n.t] + 1) fly(P, seat(n.t), cardEl(null));
+    else if (n.p === o.p + 1 && n.t !== o.t) fly(seat(o.t), P, cardEl(s.pile[s.pile.length - 1]));
+  }
   function drawEnd(root, s) {
     root.append(U.h('div.ra-end', null, U.h('h2', null, s.res.w >= 0 ? pname(s, s.res.w) + ' a tout posé !' : 'La pioche est épuisée'),
       s.players.map((pl, i) => U.h('div.ra-er', { style: { '--pc': pl.color } }, U.h('div', null, U.h('b', null, pl.avatar + ' ' + pl.name), U.h('span', null, (s.res.pts[i] ? '+' + s.res.pts[i] : '0') + ' pts' + ' · total ' + s.tot[i] + (s.limit ? ' / ' + s.limit : ''))),
         U.h('div.ra-el', null, s.hands[i].slice().sort(sortBy.c).map(c => cardEl(c)))))));
   }
-  window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState };
+  window.__RAMI = { nameOf, why, meldOf, best, split, isJ, su, va, openState, fitsJoker, owed };
 })();
